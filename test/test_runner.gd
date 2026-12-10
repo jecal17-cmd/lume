@@ -95,28 +95,35 @@ func _physics_process(_delta: float) -> void:
 			if frames >= 20:
 				ok(GameState.data.get("checkpoint_id", "") == "pouso_1", "pouso salvou o checkpoint")
 				ok(player.light == player.max_light, "pouso recuperou a luz")
-				# plataforma dormente
+				# plataforma dormente: acordar DE VERDADE, via pulso do assobio
 				var plats := get_tree().get_nodes_in_group("dormindo")
 				ok(plats.size() == 3, "existem 3 plataformas dormentes")
-				if plats.size() > 0:
-					plats[0].acordar()
-					await get_tree().process_frame
-					ok(not plats[0].get_node("CollisionShape2D").disabled, "plataforma acordou (colisao ativa)")
+				player.global_position = Vector2(4200, 700)
+				player.velocity = Vector2.ZERO
+				player._whistle_cd = 0.0
+				Input.action_press("whistle")
 				step = 12; frames = 0
 		12:
+			if frames == 2:
+				Input.action_release("whistle")
+			if frames >= 40:
+				var restam := get_tree().get_nodes_in_group("dormindo").size()
+				ok(restam < 3, "assobio acordou plataforma via pulso (restam %d)" % restam)
+				step = 13; frames = 0
+		13:
 			# morte: leva 5 de dano
 			player._invuln = 0.0
 			for i in range(6):
 				player._invuln = 0.0
 				player.levar_dano(1, player.global_position + Vector2(10, 0))
-			step = 13; frames = 0
-		13:
+			step = 14; frames = 0
+		14:
 			if frames >= 80:
 				# renasceu no lugar do pouso, com luz cheia
 				ok(player.light == player.max_light, "renasceu com luz cheia")
 				ok(abs(player.global_position.x - 2200.0) < 120.0, "renasceu no pouso (x=%d)" % player.global_position.x)
 				ok(player.can_planar, "planar persistido do save")
-				step = 14; frames = 0
-		14:
+				step = 15; frames = 0
+		15:
 			print("TESTES FIM. falhas=", fails)
 			get_tree().quit(1 if fails > 0 else 0)

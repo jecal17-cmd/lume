@@ -18,6 +18,7 @@ func _ready() -> void:
 	add_to_group("hud")
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_viewport().size_changed.connect(_posicionar_toque)
 	_montar_luz()
 	_montar_labels()
 	_montar_toque()
@@ -83,35 +84,62 @@ func mostrar_mensagem(texto: String) -> void:
 	t.tween_property(_msg, "modulate:a", 0.0, 0.8)
 
 # ---------- toque ----------
-func _botao_toque(acao: String, pos: Vector2, tamanho := Vector2(150, 150), rotulo := "") -> void:
+const TOQUE_ALPHA := 0.32
+var _botoes: Array[Dictionary] = []
+
+func _botao_toque(acao: String, ancora: String, tamanho := 140.0, rotulo := "") -> void:
 	var b := TouchScreenButton.new()
 	b.action = acao
-	b.position = pos
 	b.texture_normal = preload("res://assets/art/btn_circle.png")
 	b.texture_pressed = preload("res://assets/art/btn_circle_pressed.png")
-	b.scale = tamanho / 128.0
-	b.visibility_mode = TouchScreenButton.VISIBILITY_TOUCHSCREEN_ONLY if false else TouchScreenButton.VISIBILITY_ALWAYS
+	b.modulate.a = TOQUE_ALPHA
+	b.scale = Vector2.ONE * (tamanho / 128.0)
+	b.visibility_mode = TouchScreenButton.VISIBILITY_ALWAYS
 	_toque.add_child(b)
+	var l: Label = null
 	if rotulo != "":
-		var l := Label.new()
+		l = Label.new()
 		l.text = rotulo
-		l.position = pos + tamanho / 2.0 - Vector2(0, 18)
-		l.add_theme_font_size_override("font_size", 30)
-		l.add_theme_color_override("font_color", Color(1, 1, 1, 0.75))
+		l.add_theme_font_size_override("font_size", 28)
+		l.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
 		_toque.add_child(l)
+	_botoes.append({"node": b, "label": l, "ancora": ancora, "tamanho": tamanho})
 
 func _montar_toque() -> void:
 	_toque = Control.new()
 	_toque.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toque)
-	_botao_toque("move_left", Vector2(60, 850), Vector2(150, 150), "<")
-	_botao_toque("move_right", Vector2(250, 850), Vector2(150, 150), ">")
-	_botao_toque("move_up", Vector2(155, 700), Vector2(130, 130), "^")
-	_botao_toque("move_down", Vector2(155, 960), Vector2(120, 120), "v")
-	_botao_toque("jump", Vector2(1700, 830), Vector2(170, 170), "pular")
-	_botao_toque("attack", Vector2(1520, 900), Vector2(140, 140), "bico")
-	_botao_toque("whistle", Vector2(1370, 800), Vector2(130, 130), "som")
-	_botao_toque("dodge", Vector2(1560, 720), Vector2(120, 120), "desvia")
+	# ancora: dx/dy relativos ao canto inferior esquerdo (esq) ou direito (dir)
+	_botao_toque("move_left", "esq:56:-300", 150.0, "<")
+	_botao_toque("move_right", "esq:236:-300", 150.0, ">")
+	_botao_toque("jump", "dir:-216:-330", 180.0, "pular")
+	_botao_toque("attack", "dir:-416:-270", 150.0, "bico")
+	_botao_toque("whistle", "dir:-380:-470", 140.0, "som")
+	_botao_toque("dodge", "dir:-176:-520", 130.0, "desvia")
+	_botao_toque("pause", "topdir:-120:36", 90.0, "||")
+	_posicionar_toque()
+
+func _posicionar_toque() -> void:
+	if _toque == null:
+		return
+	var area := get_viewport().get_visible_rect().size
+	for d in _botoes:
+		var partes: PackedStringArray = d["ancora"].split(":")
+		var lado := partes[0]
+		var dx := float(partes[1])
+		var dy := float(partes[2])
+		var tam: float = d["tamanho"]
+		var pos := Vector2.ZERO
+		match lado:
+			"esq":
+				pos = Vector2(dx, area.y + dy)
+			"dir":
+				pos = Vector2(area.x + dx, area.y + dy)
+			"topdir":
+				pos = Vector2(area.x + dx, dy)
+		d["node"].position = pos
+		if d["label"] != null:
+			d["label"].position = pos + Vector2(tam / 2.0 - 34.0, tam / 2.0 - 20.0)
 
 # ---------- pausa ----------
 func _montar_pausa() -> void:
