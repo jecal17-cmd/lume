@@ -21,7 +21,7 @@ func _ready() -> void:
 	titulo.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
 	add_child(titulo)
 	var sub := Label.new()
-	sub.text = "prototipo v0.6 - vao largo atravessavel"
+	sub.text = "prototipo v0.7 - planar corrigido, sprites novos"
 	sub.position = Vector2(0, 520)
 	sub.size = Vector2(1920, 50)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

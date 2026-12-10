@@ -49,11 +49,29 @@ var _safe_t := 0.0
 
 var pulse_scene: PackedScene = preload("res://scenes/objects/whistle_pulse.tscn")
 
+# sprites animados da Lume (trocados por estado em _update_visual)
+const TEX_IDLE: Texture2D = preload("res://assets/art/lume_idle.png")
+const TEX_WALK: Array[Texture2D] = [
+	preload("res://assets/art/lume_walk_1.png"),
+	preload("res://assets/art/lume_walk_2.png"),
+	preload("res://assets/art/lume_walk_3.png"),
+	preload("res://assets/art/lume_walk_4.png"),
+]
+const TEX_JUMP: Texture2D = preload("res://assets/art/lume_jump.png")
+const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
+const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
+const TEX_PECK: Texture2D = preload("res://assets/art/lume_peck.png")
+const BASE_SCALE := Vector2(1.3, 1.3)
+
+var _walk_t := 0.0
+var _attack_anim_t := 0.0
+
 func _ready() -> void:
 	add_to_group("player")
 	attack_box.body_entered.connect(_on_attack_hit)
 	attack_shape.disabled = true
 	_last_safe = global_position
+	sprite.scale = BASE_SCALE
 	if GameState.data.get("planar", false):
 		can_planar = true
 	light_changed.emit(light, max_light)
@@ -97,11 +115,12 @@ func _move(delta: float) -> void:
 
 	if is_on_floor():
 		_coyote = COYOTE
-	elif not can_planar or not Input.is_action_pressed("jump"):
+	else:
 		velocity.y += GRAVITY * delta
 
-	# Planar: segurar o pulo no ar abre as asas
-	if can_planar and not is_on_floor() and Input.is_action_pressed("jump") and velocity.y > GLIDE_FALL:
+	# Planar: segurar o pulo no ar abre as asas e amortece a queda.
+	# (a gravidade sempre age; o planar so limita a velocidade da descida)
+	if is_planando() and velocity.y > GLIDE_FALL:
 		velocity.y = GLIDE_FALL
 
 	if Input.is_action_just_pressed("jump"):
@@ -151,13 +170,17 @@ func _climb(_delta: float) -> void:
 		_state = "move"
 		_pular()
 
+func is_planando() -> bool:
+	return can_planar and not is_on_floor() and Input.is_action_pressed("jump") and velocity.y >= GLIDE_FALL * 0.5
+
 func _atacar() -> void:
 	_attack_cd = ATTACK_CD
 	attack_box.position.x = 44.0 * facing
 	attack_shape.disabled = false
 	get_tree().create_timer(ATTACK_TIME).timeout.connect(func(): attack_shape.disabled = true)
-	# pequeno impulso visual
-	sprite.scale = Vector2(1.2, 0.85)
+	# animacao do bico + pequeno impulso visual
+	_attack_anim_t = ATTACK_TIME + 0.10
+	sprite.scale = Vector2(BASE_SCALE.x * 1.2, BASE_SCALE.y * 0.85)
 
 func _assobiar() -> void:
 	_whistle_cd = WHISTLE_CD
@@ -203,7 +226,24 @@ func sair_vine() -> void:
 
 func _update_visual(delta: float) -> void:
 	sprite.flip_h = facing < 0
-	sprite.scale = sprite.scale.move_toward(Vector2.ONE, delta * 6.0)
+	sprite.scale = sprite.scale.move_toward(BASE_SCALE, delta * 6.0)
+	# animacao por estado: bico > chao (anda/parada) > planar > subida > queda
+	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
+	if _attack_anim_t > 0.0:
+		sprite.texture = TEX_PECK
+	elif is_on_floor():
+		if absf(velocity.x) > 20.0:
+			_walk_t += delta * 9.0
+			sprite.texture = TEX_WALK[int(_walk_t) % TEX_WALK.size()]
+		else:
+			_walk_t = 0.0
+			sprite.texture = TEX_IDLE
+	elif is_planando():
+		sprite.texture = TEX_GLIDE
+	elif velocity.y < 0.0:
+		sprite.texture = TEX_JUMP
+	else:
+		sprite.texture = TEX_FALL
 	# a lamparina enfraquece: o brilho acompanha a luz
 	var frac := float(light) / float(max_light)
 	glow.scale = Vector2.ONE * lerpf(0.4, 1.6, frac)

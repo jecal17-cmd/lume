@@ -28,6 +28,20 @@ func _ready() -> void:
 	player.light_changed.connect(hud.atualizar_luz)
 	hud.atualizar_luz(player.light, player.max_light)
 	level.definir_alvo(player)
+	_fade_entrada()
+
+func _fade_entrada() -> void:
+	# entra no jogo vindo do preto, com calma
+	var camada := CanvasLayer.new()
+	camada.layer = 30
+	add_child(camada)
+	var r := ColorRect.new()
+	r.color = Color.BLACK
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	camada.add_child(r)
+	var t := create_tween()
+	t.tween_property(r, "modulate:a", 0.0, 1.1)
+	t.tween_callback(camada.queue_free)
 
 func _ao_morrer() -> void:
 	await get_tree().create_timer(0.6).timeout

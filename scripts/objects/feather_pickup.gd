@@ -12,5 +12,11 @@ func _entrou(body: Node) -> void:
 	GameState.set_planar(true)
 	if body is Player:
 		body.can_planar = true
-	get_tree().call_group("hud", "mostrar_mensagem", "Pena dourada! Agora voce plana: segure o pulo no ar.")
+	# a pena desperta uma lembranca da Lume (fade, estilo Nine Sols) que ensina o planar
+	get_tree().call_group("hud", "mostrar_lembranca", [
+		"Lume lembra de uma asa antiga,",
+		"de um vento que a segurava sem peso.",
+		"",
+		"Segure o pulo no ar para planar.",
+	])
 	queue_free()

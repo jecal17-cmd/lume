@@ -1,72 +1,401 @@
 {
-  "spawn": [200, 900],
-  "limites": {"esq": -64, "cim": -200, "dir": 15424, "bai": 1200},
+  "spawn": [
+    200,
+    900
+  ],
+  "limites": {
+    "esq": -64,
+    "cim": -200,
+    "dir": 15424,
+    "bai": 1200
+  },
   "salas": [
-    {"id": "r1", "nome": "Despertar", "rect": [0, 0, 1920, 1080], "mensagem": "Lume acorda numa raiz. Siga para a direita."},
-    {"id": "r2", "nome": "Pena sem dono", "rect": [1920, 0, 1920, 1080]},
-    {"id": "r3", "nome": "Poço das raízes", "rect": [3840, 0, 1920, 1080], "mensagem": "Plataformas dormentes... o Assobio (C) pode acordá-las."},
-    {"id": "r4", "nome": "Primeiro eco", "rect": [5760, 0, 1920, 1080], "mensagem": "Uma marca na parede. Assobie perto dela."},
-    {"id": "r5", "nome": "Corredor dos besouros", "rect": [7680, 0, 1920, 1080], "mensagem": "Besouros! Ataque (X) ou desvie (Shift)."},
-    {"id": "r6", "nome": "Vão largo", "rect": [9600, 0, 1920, 1080], "mensagem": "Um vão grande demais para pular. Segure o pulo no ar para planar."},
-    {"id": "r7", "nome": "Atalho e Pouso", "rect": [11520, 0, 1920, 1080]},
-    {"id": "r8", "nome": "Câmara da Fenda", "rect": [13440, 0, 1920, 1080], "mensagem": "A Câmara da Fenda. Algo canta aqui embaixo."}
+    {
+      "id": "r1",
+      "nome": "Despertar",
+      "rect": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "mensagem": "Lume acorda numa raiz. Siga para a direita."
+    },
+    {
+      "id": "r2",
+      "nome": "Pena sem dono",
+      "rect": [
+        1920,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "r3",
+      "nome": "Poço das raízes",
+      "rect": [
+        3840,
+        0,
+        1920,
+        1080
+      ],
+      "mensagem": "Plataformas dormentes... o Assobio (C) pode acordá-las."
+    },
+    {
+      "id": "r4",
+      "nome": "Primeiro eco",
+      "rect": [
+        5760,
+        0,
+        1920,
+        1080
+      ],
+      "mensagem": "Uma marca na parede. Assobie perto dela."
+    },
+    {
+      "id": "r5",
+      "nome": "Corredor dos besouros",
+      "rect": [
+        7680,
+        0,
+        1920,
+        1080
+      ],
+      "mensagem": "Besouros! Ataque (X) ou desvie (Shift)."
+    },
+    {
+      "id": "r6",
+      "nome": "Vão largo",
+      "rect": [
+        9600,
+        0,
+        1920,
+        1080
+      ],
+      "mensagem": "Um vão grande demais para pular. Segure o pulo no ar para planar."
+    },
+    {
+      "id": "r7",
+      "nome": "Atalho e Pouso",
+      "rect": [
+        11520,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": "r8",
+      "nome": "Câmara da Fenda",
+      "rect": [
+        13440,
+        0,
+        1920,
+        1080
+      ],
+      "mensagem": "A Câmara da Fenda. Algo canta aqui embaixo."
+    }
   ],
   "blocos": [
-    {"x": -64, "y": 0, "w": 64, "h": 1080, "tipo": "parede"},
-    {"x": 15360, "y": 0, "w": 64, "h": 1080, "tipo": "parede"},
-    {"x": -64, "y": -64, "w": 15488, "h": 64, "tipo": "teto"},
-    {"x": 0, "y": 980, "w": 1920, "h": 100, "tipo": "chao"},
-    {"x": 1920, "y": 980, "w": 1920, "h": 100, "tipo": "chao"},
-    {"x": 3840, "y": 980, "w": 1920, "h": 100, "tipo": "chao"},
-    {"x": 5760, "y": 980, "w": 1920, "h": 100, "tipo": "chao"},
-    {"x": 7680, "y": 980, "w": 1920, "h": 100, "tipo": "chao"},
-    {"x": 9600, "y": 980, "w": 740, "h": 100, "tipo": "chao"},
-    {"x": 10780, "y": 980, "w": 740, "h": 100, "tipo": "chao"},
-    {"x": 11520, "y": 980, "w": 1920, "h": 100, "tipo": "chao"},
-    {"x": 13440, "y": 980, "w": 1920, "h": 100, "tipo": "chao"},
-    {"x": 1920, "y": 0, "w": 32, "h": 840, "tipo": "parede"},
-    {"x": 3840, "y": 0, "w": 32, "h": 840, "tipo": "parede"},
-    {"x": 5760, "y": 0, "w": 32, "h": 300, "tipo": "parede"},
-    {"x": 5760, "y": 440, "w": 32, "h": 540, "tipo": "parede"},
-    {"x": 7680, "y": 0, "w": 32, "h": 840, "tipo": "parede"},
-    {"x": 9600, "y": 0, "w": 32, "h": 840, "tipo": "parede"},
-    {"x": 11520, "y": 0, "w": 32, "h": 840, "tipo": "parede"},
-    {"x": 13440, "y": 0, "w": 32, "h": 840, "tipo": "parede"},
-    {"x": 700, "y": 860, "w": 200, "h": 24, "tipo": "plataforma"},
-    {"x": 1020, "y": 750, "w": 200, "h": 24, "tipo": "plataforma"},
-    {"x": 2600, "y": 880, "w": 120, "h": 24, "tipo": "plataforma"},
-    {"x": 2780, "y": 840, "w": 120, "h": 24, "tipo": "plataforma"},
-    {"x": 2960, "y": 880, "w": 120, "h": 24, "tipo": "plataforma"}
+    {
+      "x": -64,
+      "y": 0,
+      "w": 64,
+      "h": 1080,
+      "tipo": "parede"
+    },
+    {
+      "x": 15360,
+      "y": 0,
+      "w": 64,
+      "h": 1080,
+      "tipo": "parede"
+    },
+    {
+      "x": -64,
+      "y": -64,
+      "w": 15488,
+      "h": 64,
+      "tipo": "teto"
+    },
+    {
+      "x": 0,
+      "y": 980,
+      "w": 1920,
+      "h": 100,
+      "tipo": "chao"
+    },
+    {
+      "x": 1920,
+      "y": 980,
+      "w": 1920,
+      "h": 100,
+      "tipo": "chao"
+    },
+    {
+      "x": 3840,
+      "y": 980,
+      "w": 1920,
+      "h": 100,
+      "tipo": "chao"
+    },
+    {
+      "x": 5760,
+      "y": 980,
+      "w": 1920,
+      "h": 100,
+      "tipo": "chao"
+    },
+    {
+      "x": 7680,
+      "y": 980,
+      "w": 1920,
+      "h": 100,
+      "tipo": "chao"
+    },
+    {
+      "x": 9600,
+      "y": 980,
+      "w": 740,
+      "h": 100,
+      "tipo": "chao"
+    },
+    {
+      "x": 10780,
+      "y": 980,
+      "w": 740,
+      "h": 100,
+      "tipo": "chao"
+    },
+    {
+      "x": 11520,
+      "y": 980,
+      "w": 1920,
+      "h": 100,
+      "tipo": "chao"
+    },
+    {
+      "x": 13440,
+      "y": 980,
+      "w": 1920,
+      "h": 100,
+      "tipo": "chao"
+    },
+    {
+      "x": 1920,
+      "y": 0,
+      "w": 32,
+      "h": 840,
+      "tipo": "parede"
+    },
+    {
+      "x": 3840,
+      "y": 0,
+      "w": 32,
+      "h": 840,
+      "tipo": "parede"
+    },
+    {
+      "x": 5760,
+      "y": 0,
+      "w": 32,
+      "h": 300,
+      "tipo": "parede"
+    },
+    {
+      "x": 5760,
+      "y": 440,
+      "w": 32,
+      "h": 540,
+      "tipo": "parede"
+    },
+    {
+      "x": 7680,
+      "y": 0,
+      "w": 32,
+      "h": 840,
+      "tipo": "parede"
+    },
+    {
+      "x": 9600,
+      "y": 0,
+      "w": 32,
+      "h": 840,
+      "tipo": "parede"
+    },
+    {
+      "x": 11520,
+      "y": 0,
+      "w": 32,
+      "h": 840,
+      "tipo": "parede"
+    },
+    {
+      "x": 13440,
+      "y": 0,
+      "w": 32,
+      "h": 840,
+      "tipo": "parede"
+    },
+    {
+      "x": 700,
+      "y": 860,
+      "w": 200,
+      "h": 24,
+      "tipo": "plataforma"
+    },
+    {
+      "x": 1020,
+      "y": 750,
+      "w": 200,
+      "h": 24,
+      "tipo": "plataforma"
+    },
+    {
+      "x": 2600,
+      "y": 880,
+      "w": 120,
+      "h": 24,
+      "tipo": "plataforma"
+    },
+    {
+      "x": 2780,
+      "y": 840,
+      "w": 120,
+      "h": 24,
+      "tipo": "plataforma"
+    },
+    {
+      "x": 2960,
+      "y": 880,
+      "w": 120,
+      "h": 24,
+      "tipo": "plataforma"
+    }
   ],
   "plataformas_dormentes": [
-    {"x": 4100, "y": 860, "w": 170},
-    {"x": 4370, "y": 750, "w": 170},
-    {"x": 4640, "y": 640, "w": 170},
-    {"x": 4910, "y": 530, "w": 170},
-    {"x": 5180, "y": 470, "w": 170},
-    {"x": 5420, "y": 470, "w": 340}
+    {
+      "x": 4100,
+      "y": 860,
+      "w": 170
+    },
+    {
+      "x": 4370,
+      "y": 750,
+      "w": 170
+    },
+    {
+      "x": 4640,
+      "y": 640,
+      "w": 170
+    },
+    {
+      "x": 4910,
+      "y": 530,
+      "w": 170
+    },
+    {
+      "x": 5180,
+      "y": 470,
+      "w": 170
+    },
+    {
+      "x": 5420,
+      "y": 470,
+      "w": 340
+    }
   ],
   "pousos": [
-    {"id": "pouso_1", "x": 2200, "y": 980},
-    {"id": "pouso_2", "x": 11800, "y": 980}
+    {
+      "id": "pouso_1",
+      "x": 2200,
+      "y": 980
+    },
+    {
+      "id": "pouso_2",
+      "x": 11800,
+      "y": 980
+    }
   ],
   "besouros": [
-    {"x": 8200, "y": 940, "esq": -200, "dir": 350},
-    {"x": 8800, "y": 940, "esq": -150, "dir": 250},
-    {"x": 9300, "y": 940, "esq": -100, "dir": 200}
+    {
+      "x": 8200,
+      "y": 940,
+      "esq": -200,
+      "dir": 350
+    },
+    {
+      "x": 8800,
+      "y": 940,
+      "esq": -150,
+      "dir": 250
+    },
+    {
+      "x": 9300,
+      "y": 940,
+      "esq": -100,
+      "dir": 200
+    }
+  ],
+  "morcegos": [
+    {
+      "x": 12250,
+      "y": 640
+    },
+    {
+      "x": 13000,
+      "y": 560
+    },
+    {
+      "x": 14050,
+      "y": 620
+    }
   ],
   "ecos": [
-    {"id": "eco_ave", "x": 6600, "y": 780},
-    {"id": "eco_fenda", "x": 15050, "y": 700}
+    {
+      "id": "eco_ave",
+      "x": 6600,
+      "y": 780
+    },
+    {
+      "id": "eco_fenda",
+      "x": 15050,
+      "y": 700
+    }
   ],
   "itens": [
-    {"id": "pena_sem_dono", "x": 2830, "y": 790, "mensagem": "Você achou uma pena sem dono."},
-    {"id": "ponta_pena", "x": 9900, "y": 930, "mensagem": "A ponta de uma pena, caída perto do vão."}
+    {
+      "id": "pena_sem_dono",
+      "x": 2830,
+      "y": 790,
+      "mensagem": "Você achou uma pena sem dono."
+    },
+    {
+      "id": "ponta_pena",
+      "x": 9900,
+      "y": 930,
+      "mensagem": "A ponta de uma pena, caída perto do vão."
+    }
   ],
-  "pena_dourada": {"x": 9520, "y": 920},
+  "pena_dourada": {
+    "x": 9520,
+    "y": 920
+  },
   "portas": [
-    {"x": 13150, "y": 980, "alvo": [1150, 690], "mensagem": "Um atalho de volta ao começo."}
+    {
+      "x": 13150,
+      "y": 980,
+      "alvo": [
+        1150,
+        690
+      ],
+      "mensagem": "Um atalho de volta ao começo."
+    }
   ],
   "cipos": [],
-  "final": {"x": 14400, "y": 980}
+  "final": {
+    "x": 14400,
+    "y": 980
+  }
 }

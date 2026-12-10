@@ -76,6 +76,8 @@ func _construir_objetos() -> void:
 	for b in layout.get("besouros", []):
 		_inst("res://scenes/enemies/beetle.tscn", Vector2(b["x"], b["y"]),
 			{"patrol_left": b.get("esq", 0.0), "patrol_right": b.get("dir", 200.0)})
+	for m in layout.get("morcegos", []):
+		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]))
 	for e in layout.get("ecos", []):
 		_inst("res://scenes/objects/echo.tscn", Vector2(e["x"], e["y"]), {"eco_id": e["id"]})
 	for i in layout.get("itens", []):

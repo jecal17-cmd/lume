@@ -7,6 +7,10 @@ const Dados = preload("res://scripts/systems/dados.gd")
 var _chamas: Array[TextureRect] = []
 var _msg: Label
 var _sala: Label
+var _banner: Label
+var _banner_tween: Tween = null
+var _lembranca: Control = null
+var _lembranca_ms := 0
 var _toque: Control
 var _pausa: Control
 var _pausa_lista: RichTextLabel
@@ -28,6 +32,11 @@ func _ready() -> void:
 	_toque.visible = _usando_toque
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _lembranca != null and Time.get_ticks_msec() - _lembranca_ms > 1200:
+		if event.is_action_pressed("jump") or event.is_action_pressed("attack") or event.is_action_pressed("whistle") or event.is_action_pressed("pause"):
+			_fechar_lembranca()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventScreenTouch and event.pressed:
 		if not _usando_toque:
 			_usando_toque = true
@@ -72,9 +81,28 @@ func _montar_labels() -> void:
 	_msg.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
 	_msg.modulate.a = 0.0
 	add_child(_msg)
+	# faixa grande com o nome da sala, no centro, com fade (metroidvania)
+	_banner = Label.new()
+	_banner.position = Vector2(0, 290)
+	_banner.size = Vector2(1920, 120)
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.add_theme_font_size_override("font_size", 88)
+	_banner.add_theme_color_override("font_color", Color(0.85, 0.95, 0.88))
+	_banner.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	_banner.add_theme_constant_override("shadow_offset_x", 5)
+	_banner.add_theme_constant_override("shadow_offset_y", 5)
+	_banner.modulate.a = 0.0
+	add_child(_banner)
 
 func mostrar_sala(nome: String) -> void:
 	_sala.text = nome
+	_banner.text = nome
+	if _banner_tween != null and _banner_tween.is_valid():
+		_banner_tween.kill()
+	_banner_tween = create_tween()
+	_banner_tween.tween_property(_banner, "modulate:a", 1.0, 0.7)
+	_banner_tween.tween_interval(2.4)
+	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.9)
 
 func mostrar_mensagem(texto: String) -> void:
 	_msg.text = texto
@@ -83,11 +111,59 @@ func mostrar_mensagem(texto: String) -> void:
 	t.tween_interval(3.0)
 	t.tween_property(_msg, "modulate:a", 0.0, 0.8)
 
+# ---------- lembranca (fade estilo Nine Sols) ----------
+func mostrar_lembranca(linhas: Array) -> void:
+	if _lembranca != null:
+		return
+	_lembranca = Control.new()
+	_lembranca.process_mode = Node.PROCESS_MODE_ALWAYS
+	_lembranca.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_lembranca)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.03, 0.02, 0.03, 0.0)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lembranca.add_child(fundo)
+	var arte := TextureRect.new()
+	arte.texture = preload("res://assets/art/memoria_planar.png")
+	arte.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	arte.position = Vector2(360, 130)
+	arte.size = Vector2(1200, 675)
+	arte.modulate.a = 0.0
+	_lembranca.add_child(arte)
+	var texto := Label.new()
+	texto.text = "\n".join(linhas)
+	texto.position = Vector2(0, 820)
+	texto.size = Vector2(1920, 220)
+	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texto.add_theme_font_size_override("font_size", 40)
+	texto.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
+	texto.modulate.a = 0.0
+	_lembranca.add_child(texto)
+	get_tree().paused = true
+	_lembranca_ms = Time.get_ticks_msec()
+	var t := create_tween()
+	t.tween_property(fundo, "color:a", 0.94, 0.8)
+	t.parallel().tween_property(arte, "modulate:a", 1.0, 1.4).set_delay(0.2)
+	t.parallel().tween_property(texto, "modulate:a", 1.0, 1.0).set_delay(0.6)
+	t.tween_interval(8.0)
+	t.tween_callback(_fechar_lembranca)
+
+func _fechar_lembranca() -> void:
+	if _lembranca == null:
+		return
+	var l := _lembranca
+	_lembranca = null
+	get_tree().paused = false
+	var t := create_tween()
+	t.tween_property(l, "modulate:a", 0.0, 0.5)
+	t.tween_callback(l.queue_free)
+
 # ---------- toque ----------
 const TOQUE_ALPHA := 0.32
 var _botoes: Array[Dictionary] = []
 
-func _botao_toque(acao: String, ancora: String, tamanho := 140.0, rotulo := "") -> void:
+func _botao_toque(acao: String, ancora: String, tamanho := 170.0, rotulo := "", icone := "") -> void:
 	var b := TouchScreenButton.new()
 	b.action = acao
 	b.texture_normal = preload("res://assets/art/btn_circle.png")
@@ -103,19 +179,25 @@ func _botao_toque(acao: String, ancora: String, tamanho := 140.0, rotulo := "") 
 		l.add_theme_font_size_override("font_size", 28)
 		l.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
 		_toque.add_child(l)
-	_botoes.append({"node": b, "label": l, "ancora": ancora, "tamanho": tamanho})
+	var ic: Sprite2D = null
+	if icone != "":
+		ic = Sprite2D.new()
+		ic.texture = load(icone)
+		ic.modulate.a = 0.9
+		_toque.add_child(ic)
+	_botoes.append({"node": b, "label": l, "icon": ic, "ancora": ancora, "tamanho": tamanho})
 
 func _montar_toque() -> void:
 	_toque = Control.new()
 	_toque.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toque)
 	# ancora: dx/dy relativos ao canto inferior esquerdo (esq) ou direito (dir)
-	_botao_toque("move_left", "esq:56:-300", 150.0, "<")
-	_botao_toque("move_right", "esq:236:-300", 150.0, ">")
-	_botao_toque("jump", "dir:-216:-330", 180.0, "pular")
-	_botao_toque("attack", "dir:-416:-270", 150.0, "bico")
-	_botao_toque("whistle", "dir:-380:-470", 140.0, "som")
-	_botao_toque("dodge", "dir:-176:-520", 130.0, "desvia")
+	_botao_toque("move_left", "esq:56:-320", 170.0, "", "res://assets/art/btn_left.png")
+	_botao_toque("move_right", "esq:246:-320", 170.0, "", "res://assets/art/btn_right.png")
+	_botao_toque("jump", "dir:-226:-350", 200.0, "", "res://assets/art/btn_jump.png")
+	_botao_toque("attack", "dir:-436:-280", 170.0, "", "res://assets/art/btn_attack.png")
+	_botao_toque("whistle", "dir:-400:-490", 160.0, "", "res://assets/art/btn_whistle.png")
+	_botao_toque("dodge", "dir:-186:-540", 150.0, "", "res://assets/art/btn_dodge.png")
 	_botao_toque("pause", "topdir:-120:36", 90.0, "||")
 	_posicionar_toque()
 
@@ -140,6 +222,10 @@ func _posicionar_toque() -> void:
 		d["node"].position = pos
 		if d["label"] != null:
 			d["label"].position = pos + Vector2(tam / 2.0 - 34.0, tam / 2.0 - 20.0)
+		if d.get("icon") != null:
+			d["icon"].position = pos + Vector2(tam / 2.0, tam / 2.0)
+			var ts: Vector2 = d["icon"].texture.get_size()
+			d["icon"].scale = Vector2.ONE * ((tam * 0.52) / maxf(ts.x, ts.y))
 
 # ---------- pausa ----------
 func _montar_pausa() -> void:
@@ -244,7 +330,7 @@ func _montar_final() -> void:
 	t.add_theme_font_size_override("font_size", 52)
 	_final.add_child(t)
 	var t2 := Label.new()
-	t2.text = "Fim do prototipo v0.6. A luta da Fenda chega na semana 6.\nObrigado por jogar!"
+	t2.text = "Fim do prototipo v0.7. A luta da Fenda chega na semana 6.\nObrigado por jogar!"
 	t2.position = Vector2(0, 440)
 	t2.size = Vector2(1920, 120)
 	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
