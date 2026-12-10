@@ -2,11 +2,11 @@ extends Node2D
 ## Constroi a area Raizes a partir de data/raizes_layout.json.
 ## Blocos crus (placeholder): retangulos coloridos + cenas de objetos.
 
-const CORES := {
-	"chao": Color(0.35, 0.25, 0.16),
-	"plataforma": Color(0.25, 0.45, 0.28),
-	"parede": Color(0.20, 0.16, 0.14),
-	"teto": Color(0.16, 0.13, 0.12),
+const TEXTURAS := {
+	"chao": preload("res://assets/art/tile_chao.png"),
+	"plataforma": preload("res://assets/art/platform_sleep_placeholder.png"),
+	"parede": preload("res://assets/art/tile_parede.png"),
+	"teto": preload("res://assets/art/tile_parede.png"),
 }
 
 var layout: Dictionary = {}
@@ -57,8 +57,11 @@ func _construir_blocos() -> void:
 		cs.position = Vector2(b["w"] / 2.0, b["h"] / 2.0)
 		sb.add_child(cs)
 		var poly := Polygon2D.new()
-		poly.polygon = PackedVector2Array([Vector2(0,0), Vector2(b["w"],0), Vector2(b["w"],b["h"]), Vector2(0,b["h"])])
-		poly.color = CORES.get(b.get("tipo", "chao"), Color(0.4, 0.3, 0.2))
+		var pts := PackedVector2Array([Vector2(0,0), Vector2(b["w"],0), Vector2(b["w"],b["h"]), Vector2(0,b["h"])])
+		poly.polygon = pts
+		poly.uv = pts
+		poly.texture = TEXTURAS.get(b.get("tipo", "chao"), TEXTURAS["chao"])
+		poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
 		sb.add_child(poly)
 		add_child(sb)
 
@@ -75,9 +78,9 @@ func _construir_objetos() -> void:
 		_inst("res://scenes/objects/pouso.tscn", Vector2(p["x"], p["y"]), {"pouso_id": p["id"]})
 	for b in layout.get("besouros", []):
 		_inst("res://scenes/enemies/beetle.tscn", Vector2(b["x"], b["y"]),
-			{"patrol_left": b.get("esq", 0.0), "patrol_right": b.get("dir", 200.0)})
+			{"patrol_left": b.get("esq", 0.0), "patrol_right": b.get("dir", 200.0), "hp": b.get("hp", 2)})
 	for m in layout.get("morcegos", []):
-		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]))
+		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]), {"hp": m.get("hp", 2)})
 	for e in layout.get("ecos", []):
 		_inst("res://scenes/objects/echo.tscn", Vector2(e["x"], e["y"]), {"eco_id": e["id"]})
 	for i in layout.get("itens", []):
@@ -97,9 +100,22 @@ func _construir_objetos() -> void:
 	if layout.has("final"):
 		var fn: Dictionary = layout["final"]
 		_inst("res://scenes/objects/end_trigger.tscn", Vector2(fn["x"], fn["y"]))
+	if layout.has("fenda"):
+		var fd: Dictionary = layout["fenda"]
+		var luta := Node2D.new()
+		luta.name = "FendaLuta"
+		luta.set_script(preload("res://scripts/objects/fenda_luta.gd"))
+		luta.presa_pos = Vector2(fd["presa"][0], fd["presa"][1])
+		luta.chefe_pos = Vector2(fd["chefe"][0], fd["chefe"][1])
+		luta.gatilho_x = fd["gatilho_x"]
+		luta.arena_esq = fd["arena"][0]
+		luta.arena_dir = fd["arena"][1]
+		luta.piso_y = fd["chefe"][1]
+		add_child(luta)
 
 func _montar_camera() -> void:
 	camera = Camera2D.new()
+	camera.zoom = Vector2(1.35, 1.35)
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 6.0
 	var lim: Dictionary = layout.get("limites", {"esq": -64, "cim": -200, "dir": 15424, "bai": 1200})

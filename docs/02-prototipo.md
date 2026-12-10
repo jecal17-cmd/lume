@@ -16,6 +16,21 @@ Uma área (Raízes), dois poderes (Assobio, Planar), um mini-chefe (a Fenda, na 
 ## Fluxo
 Título -> 8 salas -> mini-chefe -> pergunta sem resposta -> "Fim do protótipo".
 
-## Mini-chefe da Fenda (semana 6, ainda não implementado)
-Um igual da criatura presa. Fase 1: pulsos de canto que apagam luz. Fase 2: Lume assobia no ritmo
-(3 afinações). Final: devolver o canto, libertar, avisar. Curar, não destruir.
+## Mini-chefe da Fenda (implementado no v0.9)
+Uma criatura pequena está presa na Fenda, visível na sala. Quando a Lume tenta soltá-la, chega um
+igual dela (um rouxinol maior, outro indivíduo) e enfrenta a Lume.
+Fase 1: pulsos de canto que apagam luz. Fase 2: Lume assobia no ritmo (3 afinações).
+Final: libertar a presa da Fenda e avisar que o canto apaga as chamas. O canto da presa NÃO volta
+nesta luta. O igual não morre e fica na floresta. Curar, não destruir.
+
+Como funciona no jogo (scripts/objects/fenda_luta.gd, valores no topo do arquivo):
+- Início: a Lume chega perto da presa, o semelhante desce e raízes fecham a passagem da esquerda.
+- Fase 1: ondas de 3 notas do canto. Nota baixa: pular. Nota alta: ficar no chão. A esquiva passa
+  pelas duas. Cada nota que acerta tira 1 de luz. Depois de 3 ondas ele cansa por 3 s; são
+  necessárias 3 bicadas nas aberturas (podem ser em ciclos diferentes).
+- Fase 2 (contracanto): ele canta 2, depois 3, depois 4 notas, 1 por segundo. A Lume repete com o
+  Assobio no mesmo ritmo (margem de 0,2 s). Bolinhas acima da Lume marcam as notas; 3 luzes acima
+  dele marcam as afinações. Errar: leva uma onda e repete a mesma afinação.
+- Final: a presa sai da Fenda, o semelhante fica (pose "ouvindo"), a cena da Lume explicando
+  (cena_final_fenda) aparece sem texto e depois vem a pergunta. Fica salvo (fenda_curada).
+- Morrer durante a luta volta ao Pouso e a luta recomeça do zero.

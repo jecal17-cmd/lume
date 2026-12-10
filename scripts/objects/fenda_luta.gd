@@ -1,0 +1,369 @@
+extends Node2D
+## Luta da Fenda (mini-chefe, semana 6). Ver docs/02-prototipo.md.
+## Um rouxinol pequeno esta preso na Fenda. Quando a Lume chega perto para solta-lo,
+## o semelhante (rouxinol adulto) desce e enfrenta a Lume. Curar, nao destruir.
+## Fase 1: ondas de notas do canto apagam luz; quando ele cansa, 3 bicadas.
+## Fase 2: contracanto. Ele canta N notas no ritmo e a Lume repete com o Assobio (3 afinacoes).
+## Final: a presa sai da Fenda e a Lume explica por gestos (cena sem texto).
+## O canto da presa NAO volta nesta luta. Morrer reinicia a luta do zero.
+
+signal resposta_terminou(acertou: bool)
+
+const TEX_PRESO := preload("res://assets/art/rouxinol_preso_placeholder.png")
+const TEX_SOLTO := preload("res://assets/art/rouxinol_preso_solto_placeholder.png")
+const TEX_NOTA := preload("res://assets/art/nota_canto_placeholder.png")
+const TEX_PAREDE := preload("res://assets/art/tile_parede.png")
+const TEX_CENA_FINAL := preload("res://assets/art/cena_final_fenda_placeholder.png")
+const CHEFE_SCRIPT := preload("res://scripts/enemies/rouxinol_chefe.gd")
+const NOTA_SCRIPT := preload("res://scripts/objects/nota_canto.gd")
+
+# posicoes (vindas de data/raizes_layout.json, chave "fenda")
+var presa_pos := Vector2(15200, 980)
+var chefe_pos := Vector2(14980, 980)
+var gatilho_x := 14650.0
+var arena_esq := 13440.0
+var arena_dir := 15360.0
+var piso_y := 980.0
+
+# fase 1
+const NOTA_VEL := 380.0
+const ONDAS_POR_CICLO := 3
+const NOTAS_POR_ONDA := 3
+const INTERVALO_NOTA := 0.85
+const TEMPO_CANSADO := 3.0
+const BICADAS := 3
+const ALTURA_BAIXA := 30.0      # acima do piso: pular por cima
+const ALTURA_ALTA := 105.0      # acima do piso: ficar no chao
+# fase 2 (BATIDA - TOLERANCIA >= recarga do Assobio, 0.8 s)
+const BATIDA := 1.0
+const TOLERANCIA := 0.2
+const ESPERA_RESPOSTA := 4.0
+const SEQUENCIAS := [2, 3, 4]
+
+var estado := "espera"   # espera | chegada | fase1 | cansado | fase2 | fase2_vez | final | curado
+var acertos := 0
+var afinacao := 0
+
+var _gen := 0            # cada (re)inicio invalida as esperas antigas
+var _player: Node2D
+var _chefe: StaticBody2D
+var _presa: Sprite2D
+var _barreira: StaticBody2D
+var _luzes: Array[Polygon2D] = []
+var _vagas: Array[Polygon2D] = []
+var _resp_n := 0
+var _resp_alvo := 0
+var _resp_inicio := 0.0
+var _resp_ultima := 0.0
+var _rearmar_em := 0.0
+
+func _ready() -> void:
+	add_to_group("fenda_luta")
+	_presa = Sprite2D.new()
+	_presa.centered = false
+	_presa.z_index = 1
+	_presa.position = presa_pos
+	add_child(_presa)
+	_textura_pes(_presa, TEX_PRESO)
+	_chefe = CHEFE_SCRIPT.new()
+	_chefe.position = chefe_pos
+	_chefe.visible = false
+	add_child(_chefe)
+	_chefe.golpeado.connect(_ao_golpear)
+	for i in range(3):
+		var l := _circulo(9.0, Color(0.35, 0.35, 0.4, 0.8))
+		l.position = Vector2((i - 1) * 30.0, -300.0)
+		_chefe.add_child(l)
+		l.visible = false
+		_luzes.append(l)
+	if GameState.data.get("fenda_curada", false):
+		_mostrar_curado()
+
+func _physics_process(_delta: float) -> void:
+	if _player == null:
+		_player = get_tree().get_first_node_in_group("player")
+		if _player == null:
+			return
+		_player.morreu.connect(_ao_morrer)
+		_player.assobiou.connect(_ao_assobiar)
+	var agora := _agora()
+	match estado:
+		"espera":
+			var p := _player.global_position
+			if agora >= _rearmar_em and p.x > gatilho_x and p.x < arena_dir and p.y > 0.0 and p.y < piso_y + 10.0:
+				_iniciar()
+		"fase2_vez":
+			if _resp_n == 0 and agora - _resp_inicio > ESPERA_RESPOSTA:
+				_fim_resposta(false)
+			elif _resp_n > 0 and agora - _resp_ultima > BATIDA + TOLERANCIA:
+				_fim_resposta(false)
+	if _chefe.visible and estado != "curado" and estado != "final":
+		_chefe.olhar_para(_player.global_position.x)
+	# vagas do contracanto acompanham a Lume
+	for i in range(_vagas.size()):
+		_vagas[i].global_position = _player.global_position + Vector2((i - (_vagas.size() - 1) / 2.0) * 26.0, -120.0)
+
+# ---------- inicio e reinicio ----------
+func _iniciar() -> void:
+	_gen += 1
+	var g := _gen
+	estado = "chegada"
+	acertos = 0
+	afinacao = 0
+	_fechar_sala(true)
+	_chefe.pose("idle")
+	_chefe.vulneravel = false
+	_chefe.visible = true
+	_chefe.position = Vector2(arena_dir - 80.0, -120.0)
+	var t := create_tween()
+	t.tween_property(_chefe, "position", chefe_pos, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if not await _esperar(2.0, g):
+		return
+	_fase1(g)
+
+func _ao_morrer() -> void:
+	if estado == "espera" or estado == "final" or estado == "curado":
+		return
+	_gen += 1
+	estado = "espera"
+	_rearmar_em = _agora() + 2.0
+	_limpar_notas()
+	_limpar_vagas()
+	_fechar_sala(false)
+	_chefe.vulneravel = false
+	_chefe.visible = false
+	for l in _luzes:
+		l.visible = false
+
+# ---------- fase 1 ----------
+func _fase1(g: int) -> void:
+	estado = "fase1"
+	while true:
+		for o in range(ONDAS_POR_CICLO):
+			if not await _onda(g):
+				return
+			if not await _esperar(0.9, g):
+				return
+		estado = "cansado"
+		_chefe.pose("cansado")
+		_chefe.vulneravel = true
+		if not await _esperar(TEMPO_CANSADO, g):
+			return
+		_chefe.vulneravel = false
+		estado = "fase1"
+		_chefe.pose("idle")
+		if not await _esperar(0.6, g):
+			return
+
+func _onda(g: int) -> bool:
+	_chefe.pose("canto")
+	var padrao := [randi() % 2, randi() % 2, randi() % 2]
+	for alta in padrao:
+		_soltar_nota(alta == 1)
+		if not await _esperar(INTERVALO_NOTA, g):
+			return false
+	_chefe.pose("idle")
+	return true
+
+func _soltar_nota(alta: bool) -> void:
+	var dir := -1.0 if _player.global_position.x < _chefe.global_position.x else 1.0
+	var n: Area2D = NOTA_SCRIPT.new()
+	n.direcao = dir
+	n.velocidade = NOTA_VEL
+	n.limite_esq = arena_esq
+	n.limite_dir = arena_dir
+	n.position = Vector2(_chefe.global_position.x + dir * 110.0, piso_y - (ALTURA_ALTA if alta else ALTURA_BAIXA))
+	add_child(n)
+
+func _ao_golpear() -> void:
+	if estado != "cansado":
+		return
+	acertos += 1
+	if acertos >= BICADAS:
+		_gen += 1
+		_chefe.vulneravel = false
+		_fase2(_gen)
+
+# ---------- fase 2: contracanto ----------
+func _fase2(g: int) -> void:
+	estado = "fase2"
+	_limpar_notas()
+	_chefe.pose("ouvindo")
+	for l in _luzes:
+		l.visible = true
+	if not await _esperar(1.5, g):
+		return
+	while afinacao < SEQUENCIAS.size():
+		var n: int = SEQUENCIAS[afinacao]
+		# ele canta n notas no ritmo
+		estado = "fase2"
+		_chefe.pose("canto")
+		for i in range(n):
+			_nota_ritmo(_chefe.boca(), Color(0.75, 0.6, 1.0))
+			if not await _esperar(BATIDA, g):
+				return
+		# a vez da Lume
+		_chefe.pose("ouvindo")
+		_preparar_vagas(n)
+		_resp_n = 0
+		_resp_alvo = n
+		_resp_inicio = _agora()
+		estado = "fase2_vez"
+		var acertou: bool = await resposta_terminou
+		if g != _gen:
+			return
+		if not await _esperar(0.5, g):
+			return
+		_limpar_vagas()
+		if acertou:
+			_luzes[afinacao].color = Color(1.0, 0.85, 0.45)
+			afinacao += 1
+			if not await _esperar(0.8, g):
+				return
+		else:
+			# errou o ritmo: o canto volta a machucar e a afinacao se repete
+			estado = "fase2"
+			if not await _onda(g):
+				return
+			if not await _esperar(1.0, g):
+				return
+	_final(g)
+
+func _ao_assobiar() -> void:
+	if estado != "fase2_vez":
+		return
+	var agora := _agora()
+	if _resp_n > 0 and absf(agora - _resp_ultima - BATIDA) > TOLERANCIA:
+		_fim_resposta(false)
+		return
+	_resp_ultima = agora
+	if _resp_n < _vagas.size():
+		_vagas[_resp_n].color = Color(0.65, 1.0, 0.75)
+	_nota_ritmo(_player.global_position + Vector2(0, -60), Color(0.65, 1.0, 0.75))
+	_resp_n += 1
+	if _resp_n >= _resp_alvo:
+		_fim_resposta(true)
+
+func _fim_resposta(acertou: bool) -> void:
+	if estado != "fase2_vez":
+		return
+	estado = "fase2"
+	if not acertou:
+		for v in _vagas:
+			v.color = Color(0.9, 0.35, 0.35, 0.9)
+	resposta_terminou.emit(acertou)
+
+# ---------- final ----------
+func _final(g: int) -> void:
+	estado = "final"
+	_limpar_notas()
+	_chefe.pose("ouvindo")
+	# a Lume tira a presa da Fenda; o canto dela continua longe
+	var t := create_tween()
+	t.tween_property(_presa, "modulate", Color(1.8, 1.8, 1.6), 0.5)
+	t.tween_callback(func(): _textura_pes(_presa, TEX_SOLTO))
+	t.tween_property(_presa, "modulate", Color.WHITE, 0.7)
+	t.parallel().tween_property(_presa, "position:x", chefe_pos.x + 160.0, 1.2)
+	_fechar_sala(false)
+	GameState.data["fenda_curada"] = true
+	GameState.save_game()
+	if not await _esperar(2.5, g):
+		return
+	estado = "curado"
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud == null:
+		return
+	hud.mostrar_lembranca([], TEX_CENA_FINAL)
+	await hud.lembranca_fechada
+	hud.mostrar_final()
+
+func _mostrar_curado() -> void:
+	estado = "curado"
+	_textura_pes(_presa, TEX_SOLTO)
+	_presa.position.x = chefe_pos.x + 160.0
+	_chefe.visible = true
+	_chefe.pose("ouvindo")
+	_chefe.olhar_para(_presa.position.x)
+	for l in _luzes:
+		l.visible = true
+		l.color = Color(1.0, 0.85, 0.45)
+
+# ---------- utilitarios ----------
+func _agora() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+func _esperar(seg: float, g: int) -> bool:
+	# timer que respeita a pausa do jogo
+	await get_tree().create_timer(seg, false).timeout
+	return g == _gen and is_inside_tree()
+
+func _textura_pes(s: Sprite2D, tex: Texture2D) -> void:
+	s.texture = tex
+	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+
+func _circulo(raio: float, cor: Color) -> Polygon2D:
+	var p := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in range(16):
+		var a := TAU * i / 16.0
+		pts.append(Vector2(cos(a), sin(a)) * raio)
+	p.polygon = pts
+	p.color = cor
+	return p
+
+func _nota_ritmo(pos: Vector2, cor: Color) -> void:
+	# nota visual (sem dano): sobe e some
+	var s := Sprite2D.new()
+	s.texture = TEX_NOTA
+	s.scale = Vector2(0.5, 0.5)
+	s.modulate = cor
+	s.global_position = pos
+	add_child(s)
+	var t := create_tween()
+	t.tween_property(s, "position:y", pos.y - 70.0, 0.8)
+	t.parallel().tween_property(s, "modulate:a", 0.0, 0.8)
+	t.tween_callback(s.queue_free)
+
+func _preparar_vagas(n: int) -> void:
+	_limpar_vagas()
+	for i in range(n):
+		var v := _circulo(8.0, Color(0.4, 0.45, 0.45, 0.85))
+		add_child(v)
+		_vagas.append(v)
+
+func _limpar_vagas() -> void:
+	for v in _vagas:
+		v.queue_free()
+	_vagas.clear()
+
+func _limpar_notas() -> void:
+	for n in get_tree().get_nodes_in_group("notas_canto"):
+		n.queue_free()
+
+func _fechar_sala(fechar: bool) -> void:
+	if _barreira != null:
+		_barreira.queue_free()
+		_barreira = null
+	if not fechar:
+		return
+	# raizes fecham a passagem da esquerda durante a luta
+	_barreira = StaticBody2D.new()
+	_barreira.collision_layer = 1
+	_barreira.collision_mask = 0
+	var w := 32.0
+	var h := 160.0
+	_barreira.position = Vector2(arena_esq, piso_y - h)
+	var cs := CollisionShape2D.new()
+	var r := RectangleShape2D.new()
+	r.size = Vector2(w, h)
+	cs.shape = r
+	cs.position = Vector2(w / 2.0, h / 2.0)
+	_barreira.add_child(cs)
+	var poly := Polygon2D.new()
+	var pts := PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)])
+	poly.polygon = pts
+	poly.uv = pts
+	poly.texture = TEX_PAREDE
+	poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	_barreira.add_child(poly)
+	add_child(_barreira)

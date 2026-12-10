@@ -2,9 +2,9 @@
 
 Lume: o Canto Perdido. Metroidvania 2.5D em desenvolvimento - Bem-te-vi Apps.
 
-## Protótipo v0.1
+## Protótipo (versão atual: v0.9)
 
-A área Raízes com 8 salas, dois poderes (Assobio e Planar), luz da lamparina como vida, Pouso (checkpoint/save), registro de ecos e itens, e mapa simples. Arte 100% provisória (placeholders).
+A área Raízes com 8 salas, dois poderes (Assobio e Planar), luz da lamparina como vida, Pouso (checkpoint/save), registro de ecos e itens, e mapa simples. Arte provisória. Termina no mini-chefe da Fenda (semana 6). Andamento em `docs/04-tarefas.md`.
 
 **Jogar no navegador:** veja a aba About / GitHub Pages deste repositório.
 
@@ -13,6 +13,7 @@ A área Raízes com 8 salas, dois poderes (Assobio e Planar), luz da lamparina c
 1. Instale o Godot 4.3 (versão fixa do projeto): https://godotengine.org/download/archive/4.3-stable/
 2. Abra `project.godot` no editor.
 3. F5 para jogar. Para Android, configure o Android SDK e os export templates (ver docs/03).
+4. APK de teste: o GitHub Actions gera a cada push (aba Actions > execução > Artifacts).
 
 ## Controles
 

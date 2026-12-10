@@ -4,6 +4,8 @@ extends CanvasLayer
 
 const Dados = preload("res://scripts/systems/dados.gd")
 
+signal lembranca_fechada
+
 var _chamas: Array[TextureRect] = []
 var _msg: Label
 var _sala: Label
@@ -112,7 +114,7 @@ func mostrar_mensagem(texto: String) -> void:
 	t.tween_property(_msg, "modulate:a", 0.0, 0.8)
 
 # ---------- lembranca (fade estilo Nine Sols) ----------
-func mostrar_lembranca(linhas: Array) -> void:
+func mostrar_lembranca(linhas: Array, textura: Texture2D = null) -> void:
 	if _lembranca != null:
 		return
 	_lembranca = Control.new()
@@ -124,7 +126,7 @@ func mostrar_lembranca(linhas: Array) -> void:
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_lembranca.add_child(fundo)
 	var arte := TextureRect.new()
-	arte.texture = preload("res://assets/art/memoria_planar.png")
+	arte.texture = textura if textura != null else preload("res://assets/art/memoria_planar.png")
 	arte.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	arte.position = Vector2(360, 130)
 	arte.size = Vector2(1200, 675)
@@ -158,6 +160,7 @@ func _fechar_lembranca() -> void:
 	var t := create_tween()
 	t.tween_property(l, "modulate:a", 0.0, 0.5)
 	t.tween_callback(l.queue_free)
+	lembranca_fechada.emit()
 
 # ---------- toque ----------
 const TOQUE_ALPHA := 0.32
@@ -330,7 +333,7 @@ func _montar_final() -> void:
 	t.add_theme_font_size_override("font_size", 52)
 	_final.add_child(t)
 	var t2 := Label.new()
-	t2.text = "Fim do prototipo v0.7. A luta da Fenda chega na semana 6.\nObrigado por jogar!"
+	t2.text = "Fim do prototipo v0.9.\nObrigado por jogar!"
 	t2.position = Vector2(0, 440)
 	t2.size = Vector2(1920, 120)
 	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

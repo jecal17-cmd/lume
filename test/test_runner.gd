@@ -9,8 +9,13 @@ var frames := 0
 var fails := 0
 var floor_y := 0.0
 var idx_pulo := 0
+var luta
+var ultimo_assobio := 0
+var assobios := 0
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
+	GameState.data["fenda_curada"] = false
 	GameState.data["checkpoint_id"] = ""  # save de rodada anterior nao pode pre-ativar o pouso
 	game = load("res://scenes/game.tscn").instantiate()
 	add_child(game)
@@ -213,5 +218,103 @@ func _physics_process(_delta: float) -> void:
 				ok(player.can_planar, "planar persistido do save")
 				step = 21; frames = 0
 		21:
+			# ---------- luta da Fenda ----------
+			luta = get_tree().get_first_node_in_group("fenda_luta")
+			ok(luta != null and luta.estado == "espera", "luta da Fenda montada na sala 8")
+			player.restaurar_luz()
+			player.global_position = Vector2(14700, 950)
+			player.velocity = Vector2.ZERO
+			step = 22; frames = 0
+		22:
+			if luta.estado == "fase1":
+				ok(luta._barreira != null and luta._chefe.visible, "chefe desceu e a sala fechou")
+				for i in range(6):
+					player._invuln = 0.0
+					player.levar_dano(1, player.global_position + Vector2(10, 0))
+				step = 23; frames = 0
+			elif frames > 400:
+				ok(false, "chefe nao chegou (estado=%s)" % luta.estado)
+				step = 99
+		23:
+			if frames == 90:
+				ok(luta.estado == "espera" and luta._barreira == null and not luta._chefe.visible, "morte reinicia a luta")
+			if frames >= 160:
+				player.global_position = Vector2(14700, 950)
+				player.velocity = Vector2.ZERO
+				step = 24; frames = 0
+		24:
+			player._invuln = 99.0
+			if luta.estado == "cansado":
+				step = 25; frames = 0
+			elif frames > 1500:
+				ok(false, "chefe nao cansou (estado=%s)" % luta.estado)
+				step = 99
+		25:
+			# bicadas na abertura (pode levar mais de um ciclo)
+			player._invuln = 99.0
+			if luta.estado == "cansado":
+				player.global_position = Vector2(luta._chefe.global_position.x - 70.0, 950)
+				player.velocity = Vector2.ZERO
+				player.facing = 1
+				if frames % 25 == 0:
+					player._attack_cd = 0.0
+					Input.action_press("attack")
+				elif frames % 25 == 1:
+					Input.action_release("attack")
+			if luta.estado.begins_with("fase2"):
+				Input.action_release("attack")
+				ok(luta.acertos >= 3, "3 bicadas levam a fase 2")
+				step = 26; frames = 0
+			elif frames > 2500:
+				ok(false, "fase 2 nao comecou (acertos=%d)" % luta.acertos)
+				step = 99
+		26:
+			# erro de ritmo: assobia uma vez e para
+			player._invuln = 99.0
+			if frames % 2 == 1:
+				Input.action_release("whistle")
+			if luta.estado == "fase2_vez" and assobios == 0:
+				_assobiar()
+			if assobios == 1 and luta.estado == "fase2":
+				ok(luta.afinacao == 0, "errar o ritmo repete a afinacao")
+				assobios = 0
+				step = 27; frames = 0
+			elif frames > 900:
+				ok(false, "erro de ritmo nao foi detectado")
+				step = 99
+		27:
+			# acerta as 3 afinacoes no ritmo (1 assobio por segundo, relogio real)
+			player._invuln = 99.0
+			if frames % 2 == 1:
+				Input.action_release("whistle")
+			if luta.estado == "fase2_vez":
+				var agora := Time.get_ticks_msec()
+				if assobios == 0 or agora - ultimo_assobio >= 1000:
+					_assobiar()
+			else:
+				assobios = 0
+			if luta.afinacao >= 3:
+				ok(true, "3 afinacoes no ritmo")
+				step = 28; frames = 0
+			elif frames > 4000:
+				ok(false, "afinacoes nao terminaram (afinacao=%d)" % luta.afinacao)
+				step = 99
+		28:
+			var hud = get_tree().get_first_node_in_group("hud")
+			if hud._final.visible:
+				ok(GameState.data.get("fenda_curada", false), "final: fenda curada salva")
+				ok(luta._presa.texture == luta.TEX_SOLTO, "final: a presa saiu da Fenda")
+				ok(luta._chefe.visible, "final: o semelhante fica")
+				step = 99
+			elif frames > 1200:
+				ok(false, "tela final nao apareceu (estado=%s)" % luta.estado)
+				step = 99
+		99:
 			print("TESTES FIM. falhas=", fails)
 			get_tree().quit(1 if fails > 0 else 0)
+
+func _assobiar() -> void:
+	player._whistle_cd = 0.0
+	Input.action_press("whistle")
+	ultimo_assobio = Time.get_ticks_msec()
+	assobios += 1
