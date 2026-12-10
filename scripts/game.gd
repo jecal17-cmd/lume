@@ -42,21 +42,22 @@ func _montar_fundo() -> void:
 	var pb := ParallaxBackground.new()
 	pb.scroll_base_scale = Vector2(1, 1)
 	add_child(pb)
-	var far := ParallaxLayer.new()
-	far.motion_scale = Vector2(0.15, 0.4)
-	far.motion_mirroring = Vector2(1920, 0)
-	var far_s := Sprite2D.new()
-	far_s.texture = preload("res://assets/art/bg_far.png")
-	far_s.centered = false
-	far_s.scale = Vector2(2.0, 2.2)
-	far.add_child(far_s)
-	pb.add_child(far)
-	var mid := ParallaxLayer.new()
-	mid.motion_scale = Vector2(0.45, 0.7)
-	mid.motion_mirroring = Vector2(1920, 0)
-	var mid_s := Sprite2D.new()
-	mid_s.texture = preload("res://assets/art/bg_mid.png")
-	mid_s.centered = false
-	mid_s.scale = Vector2(2.0, 2.2)
-	mid.add_child(mid_s)
-	pb.add_child(mid)
+	# 4 camadas: ceu com a Lua (mais distante) -> penhascos/cachoeiras ->
+	# silhuetas de mata -> cortina de cipos em primeiro plano.
+	# Cada uma se move numa velocidade diferente, dando profundidade real.
+	var camadas := [
+		{"tex": "res://assets/art/bg_sky.png", "escala_mov": Vector2(0.06, 0.6)},
+		{"tex": "res://assets/art/bg_far.png", "escala_mov": Vector2(0.22, 0.75)},
+		{"tex": "res://assets/art/bg_mid.png", "escala_mov": Vector2(0.5, 0.9)},
+		{"tex": "res://assets/art/bg_near.png", "escala_mov": Vector2(0.85, 1.0)},
+	]
+	for cfg in camadas:
+		var layer := ParallaxLayer.new()
+		layer.motion_scale = cfg["escala_mov"]
+		layer.motion_mirroring = Vector2(1920, 0)
+		var s := Sprite2D.new()
+		s.texture = load(cfg["tex"])
+		s.centered = false
+		s.scale = Vector2(2.0, 2.2)
+		layer.add_child(s)
+		pb.add_child(layer)
