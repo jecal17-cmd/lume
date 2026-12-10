@@ -75,15 +75,20 @@ func _physics_process(_delta: float) -> void:
 				step = 8; frames = 0
 		8:
 			if frames >= 30:
-				# planar: sobe alto e segura o pulo
+				# planar: caindo rapido, segurar o pulo abre as asas e limita a queda
 				player.can_planar = true
 				player.global_position = Vector2(600, 300)
-				player.velocity = Vector2.ZERO
-				Input.action_press("jump")
+				player.velocity = Vector2(0, 400)
+				player._coyote = 0.0
+				player._buffer = 0.0
 				step = 9; frames = 0
 		9:
+			# espera uns frames no ar (coyote expirado) e so entao segura o pulo:
+			# assim o pulo bufferizado nao dispara e o que se mede e o planar
+			if frames == 10:
+				Input.action_press("jump")
 			if frames >= 30:
-				ok(player.velocity.y <= 71.0 and player.velocity.y >= 0.0, "planar limita a queda (vy=%d)" % player.velocity.y)
+				ok(player.velocity.y <= 71.0 and player.velocity.y >= 60.0, "planar limita a queda (vy=%d)" % player.velocity.y)
 				Input.action_release("jump")
 				step = 10; frames = 0
 		10:
@@ -145,19 +150,43 @@ func _physics_process(_delta: float) -> void:
 				player.can_planar = true
 				step = 15; frames = 0
 		15:
+			# travessia do Vao largo COM PLANAR (a pena dourada ja veio na progressao)
+			player.can_planar = true
+			player.global_position = Vector2(9700, 950)
+			player.velocity = Vector2.ZERO
+			Input.action_press("move_right")
+			step = 16; frames = 0
+		16:
+			# corre ate perto da beirada, pula e SEGURA o pulo para planar;
+			# passando do lado de la, SOLTA o pulo para pousar no bloco
+			if player.is_on_floor() and player.global_position.x >= 10280.0:
+				Input.action_press("jump")
+			if not player.is_on_floor() and player.global_position.x >= 10790.0:
+				Input.action_release("jump")
+			if player.global_position.x > 10780.0 and player.is_on_floor():
+				ok(true, "travessia do Vao largo com planar (x=%d)" % player.global_position.x)
+				Input.action_release("move_right")
+				Input.action_release("jump")
+				step = 17; frames = 0
+			elif frames > 900:
+				ok(false, "travessia do Vao largo excedeu o tempo (x=%d, y=%d)" % [player.global_position.x, player.global_position.y])
+				Input.action_release("move_right")
+				Input.action_release("jump")
+				step = 17; frames = 0
+		17:
 			# morte: leva 5 de dano
 			player._invuln = 0.0
 			for i in range(6):
 				player._invuln = 0.0
 				player.levar_dano(1, player.global_position + Vector2(10, 0))
-			step = 16; frames = 0
-		16:
+			step = 18; frames = 0
+		18:
 			if frames >= 80:
 				# renasceu no lugar do pouso, com luz cheia
 				ok(player.light == player.max_light, "renasceu com luz cheia")
 				ok(abs(player.global_position.x - 2200.0) < 120.0, "renasceu no pouso (x=%d)" % player.global_position.x)
 				ok(player.can_planar, "planar persistido do save")
-				step = 17; frames = 0
-		17:
+				step = 19; frames = 0
+		19:
 			print("TESTES FIM. falhas=", fails)
 			get_tree().quit(1 if fails > 0 else 0)

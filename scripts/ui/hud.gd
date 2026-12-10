@@ -244,7 +244,7 @@ func _montar_final() -> void:
 	t.add_theme_font_size_override("font_size", 52)
 	_final.add_child(t)
 	var t2 := Label.new()
-	t2.text = "Fim do prototipo v0.5. A luta da Fenda chega na semana 6.\nObrigado por jogar!"
+	t2.text = "Fim do prototipo v0.6. A luta da Fenda chega na semana 6.\nObrigado por jogar!"
 	t2.position = Vector2(0, 440)
 	t2.size = Vector2(1920, 120)
 	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
