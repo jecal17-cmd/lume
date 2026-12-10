@@ -1,9 +1,11 @@
 extends Area2D
-## Nota do canto estrangeiro: anda em linha reta e apaga 1 de luz da Lume.
+## Nota do canto estrangeiro: anda em linha reta e apaga 1 de luz da Lume por 4 s.
 ## Passa por cima (pular a nota baixa), por baixo (ficar no chao na nota alta)
 ## ou atravessa com a esquiva.
 
 const TEX := preload("res://assets/art/nota_canto_placeholder.png")
+
+const LUZ_VOLTA_EM := 4.0   # segundos ate a luz apagada pelo canto voltar
 
 var direcao := -1.0
 var velocidade := 380.0
@@ -36,6 +38,6 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 func _tocou(body: Node) -> void:
-	if body.is_in_group("player") and body.has_method("levar_dano"):
-		body.levar_dano(1, global_position)
+	if body.is_in_group("player") and body.has_method("apagar_luz"):
+		body.apagar_luz(1, global_position, LUZ_VOLTA_EM)
 		queue_free()

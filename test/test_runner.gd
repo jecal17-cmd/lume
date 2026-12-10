@@ -204,6 +204,17 @@ func _physics_process(_delta: float) -> void:
 				ok(player.light == player.max_light, "renasceu com luz cheia")
 				ok(abs(player.global_position.x - 2200.0) < 120.0, "renasceu no pouso (x=%d)" % player.global_position.x)
 				ok(player.can_planar, "planar persistido do save")
+				step = 30; frames = 0
+		30:
+			# regra do canto: a nota apaga luz so por um tempo
+			player.restaurar_luz()
+			player._invuln = 0.0
+			player.apagar_luz(1, player.global_position + Vector2(10, 0), 0.5)
+			ok(player.light == player.max_light - 1, "canto apagou 1 de luz")
+			step = 31; frames = 0
+		31:
+			if frames >= 60:
+				ok(player.light == player.max_light, "luz apagada pelo canto voltou sozinha")
 				step = 21; frames = 0
 		21:
 			# ---------- luta da Fenda ----------
