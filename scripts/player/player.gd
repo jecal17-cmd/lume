@@ -1,0 +1,212 @@
+extends CharacterBody2D
+class_name Player
+## Lume: movimento (correr, pular variavel com coyote/buffer, esquivar, escalar, planar),
+## luz da lamparina como vida, ataque com o bico e o Assobio.
+## Valores iniciais do documento de design; ajustar no celular.
+
+const SPEED := 220.0
+const ACCEL := 2000.0
+const FRICTION := 2600.0
+const GRAVITY := 1800.0
+const JUMP_VEL := 720.0          # altura ~144 px
+const JUMP_CUT := 0.45           # soltar o botao corta a subida
+const COYOTE := 0.10
+const BUFFER := 0.12
+const DODGE_SPEED := 420.0
+const DODGE_TIME := 0.16
+const DODGE_CD := 0.5
+const GLIDE_FALL := 70.0
+const CLIMB_SPEED := 150.0
+const KILL_Y := 1400.0
+const WHISTLE_CD := 0.8
+const ATTACK_TIME := 0.14
+const ATTACK_CD := 0.35
+
+signal light_changed(value: int, maximum: int)
+signal morreu
+
+var max_light := 5
+var light := 5
+var facing := 1
+var can_planar := false
+
+var _state := "move"             # move | dodge | climb
+var _coyote := 0.0
+var _buffer := 0.0
+var _dodge_t := 0.0
+var _dodge_cd := 0.0
+var _attack_cd := 0.0
+var _whistle_cd := 0.0
+var _invuln := 0.0
+var _in_vine := false
+var _last_safe := Vector2.ZERO
+var _safe_t := 0.0
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var glow: Sprite2D = $Glow
+@onready var attack_box: Area2D = $AttackBox
+@onready var attack_shape: CollisionShape2D = $AttackBox/CollisionShape2D
+
+var pulse_scene: PackedScene = preload("res://scenes/objects/whistle_pulse.tscn")
+
+func _ready() -> void:
+	add_to_group("player")
+	attack_box.body_entered.connect(_on_attack_hit)
+	attack_shape.disabled = true
+	_last_safe = global_position
+	if GameState.data.get("planar", false):
+		can_planar = true
+	light_changed.emit(light, max_light)
+
+func _physics_process(delta: float) -> void:
+	_timers(delta)
+	if position.y > KILL_Y:
+		_caiu_no_vao()
+	match _state:
+		"move":
+			_move(delta)
+		"dodge":
+			_dodge(delta)
+		"climb":
+			_climb(delta)
+	move_and_slide()
+	_update_visual(delta)
+
+func _timers(delta: float) -> void:
+	_coyote = maxf(0.0, _coyote - delta)
+	_buffer = maxf(0.0, _buffer - delta)
+	_dodge_cd = maxf(0.0, _dodge_cd - delta)
+	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_whistle_cd = maxf(0.0, _whistle_cd - delta)
+	_invuln = maxf(0.0, _invuln - delta)
+	_safe_t += delta
+	if is_on_floor() and _safe_t > 0.4:
+		_safe_t = 0.0
+		_last_safe = global_position
+
+func _input_dir() -> float:
+	return Input.get_axis("move_left", "move_right")
+
+func _move(delta: float) -> void:
+	var dir := _input_dir()
+	if dir != 0.0:
+		facing = signi(dir)
+		velocity.x = move_toward(velocity.x, dir * SPEED, ACCEL * delta)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+
+	if is_on_floor():
+		_coyote = COYOTE
+	elif not can_planar or not Input.is_action_pressed("jump"):
+		velocity.y += GRAVITY * delta
+
+	# Planar: segurar o pulo no ar abre as asas
+	if can_planar and not is_on_floor() and Input.is_action_pressed("jump") and velocity.y > GLIDE_FALL:
+		velocity.y = GLIDE_FALL
+
+	if Input.is_action_just_pressed("jump"):
+		_buffer = BUFFER
+	if _buffer > 0.0 and _coyote > 0.0:
+		_pular()
+	if Input.is_action_just_released("jump") and velocity.y < 0.0:
+		velocity.y *= JUMP_CUT
+
+	if Input.is_action_just_pressed("dodge") and _dodge_cd <= 0.0:
+		_state = "dodge"
+		_dodge_t = DODGE_TIME
+		_dodge_cd = DODGE_CD
+		_invuln = maxf(_invuln, DODGE_TIME + 0.05)
+		velocity = Vector2(facing * DODGE_SPEED, 0.0)
+
+	if Input.is_action_just_pressed("attack") and _attack_cd <= 0.0:
+		_atacar()
+	if Input.is_action_just_pressed("whistle") and _whistle_cd <= 0.0:
+		_assobiar()
+
+	if _in_vine and (Input.is_action_pressed("move_up") or Input.is_action_pressed("move_down")):
+		_state = "climb"
+		velocity = Vector2.ZERO
+
+func _pular() -> void:
+	_buffer = 0.0
+	_coyote = 0.0
+	velocity.y = -JUMP_VEL
+
+func _dodge(delta: float) -> void:
+	_dodge_t -= delta
+	velocity.y = 0.0
+	if _dodge_t <= 0.0:
+		_state = "move"
+
+func _climb(_delta: float) -> void:
+	if not _in_vine:
+		_state = "move"
+		return
+	var dir := _input_dir()
+	var vdir := Input.get_axis("move_up", "move_down")
+	velocity = Vector2(dir * CLIMB_SPEED * 0.6, vdir * CLIMB_SPEED)
+	if dir != 0.0:
+		facing = signi(dir)
+	if Input.is_action_just_pressed("jump"):
+		_state = "move"
+		_pular()
+
+func _atacar() -> void:
+	_attack_cd = ATTACK_CD
+	attack_box.position.x = 44.0 * facing
+	attack_shape.disabled = false
+	get_tree().create_timer(ATTACK_TIME).timeout.connect(func(): attack_shape.disabled = true)
+	# pequeno impulso visual
+	sprite.scale = Vector2(1.2, 0.85)
+
+func _assobiar() -> void:
+	_whistle_cd = WHISTLE_CD
+	var pulse := pulse_scene.instantiate()
+	pulse.global_position = global_position
+	get_parent().add_child(pulse)
+
+func _on_attack_hit(body: Node) -> void:
+	if body.is_in_group("inimigos") and body.has_method("levar_dano"):
+		body.levar_dano(1, global_position)
+
+func levar_dano(qtd: int, de: Vector2) -> void:
+	if _invuln > 0.0 or _state == "dodge":
+		return
+	light = maxi(0, light - qtd)
+	light_changed.emit(light, max_light)
+	_invuln = 1.0
+	velocity = (global_position - de).normalized() * Vector2(320.0, 260.0)
+	if light <= 0:
+		morreu.emit()
+
+func restaurar_luz() -> void:
+	light = max_light
+	light_changed.emit(light, max_light)
+
+func _caiu_no_vao() -> void:
+	light = maxi(0, light - 1)
+	light_changed.emit(light, max_light)
+	if light <= 0:
+		morreu.emit()
+		return
+	global_position = _last_safe
+	velocity = Vector2.ZERO
+	_invuln = 1.0
+
+func entrar_vine() -> void:
+	_in_vine = true
+
+func sair_vine() -> void:
+	_in_vine = false
+	if _state == "climb":
+		_state = "move"
+
+func _update_visual(delta: float) -> void:
+	sprite.flip_h = facing < 0
+	sprite.scale = sprite.scale.move_toward(Vector2.ONE, delta * 6.0)
+	# a lamparina enfraquece: o brilho acompanha a luz
+	var frac := float(light) / float(max_light)
+	glow.scale = Vector2.ONE * lerpf(0.4, 1.6, frac)
+	glow.modulate.a = lerpf(0.15, 0.55, frac)
+	# pisca quando invulneravel
+	sprite.modulate.a = 0.45 if _invuln > 0.0 and int(_invuln * 12.0) % 2 == 0 else 1.0

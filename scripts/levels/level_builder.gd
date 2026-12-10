@@ -1,0 +1,109 @@
+extends Node2D
+## Constroi a area Raizes a partir de data/raizes_layout.json.
+## Blocos crus (placeholder): retangulos coloridos + cenas de objetos.
+
+const CORES := {
+	"chao": Color(0.35, 0.25, 0.16),
+	"plataforma": Color(0.25, 0.45, 0.28),
+	"parede": Color(0.20, 0.16, 0.14),
+	"teto": Color(0.16, 0.13, 0.12),
+}
+
+var layout: Dictionary = {}
+var _player: Node2D
+var _sala_atual := ""
+var camera: Camera2D
+
+func _ready() -> void:
+	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
+	layout = JSON.parse_string(f.get_as_text())
+	f.close()
+	_construir_blocos()
+	_construir_objetos()
+
+func chamar_ponto_spawn() -> Vector2:
+	var s: Array = layout.get("spawn", [200, 900])
+	return Vector2(s[0], s[1])
+
+func definir_alvo(p: Node2D) -> void:
+	_player = p
+	_montar_camera()
+
+func _process(_delta: float) -> void:
+	if _player == null:
+		return
+	for sala in layout.get("salas", []):
+		var r: Array = sala["rect"]
+		var rect := Rect2(r[0], r[1], r[2], r[3])
+		if rect.has_point(_player.global_position):
+			if _sala_atual != sala["id"]:
+				_sala_atual = sala["id"]
+				GameState.add_room(sala["id"])
+				get_tree().call_group("hud", "mostrar_sala", sala.get("nome", sala["id"]))
+				if sala.has("mensagem"):
+					get_tree().call_group("hud", "mostrar_mensagem", sala["mensagem"])
+			break
+
+func _construir_blocos() -> void:
+	for b in layout.get("blocos", []):
+		var sb := StaticBody2D.new()
+		sb.collision_layer = 1
+		sb.collision_mask = 0
+		sb.position = Vector2(b["x"], b["y"])
+		var cs := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(b["w"], b["h"])
+		cs.shape = rect
+		cs.position = Vector2(b["w"] / 2.0, b["h"] / 2.0)
+		sb.add_child(cs)
+		var poly := Polygon2D.new()
+		poly.polygon = PackedVector2Array([Vector2(0,0), Vector2(b["w"],0), Vector2(b["w"],b["h"]), Vector2(0,b["h"])])
+		poly.color = CORES.get(b.get("tipo", "chao"), Color(0.4, 0.3, 0.2))
+		sb.add_child(poly)
+		add_child(sb)
+
+func _inst(cena: String, pos: Vector2, props := {}) -> Node2D:
+	var n: Node2D = load(cena).instantiate()
+	n.position = pos
+	for k in props.keys():
+		n.set(k, props[k])
+	add_child(n)
+	return n
+
+func _construir_objetos() -> void:
+	for p in layout.get("pousos", []):
+		_inst("res://scenes/objects/pouso.tscn", Vector2(p["x"], p["y"]), {"pouso_id": p["id"]})
+	for b in layout.get("besouros", []):
+		_inst("res://scenes/enemies/beetle.tscn", Vector2(b["x"], b["y"]),
+			{"patrol_left": b.get("esq", 0.0), "patrol_right": b.get("dir", 200.0)})
+	for e in layout.get("ecos", []):
+		_inst("res://scenes/objects/echo.tscn", Vector2(e["x"], e["y"]), {"eco_id": e["id"]})
+	for i in layout.get("itens", []):
+		_inst("res://scenes/objects/item.tscn", Vector2(i["x"], i["y"]),
+			{"item_id": i["id"], "mensagem": i.get("mensagem", "Item encontrado.")})
+	for pd in layout.get("plataformas_dormentes", []):
+		var n := _inst("res://scenes/objects/sleeping_platform.tscn", Vector2(pd["x"], pd["y"]))
+		n.scale.x = pd.get("w", 96) / 96.0
+	for porta in layout.get("portas", []):
+		_inst("res://scenes/objects/door.tscn", Vector2(porta["x"], porta["y"]),
+			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "...")})
+	for v in layout.get("cipos", []):
+		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]))
+	if layout.has("pena_dourada"):
+		var pd2: Dictionary = layout["pena_dourada"]
+		_inst("res://scenes/objects/feather_pickup.tscn", Vector2(pd2["x"], pd2["y"]))
+	if layout.has("final"):
+		var fn: Dictionary = layout["final"]
+		_inst("res://scenes/objects/end_trigger.tscn", Vector2(fn["x"], fn["y"]))
+
+func _montar_camera() -> void:
+	camera = Camera2D.new()
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 6.0
+	var lim: Dictionary = layout.get("limites", {"esq": -64, "cim": -200, "dir": 15424, "bai": 1200})
+	camera.limit_left = lim["esq"]
+	camera.limit_top = lim["cim"]
+	camera.limit_right = lim["dir"]
+	camera.limit_bottom = lim["bai"]
+	_player.add_child(camera)
+	camera.make_current()

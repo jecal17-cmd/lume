@@ -1,0 +1,122 @@
+extends Node
+## Teste funcional headless: roda a cena do jogo e exercita as mecanicas.
+## Uso: godot --headless res://test/test_runner.tscn
+
+var game
+var player
+var step := 0
+var frames := 0
+var fails := 0
+var floor_y := 0.0
+
+func _ready() -> void:
+	game = load("res://scenes/game.tscn").instantiate()
+	add_child(game)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	player = game.player
+	floor_y = player.global_position.y
+	print("TEST floor_y=", floor_y)
+
+func ok(cond: bool, nome: String) -> void:
+	if cond:
+		print("PASS: ", nome)
+	else:
+		fails += 1
+		print("FAIL: ", nome)
+
+func _physics_process(_delta: float) -> void:
+	if player == null:
+		return
+	frames += 1
+	match step:
+		0:
+			ok(player != null, "jogador existe")
+			ok(abs(player.global_position.x - 200.0) < 5.0, "spawn x=200")
+			Input.action_press("move_right")
+			step = 1; frames = 0
+		1:
+			if frames >= 60:
+				Input.action_release("move_right")
+				ok(player.global_position.x > 350.0, "correr moveu para a direita (x=%d)" % player.global_position.x)
+				step = 2; frames = 0
+		2:
+			Input.action_press("jump")
+			step = 3; frames = 0
+		3:
+			if frames >= 14:
+				ok(player.global_position.y < floor_y - 60.0, "pulo saiu do chao (y=%d)" % player.global_position.y)
+				Input.action_release("jump")
+				step = 4; frames = 0
+		4:
+			if frames >= 40:
+				Input.action_press("whistle")
+				step = 5; frames = 0
+		5:
+			if frames >= 2:
+				Input.action_release("whistle")
+				var achou := false
+				for n in get_tree().get_nodes_in_group("pulso"):
+					achou = true
+				ok(achou, "assobio criou o pulso")
+				step = 6; frames = 0
+		6:
+			if frames >= 30:
+				Input.action_press("attack")
+				step = 7; frames = 0
+		7:
+			if frames >= 2:
+				Input.action_release("attack")
+				ok(not player.attack_shape.disabled, "ataque ativou a caixa de golpe")
+				var l0: int = player.light
+				player.levar_dano(1, player.global_position + Vector2(30, 0))
+				ok(player.light == l0 - 1, "dano tirou 1 de luz (luz=%d)" % player.light)
+				step = 8; frames = 0
+		8:
+			if frames >= 30:
+				# planar: sobe alto e segura o pulo
+				player.can_planar = true
+				player.global_position = Vector2(600, 300)
+				player.velocity = Vector2.ZERO
+				Input.action_press("jump")
+				step = 9; frames = 0
+		9:
+			if frames >= 30:
+				ok(player.velocity.y <= 71.0 and player.velocity.y >= 0.0, "planar limita a queda (vy=%d)" % player.velocity.y)
+				Input.action_release("jump")
+				step = 10; frames = 0
+		10:
+			if frames >= 5:
+				# pouso: encosta no pouso 1
+				player.global_position = Vector2(2200, 930)
+				player.velocity = Vector2.ZERO
+				step = 11; frames = 0
+		11:
+			if frames >= 20:
+				ok(GameState.data.get("checkpoint_id", "") == "pouso_1", "pouso salvou o checkpoint")
+				ok(player.light == player.max_light, "pouso recuperou a luz")
+				# plataforma dormente
+				var plats := get_tree().get_nodes_in_group("dormindo")
+				ok(plats.size() == 3, "existem 3 plataformas dormentes")
+				if plats.size() > 0:
+					plats[0].acordar()
+					await get_tree().process_frame
+					ok(not plats[0].get_node("CollisionShape2D").disabled, "plataforma acordou (colisao ativa)")
+				step = 12; frames = 0
+		12:
+			# morte: leva 5 de dano
+			player._invuln = 0.0
+			for i in range(6):
+				player._invuln = 0.0
+				player.levar_dano(1, player.global_position + Vector2(10, 0))
+			step = 13; frames = 0
+		13:
+			if frames >= 80:
+				# renasceu no lugar do pouso, com luz cheia
+				ok(player.light == player.max_light, "renasceu com luz cheia")
+				ok(abs(player.global_position.x - 2200.0) < 120.0, "renasceu no pouso (x=%d)" % player.global_position.x)
+				ok(player.can_planar, "planar persistido do save")
+				step = 14; frames = 0
+		14:
+			print("TESTES FIM. falhas=", fails)
+			get_tree().quit(1 if fails > 0 else 0)
