@@ -53,6 +53,8 @@ func _physics_process(_delta: float) -> void:
 		3:
 			if frames == 2:
 				ok(player.get_node("Som_pulo").playing, "som de pulo tocou")
+				var mus: AudioStreamPlayer = game.get_node("Musica")
+				ok(mus.playing and mus.stream.loop, "musica ambiente tocando em loop")
 			if frames >= 14:
 				ok(player.global_position.y < floor_y - 60.0, "pulo saiu do chao (y=%d)" % player.global_position.y)
 				Input.action_release("jump")
