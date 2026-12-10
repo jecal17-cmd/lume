@@ -2,9 +2,9 @@
 
 Lume: o Canto Perdido. Metroidvania 2.5D em desenvolvimento - Bem-te-vi Apps.
 
-## Protótipo (versão atual: v0.7)
+## Protótipo (versão atual: v0.9)
 
-A área Raízes com 8 salas, dois poderes (Assobio e Planar), luz da lamparina como vida, Pouso (checkpoint/save), registro de ecos e itens, e mapa simples. Arte provisória. Próximo passo: mini-chefe da Fenda (semana 6). Andamento em `docs/04-tarefas.md`.
+A área Raízes com 8 salas, dois poderes (Assobio e Planar), luz da lamparina como vida, Pouso (checkpoint/save), registro de ecos e itens, e mapa simples. Arte provisória. Termina no mini-chefe da Fenda (semana 6). Andamento em `docs/04-tarefas.md`.
 
 **Jogar no navegador:** veja a aba About / GitHub Pages deste repositório.
 

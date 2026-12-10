@@ -1,4 +1,4 @@
-# 04 - Tarefas (versão atual: v0.7; próxima: semana 6, mini-chefe da Fenda)
+# 04 - Tarefas (versão atual: v0.9, com o mini-chefe da Fenda)
 
 ## Feito no v0.1
 - [x] Projeto Godot 4.3 + repo + build web (GitHub Pages)
@@ -19,13 +19,20 @@
 - [x] v0.7: planar corrigido; sprites animados (Lume, besouro, morcego); memória do planar;
       portas com arte; HUD com nome da sala; botões de toque com ícones
 
+## Feito no v0.8 e v0.9
+- [x] v0.8: arte do nível (chão, paredes, plataformas), câmera mais próxima, inimigos com HP e
+      animações de dano/morte, caminhar e esquiva fluidos, tela inicial nova
+- [x] v0.9: mini-chefe da Fenda (rouxinol): fase 1 de notas, 3 bicadas, fase 2 de contracanto
+      (3 afinações), final com a presa solta e a cena da Lume explicando; morte reinicia a luta;
+      9 testes novos no test_runner; anel do Assobio corrigido (virava disco cheio)
+
 ## Pendências de regra (confirmar com o Jean)
 - [ ] Inimigo "morcego" existe no código (scripts/enemies/bat.gd) mas não está em docs/01 nem docs/02
 - [ ] Arte nova sem "placeholder" no nome (regra 4 do CLAUDE.md)
 
 ## Próximas (critério de pronto entre parênteses)
-- [ ] Semana 6: mini-chefe da Fenda (rouxinol; fases 1 e 2, 3 afinações, final de libertar e avisar; jogável do início ao fim no PC e no celular)
-      Arte: prompts para o Nano Banana prontos (presa, chefe em 4 poses, nota de canto, cena final)
+- [ ] Afinar a luta da Fenda jogando no PC e no celular (velocidade das notas, tempo cansado, ritmo)
+- [ ] Gerar de novo a pose "ouvindo" do chefe com a cabeça inclinada (hoje está quase igual à "parado")
 - [ ] Sons placeholder: pulo, assobio, dano, pouso (efeitos livres, ex. sonniss/freesound)
 - [x] Preset de export Android (APK debug arm64) + CI que gera o APK a cada push
 - [ ] Testar o APK no celular (roda a 60 fps no aparelho do Jean)

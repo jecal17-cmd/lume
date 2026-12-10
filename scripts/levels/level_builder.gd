@@ -100,6 +100,18 @@ func _construir_objetos() -> void:
 	if layout.has("final"):
 		var fn: Dictionary = layout["final"]
 		_inst("res://scenes/objects/end_trigger.tscn", Vector2(fn["x"], fn["y"]))
+	if layout.has("fenda"):
+		var fd: Dictionary = layout["fenda"]
+		var luta := Node2D.new()
+		luta.name = "FendaLuta"
+		luta.set_script(preload("res://scripts/objects/fenda_luta.gd"))
+		luta.presa_pos = Vector2(fd["presa"][0], fd["presa"][1])
+		luta.chefe_pos = Vector2(fd["chefe"][0], fd["chefe"][1])
+		luta.gatilho_x = fd["gatilho_x"]
+		luta.arena_esq = fd["arena"][0]
+		luta.arena_dir = fd["arena"][1]
+		luta.piso_y = fd["chefe"][1]
+		add_child(luta)
 
 func _montar_camera() -> void:
 	camera = Camera2D.new()

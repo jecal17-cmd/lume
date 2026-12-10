@@ -13,6 +13,7 @@ var data := {
 	"echoes": [],
 	"rooms": [],
 	"started": false,
+	"fenda_curada": false,
 }
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func new_game() -> void:
 	data["echoes"] = []
 	data["rooms"] = []
 	data["started"] = true
+	data["fenda_curada"] = false
 	save_game()
 
 func continue_game() -> bool:

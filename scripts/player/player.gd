@@ -24,6 +24,7 @@ const ATTACK_CD := 0.35
 
 signal light_changed(value: int, maximum: int)
 signal morreu
+signal assobiou
 
 var max_light := 5
 var light := 5
@@ -196,6 +197,7 @@ func _assobiar() -> void:
 	var pulse := pulse_scene.instantiate()
 	pulse.global_position = global_position
 	get_parent().add_child(pulse)
+	assobiou.emit()
 
 func _on_attack_hit(body: Node) -> void:
 	if body.is_in_group("inimigos") and body.has_method("levar_dano"):
