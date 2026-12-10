@@ -17,5 +17,8 @@ Uma área (Raízes), dois poderes (Assobio, Planar), um mini-chefe (a Fenda, na 
 Título -> 8 salas -> mini-chefe -> pergunta sem resposta -> "Fim do protótipo".
 
 ## Mini-chefe da Fenda (semana 6, ainda não implementado)
-Um igual da criatura presa. Fase 1: pulsos de canto que apagam luz. Fase 2: Lume assobia no ritmo
-(3 afinações). Final: devolver o canto, libertar, avisar. Curar, não destruir.
+Uma criatura pequena está presa na Fenda, visível na sala. Quando a Lume tenta soltá-la, chega um
+igual dela (um rouxinol maior, outro indivíduo) e enfrenta a Lume.
+Fase 1: pulsos de canto que apagam luz. Fase 2: Lume assobia no ritmo (3 afinações).
+Final: libertar a presa da Fenda e avisar que o canto apaga as chamas. O canto da presa NÃO volta
+nesta luta. O igual não morre e fica na floresta. Curar, não destruir.

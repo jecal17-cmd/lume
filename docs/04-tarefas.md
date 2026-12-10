@@ -24,9 +24,11 @@
 - [ ] Arte nova sem "placeholder" no nome (regra 4 do CLAUDE.md)
 
 ## Próximas (critério de pronto entre parênteses)
-- [ ] Semana 6: mini-chefe da Fenda (fases 1 e 2, afinação, final de cura; jogável do início ao fim no PC e no celular)
+- [ ] Semana 6: mini-chefe da Fenda (rouxinol; fases 1 e 2, 3 afinações, final de libertar e avisar; jogável do início ao fim no PC e no celular)
+      Arte: prompts para o Nano Banana prontos (presa, chefe em 4 poses, nota de canto, cena final)
 - [ ] Sons placeholder: pulo, assobio, dano, pouso (efeitos livres, ex. sonniss/freesound)
-- [ ] Build Android .apk de teste no celular (export_presets só tem Web; roda a 60 fps no aparelho do Jean)
+- [x] Preset de export Android (APK debug arm64) + CI que gera o APK a cada push
+- [ ] Testar o APK no celular (roda a 60 fps no aparelho do Jean)
 - [ ] Ajuste de valores de movimento jogando no celular e no PC (pular confortável nas 8 salas)
 - [ ] Câmera: limites por sala, olhar para cima/baixo (câmera não mostra fora do mapa)
 - [ ] Névoa (parallax já tem 4 camadas no v0.4)
