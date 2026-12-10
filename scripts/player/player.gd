@@ -63,6 +63,12 @@ const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
 const TEX_PECK: Texture2D = preload("res://assets/art/lume_peck.png")
 const BASE_SCALE := Vector2(1.3, 1.3)
 
+# sons placeholder (regra 4: trocar na semana 7)
+const SOM_PULO: AudioStream = preload("res://assets/audio/pulo_placeholder.wav")
+const SOM_ASSOBIO: AudioStream = preload("res://assets/audio/assobio_placeholder.wav")
+const SOM_DANO: AudioStream = preload("res://assets/audio/dano_placeholder.wav")
+var _sons := {}
+
 var _walk_t := 0.0
 var _attack_anim_t := 0.0
 
@@ -75,6 +81,17 @@ func _ready() -> void:
 	if GameState.data.get("planar", false):
 		can_planar = true
 	light_changed.emit(light, max_light)
+	for nome in ["pulo", "assobio", "dano"]:
+		var p := AudioStreamPlayer.new()
+		p.name = "Som_" + nome
+		p.stream = {"pulo": SOM_PULO, "assobio": SOM_ASSOBIO, "dano": SOM_DANO}[nome]
+		add_child(p)
+		_sons[nome] = p
+
+func _tocar(nome: String) -> void:
+	var p: AudioStreamPlayer = _sons.get(nome)
+	if p:
+		p.play()
 
 func _physics_process(delta: float) -> void:
 	_timers(delta)
@@ -150,6 +167,7 @@ func _pular() -> void:
 	_buffer = 0.0
 	_coyote = 0.0
 	velocity.y = -JUMP_VEL
+	_tocar("pulo")
 
 func _dodge(delta: float) -> void:
 	_dodge_t -= delta
@@ -187,6 +205,7 @@ func _assobiar() -> void:
 	var pulse := pulse_scene.instantiate()
 	pulse.global_position = global_position
 	get_parent().add_child(pulse)
+	_tocar("assobio")
 
 func _on_attack_hit(body: Node) -> void:
 	if body.is_in_group("inimigos") and body.has_method("levar_dano"):
@@ -198,6 +217,7 @@ func levar_dano(qtd: int, de: Vector2) -> void:
 	light = maxi(0, light - qtd)
 	light_changed.emit(light, max_light)
 	_invuln = 1.0
+	_tocar("dano")
 	velocity = (global_position - de).normalized() * Vector2(320.0, 260.0)
 	if light <= 0:
 		morreu.emit()
@@ -209,6 +229,7 @@ func restaurar_luz() -> void:
 func _caiu_no_vao() -> void:
 	light = maxi(0, light - 1)
 	light_changed.emit(light, max_light)
+	_tocar("dano")
 	if light <= 0:
 		morreu.emit()
 		return

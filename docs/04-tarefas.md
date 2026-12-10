@@ -14,6 +14,6 @@
 - [ ] Ajuste de valores de movimento jogando no celular e no PC (pular confortável nas 8 salas)
 - [ ] Câmera: limites por sala, olhar para cima/baixo (câmera não mostra fora do mapa)
 - [ ] Parallax e névoa com arte placeholder melhor (3-4 camadas visíveis)
-- [ ] Sons placeholder: pulo, assobio, dano, pouso (efeitos livres, ex. sonniss/freesound)
+- [x] Sons placeholder: pulo, assobio, dano, pouso (efeitos livres, ex. sonniss/freesound)
 - [ ] Build Android .apk de teste no celular (roda a 60 fps no aparelho do Jean)
 - [ ] Semana 6: mini-chefe da Fenda (fases 1 e 2, afinação, final de cura)
