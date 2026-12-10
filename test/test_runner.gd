@@ -8,6 +8,7 @@ var step := 0
 var frames := 0
 var fails := 0
 var floor_y := 0.0
+var idx_pulo := 0
 
 func _ready() -> void:
 	game = load("res://scenes/game.tscn").instantiate()
@@ -97,8 +98,8 @@ func _physics_process(_delta: float) -> void:
 				ok(player.light == player.max_light, "pouso recuperou a luz")
 				# plataforma dormente: acordar DE VERDADE, via pulso do assobio
 				var plats := get_tree().get_nodes_in_group("dormindo")
-				ok(plats.size() == 3, "existem 3 plataformas dormentes")
-				player.global_position = Vector2(4200, 700)
+				ok(plats.size() == 6, "existem 6 plataformas dormentes")
+				player.global_position = Vector2(4150, 830)
 				player.velocity = Vector2.ZERO
 				player._whistle_cd = 0.0
 				Input.action_press("whistle")
@@ -108,22 +109,55 @@ func _physics_process(_delta: float) -> void:
 				Input.action_release("whistle")
 			if frames >= 40:
 				var restam := get_tree().get_nodes_in_group("dormindo").size()
-				ok(restam < 3, "assobio acordou plataforma via pulso (restam %d)" % restam)
+				ok(restam < 6, "assobio acordou plataforma via pulso (restam %d)" % restam)
 				step = 13; frames = 0
 		13:
+			# travessia do Poco das raizes SO COM PULO (planar vem depois na progressao).
+			# O pulso do assobio ja foi validado; aqui acorda o restante direto.
+			for n in get_tree().get_nodes_in_group("dormindo"):
+				n.acordar()
+			ok(get_tree().get_nodes_in_group("dormindo").size() == 0, "todas as plataformas acordadas")
+			player.can_planar = false
+			player.global_position = Vector2(3900, 950)
+			player.velocity = Vector2.ZERO
+			idx_pulo = 0
+			Input.action_release("whistle")
+			Input.action_press("move_right")
+			step = 14; frames = 0
+		14:
+			# cruza a sala pulando no momento certo de cada plataforma
+			var gatilhos := [3980, 4239, 4509, 4779, 5025, 5244, 5600]
+			if idx_pulo < gatilhos.size() and player.is_on_floor() and player.global_position.x >= gatilhos[idx_pulo]:
+				Input.action_press("jump")
+				idx_pulo += 1
+			if not player.is_on_floor() and player.velocity.y >= 0.0:
+				Input.action_release("jump")
+			if player.global_position.x > 5830.0:
+				ok(true, "travessia do Poco das raizes so com pulo (x=%d)" % player.global_position.x)
+				Input.action_release("move_right")
+				Input.action_release("jump")
+				player.can_planar = true
+				step = 15; frames = 0
+			elif frames > 1500:
+				ok(false, "travessia do Poco das raizes excedeu o tempo (x=%d, y=%d)" % [player.global_position.x, player.global_position.y])
+				Input.action_release("move_right")
+				Input.action_release("jump")
+				player.can_planar = true
+				step = 15; frames = 0
+		15:
 			# morte: leva 5 de dano
 			player._invuln = 0.0
 			for i in range(6):
 				player._invuln = 0.0
 				player.levar_dano(1, player.global_position + Vector2(10, 0))
-			step = 14; frames = 0
-		14:
+			step = 16; frames = 0
+		16:
 			if frames >= 80:
 				# renasceu no lugar do pouso, com luz cheia
 				ok(player.light == player.max_light, "renasceu com luz cheia")
 				ok(abs(player.global_position.x - 2200.0) < 120.0, "renasceu no pouso (x=%d)" % player.global_position.x)
 				ok(player.can_planar, "planar persistido do save")
-				step = 15; frames = 0
-		15:
+				step = 17; frames = 0
+		17:
 			print("TESTES FIM. falhas=", fails)
 			get_tree().quit(1 if fails > 0 else 0)
