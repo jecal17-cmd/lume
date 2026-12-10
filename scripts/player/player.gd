@@ -42,6 +42,7 @@ var _invuln := 0.0
 var _in_vine := false
 var _last_safe := Vector2.ZERO
 var _safe_t := 0.0
+var _vida_id := 0                # muda a cada morte/recarga: cancela luz que ia voltar
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var glow: Sprite2D = $Glow
@@ -222,18 +223,33 @@ func _on_attack_hit(body: Node) -> void:
 	if body.is_in_group("inimigos") and body.has_method("levar_dano"):
 		body.levar_dano(1, global_position)
 
-func levar_dano(qtd: int, de: Vector2) -> void:
+func levar_dano(qtd: int, de: Vector2) -> bool:
 	if _invuln > 0.0 or _state == "dodge":
-		return
+		return false
 	light = maxi(0, light - qtd)
 	light_changed.emit(light, max_light)
 	_invuln = 1.0
 	_tocar("dano")
 	velocity = (global_position - de).normalized() * Vector2(320.0, 260.0)
 	if light <= 0:
+		_vida_id += 1
 		morreu.emit()
+	return true
+
+## Regra do canto (docs/01): a nota do canto estrangeiro apaga luz so por um tempo.
+## A luz volta sozinha depois de `segundos`, se a Lume nao morrer antes.
+func apagar_luz(qtd: int, de: Vector2, segundos: float) -> void:
+	if not levar_dano(qtd, de) or light <= 0:
+		return
+	var id := _vida_id
+	await get_tree().create_timer(segundos, false).timeout
+	if id != _vida_id or not is_inside_tree():
+		return
+	light = mini(max_light, light + qtd)
+	light_changed.emit(light, max_light)
 
 func restaurar_luz() -> void:
+	_vida_id += 1
 	light = max_light
 	light_changed.emit(light, max_light)
 

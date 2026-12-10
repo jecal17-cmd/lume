@@ -26,7 +26,7 @@ nesta luta. O igual não morre e fica na floresta. Curar, não destruir.
 Como funciona no jogo (scripts/objects/fenda_luta.gd, valores no topo do arquivo):
 - Início: a Lume chega perto da presa, o semelhante desce e raízes fecham a passagem da esquerda.
 - Fase 1: ondas de 3 notas do canto. Nota baixa: pular. Nota alta: ficar no chão. A esquiva passa
-  pelas duas. Cada nota que acerta tira 1 de luz. Depois de 3 ondas ele cansa por 3 s; são
+  pelas duas. Cada nota que acerta apaga 1 de luz, que volta sozinha em 4 s (se a Lume não morrer antes). Depois de 3 ondas ele cansa por 3 s; são
   necessárias 3 bicadas nas aberturas (podem ser em ciclos diferentes).
 - Fase 2 (contracanto): ele canta 2, depois 3, depois 4 notas, 1 por segundo. A Lume repete com o
   Assobio no mesmo ritmo (margem de 0,2 s). Bolinhas acima da Lume marcam as notas; 3 luzes acima
