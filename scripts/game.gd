@@ -54,10 +54,18 @@ func _montar_fundo() -> void:
 	for cfg in camadas:
 		var layer := ParallaxLayer.new()
 		layer.motion_scale = cfg["escala_mov"]
-		layer.motion_mirroring = Vector2(1920, 0)
+		# Espelha a textura a cada 2 tiles (normal + invertida) para
+		# esconder a emenda entre repeticoes.
+		layer.motion_mirroring = Vector2(3840, 0)
 		var s := Sprite2D.new()
 		s.texture = load(cfg["tex"])
 		s.centered = false
 		s.scale = Vector2(2.0, 2.2)
 		layer.add_child(s)
+		var s2 := Sprite2D.new()
+		s2.texture = s.texture
+		s2.centered = false
+		s2.position.x = 3840
+		s2.scale = Vector2(-2.0, 2.2)
+		layer.add_child(s2)
 		pb.add_child(layer)
