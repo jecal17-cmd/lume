@@ -10,12 +10,19 @@ const TEX_FLY: Array[Texture2D] = [
 	preload("res://assets/art/bat_1.png"),
 	preload("res://assets/art/bat_2.png"),
 ]
+const TEX_HIT: Texture2D = preload("res://assets/art/bat_hit.png")
+const TEX_DEATH_1: Texture2D = preload("res://assets/art/bat_death_1.png")
+const TEX_DEATH_2: Texture2D = preload("res://assets/art/bat_death_2.png")
 const BASE_SCALE := Vector2(1.4, 1.4)
 
 var _awake := false
 var _stun := 0.0
 var _fly_t := 0.0
+var _hit_t := 0.0
+var _dying := false
 var _player: Node2D
+
+@export var hp := 2
 
 @onready var sprite: Sprite2D = $Sprite2D
 
@@ -41,22 +48,48 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity = Vector2.ZERO
 	move_and_slide()
+	if _dying:
+		return
 	if absf(velocity.x) > 5.0:
 		sprite.flip_h = velocity.x < 0
-	# asas: bate so quando acordado
-	if _awake:
+	_hit_t = maxf(0.0, _hit_t - delta)
+	if _hit_t > 0.0:
+		sprite.texture = TEX_HIT
+	elif _awake:
 		_fly_t += delta * 9.0
 		sprite.texture = TEX_FLY[int(_fly_t) % TEX_FLY.size()]
 	else:
 		_fly_t = 0.0
 		sprite.texture = TEX_FLY[0]
-	sprite.modulate = Color(0.7, 0.9, 1.0) if _stun > 0.0 else Color.WHITE
+	if _hit_t > 0.0:
+		sprite.modulate = Color(1.0, 0.6, 0.5)
+	else:
+		sprite.modulate = Color(0.7, 0.9, 1.0) if _stun > 0.0 else Color.WHITE
 
-func levar_dano(_qtd: int, de: Vector2) -> void:
-	var t := create_tween()
-	t.tween_property(sprite, "modulate:a", 0.0, 0.2)
-	t.tween_callback(queue_free)
+func levar_dano(qtd: int, de: Vector2) -> void:
+	if _dying:
+		return
+	hp -= qtd
 	velocity = (global_position - de).normalized() * 200.0
+	if hp <= 0:
+		_morrer()
+	else:
+		_hit_t = 0.22
+		sprite.modulate = Color(1.0, 0.6, 0.5)
+
+func _morrer() -> void:
+	_dying = true
+	velocity = Vector2.ZERO
+	collision_layer = 0
+	collision_mask = 0
+	$Hitbox.monitoring = false
+	sprite.texture = TEX_DEATH_1
+	sprite.modulate = Color.WHITE
+	await get_tree().create_timer(0.28).timeout
+	sprite.texture = TEX_DEATH_2
+	var t := create_tween()
+	t.tween_property(sprite, "modulate:a", 0.0, 0.45)
+	t.tween_callback(queue_free)
 
 func atordoar(segundos: float) -> void:
 	_stun = segundos

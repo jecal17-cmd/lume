@@ -10,15 +10,21 @@ const TEX_WALK: Array[Texture2D] = [
 	preload("res://assets/art/beetle_walk_2.png"),
 	preload("res://assets/art/beetle_walk_3.png"),
 ]
+const TEX_HIT: Texture2D = preload("res://assets/art/beetle_hit.png")
+const TEX_DEATH_1: Texture2D = preload("res://assets/art/beetle_death_1.png")
+const TEX_DEATH_2: Texture2D = preload("res://assets/art/beetle_death_2.png")
 const BASE_SCALE := Vector2(1.4, 1.4)
 
 @export var patrol_left := 0.0
 @export var patrol_right := 200.0
+@export var hp := 2
 
 var _dir := 1.0
 var _stun := 0.0
 var _start_x := 0.0
 var _walk_t := 0.0
+var _hit_t := 0.0
+var _dying := false
 
 @onready var sprite: Sprite2D = $Sprite2D
 
@@ -41,21 +47,47 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = 0.0
 	move_and_slide()
+	if _dying:
+		return
 	sprite.flip_h = _dir < 0
-	if _stun <= 0.0 and absf(velocity.x) > 5.0:
+	_hit_t = maxf(0.0, _hit_t - delta)
+	if _hit_t > 0.0:
+		sprite.texture = TEX_HIT
+	elif _stun <= 0.0 and absf(velocity.x) > 5.0:
 		_walk_t += delta * 7.0
 		sprite.texture = TEX_WALK[int(_walk_t) % TEX_WALK.size()]
 	else:
 		_walk_t = 0.0
 		sprite.texture = TEX_WALK[0]
-	sprite.modulate = Color(0.7, 0.9, 1.0) if _stun > 0.0 else Color.WHITE
+	if _hit_t > 0.0:
+		sprite.modulate = Color(1.0, 0.6, 0.5)
+	else:
+		sprite.modulate = Color(0.7, 0.9, 1.0) if _stun > 0.0 else Color.WHITE
 
-func levar_dano(_qtd: int, de: Vector2) -> void:
-	# bichinho some com uma piscada (placeholder de morte)
-	var t := create_tween()
-	t.tween_property(sprite, "modulate:a", 0.0, 0.2)
-	t.tween_callback(queue_free)
+func levar_dano(qtd: int, de: Vector2) -> void:
+	if _dying:
+		return
+	hp -= qtd
 	velocity = (global_position - de).normalized() * 200.0
+	if hp <= 0:
+		_morrer()
+	else:
+		_hit_t = 0.22
+		sprite.modulate = Color(1.0, 0.6, 0.5)
+
+func _morrer() -> void:
+	_dying = true
+	velocity = Vector2.ZERO
+	collision_layer = 0
+	collision_mask = 0
+	$Hitbox.monitoring = false
+	sprite.texture = TEX_DEATH_1
+	sprite.modulate = Color.WHITE
+	await get_tree().create_timer(0.28).timeout
+	sprite.texture = TEX_DEATH_2
+	var t := create_tween()
+	t.tween_property(sprite, "modulate:a", 0.0, 0.45)
+	t.tween_callback(queue_free)
 
 func atordoar(segundos: float) -> void:
 	_stun = segundos

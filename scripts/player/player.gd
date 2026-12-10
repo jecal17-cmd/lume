@@ -12,8 +12,8 @@ const JUMP_VEL := 720.0          # altura ~144 px
 const JUMP_CUT := 0.45           # soltar o botao corta a subida
 const COYOTE := 0.10
 const BUFFER := 0.12
-const DODGE_SPEED := 420.0
-const DODGE_TIME := 0.16
+const DODGE_SPEED := 400.0
+const DODGE_TIME := 0.22
 const DODGE_CD := 0.5
 const GLIDE_FALL := 70.0
 const CLIMB_SPEED := 150.0
@@ -56,6 +56,15 @@ const TEX_WALK: Array[Texture2D] = [
 	preload("res://assets/art/lume_walk_2.png"),
 	preload("res://assets/art/lume_walk_3.png"),
 	preload("res://assets/art/lume_walk_4.png"),
+	preload("res://assets/art/lume_walk_5.png"),
+	preload("res://assets/art/lume_walk_6.png"),
+	preload("res://assets/art/lume_walk_7.png"),
+	preload("res://assets/art/lume_walk_8.png"),
+]
+const TEX_DODGE: Array[Texture2D] = [
+	preload("res://assets/art/lume_dodge_1.png"),
+	preload("res://assets/art/lume_dodge_2.png"),
+	preload("res://assets/art/lume_dodge_3.png"),
 ]
 const TEX_JUMP: Texture2D = preload("res://assets/art/lume_jump.png")
 const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
@@ -229,11 +238,14 @@ func _update_visual(delta: float) -> void:
 	sprite.scale = sprite.scale.move_toward(BASE_SCALE, delta * 6.0)
 	# animacao por estado: bico > chao (anda/parada) > planar > subida > queda
 	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
-	if _attack_anim_t > 0.0:
+	if _state == "dodge":
+		var prog := 1.0 - (_dodge_t / DODGE_TIME)
+		sprite.texture = TEX_DODGE[clampi(int(prog * TEX_DODGE.size()), 0, TEX_DODGE.size() - 1)]
+	elif _attack_anim_t > 0.0:
 		sprite.texture = TEX_PECK
 	elif is_on_floor():
 		if absf(velocity.x) > 20.0:
-			_walk_t += delta * 9.0
+			_walk_t += delta * 14.0
 			sprite.texture = TEX_WALK[int(_walk_t) % TEX_WALK.size()]
 		else:
 			_walk_t = 0.0
