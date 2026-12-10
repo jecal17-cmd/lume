@@ -3,6 +3,7 @@ extends Node2D
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
+const MUSICA: AudioStreamOggVorbis = preload("res://assets/audio/musica_raizes_placeholder.ogg")  # placeholder (regra 4)
 
 var player: Player
 var spawn_pos := Vector2.ZERO
@@ -28,7 +29,18 @@ func _ready() -> void:
 	player.light_changed.connect(hud.atualizar_luz)
 	hud.atualizar_luz(player.light, player.max_light)
 	level.definir_alvo(player)
+	_tocar_musica()
 	_fade_entrada()
+
+func _tocar_musica() -> void:
+	# ambiencia das Raizes em loop (o arquivo ja vem com a emenda cruzada)
+	var m := AudioStreamPlayer.new()
+	m.name = "Musica"
+	m.stream = MUSICA
+	m.stream.loop = true
+	m.volume_db = -6.0
+	add_child(m)
+	m.play()
 
 func _fade_entrada() -> void:
 	# entra no jogo vindo do preto, com calma

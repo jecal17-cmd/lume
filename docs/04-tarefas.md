@@ -33,7 +33,7 @@
 ## Próximas (critério de pronto entre parênteses)
 - [ ] Afinar a luta da Fenda jogando no PC e no celular (velocidade das notas, tempo cansado, ritmo)
 - [ ] Gerar de novo a pose "ouvindo" do chefe com a cabeça inclinada (hoje está quase igual à "parado")
-- [ ] Sons placeholder: pulo, assobio, dano, pouso (efeitos livres, ex. sonniss/freesound)
+- [x] Sons placeholder: pulo, assobio, dano, pouso (efeitos livres, ex. sonniss/freesound)
 - [x] Preset de export Android (APK debug arm64) + CI que gera o APK a cada push
 - [ ] Testar o APK no celular (roda a 60 fps no aparelho do Jean)
 - [ ] Ajuste de valores de movimento jogando no celular e no PC (pular confortável nas 8 salas)

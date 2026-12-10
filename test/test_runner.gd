@@ -16,6 +16,7 @@ var assobios := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
 	GameState.data["fenda_curada"] = false
+	GameState.data["checkpoint_id"] = ""  # save de rodada anterior nao pode pre-ativar o pouso
 	game = load("res://scenes/game.tscn").instantiate()
 	add_child(game)
 	await get_tree().process_frame
@@ -50,6 +51,10 @@ func _physics_process(_delta: float) -> void:
 			Input.action_press("jump")
 			step = 3; frames = 0
 		3:
+			if frames == 2:
+				ok(player.get_node("Som_pulo").playing, "som de pulo tocou")
+				var mus: AudioStreamPlayer = game.get_node("Musica")
+				ok(mus.playing and mus.stream.loop, "musica ambiente tocando em loop")
 			if frames >= 14:
 				ok(player.global_position.y < floor_y - 60.0, "pulo saiu do chao (y=%d)" % player.global_position.y)
 				Input.action_release("jump")
@@ -65,6 +70,7 @@ func _physics_process(_delta: float) -> void:
 				for n in get_tree().get_nodes_in_group("pulso"):
 					achou = true
 				ok(achou, "assobio criou o pulso")
+				ok(player.get_node("Som_assobio").playing, "som de assobio tocou")
 				step = 6; frames = 0
 		6:
 			if frames >= 30:
@@ -77,6 +83,7 @@ func _physics_process(_delta: float) -> void:
 				var l0: int = player.light
 				player.levar_dano(1, player.global_position + Vector2(30, 0))
 				ok(player.light == l0 - 1, "dano tirou 1 de luz (luz=%d)" % player.light)
+				ok(player.get_node("Som_dano").playing, "som de dano tocou")
 				step = 8; frames = 0
 		8:
 			if frames >= 30:
@@ -119,6 +126,13 @@ func _physics_process(_delta: float) -> void:
 			if frames >= 20:
 				ok(GameState.data.get("checkpoint_id", "") == "pouso_1", "pouso salvou o checkpoint")
 				ok(player.light == player.max_light, "pouso recuperou a luz")
+				var som_pouso := false
+				for n in game.find_children("*", "Area2D", true, false):
+					if n.get("pouso_id") == "pouso_1":
+						for c in n.get_children():
+							if c is AudioStreamPlayer and c.playing:
+								som_pouso = true
+				ok(som_pouso, "som de pouso tocou")
 				# plataforma dormente: acordar DE VERDADE, via pulso do assobio
 				var plats := get_tree().get_nodes_in_group("dormindo")
 				ok(plats.size() == 6, "existem 6 plataformas dormentes")

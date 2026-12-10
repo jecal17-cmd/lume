@@ -4,9 +4,12 @@ extends Area2D
 @export var pouso_id := "pouso_1"
 var _ativo := false
 @onready var sprite: Sprite2D = $Sprite2D
+var _som := AudioStreamPlayer.new()
 
 func _ready() -> void:
 	body_entered.connect(_entrou)
+	_som.stream = preload("res://assets/audio/pouso_placeholder.wav")  # placeholder (regra 4)
+	add_child(_som)
 	if GameState.data.get("checkpoint_id", "") == pouso_id:
 		_marcar_ativo()
 
@@ -16,6 +19,7 @@ func _entrou(body: Node) -> void:
 	if not _ativo:
 		_ativo = true
 		_marcar_ativo()
+		_som.play()
 		GameState.set_checkpoint(pouso_id, global_position + Vector2(0, -40))
 		get_tree().call_group("hud", "mostrar_mensagem", "Pouso: luz recuperada, jogo salvo.")
 	if body.has_method("restaurar_luz"):
