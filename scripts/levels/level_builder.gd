@@ -118,6 +118,10 @@ func _construir_blocos() -> void:
 		cs.shape = rect
 		cs.position = Vector2(b["w"] / 2.0, b["h"] / 2.0)
 		sb.add_child(cs)
+		if b.get("tipo", "") == "plataforma":
+			sb.add_child(_arte_plataforma(b["w"]))
+			add_child(sb)
+			continue
 		var poly := Polygon2D.new()
 		var pts := PackedVector2Array([Vector2(0,0), Vector2(b["w"],0), Vector2(b["w"],b["h"]), Vector2(0,b["h"])])
 		poly.polygon = pts
@@ -126,17 +130,26 @@ func _construir_blocos() -> void:
 		poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
 		poly.color = Color(b.get("cor", "ffffff"))
 		sb.add_child(poly)
-		if b.get("tipo", "") == "plataforma":
-			# borda clara no topo: o galho fino sumia no fundo
-			poly.color = Color(1.5, 1.5, 1.5)
-			var borda := Line2D.new()
-			borda.points = PackedVector2Array([Vector2(0, 2), Vector2(b["w"], 2)])
-			borda.width = 4.0
-			borda.default_color = Color(0.65, 0.9, 0.75, 0.8)
-			sb.add_child(borda)
 		if b.get("tipo", "") == "chao":
 			sb.add_child(_terra(b["w"], b["h"]))
 		add_child(sb)
+
+## So a parte desenhada do galho, repetida na largura, com o topo na superficie de pisar:
+## a textura tem margem transparente, que deixava a colisao "no ar" sobre o desenho.
+static func _arte_plataforma(largura: float) -> TextureRect:
+	var recorte := AtlasTexture.new()
+	recorte.atlas = TEXTURAS["plataforma"]
+	recorte.region = Rect2(7, 5, 82, 16)
+	var t := TextureRect.new()
+	t.texture = ImageTexture.create_from_image(recorte.atlas.get_image().get_region(Rect2i(recorte.region)))
+	t.stretch_mode = TextureRect.STRETCH_TILE
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	t.size = Vector2(largura / 1.5, 16)
+	t.scale = Vector2.ONE * 1.5
+	t.position = Vector2(0, -2)
+	t.self_modulate = Color(1.7, 1.7, 1.7)   # o galho fino sumia no fundo
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
 
 ## Terra escura sob o chao (so desenho), visivel quando a camera usa a folga.
 func _terra(largura: float, topo: float) -> Polygon2D:
@@ -167,6 +180,12 @@ func _construir_objetos() -> void:
 		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]), {"hp": m.get("hp", 2)})
 	for e in layout.get("ecos", []):
 		_inst("res://scenes/objects/echo.tscn", Vector2(e["x"], e["y"]), {"eco_id": e["id"]})
+	if layout.has("licao_assobio"):
+		var la: Dictionary = layout["licao_assobio"]
+		var eco := _inst("res://scenes/objects/echo.tscn", Vector2(la["x"], la["y"]), {"eco_id": "licao_assobio", "licao": true})
+		var area := CircleShape2D.new()
+		area.radius = 130.0
+		eco.get_node("CollisionShape2D").shape = area
 	for i in layout.get("itens", []):
 		_inst("res://scenes/objects/item.tscn", Vector2(i["x"], i["y"]),
 			{"item_id": i["id"], "mensagem": i.get("mensagem", "Item encontrado.")})
@@ -175,7 +194,8 @@ func _construir_objetos() -> void:
 		n.scale.x = pd.get("w", 96) / 96.0
 	for porta in layout.get("portas", []):
 		_inst("res://scenes/objects/door.tscn", Vector2(porta["x"], porta["y"]),
-			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "...")})
+			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "..."),
+			"quebravel": porta.get("quebravel", false)})
 	for v in layout.get("cipos", []):
 		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]))
 	if layout.has("pena_dourada"):

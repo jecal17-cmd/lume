@@ -35,7 +35,7 @@
         1920,
         1080
       ],
-      "mensagem": "Plataformas dormentes... o Assobio {whistle} pode acordá-las."
+      "mensagem": "Plataformas dormentes..."
     },
     {
       "id": "r4",
@@ -96,7 +96,6 @@
   ],
   "enfeites": [
     { "arte": "poleiro_raiz", "x": 190, "y": 1000, "escala": 1.0 },
-    { "arte": "door_passage", "x": 1150, "y": 752, "alfa": 0.5 },
     { "arte": "laje_rachada", "x": 6600, "y": 982, "escala": 1.2 },
     { "arte": "poleiro_raiz", "x": 1936, "y": 986, "escala": 1.4 },
     { "arte": "poleiro_raiz", "x": 3856, "y": 986, "escala": 1.4 },
@@ -399,8 +398,19 @@
     "x": 9520,
     "y": 920
   },
+  "licao_assobio": { "x": 3990, "y": 890 },
   "portas": [
     {
+      "x": 1118,
+      "y": 750,
+      "alvo": [
+        13182,
+        940
+      ],
+      "mensagem": "O atalho leva ao Pouso."
+    },
+    {
+      "quebravel": true,
       "x": 13150,
       "y": 980,
       "alvo": [

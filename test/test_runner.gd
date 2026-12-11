@@ -422,20 +422,24 @@ func _physics_process(_delta: float) -> void:
 				ok(false, "tela final nao apareceu (estado=%s)" % luta.estado)
 				step = 99
 		50:
-			# os videos do Assobio (eco da ave) e do Planar (pena dourada)
+			# os videos do Assobio (eco-licao) e do Planar (pena dourada)
 			var hud = get_tree().get_first_node_in_group("hud")
 			hud._final.visible = false
 			get_tree().paused = false
-			GameState.data["echoes"].erase("eco_ave")
-			var eco = load("res://scenes/objects/echo.tscn").instantiate()
-			eco.eco_id = "eco_ave"
-			game.add_child(eco)
-			eco.revelar()
+			var nivel = game.get_node("Raizes")
+			var licao: Node = null
+			for n in nivel.get_children():
+				if n.get("licao") == true:
+					licao = n
+			ok(licao != null and licao.position.x < 4100.0, "eco que ensina o Assobio vem antes das plataformas")
+			GameState.data["licao_assobio"] = false
+			player.global_position = Vector2(3990, 940)
+			player.velocity = Vector2.ZERO
 			step = 51; frames = 0
 		51:
 			var hud = get_tree().get_first_node_in_group("hud")
 			if _fechar_video(hud, "assobio"):
-				ok(true, "eco da ave toca o video do Assobio")
+				ok(GameState.data["licao_assobio"], "so de chegar perto o eco mostra o video do Assobio")
 				GameState.data["planar"] = false
 				var pena = load("res://scripts/objects/feather_pickup.gd").new()
 				game.add_child(pena)
@@ -457,11 +461,27 @@ func _physics_process(_delta: float) -> void:
 			_ok_celular()
 			var hud = get_tree().get_first_node_in_group("hud")
 			ok(not _botao(hud, "move_up").visible and not _botao(hud, "move_down").visible, "cima e baixo escondidos longe da porta")
-			player.global_position = Vector2(13150, 940)
+			GameState.data["atalho_aberto"] = false
+			for p in get_tree().get_nodes_in_group("portas"):
+				p._raizes = null
+				p._fechar()
+			player.global_position = Vector2(13182, 940)
 			player.velocity = Vector2.ZERO
 			step = 54; frames = 0
 		54:
-			if frames == 30:
+			if frames == 10:
+				var hud = get_tree().get_first_node_in_group("hud")
+				ok(not _botao(hud, "move_up").visible, "atalho comeca trancado")
+				Input.action_press("move_up")
+			elif frames == 20:
+				Input.action_release("move_up")
+				ok(player.global_position.x > 13000.0, "raizes impedem o atalho")
+				for p in get_tree().get_nodes_in_group("portas"):
+					if p.quebravel:
+						for i in 3:
+							p._raizes.levar_dano(1, player.global_position)
+				ok(GameState.data["atalho_aberto"], "tres bicadas liberam o atalho")
+			elif frames == 30:
 				var hud = get_tree().get_first_node_in_group("hud")
 				ok(_botao(hud, "move_up").visible and not _botao(hud, "move_down").visible, "na porta aparece so o botao de cima")
 				Input.action_press(_botao(hud, "move_up").action)
@@ -470,15 +490,25 @@ func _physics_process(_delta: float) -> void:
 				Input.action_release("move_up")
 				ok(player.global_position.x < 2000.0, "botao de cima atravessa o atalho (x=%d)" % player.global_position.x)
 				ok(not _botao(hud, "move_up").visible, "botao some depois da porta")
+				player.global_position = Vector2(1150, 720)
+				player.velocity = Vector2.ZERO
+			elif frames == 75:
+				Input.action_press("move_up")
+			elif frames == 80:
+				Input.action_release("move_up")
+				ok(player.global_position.x > 13000.0, "atalho vale nos dois sentidos (x=%d)" % player.global_position.x)
+				player.global_position = Vector2(2000, 940)
+				player.velocity = Vector2.ZERO
+			elif frames == 85:
 				var cipo = load("res://scenes/objects/vine.tscn").instantiate()
 				cipo.position = player.global_position
 				game.add_child(cipo)
-			elif frames == 90:
+			elif frames == 110:
 				var hud = get_tree().get_first_node_in_group("hud")
 				ok(_botao(hud, "move_up").visible and _botao(hud, "move_down").visible, "no cipo aparecem cima e baixo")
 				espera_ms = int(player.global_position.y)
 				Input.action_press("move_up")
-			elif frames == 105:
+			elif frames == 125:
 				Input.action_release("move_up")
 				ok(player.global_position.y < espera_ms - 10, "cima escala o cipo")
 				step = 99

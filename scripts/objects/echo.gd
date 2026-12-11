@@ -4,9 +4,15 @@ extends Area2D
 const VIDEO_ASSOBIO: VideoStream = preload("res://assets/video/flashback_assobio_placeholder.ogv")
 
 @export var eco_id := "eco_1"
+## Eco-licao: aparece so de chegar perto (a Lume ainda nao sabe assobiar para ele).
+@export var licao := false
 @onready var sprite: Sprite2D = $Sprite2D
 
 func _ready() -> void:
+	if licao:
+		body_entered.connect(_ensinar)
+		sprite.modulate = Color(1, 1, 1, 0.9 if GameState.data["licao_assobio"] else 0.35)
+		return
 	add_to_group("ecos")
 	if GameState.data["echoes"].has(eco_id):
 		sprite.modulate = Color(1, 1, 1, 0.9)
@@ -14,12 +20,21 @@ func _ready() -> void:
 		sprite.modulate = Color(1, 1, 1, 0.12)
 
 func revelar() -> void:
-	if GameState.data["echoes"].has(eco_id):
+	if licao or GameState.data["echoes"].has(eco_id):
 		return
 	GameState.add_echo(eco_id)
 	var t := create_tween()
 	t.tween_property(sprite, "modulate:a", 0.9, 0.5)
 	get_tree().call_group("hud", "mostrar_mensagem", "Um eco apareceu na parede. Veja no Registro (pausa).")
-	if eco_id == "eco_ave":   # a ave grande de luz: a lembranca do Assobio
-		await get_tree().create_timer(1.2, false).timeout   # deixa o eco aparecer antes
-		get_tree().call_group("hud", "mostrar_lembranca", [], null, VIDEO_ASSOBIO)
+
+## A ave grande de luz mostra o Assobio antes das plataformas dormentes.
+func _ensinar(body: Node) -> void:
+	if not body.is_in_group("player") or GameState.data["licao_assobio"]:
+		return
+	GameState.data["licao_assobio"] = true
+	GameState.save_game()
+	create_tween().tween_property(sprite, "modulate:a", 0.9, 0.5)
+	await get_tree().create_timer(0.8, false).timeout   # deixa o eco aparecer antes
+	var hud := get_tree().get_first_node_in_group("hud")
+	hud.lembranca_fechada.connect(func(): hud.mostrar_mensagem("Assobie {whistle} para acordar as plataformas."), CONNECT_ONE_SHOT)
+	hud.mostrar_lembranca([], null, VIDEO_ASSOBIO)
