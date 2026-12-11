@@ -76,23 +76,25 @@ func _montar_labels() -> void:
 	_sala.add_theme_color_override("font_color", Color(0.8, 0.95, 0.85, 0.9))
 	add_child(_sala)
 	_msg = Label.new()
-	_msg.position = Vector2(0, 180)
-	_msg.size = Vector2(1920, 60)
+	_msg.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_msg.offset_top = 180.0
+	_msg.offset_bottom = 240.0
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_msg.add_theme_font_size_override("font_size", 34)
 	_msg.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
 	_msg.modulate.a = 0.0
 	add_child(_msg)
-	# faixa grande com o nome da sala, no centro, com fade (metroidvania)
+	# faixa pequena com o nome da sala, no topo, com fade: nunca em cima da acao
 	_banner = Label.new()
-	_banner.position = Vector2(0, 290)
-	_banner.size = Vector2(1920, 120)
+	_banner.set_anchors_preset(Control.PRESET_TOP_WIDE)   # centrado em qualquer tela
+	_banner.offset_top = 36.0
+	_banner.offset_bottom = 90.0
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner.add_theme_font_size_override("font_size", 88)
+	_banner.add_theme_font_size_override("font_size", 38)
 	_banner.add_theme_color_override("font_color", Color(0.85, 0.95, 0.88))
 	_banner.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
-	_banner.add_theme_constant_override("shadow_offset_x", 5)
-	_banner.add_theme_constant_override("shadow_offset_y", 5)
+	_banner.add_theme_constant_override("shadow_offset_x", 3)
+	_banner.add_theme_constant_override("shadow_offset_y", 3)
 	_banner.modulate.a = 0.0
 	add_child(_banner)
 
@@ -102,9 +104,9 @@ func mostrar_sala(nome: String) -> void:
 	if _banner_tween != null and _banner_tween.is_valid():
 		_banner_tween.kill()
 	_banner_tween = create_tween()
-	_banner_tween.tween_property(_banner, "modulate:a", 1.0, 0.7)
-	_banner_tween.tween_interval(2.4)
-	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.9)
+	_banner_tween.tween_property(_banner, "modulate:a", 1.0, 0.3)
+	_banner_tween.tween_interval(2.0)
+	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
 
 func mostrar_mensagem(texto: String) -> void:
 	_msg.text = texto
