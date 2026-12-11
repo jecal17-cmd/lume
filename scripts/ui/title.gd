@@ -81,6 +81,14 @@ func _ready() -> void:
 	_botao(_confirma, "Voltar", func(): _pedir_confirmacao(false))
 	_botao(_confirma, "Apagar e começar", func(): _comecar(true))
 
+## No titulo, o "voltar" do Android cancela a confirmacao ou sai.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _confirma != null and _confirma.visible:
+			_pedir_confirmacao(false)
+		else:
+			get_tree().quit()
+
 func _pedir_confirmacao(pedir: bool) -> void:
 	_menu.visible = not pedir
 	_confirma.visible = pedir

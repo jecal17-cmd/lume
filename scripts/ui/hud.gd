@@ -50,6 +50,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and not _final.visible:
 		_alternar_pausa()
 
+## "Voltar" do Android: fecha a lembranca, abre ou fecha a pausa; nunca fecha o jogo direto.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _lembranca != null:
+			_fechar_lembranca()
+		elif _final.visible:
+			_pausa_sair()
+		else:
+			_alternar_pausa()
+
 # ---------- luz ----------
 func _montar_luz() -> void:
 	var box := HBoxContainer.new()
