@@ -341,6 +341,7 @@ func _alternar_pausa() -> void:
 	get_tree().paused = _pausa.visible
 	if _pausa.visible:
 		_pausa_registro()
+		_pausa.find_children("*", "Button", true, false)[0].grab_focus.call_deferred()
 
 func _pausa_continuar() -> void:
 	_pausa.visible = false
@@ -424,3 +425,4 @@ func _montar_final() -> void:
 func mostrar_final() -> void:
 	_final.visible = true
 	get_tree().paused = true
+	_final.find_children("*", "Button", true, false)[0].grab_focus.call_deferred()

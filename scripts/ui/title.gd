@@ -66,6 +66,7 @@ func _ready() -> void:
 	dica.visible = not DisplayServer.is_touchscreen_available()   # no celular nao ha teclas
 	col.add_child(dica)
 	_menu = col
+	_focar(col)
 	_confirma = VBoxContainer.new()
 	_confirma.add_theme_constant_override("separation", 26)
 	_confirma.visible = false
@@ -92,6 +93,13 @@ func _notification(what: int) -> void:
 func _pedir_confirmacao(pedir: bool) -> void:
 	_menu.visible = not pedir
 	_confirma.visible = pedir
+	_focar(_confirma if pedir else _menu)
+
+## o gamepad precisa de um botao ja focado para navegar
+func _focar(col: VBoxContainer) -> void:
+	var botoes := col.find_children("*", "Button", true, false)
+	if not botoes.is_empty():
+		botoes[0].grab_focus.call_deferred()
 
 func _botao(col: VBoxContainer, texto: String, acao: Callable) -> void:
 	var centro := CenterContainer.new()
