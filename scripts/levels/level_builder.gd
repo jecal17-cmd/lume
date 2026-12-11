@@ -2,6 +2,7 @@ extends Node2D
 ## Constroi a area Raizes a partir de data/raizes_layout.json.
 ## Blocos crus (placeholder): retangulos coloridos + cenas de objetos.
 
+const Vivo = preload("res://scripts/objects/vivo.gd")
 const TEXTURAS := {
 	"chao": preload("res://assets/art/tile_chao.png"),
 	"plataforma": preload("res://assets/art/platform_sleep_placeholder.png"),
@@ -105,6 +106,8 @@ func _construir_enfeites() -> void:
 		s.modulate.a = e.get("alfa", 1.0)
 		s.z_index = -1
 		add_child(s)
+		if str(e["arte"]).begins_with("nota_"):   # notas soltas do canto flutuam
+			Vivo.flutuar(s, 14.0, 0.2)
 
 func _construir_blocos() -> void:
 	for b in layout.get("blocos", []):

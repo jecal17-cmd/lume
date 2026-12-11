@@ -3,12 +3,17 @@ extends Area2D
 
 const VIDEO_ASSOBIO: VideoStream = preload("res://assets/video/flashback_assobio_placeholder.ogv")
 
+const Vivo = preload("res://scripts/objects/vivo.gd")
+
 @export var eco_id := "eco_1"
 ## Eco-licao: aparece so de chegar perto (a Lume ainda nao sabe assobiar para ele).
 @export var licao := false
 @onready var sprite: Sprite2D = $Sprite2D
 
 func _ready() -> void:
+	Vivo.dar_vida(sprite, Vivo.ECO)
+	Vivo.flutuar(sprite, 7.0, 0.04)
+	Vivo.faiscas(self, Color(0.55, 1.0, 0.95, 0.7 if GameState.data["echoes"].has(eco_id) or licao else 0.25))
 	if licao:
 		body_entered.connect(_ensinar)
 		sprite.modulate = Color(1, 1, 1, 0.9 if GameState.data["licao_assobio"] else 0.35)
