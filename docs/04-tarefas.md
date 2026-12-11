@@ -76,3 +76,6 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [x] Atalho trancado por raízes até ser aberto pela sala 7; vale nos dois sentidos
 - [x] Ícone do app (placeholder) e aviso de que o vídeo pode ser pulado
 - [ ] Conferir tudo isso no celular
+- [x] Vinheta Bentevi Apps na abertura (inteira 1x por dia, 1,5 s nas outras; toque pula)
+- [x] Itens com movimento: ecos, penas, Pouso e notas (shader, flutuação e faíscas)
+- [x] Ícone adaptativo com a arte dentro da área segura do Android

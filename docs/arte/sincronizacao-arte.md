@@ -45,3 +45,7 @@ Planar ao pegar a pena dourada e Boitatá no final, depois de soltar a presa. To
 `assets/art/rouxinol/parado_01..48` e `voo_01..12` (placeholder): quadros tirados de vídeos do Gemini;
 ficam um pouco mais apagados que as poses antigas. `raizes_porta_placeholder.png`: raízes que trancam o atalho.
 `assets/icon/`: ícone provisório do app (192 e adaptativo 432).
+
+## Movimento dos itens e vinheta
+Os itens usam o desenho parado com `itens_vivos_placeholder.gdshader` e `scripts/objects/vivo.gd`.
+A vinheta (`assets/video/vinheta_bentevi.ogv`) é a versão paisagem do vídeo de `feira-viva/docs/arte/vinheta/`.
