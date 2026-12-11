@@ -256,7 +256,7 @@ func _montar_toque() -> void:
 	_botao_toque("attack", "dir:-436:-280", 170.0, "", "res://assets/art/btn_attack.png")
 	_botao_toque("whistle", "dir:-400:-490", 160.0, "", "res://assets/art/btn_whistle.png")
 	_botao_toque("dodge", "dir:-186:-540", 150.0, "", "res://assets/art/btn_dodge.png")
-	_botao_toque("pause", "topdir:-120:36", 90.0, "||")
+	_botao_toque("pause", "topdir:-170:30", 140.0, "||")
 	_posicionar_toque()
 
 func _posicionar_toque() -> void:
@@ -326,8 +326,8 @@ func _montar_pausa() -> void:
 	for par in [["Continuar", _pausa_continuar], ["Registro", _pausa_registro], ["Mapa", _pausa_mapa], ["Salvar e ir ao titulo", _pausa_sair]]:
 		var b := Button.new()
 		b.text = par[0]
-		b.position = Vector2(bx, 840)
-		b.custom_minimum_size = Vector2(260, 70)
+		b.position = Vector2(bx, 870)
+		b.custom_minimum_size = Vector2(260, 130)
 		b.add_theme_font_size_override("font_size", 30)
 		b.pressed.connect(par[1])
 		painel.add_child(b)
@@ -412,8 +412,8 @@ func _montar_final() -> void:
 	painel.add_child(t2)
 	var b := Button.new()
 	b.text = "Voltar ao titulo"
-	b.position = Vector2(810, 660)
-	b.custom_minimum_size = Vector2(300, 80)
+	b.position = Vector2(760, 660)
+	b.custom_minimum_size = Vector2(400, 130)
 	b.add_theme_font_size_override("font_size", 32)
 	b.pressed.connect(_pausa_sair)
 	painel.add_child(b)

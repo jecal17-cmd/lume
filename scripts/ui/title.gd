@@ -98,7 +98,7 @@ func _botao(col: VBoxContainer, texto: String, acao: Callable) -> void:
 	col.add_child(centro)
 	var b := Button.new()
 	b.text = texto
-	b.custom_minimum_size = Vector2(420, 84)
+	b.custom_minimum_size = Vector2(520, 130)
 	b.add_theme_font_size_override("font_size", 36)
 	b.pressed.connect(acao)
 	centro.add_child(b)
