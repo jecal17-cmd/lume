@@ -64,6 +64,7 @@ var _player: Node2D
 var _chefe: StaticBody2D
 var _presa: Sprite2D
 var _alvo_presa: StaticBody2D
+var _pedra: StaticBody2D
 var _icone: Sprite2D
 var _barreira: StaticBody2D
 var _luzes: Array[Polygon2D] = []
@@ -81,7 +82,6 @@ func _ready() -> void:
 	add_to_group("fenda_luta")
 	_presa = Sprite2D.new()
 	_presa.centered = false
-	_presa.z_index = 1
 	_presa.position = presa_pos
 	add_child(_presa)
 	_textura_pes(_presa, TEX_PRESO)
@@ -90,6 +90,7 @@ func _ready() -> void:
 	_alvo_presa.position = presa_pos
 	add_child(_alvo_presa)
 	_alvo_presa.bicada.connect(_ao_bicar_presa)
+	_montar_pedra_da_presa()
 	# icone do botao de bicar, em vez de texto, quando a Lume chega perto
 	_icone = Sprite2D.new()
 	_icone.texture = TEX_ICONE_BICO
@@ -401,6 +402,7 @@ func _final(g: int) -> void:
 	_player.cena_x = chao - 260.0
 	# o terceiro Assobio solta as raizes
 	_alvo_presa.collision_layer = 0
+	_pedra.collision_layer = 0
 	_estalar_raizes(14)
 	var t := create_tween()
 	t.tween_property(_presa, "modulate", Color(1.8, 1.8, 1.6), 0.4)
@@ -468,14 +470,29 @@ func _mostrar_curado() -> void:
 	estado = "curado"
 	_presa.visible = false
 	_alvo_presa.collision_layer = 0
+	_pedra.collision_layer = 0
 	_chefe.collision_layer = 0
 	var s := Sprite2D.new()
 	s.texture = TEX_DORMINDO
 	s.centered = false
-	s.position = Vector2(arena_dir - TEX_DORMINDO.get_width() - 10.0, poleiros["galho"].y + 50.0 - TEX_DORMINDO.get_height())
+	s.position = Vector2(arena_dir - TEX_DORMINDO.get_width() - 10.0, poleiros["galho"].y + 12.0 - TEX_DORMINDO.get_height())
 	add_child(s)
 
 # ---------- utilitarios ----------
+## A pedra onde a presa esta e solida: a Lume para nela em vez de passar por tras.
+func _montar_pedra_da_presa() -> void:
+	_pedra = StaticBody2D.new()
+	_pedra.collision_layer = 1
+	_pedra.collision_mask = 0
+	var esq := presa_pos.x - 55.0
+	var cs := CollisionShape2D.new()
+	var r := RectangleShape2D.new()
+	r.size = Vector2(arena_dir - esq, 130.0)
+	cs.shape = r
+	cs.position = Vector2(esq + r.size.x / 2.0, presa_pos.y - 65.0)
+	_pedra.add_child(cs)
+	add_child(_pedra)
+
 func _montar_poleiros() -> void:
 	var raiz := Sprite2D.new()
 	raiz.texture = TEX_POLEIRO_RAIZ
@@ -488,7 +505,7 @@ func _montar_poleiros() -> void:
 	galho.centered = false
 	galho.flip_h = true
 	galho.scale = Vector2(1.4, 1.4)
-	galho.position = Vector2(arena_dir - TEX_POLEIRO_GALHO.get_width() * 1.4, poleiros["galho"].y - 63.0)
+	galho.position = Vector2(arena_dir - TEX_POLEIRO_GALHO.get_width() * 1.4, poleiros["galho"].y - 103.0)   # superficie do galho nos pes dele
 	add_child(galho)
 
 func _agora() -> float:

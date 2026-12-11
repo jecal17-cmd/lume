@@ -85,6 +85,7 @@ const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
 const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
 const TEX_PECK: Texture2D = preload("res://assets/art/lume_peck.png")
 const BASE_SCALE := Vector2(1.3, 1.3)
+const ALTURA_SPRITE := -17.0    # pes um pouco dentro do capim, nao 25 px abaixo da superficie
 const SHADER_PARADA: Shader = preload("res://assets/art/lume_parada_placeholder.gdshader")
 
 # sons placeholder (regra 4: trocar na semana 7)
@@ -112,6 +113,7 @@ func _ready() -> void:
 	attack_shape.disabled = true
 	_last_safe = global_position
 	sprite.scale = BASE_SCALE
+	sprite.position.y = ALTURA_SPRITE
 	if GameState.data.get("planar", false):
 		can_planar = true
 	light_changed.emit(light, max_light)

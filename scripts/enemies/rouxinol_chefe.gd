@@ -11,8 +11,8 @@ const CORPO_ALTURA := 210.0     # mais alto que o pulo: nao da para passar por c
 const LUME_RAIO := 16.0         # capsula em scenes/player/player.tscn
 const EMPURRAO := 600.0         # px/s; maior que a esquiva (400)
 
+# parado e salto sao animados (assets/art/rouxinol/); o resto e uma pose desenhada
 const POSES := {
-	"idle": preload("res://assets/art/rouxinol_chefe_idle_placeholder.png"),
 	"canto": preload("res://assets/art/rouxinol_chefe_canto_placeholder.png"),
 	"cansado": preload("res://assets/art/rouxinol_chefe_cansado_placeholder.png"),
 	"ouvindo": preload("res://assets/art/rouxinol_chefe_ouvindo_placeholder.png"),
@@ -20,6 +20,11 @@ const POSES := {
 	"ameaca": preload("res://assets/art/rouxinol_chefe_ameaca_placeholder.png"),
 	"carga_baixa": preload("res://assets/art/rouxinol_chefe_carga_baixa_placeholder.png"),
 }
+
+const QUADROS_PARADO := 48      # respira, mexe a cabeca e pisca (12 por segundo)
+const QUADROS_VOO := 12         # um bater de asas completo (16 por segundo)
+const AFUNDA := 8.0             # garras um pouco dentro do chao ou do galho, para pisar
+const TROCA_POSE := 0.14        # s de transicao entre poses
 
 const DURACAO_SALTO := 0.6
 const ARCO_SALTO := 140.0       # altura extra no meio do salto
@@ -30,11 +35,23 @@ var _salto: Tween
 var _sprite: Sprite2D
 var _respira := 0.0
 var _pose := "idle"
+var _parado: Array[Texture2D] = []
+var _voo: Array[Texture2D] = []
+var _sombra_pes: Polygon2D
+var _t := 0.0
+var _amassa := 0.0
 
 func _ready() -> void:
 	add_to_group("inimigos")
 	collision_layer = 4
 	collision_mask = 0
+	for i in range(QUADROS_PARADO):
+		_parado.append(load("res://assets/art/rouxinol/parado_%02d_placeholder.png" % (i + 1)))
+	for i in range(QUADROS_VOO):
+		_voo.append(load("res://assets/art/rouxinol/voo_%02d_placeholder.png" % (i + 1)))
+	# sombra de contato: sem ela o passaro parece flutuar no fundo
+	_sombra_pes = _elipse(80.0, 11.0, Color(0.0, 0.0, 0.0, 0.45))
+	add_child(_sombra_pes)
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
 	add_child(_sprite)
@@ -47,17 +64,61 @@ func _ready() -> void:
 	pose("idle")
 
 func _process(delta: float) -> void:
-	# respiracao leve; cansado respira mais fundo
-	var amp := 0.035 if _pose == "cansado" else 0.015
-	_respira += delta * (2.0 if _pose == "cansado" else 3.0)
-	_sprite.scale.y = 1.0 + sin(_respira) * amp
+	_t += delta
+	_amassa = move_toward(_amassa, 0.0, delta * 0.6)
+	_sombra_pes.visible = not saltando
+	var resp := 1.0
+	if _pose == "idle":
+		_mostrar(_parado[int(_t * 12.0) % _parado.size()])
+	elif _pose == "salto":
+		_mostrar(_voo[int(_t * 16.0) % _voo.size()])
+	else:
+		# poses desenhadas: respiracao leve; cansado respira mais fundo
+		var amp := 0.035 if _pose == "cansado" else 0.015
+		_respira += delta * (2.0 if _pose == "cansado" else 3.0)
+		resp = 1.0 + sin(_respira) * amp
+	_sprite.scale = Vector2(1.0 + _amassa, (1.0 - _amassa) * resp)
 
-func pose(nome: String) -> void:
-	_pose = nome
-	var tex: Texture2D = POSES[nome]
+func _mostrar(tex: Texture2D) -> void:
 	_sprite.texture = tex
 	# ancora: pes no chao (base central da textura)
-	_sprite.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+	_sprite.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + AFUNDA)
+
+func pose(nome: String) -> void:
+	if nome != _pose and is_visible_in_tree():
+		_deixar_rastro()
+	_pose = nome
+	_t = 0.0
+	if nome == "idle":
+		_mostrar(_parado[0])
+	elif nome == "salto":
+		_mostrar(_voo[0])
+	else:
+		_mostrar(POSES[nome])
+
+## A pose anterior some aos poucos por cima da nova, em vez de trocar de estalo.
+func _deixar_rastro() -> void:
+	var r := Sprite2D.new()
+	r.centered = false
+	r.texture = _sprite.texture
+	r.offset = _sprite.offset
+	r.flip_h = _sprite.flip_h
+	r.position = _sprite.position
+	r.scale = _sprite.scale
+	add_child(r)
+	var t := r.create_tween()
+	t.tween_property(r, "modulate:a", 0.0, TROCA_POSE)
+	t.tween_callback(r.queue_free)
+
+func _elipse(raio_x: float, raio_y: float, cor: Color) -> Polygon2D:
+	var p := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in range(20):
+		var a := TAU * i / 20.0
+		pts.append(Vector2(cos(a) * raio_x, sin(a) * raio_y))
+	p.polygon = pts
+	p.color = cor
+	return p
 
 ## Salto em arco ate destino (posicao dos pes). A sombra avisa onde vai pousar.
 func saltar(destino: Vector2, pose_final := "idle", duracao := DURACAO_SALTO, arco := ARCO_SALTO) -> void:
@@ -72,6 +133,7 @@ func saltar(destino: Vector2, pose_final := "idle", duracao := DURACAO_SALTO, ar
 		sombra.modulate.a = t, 0.0, 1.0, duracao)
 	_salto.tween_callback(func():
 		saltando = false
+		_amassa = 0.09
 		pose(pose_final)
 		sombra.queue_free())
 	_salto.set_meta("sombra", sombra)
@@ -85,13 +147,7 @@ func parar_salto() -> void:
 	saltando = false
 
 func _criar_sombra(onde: Vector2) -> Polygon2D:
-	var p := Polygon2D.new()
-	var pts := PackedVector2Array()
-	for i in range(20):
-		var a := TAU * i / 20.0
-		pts.append(Vector2(cos(a) * 90.0, sin(a) * 12.0))
-	p.polygon = pts
-	p.color = Color(0.0, 0.0, 0.0, 0.6)
+	var p := _elipse(90.0, 12.0, Color(0.0, 0.0, 0.0, 0.6))
 	p.position = onde
 	p.modulate.a = 0.0
 	get_parent().add_child(p)
