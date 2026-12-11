@@ -67,3 +67,12 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [x] Câmera: limites por sala (câmera não mostra fora do mapa)
 - [ ] Câmera: olhar para cima/baixo
 - [ ] Névoa (parallax já tem 4 camadas no v0.4)
+
+## Retorno do teste no celular
+- [x] Rouxinol com animação contínua (parado e voo), sombra e pés no chão, na raiz e no galho
+- [x] Pedra da presa sólida: a Lume para nela
+- [x] Eco que ensina o Assobio antes das plataformas dormentes
+- [x] Plataformas: desenho alinhado à superfície de pisar
+- [x] Atalho trancado por raízes até ser aberto pela sala 7; vale nos dois sentidos
+- [x] Ícone do app (placeholder) e aviso de que o vídeo pode ser pulado
+- [ ] Conferir tudo isso no celular

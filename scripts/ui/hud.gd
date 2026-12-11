@@ -180,6 +180,8 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 		tocador.expand = true
 		tocador.bus = "Efeitos"
 		tocador.finished.connect(_fechar_lembranca)
+		tocador.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		moldura.add_child(tocador)
 		arte = moldura
 	else:
@@ -208,6 +210,12 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 	texto.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
 	texto.modulate.a = 0.0
 	_lembranca.add_child(texto)
+	arte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lembranca.add_child(_dica_pular())
+	fundo.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and Time.get_ticks_msec() - _lembranca_ms > 1200:
+			_fechar_lembranca())
 	get_tree().paused = true
 	_lembranca_ms = Time.get_ticks_msec()
 	if tocador != null:
@@ -220,6 +228,25 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 	if tocador == null:
 		t.tween_interval(8.0)
 		t.tween_callback(_fechar_lembranca)
+
+## Aviso discreto de que a lembranca pode ser pulada.
+func _dica_pular() -> RichTextLabel:
+	var d := RichTextLabel.new()
+	d.name = "DicaPular"
+	d.bbcode_enabled = true
+	d.fit_content = true
+	d.scroll_active = false
+	d.autowrap_mode = TextServer.AUTOWRAP_OFF
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.add_theme_font_size_override("normal_font_size", 34)
+	d.text = "Toque para pular" if _usando_toque else "[img=center width=56]res://assets/art/btn_jump.png[/img] pular"
+	d.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	d.offset_left = -420.0
+	d.offset_right = -60.0
+	d.offset_top = 40.0
+	d.modulate.a = 0.0
+	d.ready.connect(func(): d.create_tween().tween_property(d, "modulate:a", 0.75, 0.6).set_delay(1.2))
+	return d
 
 func _fechar_lembranca() -> void:
 	if _lembranca == null:

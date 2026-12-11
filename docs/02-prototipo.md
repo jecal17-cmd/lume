@@ -6,13 +6,15 @@ Uma área (Raízes), dois poderes (Assobio, Planar), um mini-chefe (a Fenda, na 
 ## As 8 salas
 1. Despertar - ensina andar e pular.
 2. Pena sem dono - primeiro item e o Pouso 1.
-3. Poço das raízes - plataformas dormentes, ensina o Assobio. Saída alta.
+3. Poço das raízes - na entrada, o eco da ave de luz ensina o Assobio (aparece só de chegar perto);
+   depois as plataformas dormentes. Saída alta.
 4. Primeiro eco - marca na parede revelada pelo Assobio.
 5. Corredor dos besouros - combate. Pena dourada libera o Planar no final.
 
 Morcegos (ver 01) vivem nas salas 7 e 8.
 6. Vão largo - salto grande demais; cruza planando.
-7. Atalho e Pouso - atalho de volta à sala 1, Pouso 2.
+7. Atalho e Pouso - atalho de volta à sala 1, Pouso 2. O atalho começa fechado por raízes nas
+   duas pontas; três bicadas deste lado o abrem para os dois sentidos.
 8. Câmara da Fenda - sala do mini-chefe (v0.1 termina na pergunta).
 
 ## Silhueta das salas

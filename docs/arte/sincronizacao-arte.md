@@ -34,9 +34,14 @@ Prompts em `/mnt/project-files/lume-design/prompts-videos-flashback.md` (fora do
 memória = a "ave grande de luz" do eco "duas aves" (confirmado pelo Jean). Vídeos em `assets/video/` como Ogg Theora (.ogv), o único
 formato que o VideoStreamPlayer do Godot 4.3 toca. Prontos: `flashback_assobio_placeholder.ogv` (ave de luz assobia e acorda as plataformas, Lume observa), `flashback_planar_placeholder.ogv` (ave de luz
 plana sobre o abismo, Lume observa) e `flashback_boitata_placeholder.ogv` (sombra rouba o canto do rouxinol,
-Boitatá surge). No jogo (hud.mostrar_lembranca): Assobio ao revelar o eco "duas aves" (a Lume já começa sabendo assobiar),
-Planar ao pegar a pena dourada e Boitatá no final, depois de soltar a presa. Qualquer botão de ação pula.
+Boitatá surge). No jogo (hud.mostrar_lembranca): Assobio no eco-lição da entrada da sala 3 (a Lume já começa sabendo assobiar),
+Planar ao pegar a pena dourada e Boitatá no final, depois de soltar a presa. Toque na tela ou botão de ação pula.
 
 ## Corrida da Lume
 `lume_run_01..12_placeholder.png` (192x160): ciclo tirado de um vídeo do Gemini (correndo no lugar, fundo magenta),
 12 quadros espaçados ao longo de 21 quadros do vídeo. Substitui os `lume_walk_*` na corrida; `lume_walk_1` segue no arranque.
+
+## Rouxinol chefe animado, raízes e ícone
+`assets/art/rouxinol/parado_01..48` e `voo_01..12` (placeholder): quadros tirados de vídeos do Gemini;
+ficam um pouco mais apagados que as poses antigas. `raizes_porta_placeholder.png`: raízes que trancam o atalho.
+`assets/icon/`: ícone provisório do app (192 e adaptativo 432).
