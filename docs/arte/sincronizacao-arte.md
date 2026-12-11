@@ -25,5 +25,8 @@ Atualizado em 2026-12-11. Leia antes de mexer em sprites. Fonte das imagens: fol
 
 ## Vídeos de flashback
 Prompts em `/mnt/project-files/lume-design/prompts-videos-flashback.md` (fora do repo). Mestre do treino na
-memória = a "ave grande de luz" do eco "duas aves" (confirmado pelo Jean). Vídeos entram em `assets/video/`
-quando forem baixados do Gemini.
+memória = a "ave grande de luz" do eco "duas aves" (confirmado pelo Jean). Vídeos em `assets/video/` como Ogg Theora (.ogv), o único
+formato que o VideoStreamPlayer do Godot 4.3 toca. Prontos: `flashback_planar_placeholder.ogv` (ave de luz
+plana sobre o abismo, Lume observa) e `flashback_boitata_placeholder.ogv` (sombra rouba o canto do rouxinol,
+Boitatá surge). Falta o do Assobio (`flashback_assobio_placeholder.ogv`). Ainda não há código que toque
+os vídeos: tocar ao pegar o eco que dá a habilidade (Assobio, Planar) e ao soltar a presa (Boitatá).
