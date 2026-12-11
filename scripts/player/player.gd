@@ -26,6 +26,9 @@ signal light_changed(value: int, maximum: int)
 signal morreu
 signal assobiou
 
+const TEX_ASSOBIO: Texture2D = preload("res://assets/art/lume_assobio_placeholder.png")
+const TEX_DANO: Texture2D = preload("res://assets/art/lume_dano_placeholder.png")
+
 var max_light := 5
 var light := 5
 var facing := 1
@@ -82,6 +85,13 @@ const SOM_DANO: AudioStream = preload("res://assets/audio/dano_placeholder.wav")
 var _sons := {}
 
 var _walk_t := 0.0
+var _assobio_anim_t := 0.0
+var _dano_anim_t := 0.0
+
+# cena encenada (final da luta): a Lume anda ate cena_x sozinha e nao leva dano
+var cena := false
+var cena_x := 0.0
+var cena_textura: Texture2D = null
 var _attack_anim_t := 0.0
 
 func _ready() -> void:
@@ -107,6 +117,9 @@ func _tocar(nome: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	_timers(delta)
+	if cena:
+		_andar_em_cena(delta)
+		return
 	if position.y > KILL_Y:
 		_caiu_no_vao()
 	match _state:
@@ -116,6 +129,17 @@ func _physics_process(delta: float) -> void:
 			_dodge(delta)
 		"climb":
 			_climb(delta)
+	move_and_slide()
+	_update_visual(delta)
+
+func _andar_em_cena(delta: float) -> void:
+	velocity.x = clampf((cena_x - global_position.x) * 6.0, -SPEED, SPEED)
+	velocity.y += GRAVITY * delta
+	if absf(velocity.x) <= 20.0:
+		velocity.x = 0.0
+		facing = 1
+	else:
+		facing = signi(velocity.x)
 	move_and_slide()
 	_update_visual(delta)
 
@@ -214,6 +238,7 @@ func _atacar() -> void:
 
 func _assobiar() -> void:
 	_whistle_cd = whistle_recarga
+	_assobio_anim_t = 0.35
 	var pulse := pulse_scene.instantiate()
 	pulse.global_position = global_position
 	get_parent().add_child(pulse)
@@ -225,11 +250,12 @@ func _on_attack_hit(body: Node) -> void:
 		body.levar_dano(1, global_position)
 
 func levar_dano(qtd: int, de: Vector2) -> bool:
-	if _invuln > 0.0 or _state == "dodge":
+	if cena or _invuln > 0.0 or _state == "dodge":
 		return false
 	light = maxi(0, light - qtd)
 	light_changed.emit(light, max_light)
 	_invuln = 1.0
+	_dano_anim_t = 0.25
 	_tocar("dano")
 	velocity = (global_position - de).normalized() * Vector2(320.0, 260.0)
 	if light <= 0:
@@ -296,7 +322,15 @@ func _update_visual(delta: float) -> void:
 	sprite.scale = sprite.scale.move_toward(BASE_SCALE, delta * 6.0)
 	# animacao por estado: bico > chao (anda/parada) > planar > subida > queda
 	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
-	if _state == "dodge":
+	_assobio_anim_t = maxf(0.0, _assobio_anim_t - delta)
+	_dano_anim_t = maxf(0.0, _dano_anim_t - delta)
+	if cena and cena_textura != null and absf(velocity.x) <= 20.0:
+		sprite.texture = cena_textura
+	elif _dano_anim_t > 0.0:
+		sprite.texture = TEX_DANO
+	elif _assobio_anim_t > 0.0:
+		sprite.texture = TEX_ASSOBIO
+	elif _state == "dodge":
 		var prog := 1.0 - (_dodge_t / DODGE_TIME)
 		sprite.texture = TEX_DODGE[clampi(int(prog * TEX_DODGE.size()), 0, TEX_DODGE.size() - 1)]
 	elif _attack_anim_t > 0.0:

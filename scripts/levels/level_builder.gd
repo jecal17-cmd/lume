@@ -113,7 +113,6 @@ func _construir_objetos() -> void:
 		luta.set_script(preload("res://scripts/objects/fenda_luta.gd"))
 		luta.presa_pos = Vector2(fd["presa"][0], fd["presa"][1])
 		luta.chefe_pos = Vector2(fd["chefe"][0], fd["chefe"][1])
-		luta.gatilho_x = fd["gatilho_x"]
 		luta.arena_esq = fd["arena"][0]
 		luta.arena_dir = fd["arena"][1]
 		luta.piso_y = fd["chefe"][1]

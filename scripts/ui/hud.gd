@@ -333,7 +333,7 @@ func _montar_final() -> void:
 	img.scale = Vector2(1.0, 1.0)
 	_final.add_child(img)
 	var t := Label.new()
-	t.text = "O que apagou as chamas da floresta?"
+	t.text = "De quem é o canto que falta?"
 	t.position = Vector2(0, 320)
 	t.size = Vector2(1920, 80)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

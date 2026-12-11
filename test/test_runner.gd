@@ -242,10 +242,13 @@ func _physics_process(_delta: float) -> void:
 			luta = get_tree().get_first_node_in_group("fenda_luta")
 			ok(luta != null and luta.estado == "espera", "luta da Fenda montada na sala 8")
 			player.restaurar_luz()
-			player.global_position = Vector2(14700, 950)
+			player.global_position = Vector2(luta.presa_pos.x - 90.0, 950)
 			player.velocity = Vector2.ZERO
 			step = 22; frames = 0
 		22:
+			# chegar perto nao comeca a luta; bicar as raizes sim
+			if luta.estado == "espera":
+				_bicar_presa()
 			# fica bem onde ele vai pousar: tem que ser empurrada para fora, longe da presa
 			if luta.estado == "chegada" and not pousou_embaixo:
 				pousou_embaixo = true
@@ -263,18 +266,21 @@ func _physics_process(_delta: float) -> void:
 					player._invuln = 0.0
 					player.levar_dano(1, player.global_position + Vector2(10, 0))
 				step = 23; frames = 0
-			elif frames > 400:
+			elif frames > 600:
 				ok(false, "chefe nao chegou (estado=%s)" % luta.estado)
 				step = 99
 		23:
+			Input.action_release("attack")
 			if frames == 90:
 				ok(luta.estado == "espera" and luta._barreira == null and not luta._chefe.visible, "morte reinicia a luta")
 			if frames >= 160:
-				player.global_position = Vector2(14700, 950)
+				player.global_position = Vector2(luta.presa_pos.x - 90.0, 950)
 				player.velocity = Vector2.ZERO
 				step = 24; frames = 0
 		24:
 			player._invuln = 99.0
+			if luta.estado == "espera":
+				_bicar_presa()
 			# correr para a presa: ele salta para o meio e barra a passagem
 			if luta.estado == "fase1":
 				frames_andando += 1
@@ -374,6 +380,7 @@ func _physics_process(_delta: float) -> void:
 				ok(GameState.data.get("fenda_curada", false), "final: fenda curada salva")
 				ok(player.whistle_recarga == player.WHISTLE_CD, "recarga do Assobio volta ao normal")
 				ok(luta._presa.texture == luta.TEX_SOLTO, "final: a presa saiu da Fenda")
+				ok(not player.cena and player.light == player.max_light, "final: a cena devolve o controle e a luz")
 				ok(luta._chefe.visible, "final: o semelhante fica")
 				step = 99
 			elif frames > 1200:
@@ -401,6 +408,18 @@ func _ok_icones() -> void:
 		if m != "":
 			ok(not (m.contains("(C)") or m.contains("(X)") or m.contains("Shift")), "sem nome de tecla em %s" % sala["id"])
 	hud._msg.text = antes
+
+var _bico_t := 0
+func _bicar_presa() -> void:
+	player.facing = 1
+	_bico_t += 1
+	if _bico_t == 40:
+		ok(luta.estado == "espera", "chegar perto sem bicar nao comeca a luta")
+	if _bico_t > 40 and _bico_t % 30 == 0:
+		player._attack_cd = 0.0
+		Input.action_press("attack")
+	elif _bico_t % 30 == 1:
+		Input.action_release("attack")
 
 func _assobiar() -> void:
 	player._whistle_cd = 0.0

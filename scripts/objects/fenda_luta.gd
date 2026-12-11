@@ -1,10 +1,10 @@
 extends Node2D
 ## Luta da Fenda (mini-chefe, semana 6). Ver docs/02-prototipo.md.
-## Um rouxinol pequeno esta preso na Fenda. Quando a Lume chega perto para solta-lo,
+## Um rouxinol pequeno esta preso na Fenda. Quando a Lume bica as raizes para solta-lo,
 ## o semelhante (rouxinol adulto) desce e enfrenta a Lume. Curar, nao destruir.
 ## Fase 1: ondas de notas do canto apagam luz; quando ele cansa, 3 bicadas.
 ## Fase 2: contracanto. Ele canta N notas no ritmo e a Lume repete com o Assobio (3 afinacoes).
-## Final: a presa sai da Fenda e a Lume explica por gestos (cena sem texto).
+## Final: o Assobio solta a presa e a Lume explica por gestos, no proprio jogo (sem texto).
 ## O canto da presa NAO volta nesta luta. Morrer reinicia a luta do zero.
 
 signal resposta_terminou(acertou: bool)
@@ -16,13 +16,16 @@ const TEX_PAREDE := preload("res://assets/art/tile_parede.png")
 const TEX_CENA_FINAL := preload("res://assets/art/cena_final_fenda_placeholder.png")
 const TEX_POLEIRO_RAIZ := preload("res://assets/art/poleiro_raiz_placeholder.png")
 const TEX_POLEIRO_GALHO := preload("res://assets/art/poleiro_alto_placeholder.png")
+const TEX_DORMINDO := preload("res://assets/art/rouxinois_dormindo_placeholder.png")
+const TEX_ICONE_BICO := preload("res://assets/art/btn_attack.png")
+const PRESA_SCRIPT := preload("res://scripts/objects/presa_fenda.gd")
+const ESCALA_PRESA := 1.45       # ~140 px de altura
 const CHEFE_SCRIPT := preload("res://scripts/enemies/rouxinol_chefe.gd")
 const NOTA_SCRIPT := preload("res://scripts/objects/nota_canto.gd")
 
 # posicoes (vindas de data/raizes_layout.json, chave "fenda")
 var presa_pos := Vector2(15200, 980)
 var chefe_pos := Vector2(14980, 980)
-var gatilho_x := 14650.0
 var arena_esq := 13440.0
 var arena_dir := 15360.0
 var piso_y := 980.0
@@ -59,6 +62,8 @@ var _gen := 0            # cada (re)inicio invalida as esperas antigas
 var _player: Node2D
 var _chefe: StaticBody2D
 var _presa: Sprite2D
+var _alvo_presa: StaticBody2D
+var _icone: Sprite2D
 var _barreira: StaticBody2D
 var _luzes: Array[Polygon2D] = []
 var _vagas: Array[Sprite2D] = []
@@ -79,6 +84,19 @@ func _ready() -> void:
 	_presa.position = presa_pos
 	add_child(_presa)
 	_textura_pes(_presa, TEX_PRESO)
+	_presa.scale = Vector2.ONE * ESCALA_PRESA
+	_alvo_presa = PRESA_SCRIPT.new()
+	_alvo_presa.position = presa_pos
+	add_child(_alvo_presa)
+	_alvo_presa.bicada.connect(_ao_bicar_presa)
+	# icone do botao de bicar, em vez de texto, quando a Lume chega perto
+	_icone = Sprite2D.new()
+	_icone.texture = TEX_ICONE_BICO
+	_icone.scale = Vector2.ONE * (56.0 / TEX_ICONE_BICO.get_width())
+	_icone.position = presa_pos + Vector2(0, -200)
+	_icone.z_index = 3
+	_icone.visible = false
+	add_child(_icone)
 	_montar_poleiros()
 	_som_nota = AudioStreamPlayer.new()
 	_som_nota.stream = SOM_NOTA
@@ -105,11 +123,8 @@ func _physics_process(delta: float) -> void:
 		_player.morreu.connect(_ao_morrer)
 		_player.assobiou.connect(_ao_assobiar)
 	var agora := _agora()
+	_icone.visible = estado == "espera" and _player.global_position.distance_to(presa_pos) < 380.0
 	match estado:
-		"espera":
-			var p := _player.global_position
-			if agora >= _rearmar_em and p.x > gatilho_x and p.x < arena_dir and p.y > 0.0 and p.y < piso_y + 10.0:
-				_iniciar()
 		"fase2_vez":
 			if _resp_n == 0 and afinacao > 0 and agora - _resp_inicio > ESPERA_RESPOSTA:
 				_fim_resposta(false)
@@ -120,7 +135,7 @@ func _physics_process(delta: float) -> void:
 	if estado == "fase1":
 		_bloquear_presa()
 	# durante a luta o corpo dele e solido; ao pousar, fica entre a Lume e a presa
-	if estado in ["chegada", "fase1", "cansado", "fase2", "fase2_vez"]:
+	if _chefe.visible and estado in ["chegada", "fase1", "cansado", "fase2", "fase2_vez"]:
 		var pousando: bool = estado == "chegada" or _chefe.saltando
 		_chefe.afastar(_player, delta, -1.0 if pousando else 0.0)
 	# vagas do contracanto: voam do bico dele ate em cima da Lume e a acompanham
@@ -136,15 +151,33 @@ func _iniciar() -> void:
 	estado = "chegada"
 	acertos = 0
 	afinacao = 0
-	_fechar_sala(true)
 	_chefe.vulneravel = false
+	# as raizes estalam, a presa pia sem som e um grito responde de longe
+	_estalar_raizes(6)
+	var treme := create_tween().set_loops(5)
+	treme.tween_property(_presa, "position:x", presa_pos.x + 6.0, 0.05)
+	treme.tween_property(_presa, "position:x", presa_pos.x - 6.0, 0.05)
+	treme.finished.connect(func(): _presa.position.x = presa_pos.x)
+	if not await _esperar(0.7, g):
+		return
+	_som_nota.pitch_scale = 0.6
+	_som_nota.play()
+	if not await _esperar(0.5, g):
+		return
 	_chefe.visible = true
 	_chefe.position = Vector2(arena_dir - 80.0, -120.0)
 	# mergulha e pousa entre a Lume e a presa, de asas abertas
 	_chefe.saltar(chefe_pos, "ameaca", 1.4, 0.0)
-	if not await _esperar(2.0, g):
+	if not await _esperar(1.5, g):
+		return
+	_fechar_sala(true)   # so agora as raizes fecham a saida
+	if not await _esperar(0.7, g):
 		return
 	_fase1(g)
+
+func _ao_bicar_presa() -> void:
+	if estado == "espera" and _agora() >= _rearmar_em:
+		_iniciar()
 
 func _ao_morrer() -> void:
 	if estado == "espera" or estado == "final" or estado == "curado":
@@ -357,18 +390,66 @@ func _final(g: int) -> void:
 	estado = "final"
 	_limpar_notas()
 	_modo_contracanto(false)
-	_chefe.saltar(chefe_pos, "ouvindo")
-	# a Lume tira a presa da Fenda; o canto dela continua longe
-	var t := create_tween()
-	t.tween_property(_presa, "modulate", Color(1.8, 1.8, 1.6), 0.5)
-	t.tween_callback(func(): _textura_pes(_presa, TEX_SOLTO))
-	t.tween_property(_presa, "modulate", Color.WHITE, 0.7)
-	t.parallel().tween_property(_presa, "position:x", chefe_pos.x + 160.0, 1.2)
-	_fechar_sala(false)
 	GameState.data["fenda_curada"] = true
 	GameState.save_game()
-	if not await _esperar(2.5, g):
+	# daqui em diante a Lume so assiste e gesticula
+	var chao: float = poleiros["chao"].x
+	_player.cena = true
+	_player.cena_textura = null
+	_player.cena_x = chao - 260.0
+	# o terceiro Assobio solta as raizes
+	_alvo_presa.collision_layer = 0
+	_estalar_raizes(14)
+	var t := create_tween()
+	t.tween_property(_presa, "modulate", Color(1.8, 1.8, 1.6), 0.4)
+	t.tween_callback(func(): _textura_pes(_presa, TEX_SOLTO))
+	t.tween_property(_presa, "modulate", Color.WHITE, 0.5)
+	_chefe.saltar(poleiros["chao"], "ouvindo")
+	if not await _esperar(1.0, g):
 		return
+	# a presa corre para o semelhante, aos pulinhos
+	_chefe.olhar_para(presa_pos.x)
+	var corre := create_tween()
+	var passos := 3
+	for i in range(passos):
+		var x: float = lerpf(presa_pos.x, chao + 170.0, float(i + 1) / passos)
+		corre.tween_property(_presa, "position", Vector2(x - (presa_pos.x - chao - 170.0) / passos / 2.0, piso_y - 40.0), 0.15)
+		corre.tween_property(_presa, "position", Vector2(x, piso_y), 0.15)
+	if not await _esperar(1.4, g):
+		return
+	# gesto 1: a Lume ergue a lamparina
+	_chefe.olhar_para(_player.global_position.x)
+	_player.cena_textura = _player.TEX_ASSOBIO
+	if not await _esperar(1.2, g):
+		return
+	# gesto 2: uma nota que sobrou passa, e a chama encolhe
+	var sobra := Sprite2D.new()
+	sobra.texture = TEX_NOTA
+	sobra.z_index = 3
+	sobra.position = Vector2(arena_esq + 60.0, piso_y - 190.0)
+	add_child(sobra)
+	var voo := create_tween()
+	voo.tween_property(sobra, "position", _player.global_position + Vector2(40, -20), 1.4)
+	voo.tween_property(sobra, "modulate:a", 0.0, 0.3)
+	voo.tween_callback(sobra.queue_free)
+	if not await _esperar(1.4, g):
+		return
+	_player.light = 1
+	_player.light_changed.emit(1, _player.max_light)
+	_player._anel_apagando()
+	if not await _esperar(1.4, g):
+		return
+	# o semelhante entende: olha a chama e baixa as asas
+	_chefe.inclinar()
+	if not await _esperar(0.6, g):
+		return
+	_chefe.pose("cansado")
+	if not await _esperar(1.8, g):
+		return
+	_player.restaurar_luz()
+	_player.cena = false
+	_player.cena_textura = null
+	_fechar_sala(false)
 	estado = "curado"
 	var hud := get_tree().get_first_node_in_group("hud")
 	if hud == null:
@@ -377,16 +458,17 @@ func _final(g: int) -> void:
 	await hud.lembranca_fechada
 	hud.mostrar_final()
 
+## De volta a sala depois da luta: os dois dormem no galho alto.
 func _mostrar_curado() -> void:
 	estado = "curado"
-	_textura_pes(_presa, TEX_SOLTO)
-	_presa.position.x = chefe_pos.x + 160.0
-	_chefe.visible = true
-	_chefe.pose("ouvindo")
-	_chefe.olhar_para(_presa.position.x)
-	for l in _luzes:
-		l.visible = true
-		l.color = Color(1.0, 0.85, 0.45)
+	_presa.visible = false
+	_alvo_presa.collision_layer = 0
+	_chefe.collision_layer = 0
+	var s := Sprite2D.new()
+	s.texture = TEX_DORMINDO
+	s.centered = false
+	s.position = Vector2(arena_dir - TEX_DORMINDO.get_width() - 10.0, poleiros["galho"].y + 50.0 - TEX_DORMINDO.get_height())
+	add_child(s)
 
 # ---------- utilitarios ----------
 func _montar_poleiros() -> void:
@@ -415,6 +497,21 @@ func _esperar(seg: float, g: int) -> bool:
 func _textura_pes(s: Sprite2D, tex: Texture2D) -> void:
 	s.texture = tex
 	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+
+## Lascas de raiz voando (placeholder em codigo).
+func _estalar_raizes(qtd: int) -> void:
+	for i in range(qtd):
+		var l := Polygon2D.new()
+		l.polygon = PackedVector2Array([Vector2(-10, -2), Vector2(10, -3), Vector2(8, 3), Vector2(-9, 2)])
+		l.color = Color(0.45, 0.32, 0.22)
+		l.position = presa_pos + Vector2(randf_range(-50, 50), randf_range(-110, -20))
+		l.z_index = 2
+		add_child(l)
+		var t := l.create_tween()
+		t.tween_property(l, "position", l.position + Vector2(randf_range(-90, 90), randf_range(30, 120)), 0.6).set_ease(Tween.EASE_IN)
+		t.parallel().tween_property(l, "rotation", randf_range(-5, 5), 0.6)
+		t.parallel().tween_property(l, "modulate:a", 0.0, 0.6)
+		t.tween_callback(l.queue_free)
 
 func _circulo(raio: float, cor: Color) -> Polygon2D:
 	var p := Polygon2D.new()

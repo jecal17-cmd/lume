@@ -24,7 +24,8 @@ Final: libertar a presa da Fenda e avisar que o canto apaga as chamas. O canto d
 nesta luta. O igual não morre e fica na floresta. Curar, não destruir.
 
 Como funciona no jogo (scripts/objects/fenda_luta.gd, valores no topo do arquivo):
-- Início: a Lume chega perto da presa, o semelhante mergulha e pousa entre as duas (pose de ameaça) e
+- Início: a Lume bica as raízes da presa (o ícone do botão aparece perto). As raízes estalam, um grito
+  responde de longe, o semelhante mergulha e pousa entre as duas (pose de ameaça) e só então
   raízes fecham a passagem da esquerda (x=13940, para a arena caber na tela).
 - Guarda: três poleiros (raiz baixa, chão, galho alto ao lado da Fenda). Antes de cada onda ele salta
   para outro, em arco de 0,6 s com sombra no pouso. Se a Lume vai até a presa, ele salta para bloquear.
@@ -38,6 +39,8 @@ Como funciona no jogo (scripts/objects/fenda_luta.gd, valores no topo do arquivo
   Lume e vira uma vaga em cima dela; cada Assobio no ritmo acende uma (margem de 0,3 s, recarga do
   Assobio 0,5 s só nesta fase). As notas têm tons diferentes e o Assobio responde no mesmo tom. A
   primeira afinação não tem limite de tempo. 3 luzes acima dele marcam as afinações. Errar: leva uma onda e repete a mesma afinação.
-- Final: a presa sai da Fenda, o semelhante fica (pose "ouvindo"), a cena da Lume explicando
-  (cena_final_fenda) aparece sem texto e depois vem a pergunta. Fica salvo (fenda_curada).
+- Final: o terceiro Assobio solta as raízes e a presa corre para o semelhante. A explicação é encenada
+  no jogo: a Lume ergue a lamparina, uma nota violeta passa e a chama encolhe, o semelhante olha e baixa
+  as asas. Depois a ilustração (cena_final_fenda) e a pergunta "De quem é o canto que falta?".
+  Fica salvo (fenda_curada); de volta à sala, os dois dormem no galho alto.
 - Morrer durante a luta volta ao Pouso e a luta recomeça do zero.
