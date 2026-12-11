@@ -149,8 +149,11 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 		var imagem := TextureRect.new()
 		imagem.texture = textura if textura != null else preload("res://assets/art/memoria_planar.png")
 		imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		imagem.position = Vector2(360, 130)
-		imagem.size = Vector2(1200, 675)
+		imagem.set_anchors_preset(Control.PRESET_CENTER)
+		imagem.offset_left = -600.0
+		imagem.offset_right = 600.0
+		imagem.offset_top = -410.0
+		imagem.offset_bottom = 265.0
 		arte = imagem
 	arte.modulate.a = 0.0
 	_lembranca.add_child(arte)
@@ -159,8 +162,9 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 	texto.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	texto.add_theme_constant_override("shadow_offset_x", 3)
 	texto.add_theme_constant_override("shadow_offset_y", 3)
-	texto.position = Vector2(0, 820)
-	texto.size = Vector2(1920, 220)
+	texto.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	texto.offset_top = -260.0
+	texto.offset_bottom = -40.0
 	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texto.add_theme_font_size_override("font_size", 40)
@@ -267,29 +271,43 @@ func _posicionar_toque() -> void:
 			var ts: Vector2 = d["icon"].texture.get_size()
 			d["icon"].scale = Vector2.ONE * ((tam * 0.52) / maxf(ts.x, ts.y))
 
+## Area de 1920x1080 sempre no meio, para telas mais largas que 16:9.
+func _painel_central(pai: Control) -> Control:
+	var p := Control.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.set_anchors_preset(Control.PRESET_CENTER)
+	p.offset_left = -960.0
+	p.offset_right = 960.0
+	p.offset_top = -540.0
+	p.offset_bottom = 540.0
+	pai.add_child(p)
+	return p
+
 # ---------- pausa ----------
 func _montar_pausa() -> void:
 	_pausa = Control.new()
 	_pausa.visible = false
 	_pausa.process_mode = Node.PROCESS_MODE_ALWAYS
+	_pausa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_pausa)
 	var fundo := ColorRect.new()
 	fundo.color = Color(0, 0, 0, 0.75)
-	fundo.size = Vector2(1920, 1080)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pausa.add_child(fundo)
+	var painel := _painel_central(_pausa)
 	_pausa_titulo = Label.new()
 	_pausa_titulo.text = "Pausa"
 	_pausa_titulo.position = Vector2(0, 120)
 	_pausa_titulo.size = Vector2(1920, 70)
 	_pausa_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pausa_titulo.add_theme_font_size_override("font_size", 56)
-	_pausa.add_child(_pausa_titulo)
+	painel.add_child(_pausa_titulo)
 	_pausa_lista = RichTextLabel.new()
 	_pausa_lista.position = Vector2(360, 240)
 	_pausa_lista.size = Vector2(1200, 560)
 	_pausa_lista.bbcode_enabled = true
 	_pausa_lista.add_theme_font_size_override("normal_font_size", 30)
-	_pausa.add_child(_pausa_lista)
+	painel.add_child(_pausa_lista)
 	var bx := 700.0
 	for par in [["Continuar", _pausa_continuar], ["Registro", _pausa_registro], ["Mapa", _pausa_mapa], ["Salvar e ir ao titulo", _pausa_sair]]:
 		var b := Button.new()
@@ -298,7 +316,7 @@ func _montar_pausa() -> void:
 		b.custom_minimum_size = Vector2(260, 70)
 		b.add_theme_font_size_override("font_size", 30)
 		b.pressed.connect(par[1])
-		_pausa.add_child(b)
+		painel.add_child(b)
 		bx += 280.0
 
 func _alternar_pausa() -> void:
@@ -352,37 +370,39 @@ func _montar_final() -> void:
 	_final = Control.new()
 	_final.visible = false
 	_final.process_mode = Node.PROCESS_MODE_ALWAYS
+	_final.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_final)
 	var fundo := ColorRect.new()
 	fundo.color = Color(0.02, 0.05, 0.03, 0.92)
-	fundo.size = Vector2(1920, 1080)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_final.add_child(fundo)
+	var painel := _painel_central(_final)
 	var img := TextureRect.new()
 	img.texture = preload("res://assets/art/pergunta_placeholder.png")
 	img.position = Vector2(928, 200)
 	img.scale = Vector2(1.0, 1.0)
-	_final.add_child(img)
+	painel.add_child(img)
 	var t := Label.new()
 	t.text = "De quem é o canto que falta?"
 	t.position = Vector2(0, 320)
 	t.size = Vector2(1920, 80)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.add_theme_font_size_override("font_size", 52)
-	_final.add_child(t)
+	painel.add_child(t)
 	var t2 := Label.new()
 	t2.text = "Fim do prototipo v0.9.\nObrigado por jogar!"
 	t2.position = Vector2(0, 440)
 	t2.size = Vector2(1920, 120)
 	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t2.add_theme_font_size_override("font_size", 34)
-	_final.add_child(t2)
+	painel.add_child(t2)
 	var b := Button.new()
 	b.text = "Voltar ao titulo"
 	b.position = Vector2(810, 660)
 	b.custom_minimum_size = Vector2(300, 80)
 	b.add_theme_font_size_override("font_size", 32)
 	b.pressed.connect(_pausa_sair)
-	_final.add_child(b)
+	painel.add_child(b)
 
 func mostrar_final() -> void:
 	_final.visible = true
