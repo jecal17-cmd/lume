@@ -14,6 +14,8 @@ const TEX_SOLTO := preload("res://assets/art/rouxinol_preso_solto_placeholder.pn
 const TEX_NOTA := preload("res://assets/art/nota_canto_placeholder.png")
 const TEX_PAREDE := preload("res://assets/art/tile_parede.png")
 const TEX_CENA_FINAL := preload("res://assets/art/cena_final_fenda_placeholder.png")
+const TEX_POLEIRO_RAIZ := preload("res://assets/art/poleiro_raiz_placeholder.png")
+const TEX_POLEIRO_GALHO := preload("res://assets/art/poleiro_alto_placeholder.png")
 const CHEFE_SCRIPT := preload("res://scripts/enemies/rouxinol_chefe.gd")
 const NOTA_SCRIPT := preload("res://scripts/objects/nota_canto.gd")
 
@@ -24,6 +26,11 @@ var gatilho_x := 14650.0
 var arena_esq := 13440.0
 var arena_dir := 15360.0
 var piso_y := 980.0
+var poleiros := {}       # "raiz", "chao", "galho" -> posicao dos pes dele
+
+# guarda: ele fica entre a Lume e a presa
+const ALERTA_PRESA := 340.0     # Lume a menos disso da presa: ele salta para bloquear
+const RECARGA_BLOQUEIO := 1.0
 
 # fase 1
 const NOTA_VEL := 380.0
@@ -56,6 +63,8 @@ var _resp_alvo := 0
 var _resp_inicio := 0.0
 var _resp_ultima := 0.0
 var _rearmar_em := 0.0
+var _bicado := false
+var _bloqueio_em := 0.0
 
 func _ready() -> void:
 	add_to_group("fenda_luta")
@@ -65,6 +74,7 @@ func _ready() -> void:
 	_presa.position = presa_pos
 	add_child(_presa)
 	_textura_pes(_presa, TEX_PRESO)
+	_montar_poleiros()
 	_chefe = CHEFE_SCRIPT.new()
 	_chefe.position = chefe_pos
 	_chefe.visible = false
@@ -99,9 +109,12 @@ func _physics_process(delta: float) -> void:
 				_fim_resposta(false)
 	if _chefe.visible and estado != "curado" and estado != "final":
 		_chefe.olhar_para(_player.global_position.x)
+	if estado == "fase1":
+		_bloquear_presa()
 	# durante a luta o corpo dele e solido; ao pousar, fica entre a Lume e a presa
 	if estado in ["chegada", "fase1", "cansado", "fase2", "fase2_vez"]:
-		_chefe.afastar(_player, delta, -1.0 if estado == "chegada" else 0.0)
+		var pousando: bool = estado == "chegada" or _chefe.saltando
+		_chefe.afastar(_player, delta, -1.0 if pousando else 0.0)
 	# vagas do contracanto acompanham a Lume
 	for i in range(_vagas.size()):
 		_vagas[i].global_position = _player.global_position + Vector2((i - (_vagas.size() - 1) / 2.0) * 26.0, -120.0)
@@ -114,12 +127,11 @@ func _iniciar() -> void:
 	acertos = 0
 	afinacao = 0
 	_fechar_sala(true)
-	_chefe.pose("idle")
 	_chefe.vulneravel = false
 	_chefe.visible = true
 	_chefe.position = Vector2(arena_dir - 80.0, -120.0)
-	var t := create_tween()
-	t.tween_property(_chefe, "position", chefe_pos, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# mergulha e pousa entre a Lume e a presa, de asas abertas
+	_chefe.saltar(chefe_pos, "ameaca", 1.4, 0.0)
 	if not await _esperar(2.0, g):
 		return
 	_fase1(g)
@@ -133,6 +145,7 @@ func _ao_morrer() -> void:
 	_limpar_notas()
 	_limpar_vagas()
 	_fechar_sala(false)
+	_chefe.parar_salto()
 	_chefe.vulneravel = false
 	_chefe.visible = false
 	for l in _luzes:
@@ -143,25 +156,78 @@ func _fase1(g: int) -> void:
 	estado = "fase1"
 	while true:
 		for o in range(ONDAS_POR_CICLO):
+			# cada onda sai de um poleiro diferente
+			_chefe.saltar(_outro_poleiro())
+			if not await _pousar(g):
+				return
 			if not await _onda(g):
 				return
 			if not await _esperar(0.9, g):
 				return
+		# cansado: desce ao chao, ao alcance do bico
 		estado = "cansado"
-		_chefe.pose("cansado")
-		_chefe.vulneravel = true
-		if not await _esperar(TEMPO_CANSADO, g):
+		var chao: Vector2 = poleiros["chao"]
+		if _player.global_position.x > chao.x - 140.0:
+			chao = _ponto_de_bloqueio()
+		_chefe.saltar(chao, "cansado")
+		if not await _pousar(g):
 			return
+		_bicado = false
+		_chefe.vulneravel = true
+		var fim := TEMPO_CANSADO
+		while fim > 0.0 and not _bicado:
+			if not await _esperar(0.05, g):
+				return
+			fim -= 0.05
 		_chefe.vulneravel = false
 		estado = "fase1"
-		_chefe.pose("idle")
+		if _bicado:
+			# a bicada o faz recuar para um poleiro
+			_chefe.saltar(_outro_poleiro())
+			if not await _pousar(g):
+				return
+		else:
+			_chefe.pose("idle")
 		if not await _esperar(0.6, g):
 			return
 
+func _pousar(g: int) -> bool:
+	while _chefe.saltando:
+		if not await _esperar(0.05, g):
+			return false
+	return g == _gen
+
+func _outro_poleiro() -> Vector2:
+	var livres: Array[Vector2] = []
+	var p := _player.global_position
+	for pos: Vector2 in poleiros.values():
+		# nao repete o atual nem pousa em cima da Lume
+		var em_cima: bool = pos.y >= piso_y and absf(pos.x - p.x) < 220.0
+		if pos.distance_to(_chefe.position) > 60.0 and not em_cima:
+			livres.append(pos)
+	return livres.pick_random() if not livres.is_empty() else poleiros["galho"]
+
+func _ponto_de_bloqueio() -> Vector2:
+	var x := clampf(_player.global_position.x + 230.0, poleiros["chao"].x, presa_pos.x - 170.0)
+	return Vector2(x, piso_y)
+
+func _bloquear_presa() -> void:
+	# a Lume corre para a presa: ele salta para o meio
+	var x := _player.global_position.x
+	if _chefe.saltando or x < presa_pos.x - ALERTA_PRESA or _agora() < _bloqueio_em:
+		return
+	var ja_no_meio := is_equal_approx(_chefe.position.y, piso_y) and _chefe.position.x > x
+	if ja_no_meio:
+		return
+	_bloqueio_em = _agora() + RECARGA_BLOQUEIO
+	_chefe.saltar(_ponto_de_bloqueio())
+
 func _onda(g: int) -> bool:
-	_chefe.pose("canto")
 	var padrao := [randi() % 2, randi() % 2, randi() % 2]
 	for alta in padrao:
+		if not await _pousar(g):
+			return false
+		_chefe.pose("canto")
 		_soltar_nota(alta == 1)
 		if not await _esperar(INTERVALO_NOTA, g):
 			return false
@@ -175,13 +241,19 @@ func _soltar_nota(alta: bool) -> void:
 	n.velocidade = NOTA_VEL
 	n.limite_esq = arena_esq
 	n.limite_dir = arena_dir
-	n.position = Vector2(_chefe.global_position.x + dir * 110.0, piso_y - (ALTURA_ALTA if alta else ALTURA_BAIXA))
+	# sai do bico e desce ate a altura dela
+	n.altura = piso_y - (ALTURA_ALTA if alta else ALTURA_BAIXA)
+	n.position = Vector2(_chefe.global_position.x + dir * 110.0, minf(_chefe.boca().y, n.altura))
+	if is_equal_approx(_chefe.position.y, piso_y):
+		n.position.y = n.altura
 	add_child(n)
 
 func _ao_golpear() -> void:
 	if estado != "cansado":
 		return
 	acertos += 1
+	_bicado = true
+	_chefe.vulneravel = false
 	if acertos >= BICADAS:
 		_gen += 1
 		_chefe.vulneravel = false
@@ -191,10 +263,13 @@ func _ao_golpear() -> void:
 func _fase2(g: int) -> void:
 	estado = "fase2"
 	_limpar_notas()
-	_chefe.pose("ouvindo")
+	# vai para o galho alto, ao lado da presa
+	_chefe.saltar(poleiros["galho"], "ouvindo")
 	for l in _luzes:
 		l.visible = true
-	if not await _esperar(1.5, g):
+	if not await _pousar(g):
+		return
+	if not await _esperar(1.0, g):
 		return
 	while afinacao < SEQUENCIAS.size():
 		var n: int = SEQUENCIAS[afinacao]
@@ -260,7 +335,7 @@ func _fim_resposta(acertou: bool) -> void:
 func _final(g: int) -> void:
 	estado = "final"
 	_limpar_notas()
-	_chefe.pose("ouvindo")
+	_chefe.saltar(chefe_pos, "ouvindo")
 	# a Lume tira a presa da Fenda; o canto dela continua longe
 	var t := create_tween()
 	t.tween_property(_presa, "modulate", Color(1.8, 1.8, 1.6), 0.5)
@@ -292,6 +367,21 @@ func _mostrar_curado() -> void:
 		l.color = Color(1.0, 0.85, 0.45)
 
 # ---------- utilitarios ----------
+func _montar_poleiros() -> void:
+	var raiz := Sprite2D.new()
+	raiz.texture = TEX_POLEIRO_RAIZ
+	raiz.centered = false
+	raiz.position = Vector2(poleiros["raiz"].x - TEX_POLEIRO_RAIZ.get_width() / 2.0, piso_y - TEX_POLEIRO_RAIZ.get_height())
+	add_child(raiz)
+	# o galho sai da parede da Fenda, a direita
+	var galho := Sprite2D.new()
+	galho.texture = TEX_POLEIRO_GALHO
+	galho.centered = false
+	galho.flip_h = true
+	galho.scale = Vector2(1.4, 1.4)
+	galho.position = Vector2(arena_dir - TEX_POLEIRO_GALHO.get_width() * 1.4, poleiros["galho"].y - 63.0)
+	add_child(galho)
+
 func _agora() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
@@ -348,7 +438,9 @@ func _fechar_sala(fechar: bool) -> void:
 		_barreira.queue_free()
 		_barreira = null
 	if not fechar:
+		get_parent().soltar_camera()
 		return
+	get_parent().travar_camera(arena_esq)
 	# raizes fecham a passagem da esquerda durante a luta
 	_barreira = StaticBody2D.new()
 	_barreira.collision_layer = 1

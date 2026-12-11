@@ -14,6 +14,8 @@ var ultimo_assobio := 0
 var assobios := 0
 var pousou_embaixo := false
 var frames_andando := 0
+var poleiros_vistos := {}
+var viu_ameaca := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
@@ -248,11 +250,14 @@ func _physics_process(_delta: float) -> void:
 				pousou_embaixo = true
 				player.global_position = Vector2(luta.chefe_pos.x + 20.0, 950)
 				player.velocity = Vector2.ZERO
+			if luta.estado == "chegada" and luta._chefe._pose == "ameaca":
+				viu_ameaca = true
 			if luta.estado == "fase1":
 				ok(player.global_position.x <= luta.chefe_pos.x - 130.0,
 					"pousando em cima, empurra a Lume para fora da presa (x=%d)" % player.global_position.x)
 				ok(luta._barreira != null and luta._chefe.visible, "chefe desceu e a sala fechou")
-				_ok_camera(13440, 15360, "Camara da Fenda")
+				ok(viu_ameaca, "chega de asas abertas")
+				_ok_camera(13940, 15360, "arena da Fenda")
 				for i in range(6):
 					player._invuln = 0.0
 					player.levar_dano(1, player.global_position + Vector2(10, 0))
@@ -269,20 +274,27 @@ func _physics_process(_delta: float) -> void:
 				step = 24; frames = 0
 		24:
 			player._invuln = 99.0
-			# andar contra ele (ja pousado) nao atravessa
+			# correr para a presa: ele salta para o meio e barra a passagem
 			if luta.estado == "fase1":
 				frames_andando += 1
-			if frames_andando == 1:
-				player.global_position = Vector2(luta.chefe_pos.x - 220.0, 950)
+				if not luta._chefe.saltando:
+					poleiros_vistos[luta._chefe.position.round()] = true
+			if frames_andando == 90:
+				player.global_position = Vector2(14900, 950)
 				player.velocity = Vector2.ZERO
+			elif frames_andando == 150:
+				ok(luta._chefe.position.y == 980.0 and luta._chefe.position.x > player.global_position.x
+					and luta._chefe.position.x < luta.presa_pos.x, "salta para bloquear a presa (x=%d)" % luta._chefe.position.x)
 				Input.action_press("move_right")
-			elif frames_andando == 90:
+			elif frames_andando == 240:
 				Input.action_release("move_right")
-				ok(player.global_position.x < luta.chefe_pos.x - 125.0,
+				ok(player.global_position.x < luta._chefe.position.x - 125.0,
 					"corpo do chefe barra a passagem (x=%d)" % player.global_position.x)
-			if luta.estado == "cansado":
+				player.global_position = Vector2(14500, 950)
+			if luta.estado == "cansado" and frames_andando > 240:
+				ok(poleiros_vistos.size() >= 2, "troca de poleiro entre as ondas (%d)" % poleiros_vistos.size())
 				step = 25; frames = 0
-			elif frames > 1500:
+			elif frames > 2000:
 				ok(false, "chefe nao cansou (estado=%s)" % luta.estado)
 				step = 99
 		25:
@@ -302,7 +314,7 @@ func _physics_process(_delta: float) -> void:
 				Input.action_release("attack")
 				ok(luta.acertos >= 3, "3 bicadas levam a fase 2")
 				step = 26; frames = 0
-			elif frames > 2500:
+			elif frames > 5000:
 				ok(false, "fase 2 nao comecou (acertos=%d)" % luta.acertos)
 				step = 99
 		26:

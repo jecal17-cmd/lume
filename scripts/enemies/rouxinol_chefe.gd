@@ -16,9 +16,16 @@ const POSES := {
 	"canto": preload("res://assets/art/rouxinol_chefe_canto_placeholder.png"),
 	"cansado": preload("res://assets/art/rouxinol_chefe_cansado_placeholder.png"),
 	"ouvindo": preload("res://assets/art/rouxinol_chefe_ouvindo_placeholder.png"),
+	"salto": preload("res://assets/art/rouxinol_chefe_salto_placeholder.png"),
+	"ameaca": preload("res://assets/art/rouxinol_chefe_ameaca_placeholder.png"),
 }
 
+const DURACAO_SALTO := 0.6
+const ARCO_SALTO := 140.0       # altura extra no meio do salto
+
 var vulneravel := false
+var saltando := false
+var _salto: Tween
 var _sprite: Sprite2D
 var _respira := 0.0
 var _pose := "idle"
@@ -51,6 +58,44 @@ func pose(nome: String) -> void:
 	# ancora: pes no chao (base central da textura)
 	_sprite.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
 
+## Salto em arco ate destino (posicao dos pes). A sombra avisa onde vai pousar.
+func saltar(destino: Vector2, pose_final := "idle", duracao := DURACAO_SALTO, arco := ARCO_SALTO) -> void:
+	parar_salto()
+	saltando = true
+	pose("salto")
+	var origem := position
+	var sombra := _criar_sombra(destino)
+	_salto = create_tween()
+	_salto.tween_method(func(t: float):
+		position = origem.lerp(destino, t) + Vector2(0, -sin(t * PI) * arco)
+		sombra.modulate.a = t, 0.0, 1.0, duracao)
+	_salto.tween_callback(func():
+		saltando = false
+		pose(pose_final)
+		sombra.queue_free())
+	_salto.set_meta("sombra", sombra)
+
+func parar_salto() -> void:
+	if _salto != null and _salto.is_valid():
+		_salto.kill()
+		var sombra = _salto.get_meta("sombra")
+		if is_instance_valid(sombra):
+			sombra.queue_free()
+	saltando = false
+
+func _criar_sombra(onde: Vector2) -> Polygon2D:
+	var p := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in range(20):
+		var a := TAU * i / 20.0
+		pts.append(Vector2(cos(a) * 90.0, sin(a) * 12.0))
+	p.polygon = pts
+	p.color = Color(0.0, 0.0, 0.0, 0.6)
+	p.position = onde
+	p.modulate.a = 0.0
+	get_parent().add_child(p)
+	return p
+
 func olhar_para(x: float) -> void:
 	# a arte olha para a esquerda
 	_sprite.flip_h = x > global_position.x
@@ -71,11 +116,13 @@ func boca() -> Vector2:
 	return global_position + Vector2(lado * 105.0, -200.0)
 
 func levar_dano(_qtd: int, _de: Vector2) -> void:
+	if saltando:
+		return
 	var t := create_tween()
 	if not vulneravel:
-		# o bico bate e nao entra: so um tremor curto
-		t.tween_property(_sprite, "position:x", 6.0, 0.04)
-		t.tween_property(_sprite, "position:x", 0.0, 0.06)
+		# fora da hora: ele desvia com um pulinho
+		t.tween_property(_sprite, "position:y", -34.0, 0.1).set_ease(Tween.EASE_OUT)
+		t.tween_property(_sprite, "position:y", 0.0, 0.14).set_ease(Tween.EASE_IN)
 		return
 	_sprite.modulate = Color(1.6, 1.3, 1.3)
 	t.tween_property(_sprite, "modulate", Color.WHITE, 0.25)

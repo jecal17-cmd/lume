@@ -24,11 +24,15 @@ Final: libertar a presa da Fenda e avisar que o canto apaga as chamas. O canto d
 nesta luta. O igual não morre e fica na floresta. Curar, não destruir.
 
 Como funciona no jogo (scripts/objects/fenda_luta.gd, valores no topo do arquivo):
-- Início: a Lume chega perto da presa, o semelhante desce e raízes fecham a passagem da esquerda.
+- Início: a Lume chega perto da presa, o semelhante mergulha e pousa entre as duas (pose de ameaça) e
+  raízes fecham a passagem da esquerda (x=13940, para a arena caber na tela).
+- Guarda: três poleiros (raiz baixa, chão, galho alto ao lado da Fenda). Antes de cada onda ele salta
+  para outro, em arco de 0,6 s com sombra no pouso. Se a Lume vai até a presa, ele salta para bloquear.
+  Bicar fora da hora: ele desvia com um pulinho.
 - Fase 1: ondas de 3 notas do canto. Nota baixa: pular. Nota alta: ficar no chão. A esquiva passa
-  pelas duas. Cada nota que acerta apaga 1 de luz, que volta sozinha em 4 s (se a Lume não morrer antes). Depois de 3 ondas ele cansa por 3 s; são
-  necessárias 3 bicadas nas aberturas (podem ser em ciclos diferentes).
-- Fase 2 (contracanto): ele canta 2, depois 3, depois 4 notas, 1 por segundo. A Lume repete com o
+  pelas duas. Cada nota que acerta apaga 1 de luz, que volta sozinha em 4 s (se a Lume não morrer antes). Depois de 3 ondas ele desce ao chão
+  e cansa por 3 s; cada bicada o faz recuar para um poleiro. São necessárias 3 bicadas (3 ciclos).
+- Fase 2 (contracanto): no galho alto, ele canta 2, depois 3, depois 4 notas, 1 por segundo. A Lume repete com o
   Assobio no mesmo ritmo (margem de 0,2 s). Bolinhas acima da Lume marcam as notas; 3 luzes acima
   dele marcam as afinações. Errar: leva uma onda e repete a mesma afinação.
 - Final: a presa sai da Fenda, o semelhante fica (pose "ouvindo"), a cena da Lume explicando

@@ -17,6 +17,7 @@ var _sala_atual := ""
 var camera: Camera2D
 var _rect_atual := Rect2()
 var _camera_tween: Tween
+var _trava_esq := -INF
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
@@ -116,6 +117,9 @@ func _construir_objetos() -> void:
 		luta.arena_esq = fd["arena"][0]
 		luta.arena_dir = fd["arena"][1]
 		luta.piso_y = fd["chefe"][1]
+		for nome in fd["poleiros"]:
+			var pol: Array = fd["poleiros"][nome]
+			luta.poleiros[nome] = Vector2(pol[0], pol[1])
 		add_child(luta)
 
 func _montar_camera() -> void:
@@ -136,11 +140,31 @@ func _limitar_camera(rect: Rect2) -> void:
 		_camera_tween.kill()
 	camera.limit_top = int(rect.position.y)
 	camera.limit_bottom = int(rect.end.y)
+	var esq := _borda_esq(rect)
 	if not vizinha:
-		camera.limit_left = int(rect.position.x)
+		camera.limit_left = int(esq)
 		camera.limit_right = int(rect.end.x)
 		camera.reset_smoothing()
 		return
+	_deslizar_camera(esq, rect.end.x)
+
+## Na luta, a camera fica dentro da arena para o chefe nao sair da tela.
+func travar_camera(esq: float) -> void:
+	_trava_esq = esq
+	if camera == null or not _rect_atual.has_area():
+		return
+	if _camera_tween != null and _camera_tween.is_valid():
+		_camera_tween.kill()
+	_deslizar_camera(_borda_esq(_rect_atual), _rect_atual.end.x)
+
+func soltar_camera() -> void:
+	travar_camera(-INF)
+
+# a trava so vale na sala em que ela cai
+func _borda_esq(rect: Rect2) -> float:
+	return _trava_esq if _trava_esq > rect.position.x and _trava_esq < rect.end.x else rect.position.x
+
+func _deslizar_camera(esq: float, dir: float) -> void:
 	# parte das bordas que estao na tela agora
 	var meia := get_viewport_rect().size.x / camera.zoom.x / 2.0
 	var centro := camera.get_screen_center_position().x
@@ -148,5 +172,5 @@ func _limitar_camera(rect: Rect2) -> void:
 	var de_dir := centro + meia
 	_camera_tween = create_tween()
 	_camera_tween.tween_method(func(t: float):
-		camera.limit_left = int(lerpf(de_esq, rect.position.x, t))
-		camera.limit_right = int(lerpf(de_dir, rect.end.x, t)), 0.0, 1.0, TRANSICAO_CAMERA)
+		camera.limit_left = int(lerpf(de_esq, esq, t))
+		camera.limit_right = int(lerpf(de_dir, dir, t)), 0.0, 1.0, TRANSICAO_CAMERA)
