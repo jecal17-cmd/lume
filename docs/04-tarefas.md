@@ -27,7 +27,7 @@
       9 testes novos no test_runner; anel do Assobio corrigido (virava disco cheio)
 
 ## Pendências de regra (confirmar com o Jean)
-- [ ] Inimigo "morcego" existe no código (scripts/enemies/bat.gd) mas não está em docs/01 nem docs/02
+- [x] Inimigo "morcego" (scripts/enemies/bat.gd): o Jean decidiu manter, também o da arena da Fenda (2026-12-10). Falta descrevê-lo em docs/01 e docs/02
 - [ ] Arte nova sem "placeholder" no nome (regra 4 do CLAUDE.md)
 
 ## Próximas (critério de pronto entre parênteses)
