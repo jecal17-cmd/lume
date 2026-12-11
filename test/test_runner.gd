@@ -453,6 +453,7 @@ func _physics_process(_delta: float) -> void:
 				ok(false, "video do Planar nao abriu")
 				step = 99
 		53:
+			ok(player.sprite.material == null or player.sprite.texture == player.TEX_IDLE, "efeito de parada so na pose parada")
 			_ok_celular()
 			var hud = get_tree().get_first_node_in_group("hud")
 			ok(not _botao(hud, "move_up").visible and not _botao(hud, "move_down").visible, "cima e baixo escondidos longe da porta")

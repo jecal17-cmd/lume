@@ -85,6 +85,7 @@ const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
 const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
 const TEX_PECK: Texture2D = preload("res://assets/art/lume_peck.png")
 const BASE_SCALE := Vector2(1.3, 1.3)
+const SHADER_PARADA: Shader = preload("res://assets/art/lume_parada_placeholder.gdshader")
 
 # sons placeholder (regra 4: trocar na semana 7)
 const SOM_PULO: AudioStream = preload("res://assets/audio/pulo_placeholder.wav")
@@ -95,6 +96,7 @@ var _sons := {}
 var _walk_t := 0.0
 var _andando_t := 0.0
 var _no_ar := false
+var _mat_parada: ShaderMaterial
 var _assobio_anim_t := 0.0
 var _dano_anim_t := 0.0
 
@@ -113,6 +115,8 @@ func _ready() -> void:
 	if GameState.data.get("planar", false):
 		can_planar = true
 	light_changed.emit(light, max_light)
+	_mat_parada = ShaderMaterial.new()
+	_mat_parada.shader = SHADER_PARADA
 	for nome in ["pulo", "assobio", "dano"]:
 		var p := AudioStreamPlayer.new()
 		p.name = "Som_" + nome
@@ -374,5 +378,11 @@ func _update_visual(delta: float) -> void:
 	var frac := float(light) / float(max_light)
 	glow.scale = glow.scale.move_toward(Vector2.ONE * lerpf(0.25, 1.8, frac), delta * 3.0)
 	glow.modulate.a = lerpf(0.08, 0.6, frac)
+	# parada, ela respira e a chama tremula (o brilho em volta acompanha)
+	var parada := sprite.texture == TEX_IDLE
+	sprite.material = _mat_parada if parada else null
+	if parada:
+		var t := Time.get_ticks_msec() / 1000.0
+		glow.modulate.a *= 1.0 + 0.10 * sin(t * 7.3) + 0.06 * sin(t * 13.1 + 1.7)
 	# pisca quando invulneravel
 	sprite.modulate.a = 0.45 if _invuln > 0.0 and int(_invuln * 12.0) % 2 == 0 else 1.0
