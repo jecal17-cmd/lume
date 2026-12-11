@@ -9,6 +9,7 @@ var _som := AudioStreamPlayer.new()
 func _ready() -> void:
 	body_entered.connect(_entrou)
 	_som.stream = preload("res://assets/audio/pouso_placeholder.wav")  # placeholder (regra 4)
+	_som.bus = "Efeitos"
 	add_child(_som)
 	if GameState.data.get("checkpoint_id", "") == pouso_id:
 		_marcar_ativo()

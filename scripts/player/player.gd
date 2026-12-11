@@ -106,6 +106,7 @@ func _ready() -> void:
 	for nome in ["pulo", "assobio", "dano"]:
 		var p := AudioStreamPlayer.new()
 		p.name = "Som_" + nome
+		p.bus = "Efeitos"
 		p.stream = {"pulo": SOM_PULO, "assobio": SOM_ASSOBIO, "dano": SOM_DANO}[nome]
 		add_child(p)
 		_sons[nome] = p

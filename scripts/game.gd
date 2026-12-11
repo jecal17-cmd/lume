@@ -49,6 +49,7 @@ func _tocar_musica() -> void:
 	m.stream = MUSICA
 	m.stream.loop = true
 	m.volume_db = -6.0
+	m.bus = "Musica"
 	add_child(m)
 	m.play()
 

@@ -176,6 +176,7 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 		tocador = VideoStreamPlayer.new()
 		tocador.stream = video
 		tocador.expand = true
+		tocador.bus = "Efeitos"
 		tocador.finished.connect(_fechar_lembranca)
 		moldura.add_child(tocador)
 		arte = moldura
@@ -338,11 +339,13 @@ func _montar_pausa() -> void:
 	painel.add_child(_pausa_titulo)
 	_pausa_lista = RichTextLabel.new()
 	_pausa_lista.position = Vector2(360, 240)
-	_pausa_lista.size = Vector2(1200, 560)
+	_pausa_lista.size = Vector2(1200, 440)
 	_pausa_lista.bbcode_enabled = true
 	_pausa_lista.add_theme_font_size_override("normal_font_size", 30)
 	_pausa_lista.add_theme_font_size_override("bold_font_size", 36)
 	painel.add_child(_pausa_lista)
+	_controle_volume(painel, "Música", "Musica", 360.0)
+	_controle_volume(painel, "Efeitos", "Efeitos", 1000.0)
 	var bx := 700.0
 	for par in [["Continuar", _pausa_continuar], ["Registro", _pausa_registro], ["Mapa", _pausa_mapa], ["Salvar e ir ao título", _pausa_sair]]:
 		var b := Button.new()
@@ -353,6 +356,23 @@ func _montar_pausa() -> void:
 		b.pressed.connect(par[1])
 		painel.add_child(b)
 		bx += 280.0
+
+func _controle_volume(painel: Control, rotulo: String, canal: String, x: float) -> void:
+	var l := Label.new()
+	l.text = rotulo
+	l.position = Vector2(x, 735)
+	l.add_theme_font_size_override("font_size", 34)
+	painel.add_child(l)
+	var barra := HSlider.new()
+	barra.name = "Volume" + canal
+	barra.min_value = 0.0
+	barra.max_value = 1.0
+	barra.step = 0.1
+	barra.value = Opcoes.volume[canal]
+	barra.position = Vector2(x + 160.0, 700)
+	barra.size = Vector2(400, 130)   # area de toque alta
+	barra.value_changed.connect(func(v: float): Opcoes.definir(canal, v))
+	painel.add_child(barra)
 
 func _alternar_pausa() -> void:
 	_pausa.visible = not _pausa.visible

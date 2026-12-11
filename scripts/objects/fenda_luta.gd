@@ -101,6 +101,7 @@ func _ready() -> void:
 	_montar_poleiros()
 	_som_nota = AudioStreamPlayer.new()
 	_som_nota.stream = SOM_NOTA
+	_som_nota.bus = "Efeitos"
 	add_child(_som_nota)
 	_chefe = CHEFE_SCRIPT.new()
 	_chefe.position = chefe_pos
