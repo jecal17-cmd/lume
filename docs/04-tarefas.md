@@ -36,6 +36,20 @@
 - [x] Fundos das salas 3, 5, 6 e 8; brasas do fundo apagadas, reacendendo perto da lamparina
 - [x] Morcego fluido; ícones no lugar de teclas; silhueta própria nas salas
 
+## Celular (análise de 2026-12-11)
+- [x] "Novo jogo" pede confirmação; pausa, final e lembranças cobrem telas largas
+- [x] "Voltar" do Android abre a pausa; pausa automática ao sair do app
+- [x] Botões de menu maiores; área segura; foco para gamepad; textos com acento
+- [x] Com toque, a câmera mostra mais chão e a Lume fica acima dos botões
+- [x] Volume de música e de efeitos na pausa
+- [x] CI aceita chave de assinatura fixa (segredo ANDROID_DEBUG_KEYSTORE_B64)
+- [ ] Criar o segredo no GitHub (Jean)
+- [ ] Atalho (porta) no toque: pede "cima" e não há esse botão
+
+## Escalada
+Código mantido para as próximas fases (decisão do Jean, 2026-12-11). Nenhuma sala do protótipo tem cipó;
+quando tiver, o toque vai precisar de botões de cima e baixo.
+
 ## Ficou de fora (precisa de decisão ou arte)
 - [ ] Sala 3 vertical, com 2 telas de altura (muda o layout e o teste de travessia)
 - [ ] Cipó/escalar: o toque não tem botão de cima/baixo

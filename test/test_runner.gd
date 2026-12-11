@@ -448,13 +448,52 @@ func _physics_process(_delta: float) -> void:
 			var hud = get_tree().get_first_node_in_group("hud")
 			if _fechar_video(hud, "planar"):
 				ok(true, "pena dourada toca o video do Planar")
-				step = 99
+				step = 53; frames = 0
 			elif frames > 300:
 				ok(false, "video do Planar nao abriu")
 				step = 99
+		53:
+			_ok_celular()
+			step = 99
 		99:
 			print("TESTES FIM. falhas=", fails)
 			get_tree().quit(1 if fails > 0 else 0)
+
+## voltar do Android, pausa ao sair do app, volume, folga do toque e "Novo jogo"
+func _ok_celular() -> void:
+	var hud = get_tree().get_first_node_in_group("hud")
+	get_tree().paused = false
+	hud._pausa.visible = false
+	hud.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	ok(hud._pausa.visible and get_tree().paused, "voltar do Android abre a pausa")
+	hud.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	ok(not hud._pausa.visible and not get_tree().paused, "voltar de novo fecha a pausa")
+	hud.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	hud.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	ok(hud._pausa.visible and get_tree().paused, "sair do app deixa na pausa")
+	var antes: float = Opcoes.volume["Musica"]
+	var barra: HSlider = hud._pausa.find_child("VolumeMusica", true, false)
+	barra.value = 0.0
+	ok(AudioServer.is_bus_mute(AudioServer.get_bus_index("Musica")), "volume zero silencia a musica")
+	barra.value = antes
+	ok(game.get_node("Musica").bus == "Musica", "musica no canal de musica")
+	hud._pausa_continuar()
+	var nivel = game.get_node("Raizes")
+	var base: int = nivel.camera.limit_bottom
+	hud._mostrar_toque(true)
+	ok(nivel.camera.limit_bottom == base + int(nivel.FOLGA_TOQUE), "com toque a camera mostra mais chao")
+	hud._mostrar_toque(false)
+	ok(nivel.camera.limit_bottom == base, "sem toque a camera volta")
+	GameState.data["has_save"] = true
+	GameState.data["started"] = true
+	GameState.data["items"] = ["pena_sem_dono"]
+	var titulo = load("res://scenes/ui/title.tscn").instantiate()
+	add_child(titulo)
+	for b in titulo.find_children("*", "Button", true, false):
+		if b.text == "Novo jogo":
+			b.pressed.emit()
+	ok(titulo._confirma.visible and GameState.data["items"].size() == 1, "Novo jogo pede confirmacao antes de apagar")
+	titulo.queue_free()
 
 ## confere que a lembranca aberta toca o video pedido e a fecha
 func _fechar_video(hud, nome: String) -> bool:
