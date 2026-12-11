@@ -7,7 +7,7 @@ const Dados = preload("res://scripts/systems/dados.gd")
 signal lembranca_fechada
 
 var _chamas: Array[TextureRect] = []
-var _msg: Label
+var _msg: RichTextLabel
 var _sala: Label
 var _banner: Label
 var _banner_tween: Tween = null
@@ -75,13 +75,15 @@ func _montar_labels() -> void:
 	_sala.add_theme_font_size_override("font_size", 30)
 	_sala.add_theme_color_override("font_color", Color(0.8, 0.95, 0.85, 0.9))
 	add_child(_sala)
-	_msg = Label.new()
+	_msg = RichTextLabel.new()   # aceita os icones dos botoes no meio do texto
 	_msg.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_msg.offset_top = 180.0
-	_msg.offset_bottom = 240.0
-	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_msg.add_theme_font_size_override("font_size", 34)
-	_msg.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
+	_msg.offset_bottom = 290.0
+	_msg.bbcode_enabled = true
+	_msg.scroll_active = false
+	_msg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_msg.add_theme_font_size_override("normal_font_size", 34)
+	_msg.add_theme_color_override("default_color", Color(1.0, 0.95, 0.75))
 	_msg.modulate.a = 0.0
 	add_child(_msg)
 	# faixa pequena com o nome da sala, no topo, com fade: nunca em cima da acao
@@ -108,8 +110,11 @@ func mostrar_sala(nome: String) -> void:
 	_banner_tween.tween_interval(2.0)
 	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
 
+## "{whistle}", "{attack}", "{dodge}" no texto viram o icone do botao: nada de nome de tecla.
 func mostrar_mensagem(texto: String) -> void:
-	_msg.text = texto
+	for acao in ["whistle", "attack", "dodge"]:
+		texto = texto.replace("{%s}" % acao, "[img=center width=56]res://assets/art/btn_%s.png[/img]" % acao)
+	_msg.text = "[center]%s[/center]" % texto
 	var t := create_tween()
 	_msg.modulate.a = 1.0
 	t.tween_interval(3.0)

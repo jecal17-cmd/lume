@@ -60,6 +60,7 @@ func _ready() -> void:
 	dica.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	dica.add_theme_constant_override("shadow_offset_x", 2)
 	dica.add_theme_constant_override("shadow_offset_y", 2)
+	dica.visible = not DisplayServer.is_touchscreen_available()   # no celular nao ha teclas
 	col.add_child(dica)
 
 func _botao(col: VBoxContainer, texto: String, acao: Callable) -> void:

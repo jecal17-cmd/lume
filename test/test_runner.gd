@@ -43,6 +43,7 @@ func _physics_process(_delta: float) -> void:
 			ok(player != null, "jogador existe")
 			ok(abs(player.global_position.x - 200.0) < 5.0, "spawn x=200")
 			_ok_camera(0, 1920, "sala 1")
+			_ok_icones()
 			Input.action_press("move_right")
 			step = 1; frames = 0
 		1:
@@ -353,6 +354,20 @@ func _ok_camera(esq: int, dir: int, sala: String) -> void:
 	var cam: Camera2D = game.get_node("Raizes").camera
 	ok(cam.limit_left == esq and cam.limit_right == dir and cam.limit_top == 0 and cam.limit_bottom == 1080,
 		"camera presa na %s (%d..%d, base %d)" % [sala, cam.limit_left, cam.limit_right, cam.limit_bottom])
+
+## nenhuma mensagem de sala pode citar tecla, e os marcadores precisam virar icone
+func _ok_icones() -> void:
+	var hud = get_tree().get_first_node_in_group("hud")
+	var antes: String = hud._msg.text
+	for sala in game.get_node("Raizes").layout["salas"]:
+		var m: String = sala.get("mensagem", "")
+		if m.contains("{"):
+			hud.mostrar_mensagem(m)
+			ok(not hud._msg.get_parsed_text().contains("{") and hud._msg.text.contains("[img"),
+				"icone na mensagem da sala %s" % sala["id"])
+		if m != "":
+			ok(not (m.contains("(C)") or m.contains("(X)") or m.contains("Shift")), "sem nome de tecla em %s" % sala["id"])
+	hud._msg.text = antes
 
 func _assobiar() -> void:
 	player._whistle_cd = 0.0
