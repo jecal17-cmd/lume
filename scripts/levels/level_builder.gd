@@ -10,6 +10,7 @@ const TEXTURAS := {
 }
 
 const TRANSICAO_CAMERA := 0.35   # s para a camera passar para a sala vizinha
+const FOLGA_TOQUE := 150.0       # chao a mais que a camera mostra, para os polegares
 
 var layout: Dictionary = {}
 var _player: Node2D
@@ -18,8 +19,11 @@ var camera: Camera2D
 var _rect_atual := Rect2()
 var _camera_tween: Tween
 var _trava_esq := -INF
+var _folga := 0.0
+var _fundos: Array = []          # [sprite, rect da sala]
 
 func _ready() -> void:
+	add_to_group("nivel")
 	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
 	layout = JSON.parse_string(f.get_as_text())
 	f.close()
@@ -62,9 +66,30 @@ func _construir_fundos() -> void:
 		s.texture = load("res://assets/art/fundos/%s_fundo_placeholder.jpg" % sala["fundo"])
 		s.centered = false
 		s.position = Vector2(r[0], r[1])
-		s.scale = Vector2(r[2], r[3]) / s.texture.get_size()
 		s.z_index = -10
 		add_child(s)
+		_fundos.append([s, Rect2(r[0], r[1], r[2], r[3])])
+	_ajustar_fundos()
+
+## O fundo cobre a sala (mais a folga) sem esticar: corta o que sobra nos lados.
+func _ajustar_fundos() -> void:
+	for par in _fundos:
+		var s: Sprite2D = par[0]
+		var rect: Rect2 = par[1]
+		var tam := s.texture.get_size()
+		var altura := rect.size.y + _folga
+		var escala := maxf(rect.size.x / tam.x, altura / tam.y)
+		var recorte := Vector2(rect.size.x, altura) / escala
+		s.region_enabled = true
+		s.region_rect = Rect2((tam - recorte) / 2.0, recorte)
+		s.scale = Vector2.ONE * escala
+
+## Com botoes na tela, a camera desce e mostra mais terra: a Lume fica acima dos polegares.
+func definir_folga(toque: bool) -> void:
+	_folga = FOLGA_TOQUE if toque else 0.0
+	_ajustar_fundos()
+	if camera != null and _rect_atual.has_area():
+		camera.limit_bottom = int(_rect_atual.end.y + _folga)
 
 ## Enfeites sem colisao (sinais no chao), ancorados pela base.
 func _construir_enfeites() -> void:
@@ -109,7 +134,20 @@ func _construir_blocos() -> void:
 			borda.width = 4.0
 			borda.default_color = Color(0.65, 0.9, 0.75, 0.8)
 			sb.add_child(borda)
+		if b.get("tipo", "") == "chao":
+			sb.add_child(_terra(b["w"], b["h"]))
 		add_child(sb)
+
+## Terra escura sob o chao (so desenho), visivel quando a camera usa a folga.
+func _terra(largura: float, topo: float) -> Polygon2D:
+	var p := Polygon2D.new()
+	p.polygon = PackedVector2Array([Vector2(0, topo), Vector2(largura, topo),
+		Vector2(largura, topo + FOLGA_TOQUE), Vector2(0, topo + FOLGA_TOQUE)])
+	p.uv = p.polygon
+	p.texture = TEXTURAS["parede"]
+	p.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	p.color = Color(0.4, 0.4, 0.45)
+	return p
 
 func _inst(cena: String, pos: Vector2, props := {}) -> Node2D:
 	var n: Node2D = load(cena).instantiate()
@@ -178,7 +216,7 @@ func _limitar_camera(rect: Rect2) -> void:
 	if _camera_tween != null and _camera_tween.is_valid():
 		_camera_tween.kill()
 	camera.limit_top = int(rect.position.y)
-	camera.limit_bottom = int(rect.end.y)
+	camera.limit_bottom = int(rect.end.y + _folga)
 	var esq := _borda_esq(rect)
 	if not vizinha:
 		camera.limit_left = int(esq)

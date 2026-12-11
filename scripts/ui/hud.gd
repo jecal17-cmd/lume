@@ -30,8 +30,7 @@ func _ready() -> void:
 	_montar_toque()
 	_montar_pausa()
 	_montar_final()
-	_usando_toque = DisplayServer.is_touchscreen_available()
-	_toque.visible = _usando_toque
+	_mostrar_toque(DisplayServer.is_touchscreen_available())
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _lembranca != null and Time.get_ticks_msec() - _lembranca_ms > 1200:
@@ -41,12 +40,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if event is InputEventScreenTouch and event.pressed:
 		if not _usando_toque:
-			_usando_toque = true
-			_toque.visible = true
+			_mostrar_toque(true)
 	elif (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
 		if _usando_toque and not DisplayServer.is_touchscreen_available():
-			_usando_toque = false
-			_toque.visible = false
+			_mostrar_toque(false)
 	if event.is_action_pressed("pause") and not _final.visible:
 		_alternar_pausa()
 
@@ -63,6 +60,11 @@ func _notification(what: int) -> void:
 			_pausa_sair()
 		else:
 			_alternar_pausa()
+
+func _mostrar_toque(mostrar: bool) -> void:
+	_usando_toque = mostrar
+	_toque.visible = mostrar
+	get_tree().call_group("nivel", "definir_folga", mostrar)
 
 # ---------- luz ----------
 func _montar_luz() -> void:
