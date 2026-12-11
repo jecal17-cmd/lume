@@ -34,9 +34,10 @@ Como funciona no jogo (scripts/objects/fenda_luta.gd, valores no topo do arquivo
 - Fase 1: ondas de 3 notas do canto. Nota baixa: pular. Nota alta: ficar no chão. A esquiva passa
   pelas duas. Cada nota que acerta apaga 1 de luz, que volta sozinha em 4 s (se a Lume não morrer antes). Depois de 3 ondas ele desce ao chão
   e cansa por 3 s; cada bicada o faz recuar para um poleiro. São necessárias 3 bicadas (3 ciclos).
-- Fase 2 (contracanto): no galho alto, ele canta 2, depois 3, depois 4 notas, 1 por segundo. A Lume repete com o
-  Assobio no mesmo ritmo (margem de 0,2 s). Bolinhas acima da Lume marcam as notas; 3 luzes acima
-  dele marcam as afinações. Errar: leva uma onda e repete a mesma afinação.
+- Fase 2 (contracanto): no galho alto, ele canta 1, depois 2, depois 3 notas, 1 por segundo. Cada nota voa até a
+  Lume e vira uma vaga em cima dela; cada Assobio no ritmo acende uma (margem de 0,3 s, recarga do
+  Assobio 0,5 s só nesta fase). As notas têm tons diferentes e o Assobio responde no mesmo tom. A
+  primeira afinação não tem limite de tempo. 3 luzes acima dele marcam as afinações. Errar: leva uma onda e repete a mesma afinação.
 - Final: a presa sai da Fenda, o semelhante fica (pose "ouvindo"), a cena da Lume explicando
   (cena_final_fenda) aparece sem texto e depois vem a pergunta. Fica salvo (fenda_curada).
 - Morrer durante a luta volta ao Pouso e a luta recomeça do zero.

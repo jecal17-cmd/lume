@@ -38,6 +38,7 @@ var _dodge_t := 0.0
 var _dodge_cd := 0.0
 var _attack_cd := 0.0
 var _whistle_cd := 0.0
+var whistle_recarga := WHISTLE_CD   # a luta encurta no contracanto
 var _invuln := 0.0
 var _in_vine := false
 var _last_safe := Vector2.ZERO
@@ -212,7 +213,7 @@ func _atacar() -> void:
 	sprite.scale = Vector2(BASE_SCALE.x * 1.2, BASE_SCALE.y * 0.85)
 
 func _assobiar() -> void:
-	_whistle_cd = WHISTLE_CD
+	_whistle_cd = whistle_recarga
 	var pulse := pulse_scene.instantiate()
 	pulse.global_position = global_position
 	get_parent().add_child(pulse)
@@ -261,6 +262,10 @@ func _anel_apagando() -> void:
 	t.tween_property(anel, "scale", Vector2(0.2, 0.2), 0.45).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(anel, "modulate:a", 0.0, 0.45).set_ease(Tween.EASE_IN)
 	t.tween_callback(anel.queue_free)
+
+## Altura do som do proximo Assobio (a luta responde no mesmo tom das notas).
+func afinar(tom := 1.0) -> void:
+	_sons["assobio"].pitch_scale = tom
 
 func restaurar_luz() -> void:
 	_vida_id += 1

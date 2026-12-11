@@ -16,6 +16,7 @@ var pousou_embaixo := false
 var frames_andando := 0
 var poleiros_vistos := {}
 var viu_ameaca := false
+var espera_ms := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
@@ -318,6 +319,25 @@ func _physics_process(_delta: float) -> void:
 				ok(false, "fase 2 nao comecou (acertos=%d)" % luta.acertos)
 				step = 99
 		26:
+			# a primeira afinacao (1 nota) espera sem limite
+			player._invuln = 99.0
+			if frames % 2 == 1:
+				Input.action_release("whistle")
+			if luta.estado == "fase2_vez":
+				if espera_ms == 0:
+					espera_ms = Time.get_ticks_msec()
+					ok(luta._vagas.size() == 1, "primeira afinacao tem 1 nota")
+					ok(player.whistle_recarga == luta.RECARGA_CONTRACANTO, "Assobio recarrega mais rapido no contracanto")
+				elif assobios == 0 and Time.get_ticks_msec() - espera_ms > 5000:
+					ok(true, "primeira afinacao espera sem limite")
+					_assobiar()
+			if luta.afinacao == 1:
+				assobios = 0
+				step = 32; frames = 0
+			elif frames > 1500:
+				ok(false, "primeira afinacao nao passou (estado=%s)" % luta.estado)
+				step = 99
+		32:
 			# erro de ritmo: assobia uma vez e para
 			player._invuln = 99.0
 			if frames % 2 == 1:
@@ -325,7 +345,7 @@ func _physics_process(_delta: float) -> void:
 			if luta.estado == "fase2_vez" and assobios == 0:
 				_assobiar()
 			if assobios == 1 and luta.estado == "fase2":
-				ok(luta.afinacao == 0, "errar o ritmo repete a afinacao")
+				ok(luta.afinacao == 1, "errar o ritmo repete a afinacao")
 				assobios = 0
 				step = 27; frames = 0
 			elif frames > 900:
@@ -352,6 +372,7 @@ func _physics_process(_delta: float) -> void:
 			var hud = get_tree().get_first_node_in_group("hud")
 			if hud._final.visible:
 				ok(GameState.data.get("fenda_curada", false), "final: fenda curada salva")
+				ok(player.whistle_recarga == player.WHISTLE_CD, "recarga do Assobio volta ao normal")
 				ok(luta._presa.texture == luta.TEX_SOLTO, "final: a presa saiu da Fenda")
 				ok(luta._chefe.visible, "final: o semelhante fica")
 				step = 99

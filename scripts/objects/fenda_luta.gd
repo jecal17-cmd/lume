@@ -42,11 +42,14 @@ const TEMPO_CANSADO := 3.0
 const BICADAS := 3
 const ALTURA_BAIXA := 30.0      # acima do piso: pular por cima
 const ALTURA_ALTA := 105.0      # acima do piso: ficar no chao
-# fase 2 (BATIDA - TOLERANCIA >= recarga do Assobio, 0.8 s)
+# fase 2 (BATIDA - TOLERANCIA >= RECARGA_CONTRACANTO)
 const BATIDA := 1.0
-const TOLERANCIA := 0.2
-const ESPERA_RESPOSTA := 4.0
-const SEQUENCIAS := [2, 3, 4]
+const TOLERANCIA := 0.3
+const ESPERA_RESPOSTA := 4.0     # a primeira afinacao nao tem limite
+const RECARGA_CONTRACANTO := 0.5
+const SEQUENCIAS := [1, 2, 3]
+const TONS := [1.0, 1.25, 1.5]   # altura de cada nota; o Assobio responde igual
+const SOM_NOTA: AudioStream = preload("res://assets/audio/assobio_placeholder.wav")
 
 var estado := "espera"   # espera | chegada | fase1 | cansado | fase2 | fase2_vez | final | curado
 var acertos := 0
@@ -58,7 +61,8 @@ var _chefe: StaticBody2D
 var _presa: Sprite2D
 var _barreira: StaticBody2D
 var _luzes: Array[Polygon2D] = []
-var _vagas: Array[Polygon2D] = []
+var _vagas: Array[Sprite2D] = []
+var _som_nota: AudioStreamPlayer
 var _resp_n := 0
 var _resp_alvo := 0
 var _resp_inicio := 0.0
@@ -76,6 +80,9 @@ func _ready() -> void:
 	add_child(_presa)
 	_textura_pes(_presa, TEX_PRESO)
 	_montar_poleiros()
+	_som_nota = AudioStreamPlayer.new()
+	_som_nota.stream = SOM_NOTA
+	add_child(_som_nota)
 	_chefe = CHEFE_SCRIPT.new()
 	_chefe.position = chefe_pos
 	_chefe.visible = false
@@ -104,7 +111,7 @@ func _physics_process(delta: float) -> void:
 			if agora >= _rearmar_em and p.x > gatilho_x and p.x < arena_dir and p.y > 0.0 and p.y < piso_y + 10.0:
 				_iniciar()
 		"fase2_vez":
-			if _resp_n == 0 and agora - _resp_inicio > ESPERA_RESPOSTA:
+			if _resp_n == 0 and afinacao > 0 and agora - _resp_inicio > ESPERA_RESPOSTA:
 				_fim_resposta(false)
 			elif _resp_n > 0 and agora - _resp_ultima > BATIDA + TOLERANCIA:
 				_fim_resposta(false)
@@ -116,9 +123,11 @@ func _physics_process(delta: float) -> void:
 	if estado in ["chegada", "fase1", "cansado", "fase2", "fase2_vez"]:
 		var pousando: bool = estado == "chegada" or _chefe.saltando
 		_chefe.afastar(_player, delta, -1.0 if pousando else 0.0)
-	# vagas do contracanto acompanham a Lume
+	# vagas do contracanto: voam do bico dele ate em cima da Lume e a acompanham
 	for i in range(_vagas.size()):
-		_vagas[i].global_position = _player.global_position + Vector2((i - (_vagas.size() - 1) / 2.0) * 26.0, -120.0)
+		var vaga := _vagas[i]
+		var lugar := _player.global_position + Vector2((i - (_resp_alvo - 1) / 2.0) * 60.0, -140.0)
+		vaga.global_position = (vaga.get_meta("de") as Vector2).lerp(lugar, vaga.get_meta("t"))
 
 # ---------- inicio e reinicio ----------
 func _iniciar() -> void:
@@ -145,6 +154,7 @@ func _ao_morrer() -> void:
 	_rearmar_em = _agora() + 2.0
 	_limpar_notas()
 	_limpar_vagas()
+	_modo_contracanto(false)
 	_fechar_sala(false)
 	_chefe.parar_salto()
 	_chefe.vulneravel = false
@@ -276,20 +286,22 @@ func _fase2(g: int) -> void:
 		return
 	if not await _esperar(1.0, g):
 		return
+	_modo_contracanto(true)
 	while afinacao < SEQUENCIAS.size():
 		var n: int = SEQUENCIAS[afinacao]
 		# ele canta n notas no ritmo
 		estado = "fase2"
 		_chefe.pose("canto")
+		_limpar_vagas()
+		_resp_alvo = n
 		for i in range(n):
-			_nota_ritmo(_chefe.boca(), Color(0.75, 0.6, 1.0))
+			_enviar_vaga(i)
 			if not await _esperar(BATIDA, g):
 				return
 		# a vez da Lume
 		_chefe.pose("ouvindo")
-		_preparar_vagas(n)
 		_resp_n = 0
-		_resp_alvo = n
+		_player.afinar(TONS[0])
 		_resp_inicio = _agora()
 		estado = "fase2_vez"
 		var acertou: bool = await resposta_terminou
@@ -301,6 +313,7 @@ func _fase2(g: int) -> void:
 		if acertou:
 			_luzes[afinacao].color = Color(1.0, 0.85, 0.45)
 			afinacao += 1
+			_player.afinar()
 			if not await _esperar(0.8, g):
 				return
 		else:
@@ -321,9 +334,12 @@ func _ao_assobiar() -> void:
 		return
 	_resp_ultima = agora
 	if _resp_n < _vagas.size():
-		_vagas[_resp_n].color = Color(0.65, 1.0, 0.75)
+		_vagas[_resp_n].modulate = Color(0.7, 1.8, 1.0)
+	_chefe.inclinar()
 	_nota_ritmo(_player.global_position + Vector2(0, -60), Color(0.65, 1.0, 0.75))
 	_resp_n += 1
+	if _resp_n < _resp_alvo:
+		_player.afinar(TONS[_resp_n])
 	if _resp_n >= _resp_alvo:
 		_fim_resposta(true)
 
@@ -333,13 +349,14 @@ func _fim_resposta(acertou: bool) -> void:
 	estado = "fase2"
 	if not acertou:
 		for v in _vagas:
-			v.color = Color(0.9, 0.35, 0.35, 0.9)
+			v.modulate = Color(1.8, 0.45, 0.45)
 	resposta_terminou.emit(acertou)
 
 # ---------- final ----------
 func _final(g: int) -> void:
 	estado = "final"
 	_limpar_notas()
+	_modo_contracanto(false)
 	_chefe.saltar(chefe_pos, "ouvindo")
 	# a Lume tira a presa da Fenda; o canto dela continua longe
 	var t := create_tween()
@@ -422,12 +439,25 @@ func _nota_ritmo(pos: Vector2, cor: Color) -> void:
 	t.parallel().tween_property(s, "modulate:a", 0.0, 0.8)
 	t.tween_callback(s.queue_free)
 
-func _preparar_vagas(n: int) -> void:
-	_limpar_vagas()
-	for i in range(n):
-		var v := _circulo(8.0, Color(0.4, 0.45, 0.45, 0.85))
-		add_child(v)
-		_vagas.append(v)
+## Uma nota dele (com o seu tom) voa ate a Lume e vira uma vaga a preencher.
+func _enviar_vaga(i: int) -> void:
+	var v := Sprite2D.new()
+	v.texture = TEX_NOTA
+	v.scale = Vector2(0.65, 0.65)
+	v.modulate = Color(0.75, 0.7, 0.9, 0.85)
+	v.z_index = 2
+	v.set_meta("de", _chefe.boca())
+	v.set_meta("t", 0.0)
+	v.global_position = _chefe.boca()
+	add_child(v)
+	_vagas.append(v)
+	v.create_tween().tween_method(func(t: float): v.set_meta("t", t), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+	_som_nota.pitch_scale = TONS[i]
+	_som_nota.play()
+
+func _modo_contracanto(ligado: bool) -> void:
+	_player.whistle_recarga = RECARGA_CONTRACANTO if ligado else _player.WHISTLE_CD
+	_player.afinar()
 
 func _limpar_vagas() -> void:
 	for v in _vagas:

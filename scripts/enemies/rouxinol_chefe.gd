@@ -112,6 +112,13 @@ func afastar(corpo: CharacterBody2D, delta: float, lado := 0.0) -> void:
 	var falta := CORPO_MEIA_LARGURA + LUME_RAIO - d.x * lado
 	corpo.move_and_collide(Vector2(lado * minf(falta, EMPURRAO * delta), 0.0))
 
+## Inclina a cabeca (o corpo, no placeholder) ao ouvir o Assobio.
+func inclinar() -> void:
+	var lado := 1.0 if _sprite.flip_h else -1.0
+	var t := create_tween()
+	t.tween_property(_sprite, "rotation", 0.18 * lado, 0.15)
+	t.tween_property(_sprite, "rotation", 0.0, 0.35)
+
 func boca() -> Vector2:
 	var lado := 1.0 if _sprite.flip_h else -1.0
 	return global_position + Vector2(lado * 105.0, -200.0)
