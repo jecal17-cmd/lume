@@ -19,17 +19,21 @@ var _pausa_lista: RichTextLabel
 var _pausa_titulo: Label
 var _final: Control
 var _usando_toque := false
+var _caixa_luz: Control
+var _margem := Vector3.ZERO   # esquerda, topo, direita: recorte de camera e cantos
 
 func _ready() -> void:
 	add_to_group("hud")
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_viewport().size_changed.connect(_posicionar_toque)
+	get_viewport().size_changed.connect(_aplicar_area_segura)
 	_montar_luz()
 	_montar_labels()
 	_montar_toque()
 	_montar_pausa()
 	_montar_final()
+	_aplicar_area_segura()
 	_mostrar_toque(DisplayServer.is_touchscreen_available())
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -61,6 +65,19 @@ func _notification(what: int) -> void:
 		else:
 			_alternar_pausa()
 
+## Afasta a luz, o nome da sala e os botoes do recorte da camera do celular.
+func _aplicar_area_segura() -> void:
+	_margem = Vector3.ZERO
+	if OS.has_feature("mobile"):   # no computador a "area segura" desconta a barra de tarefas
+		var janela := Vector2(DisplayServer.window_get_size())
+		var segura := Rect2(DisplayServer.get_display_safe_area())
+		var escala := get_viewport().get_visible_rect().size.x / janela.x
+		_margem = Vector3(maxf(0.0, segura.position.x), maxf(0.0, segura.position.y),
+			maxf(0.0, janela.x - segura.end.x)) * escala
+	_caixa_luz.position = Vector2(48.0 + _margem.x, 36.0 + _margem.y)
+	_sala.position = Vector2(48.0 + _margem.x, 100.0 + _margem.y)
+	_posicionar_toque()
+
 func _mostrar_toque(mostrar: bool) -> void:
 	_usando_toque = mostrar
 	_toque.visible = mostrar
@@ -70,6 +87,7 @@ func _mostrar_toque(mostrar: bool) -> void:
 func _montar_luz() -> void:
 	var box := HBoxContainer.new()
 	box.position = Vector2(48, 36)
+	_caixa_luz = box
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	for i in range(5):
@@ -274,11 +292,11 @@ func _posicionar_toque() -> void:
 		var pos := Vector2.ZERO
 		match lado:
 			"esq":
-				pos = Vector2(dx, area.y + dy)
+				pos = Vector2(dx + _margem.x, area.y + dy)
 			"dir":
-				pos = Vector2(area.x + dx, area.y + dy)
+				pos = Vector2(area.x + dx - _margem.z, area.y + dy)
 			"topdir":
-				pos = Vector2(area.x + dx, dy)
+				pos = Vector2(area.x + dx - _margem.z, dy + _margem.y)
 		d["node"].position = pos
 		if d["label"] != null:
 			d["label"].position = pos + Vector2(tam / 2.0 - 34.0, tam / 2.0 - 20.0)
