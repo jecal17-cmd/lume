@@ -14,6 +14,7 @@ const TEX_SOLTO := preload("res://assets/art/rouxinol_preso_solto_placeholder.pn
 const TEX_NOTA := preload("res://assets/art/nota_canto_placeholder.png")
 const TEX_PAREDE := preload("res://assets/art/tile_parede.png")
 const TEX_CENA_FINAL := preload("res://assets/art/cena_final_fenda_placeholder.png")
+const VIDEO_BOITATA: VideoStream = preload("res://assets/video/flashback_boitata_placeholder.ogv")
 const TEX_POLEIRO_RAIZ := preload("res://assets/art/poleiro_raiz_placeholder.png")
 const TEX_POLEIRO_GALHO := preload("res://assets/art/poleiro_alto_placeholder.png")
 const TEX_DORMINDO := preload("res://assets/art/rouxinois_dormindo_placeholder.png")
@@ -454,6 +455,9 @@ func _final(g: int) -> void:
 	var hud := get_tree().get_first_node_in_group("hud")
 	if hud == null:
 		return
+	# a lembranca de quem roubou o canto, e entao a ilustracao e a pergunta
+	hud.mostrar_lembranca([], null, VIDEO_BOITATA)
+	await hud.lembranca_fechada
 	hud.mostrar_lembranca([], TEX_CENA_FINAL)
 	await hud.lembranca_fechada
 	hud.mostrar_final()

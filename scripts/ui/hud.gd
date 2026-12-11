@@ -121,7 +121,8 @@ func mostrar_mensagem(texto: String) -> void:
 	t.tween_property(_msg, "modulate:a", 0.0, 0.8)
 
 # ---------- lembranca (fade estilo Nine Sols) ----------
-func mostrar_lembranca(linhas: Array, textura: Texture2D = null) -> void:
+## Com video, ele toma o lugar da ilustracao e a lembranca fecha quando ele acaba.
+func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStream = null) -> void:
 	if _lembranca != null:
 		return
 	_lembranca = Control.new()
@@ -132,15 +133,32 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null) -> void:
 	fundo.color = Color(0.03, 0.02, 0.03, 0.0)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_lembranca.add_child(fundo)
-	var arte := TextureRect.new()
-	arte.texture = textura if textura != null else preload("res://assets/art/memoria_planar.png")
-	arte.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	arte.position = Vector2(360, 130)
-	arte.size = Vector2(1200, 675)
+	var arte: Control
+	var tocador: VideoStreamPlayer = null
+	if video != null:
+		var moldura := AspectRatioContainer.new()   # sem esticar em tela larga de celular
+		moldura.ratio = 16.0 / 9.0
+		moldura.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tocador = VideoStreamPlayer.new()
+		tocador.stream = video
+		tocador.expand = true
+		tocador.finished.connect(_fechar_lembranca)
+		moldura.add_child(tocador)
+		arte = moldura
+	else:
+		var imagem := TextureRect.new()
+		imagem.texture = textura if textura != null else preload("res://assets/art/memoria_planar.png")
+		imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		imagem.position = Vector2(360, 130)
+		imagem.size = Vector2(1200, 675)
+		arte = imagem
 	arte.modulate.a = 0.0
 	_lembranca.add_child(arte)
 	var texto := Label.new()
 	texto.text = "\n".join(linhas)
+	texto.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	texto.add_theme_constant_override("shadow_offset_x", 3)
+	texto.add_theme_constant_override("shadow_offset_y", 3)
 	texto.position = Vector2(0, 820)
 	texto.size = Vector2(1920, 220)
 	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -151,23 +169,35 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null) -> void:
 	_lembranca.add_child(texto)
 	get_tree().paused = true
 	_lembranca_ms = Time.get_ticks_msec()
+	if tocador != null:
+		_abaixar_musica(true)
+		tocador.play()
 	var t := create_tween()
 	t.tween_property(fundo, "color:a", 0.94, 0.8)
 	t.parallel().tween_property(arte, "modulate:a", 1.0, 1.4).set_delay(0.2)
 	t.parallel().tween_property(texto, "modulate:a", 1.0, 1.0).set_delay(0.6)
-	t.tween_interval(8.0)
-	t.tween_callback(_fechar_lembranca)
+	if tocador == null:
+		t.tween_interval(8.0)
+		t.tween_callback(_fechar_lembranca)
 
 func _fechar_lembranca() -> void:
 	if _lembranca == null:
 		return
 	var l := _lembranca
 	_lembranca = null
+	for v in l.find_children("*", "VideoStreamPlayer", true, false):
+		v.stop()
+	_abaixar_musica(false)
 	get_tree().paused = false
 	var t := create_tween()
 	t.tween_property(l, "modulate:a", 0.0, 0.5)
 	t.tween_callback(l.queue_free)
 	lembranca_fechada.emit()
+
+func _abaixar_musica(abaixar: bool) -> void:
+	var m := get_parent().get_node_or_null("Musica") as AudioStreamPlayer
+	if m != null:
+		m.volume_db = -30.0 if abaixar else -6.0
 
 # ---------- toque ----------
 const TOQUE_ALPHA := 0.32

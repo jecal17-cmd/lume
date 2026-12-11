@@ -19,6 +19,7 @@ var viu_ameaca := false
 var espera_ms := 0
 var morcego
 var estados_morcego := []
+var viu_boitata := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
@@ -405,19 +406,66 @@ func _physics_process(_delta: float) -> void:
 				step = 99
 		28:
 			var hud = get_tree().get_first_node_in_group("hud")
+			if _fechar_video(hud, "boitata"):
+				viu_boitata = true
+			elif hud._lembranca != null:
+				hud._fechar_lembranca()
 			if hud._final.visible:
+				ok(viu_boitata, "final: o video do Boitata toca ao soltar a presa")
 				ok(GameState.data.get("fenda_curada", false), "final: fenda curada salva")
 				ok(player.whistle_recarga == player.WHISTLE_CD, "recarga do Assobio volta ao normal")
 				ok(luta._presa.texture == luta.TEX_SOLTO, "final: a presa saiu da Fenda")
 				ok(not player.cena and player.light == player.max_light, "final: a cena devolve o controle e a luz")
 				ok(luta._chefe.visible, "final: o semelhante fica")
-				step = 99
+				step = 50; frames = 0
 			elif frames > 1200:
 				ok(false, "tela final nao apareceu (estado=%s)" % luta.estado)
+				step = 99
+		50:
+			# os videos do Assobio (eco da ave) e do Planar (pena dourada)
+			var hud = get_tree().get_first_node_in_group("hud")
+			hud._final.visible = false
+			get_tree().paused = false
+			GameState.data["echoes"].erase("eco_ave")
+			var eco = load("res://scenes/objects/echo.tscn").instantiate()
+			eco.eco_id = "eco_ave"
+			game.add_child(eco)
+			eco.revelar()
+			step = 51; frames = 0
+		51:
+			var hud = get_tree().get_first_node_in_group("hud")
+			if _fechar_video(hud, "assobio"):
+				ok(true, "eco da ave toca o video do Assobio")
+				GameState.data["planar"] = false
+				var pena = load("res://scripts/objects/feather_pickup.gd").new()
+				game.add_child(pena)
+				pena._entrou(player)
+				step = 52; frames = 0
+			elif frames > 300:
+				ok(false, "video do Assobio nao abriu")
+				step = 99
+		52:
+			var hud = get_tree().get_first_node_in_group("hud")
+			if _fechar_video(hud, "planar"):
+				ok(true, "pena dourada toca o video do Planar")
+				step = 99
+			elif frames > 300:
+				ok(false, "video do Planar nao abriu")
 				step = 99
 		99:
 			print("TESTES FIM. falhas=", fails)
 			get_tree().quit(1 if fails > 0 else 0)
+
+## confere que a lembranca aberta toca o video pedido e a fecha
+func _fechar_video(hud, nome: String) -> bool:
+	if hud._lembranca == null:
+		return false
+	var v: Array = hud._lembranca.find_children("*", "VideoStreamPlayer", true, false)
+	if v.is_empty() or not v[0].stream.file.contains(nome):
+		return false
+	ok(v[0].is_playing() and get_tree().paused, "video %s tocando com o jogo pausado" % nome)
+	hud._fechar_lembranca()
+	return true
 
 func _ok_camera(esq: int, dir: int, sala: String) -> void:
 	var cam: Camera2D = game.get_node("Raizes").camera

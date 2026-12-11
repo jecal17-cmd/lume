@@ -34,5 +34,5 @@ Prompts em `/mnt/project-files/lume-design/prompts-videos-flashback.md` (fora do
 memória = a "ave grande de luz" do eco "duas aves" (confirmado pelo Jean). Vídeos em `assets/video/` como Ogg Theora (.ogv), o único
 formato que o VideoStreamPlayer do Godot 4.3 toca. Prontos: `flashback_assobio_placeholder.ogv` (ave de luz assobia e acorda as plataformas, Lume observa), `flashback_planar_placeholder.ogv` (ave de luz
 plana sobre o abismo, Lume observa) e `flashback_boitata_placeholder.ogv` (sombra rouba o canto do rouxinol,
-Boitatá surge). Ainda não há código que toque
-os vídeos: tocar ao pegar o eco que dá a habilidade (Assobio, Planar) e ao soltar a presa (Boitatá).
+Boitatá surge). No jogo (hud.mostrar_lembranca): Assobio ao revelar o eco "duas aves" (a Lume já começa sabendo assobiar),
+Planar ao pegar a pena dourada e Boitatá no final, depois de soltar a presa. Qualquer botão de ação pula.

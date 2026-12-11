@@ -1,6 +1,8 @@
 extends Area2D
 ## Pena dourada: libera o Planar (segurar o pulo no ar).
 
+const VIDEO: VideoStream = preload("res://assets/video/flashback_planar_placeholder.ogv")
+
 func _ready() -> void:
 	body_entered.connect(_entrou)
 	if GameState.data.get("planar", false):
@@ -18,5 +20,5 @@ func _entrou(body: Node) -> void:
 		"de um vento que a segurava sem peso.",
 		"",
 		"Segure o pulo no ar para planar.",
-	])
+	], null, VIDEO)
 	queue_free()
