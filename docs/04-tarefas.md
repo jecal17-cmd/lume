@@ -37,5 +37,6 @@
 - [x] Preset de export Android (APK debug arm64) + CI que gera o APK a cada push
 - [ ] Testar o APK no celular (roda a 60 fps no aparelho do Jean)
 - [ ] Ajuste de valores de movimento jogando no celular e no PC (pular confortável nas 8 salas)
-- [ ] Câmera: limites por sala, olhar para cima/baixo (câmera não mostra fora do mapa)
+- [x] Câmera: limites por sala (câmera não mostra fora do mapa)
+- [ ] Câmera: olhar para cima/baixo
 - [ ] Névoa (parallax já tem 4 camadas no v0.4)

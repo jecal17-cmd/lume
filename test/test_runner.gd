@@ -40,6 +40,7 @@ func _physics_process(_delta: float) -> void:
 		0:
 			ok(player != null, "jogador existe")
 			ok(abs(player.global_position.x - 200.0) < 5.0, "spawn x=200")
+			_ok_camera(0, 1920, "sala 1")
 			Input.action_press("move_right")
 			step = 1; frames = 0
 		1:
@@ -241,6 +242,7 @@ func _physics_process(_delta: float) -> void:
 		22:
 			if luta.estado == "fase1":
 				ok(luta._barreira != null and luta._chefe.visible, "chefe desceu e a sala fechou")
+				_ok_camera(13440, 15360, "Camara da Fenda")
 				for i in range(6):
 					player._invuln = 0.0
 					player.levar_dano(1, player.global_position + Vector2(10, 0))
@@ -325,6 +327,11 @@ func _physics_process(_delta: float) -> void:
 		99:
 			print("TESTES FIM. falhas=", fails)
 			get_tree().quit(1 if fails > 0 else 0)
+
+func _ok_camera(esq: int, dir: int, sala: String) -> void:
+	var cam: Camera2D = game.get_node("Raizes").camera
+	ok(cam.limit_left == esq and cam.limit_right == dir and cam.limit_top == 0 and cam.limit_bottom == 1080,
+		"camera presa na %s (%d..%d, base %d)" % [sala, cam.limit_left, cam.limit_right, cam.limit_bottom])
 
 func _assobiar() -> void:
 	player._whistle_cd = 0.0

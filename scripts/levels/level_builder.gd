@@ -9,10 +9,14 @@ const TEXTURAS := {
 	"teto": preload("res://assets/art/tile_parede.png"),
 }
 
+const TRANSICAO_CAMERA := 0.35   # s para a camera passar para a sala vizinha
+
 var layout: Dictionary = {}
 var _player: Node2D
 var _sala_atual := ""
 var camera: Camera2D
+var _rect_atual := Rect2()
+var _camera_tween: Tween
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
@@ -38,6 +42,7 @@ func _process(_delta: float) -> void:
 		if rect.has_point(_player.global_position):
 			if _sala_atual != sala["id"]:
 				_sala_atual = sala["id"]
+				_limitar_camera(rect)
 				GameState.add_room(sala["id"])
 				get_tree().call_group("hud", "mostrar_sala", sala.get("nome", sala["id"]))
 				if sala.has("mensagem"):
@@ -118,10 +123,30 @@ func _montar_camera() -> void:
 	camera.zoom = Vector2(1.35, 1.35)
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 6.0
-	var lim: Dictionary = layout.get("limites", {"esq": -64, "cim": -200, "dir": 15424, "bai": 1200})
-	camera.limit_left = lim["esq"]
-	camera.limit_top = lim["cim"]
-	camera.limit_right = lim["dir"]
-	camera.limit_bottom = lim["bai"]
 	_player.add_child(camera)
 	camera.make_current()
+
+## A camera nao mostra fora da sala atual (o retangulo da sala no layout).
+## Entre salas vizinhas os limites deslizam; em teleporte (porta, renascer) corta direto.
+func _limitar_camera(rect: Rect2) -> void:
+	var vizinha := _rect_atual.has_area() and (is_equal_approx(rect.position.x, _rect_atual.end.x)
+		or is_equal_approx(rect.end.x, _rect_atual.position.x))
+	_rect_atual = rect
+	if _camera_tween != null and _camera_tween.is_valid():
+		_camera_tween.kill()
+	camera.limit_top = int(rect.position.y)
+	camera.limit_bottom = int(rect.end.y)
+	if not vizinha:
+		camera.limit_left = int(rect.position.x)
+		camera.limit_right = int(rect.end.x)
+		camera.reset_smoothing()
+		return
+	# parte das bordas que estao na tela agora
+	var meia := get_viewport_rect().size.x / camera.zoom.x / 2.0
+	var centro := camera.get_screen_center_position().x
+	var de_esq := centro - meia
+	var de_dir := centro + meia
+	_camera_tween = create_tween()
+	_camera_tween.tween_method(func(t: float):
+		camera.limit_left = int(lerpf(de_esq, rect.position.x, t))
+		camera.limit_right = int(lerpf(de_dir, rect.end.x, t)), 0.0, 1.0, TRANSICAO_CAMERA)
