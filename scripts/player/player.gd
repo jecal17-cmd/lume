@@ -57,17 +57,24 @@ var pulse_scene: PackedScene = preload("res://scenes/objects/whistle_pulse.tscn"
 
 # sprites animados da Lume (trocados por estado em _update_visual)
 const TEX_IDLE: Texture2D = preload("res://assets/art/lume_idle.png")
-# so os quadros inclinados (passada, passagem), que tem a mesma postura: misturar com os
-# quadros em pe (1 e 5) fazia a cabeca pular a cada passo
+# corrida: 12 quadros de um ciclo completo (as duas passadas), todos na mesma postura
 const TEX_WALK: Array[Texture2D] = [
-	preload("res://assets/art/lume_walk_2.png"),
-	preload("res://assets/art/lume_walk_3.png"),
-	preload("res://assets/art/lume_walk_6.png"),
-	preload("res://assets/art/lume_walk_7.png"),
+	preload("res://assets/art/lume_run_01_placeholder.png"),
+	preload("res://assets/art/lume_run_02_placeholder.png"),
+	preload("res://assets/art/lume_run_03_placeholder.png"),
+	preload("res://assets/art/lume_run_04_placeholder.png"),
+	preload("res://assets/art/lume_run_05_placeholder.png"),
+	preload("res://assets/art/lume_run_06_placeholder.png"),
+	preload("res://assets/art/lume_run_07_placeholder.png"),
+	preload("res://assets/art/lume_run_08_placeholder.png"),
+	preload("res://assets/art/lume_run_09_placeholder.png"),
+	preload("res://assets/art/lume_run_10_placeholder.png"),
+	preload("res://assets/art/lume_run_11_placeholder.png"),
+	preload("res://assets/art/lume_run_12_placeholder.png"),
 ]
 const TEX_ARRANQUE: Texture2D = preload("res://assets/art/lume_walk_1.png")   # meio termo entre parada e corrida
 const ARRANQUE := 0.08
-const QUADROS_POR_S := 10.0      # na velocidade cheia
+const QUADROS_POR_S := 18.0      # na velocidade cheia
 const TEX_DODGE: Array[Texture2D] = [
 	preload("res://assets/art/lume_dodge_1.png"),
 	preload("res://assets/art/lume_dodge_2.png"),
