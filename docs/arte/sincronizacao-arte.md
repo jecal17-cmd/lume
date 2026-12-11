@@ -8,7 +8,9 @@ Atualizado em 2026-12-11. Leia antes de mexer em sprites. Fonte das imagens: fol
   `lume_dodge_1..3`, `lume_peck`, `lume_placeholder`. Mesma escala de antes (ave com ~98 px de altura,
   pés na mesma linha). Telas novas: 192x160 px. A Lume NÃO é coruja: ave espiritual da arte conceitual.
 - Morcego: `bat_1`, `bat_2` (voo), `bat_hit`, `bat_death_1/2`. Olha para a direita, como antes.
-- Chefe rouxinol: `rouxinol_chefe_ouvindo` e `rouxinol_chefe_canto` (idle e cansado mantidos).
+- Chefe rouxinol: `rouxinol_chefe_ouvindo` e `rouxinol_chefe_canto`.
+- Chefe `idle` e `cansado` refeitos com a mesma luz de noite das outras poses.
+- `cena_final_fenda`: refeita com a Lume nova no lugar da coruja.
 - Nota do canto: `nota_canto_placeholder` = nota baixa (roxa).
 
 ## Arquivos novos, ainda sem código (próximas tarefas, já aprovadas pelo Jean)
@@ -20,7 +22,7 @@ Atualizado em 2026-12-11. Leia antes de mexer em sprites. Fonte das imagens: fol
   `poleiro_alto`, `poleiro_raiz`, `laje_rachada`, `nota_alta`, `nota_baixa`.
 - Fenda: `flor_apagada`, `penas_caidas`.
 - Fundos por sala em `assets/art/fundos/`: `fenda_camara`, `sala3_poco`, `sala5_tunel`, `sala6_vao`
-  (o chão aparece contínuo sobre o abismo, refazer), `rouxinois_dormindo`. Hoje o jogo usa um fundo único
+  (refeito, com o abismo), `rouxinois_dormindo`. Hoje o jogo usa um fundo único
   (game.gd), então falta um fundo por sala.
 
 ## Vídeos de flashback
