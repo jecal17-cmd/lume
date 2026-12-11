@@ -27,8 +27,21 @@
       9 testes novos no test_runner; anel do Assobio corrigido (virava disco cheio)
 
 ## Pendências de regra (confirmar com o Jean)
-- [x] Inimigo "morcego" (scripts/enemies/bat.gd): o Jean decidiu manter, também o da arena da Fenda (2026-12-10). Falta descrevê-lo em docs/01 e docs/02
+- [x] Inimigo "morcego" (scripts/enemies/bat.gd): o Jean decidiu manter, também o da arena da Fenda (2026-12-10). Descrito em docs/01 e docs/02, com o comportamento novo (2026-12-11)
 - [ ] Arte nova sem "placeholder" no nome (regra 4 do CLAUDE.md)
+
+## Feito depois da avaliação v0.9 (2026-12-11)
+- [x] Fenda: chefe guardião (3 poleiros, bloqueio), avisos de nota, fase 2 que ensina (1, 2, 3 notas),
+      abertura bicando as raízes, final encenado, pergunta "De quem é o canto que falta?"
+- [x] Fundos das salas 3, 5, 6 e 8; brasas do fundo apagadas, reacendendo perto da lamparina
+- [x] Morcego fluido; ícones no lugar de teclas; silhueta própria nas salas
+
+## Ficou de fora (precisa de decisão ou arte)
+- [ ] Sala 3 vertical, com 2 telas de altura (muda o layout e o teste de travessia)
+- [ ] Cipó/escalar: o toque não tem botão de cima/baixo
+- [ ] Plataforma alta na sala 2 (o Planar não sobe; falta definir como se chega lá)
+- [ ] Sinal do Boitatá, ou nada
+- [ ] Música/sons com tom no resto do jogo
 
 ## Próximas (critério de pronto entre parênteses)
 - [ ] Afinar a luta da Fenda jogando no PC e no celular (velocidade das notas, tempo cansado, ritmo)

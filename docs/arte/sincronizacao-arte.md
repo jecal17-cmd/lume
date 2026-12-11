@@ -13,7 +13,11 @@ Atualizado em 2026-12-11. Leia antes de mexer em sprites. Fonte das imagens: fol
 - `cena_final_fenda`: refeita com a Lume nova no lugar da coruja.
 - Nota do canto: `nota_canto_placeholder` = nota baixa (roxa).
 
-## Arquivos novos, ainda sem código (próximas tarefas, já aprovadas pelo Jean)
+## Já ligados no código (2026-12-11)
+Tudo da lista abaixo, menos `lume_escalar` (sem cipó no mapa) e as poses de salto não usadas.
+Novos: `rouxinois_dormindo_placeholder.png` (recorte do .jpg) e `sala3_poco_largo` (horizontal).
+
+## Arquivos novos (lista original) (próximas tarefas, já aprovadas pelo Jean)
 - Lume: `lume_assobio`, `lume_escalar`, `lume_dano` (_placeholder).
 - Morcego fluido: `bat_voo_1..8`, `bat_pendurado`, `bat_solta`, `bat_aviso`, `bat_mergulho`, `bat_atordoado`.
   Comportamento proposto: pendurado -> solta e cai 0,3 s -> voo irregular (~11 Hz) -> aviso 0,4 s ->
