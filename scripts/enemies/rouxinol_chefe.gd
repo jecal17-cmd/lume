@@ -18,6 +18,7 @@ const POSES := {
 	"ouvindo": preload("res://assets/art/rouxinol_chefe_ouvindo_placeholder.png"),
 	"salto": preload("res://assets/art/rouxinol_chefe_salto_placeholder.png"),
 	"ameaca": preload("res://assets/art/rouxinol_chefe_ameaca_placeholder.png"),
+	"carga_baixa": preload("res://assets/art/rouxinol_chefe_carga_baixa_placeholder.png"),
 }
 
 const DURACAO_SALTO := 0.6

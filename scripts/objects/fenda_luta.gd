@@ -37,6 +37,7 @@ const NOTA_VEL := 380.0
 const ONDAS_POR_CICLO := 3
 const NOTAS_POR_ONDA := 3
 const INTERVALO_NOTA := 0.85
+const AVISO_NOTA := 0.4          # pose antes de cada nota (dentro do intervalo)
 const TEMPO_CANSADO := 3.0
 const BICADAS := 3
 const ALTURA_BAIXA := 30.0      # acima do piso: pular por cima
@@ -227,9 +228,12 @@ func _onda(g: int) -> bool:
 	for alta in padrao:
 		if not await _pousar(g):
 			return false
-		_chefe.pose("canto")
+		# aviso: peito baixo = nota rasteira (pule); cabeca erguida = nota alta (fique)
+		_chefe.pose("canto" if alta == 1 else "carga_baixa")
+		if not await _esperar(AVISO_NOTA, g) or not await _pousar(g):
+			return false
 		_soltar_nota(alta == 1)
-		if not await _esperar(INTERVALO_NOTA, g):
+		if not await _esperar(INTERVALO_NOTA - AVISO_NOTA, g):
 			return false
 	_chefe.pose("idle")
 	return true
@@ -239,6 +243,7 @@ func _soltar_nota(alta: bool) -> void:
 	var n: Area2D = NOTA_SCRIPT.new()
 	n.direcao = dir
 	n.velocidade = NOTA_VEL
+	n.alta = alta
 	n.limite_esq = arena_esq
 	n.limite_dir = arena_dir
 	# sai do bico e desce ate a altura dela

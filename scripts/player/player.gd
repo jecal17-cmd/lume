@@ -241,12 +241,26 @@ func levar_dano(qtd: int, de: Vector2) -> bool:
 func apagar_luz(qtd: int, de: Vector2, segundos: float) -> void:
 	if not levar_dano(qtd, de) or light <= 0:
 		return
+	_anel_apagando()
 	var id := _vida_id
 	await get_tree().create_timer(segundos, false).timeout
 	if id != _vida_id or not is_inside_tree():
 		return
 	light = mini(max_light, light + qtd)
 	light_changed.emit(light, max_light)
+
+## O canto "engole" a luz: um anel violeta fecha em volta dela e o brilho encolhe.
+func _anel_apagando() -> void:
+	var anel := Line2D.new()
+	for i in range(33):
+		anel.add_point(Vector2.from_angle(TAU * i / 32.0) * 120.0)
+	anel.width = 8.0
+	anel.default_color = Color(0.7, 0.45, 1.0, 0.9)
+	add_child(anel)
+	var t := anel.create_tween()
+	t.tween_property(anel, "scale", Vector2(0.2, 0.2), 0.45).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(anel, "modulate:a", 0.0, 0.45).set_ease(Tween.EASE_IN)
+	t.tween_callback(anel.queue_free)
 
 func restaurar_luz() -> void:
 	_vida_id += 1
@@ -297,7 +311,7 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = TEX_FALL
 	# a lamparina enfraquece: o brilho acompanha a luz
 	var frac := float(light) / float(max_light)
-	glow.scale = Vector2.ONE * lerpf(0.4, 1.6, frac)
-	glow.modulate.a = lerpf(0.15, 0.55, frac)
+	glow.scale = glow.scale.move_toward(Vector2.ONE * lerpf(0.25, 1.8, frac), delta * 3.0)
+	glow.modulate.a = lerpf(0.08, 0.6, frac)
 	# pisca quando invulneravel
 	sprite.modulate.a = 0.45 if _invuln > 0.0 and int(_invuln * 12.0) % 2 == 0 else 1.0
