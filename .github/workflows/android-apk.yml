@@ -40,9 +40,17 @@ jobs:
         run: |
           # chave fixa (segredo do repositorio): o APK novo instala por cima do antigo sem perder o save
           if [ -n "$CHAVE_B64" ]; then
-            echo "$CHAVE_B64" | base64 -d > ~/debug.keystore
+            # -i ignora espacos, \r e BOM que o Windows costuma colar junto
+            printf '%s' "$CHAVE_B64" | base64 -di > ~/debug.keystore || true
+            if ! keytool -list -keystore ~/debug.keystore -storepass android -alias androiddebugkey >/dev/null 2>&1; then
+              echo "::warning::O segredo ANDROID_DEBUG_KEYSTORE_B64 nao e uma chave valida (alias androiddebugkey, senha android). Gerando uma nova."
+              rm -f ~/debug.keystore
+            fi
           else
-            echo "::warning::Sem o segredo ANDROID_DEBUG_KEYSTORE_B64: chave nova, sera preciso desinstalar o APK anterior."
+            echo "::warning::Sem o segredo ANDROID_DEBUG_KEYSTORE_B64."
+          fi
+          if [ ! -f ~/debug.keystore ]; then
+            echo "::warning::Chave nova: sera preciso desinstalar o APK anterior."
             keytool -genkeypair -v -keystore ~/debug.keystore -alias androiddebugkey \
               -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
