@@ -321,6 +321,7 @@ func _montar_pausa() -> void:
 	_pausa_lista.size = Vector2(1200, 560)
 	_pausa_lista.bbcode_enabled = true
 	_pausa_lista.add_theme_font_size_override("normal_font_size", 30)
+	_pausa_lista.add_theme_font_size_override("bold_font_size", 36)
 	painel.add_child(_pausa_lista)
 	var bx := 700.0
 	for par in [["Continuar", _pausa_continuar], ["Registro", _pausa_registro], ["Mapa", _pausa_mapa], ["Salvar e ir ao titulo", _pausa_sair]]:
