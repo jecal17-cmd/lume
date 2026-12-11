@@ -9,6 +9,8 @@
 
 ## Combate
 - Bico: golpe curto à frente. Inimigos comuns têm 1-3 de vida.
+- Morcego das raízes: dorme pendurado; solta-se quando a Lume chega perto, voa irregular, avisa (0,4 s),
+  mergulha em arco e recua. 2 de vida; o contato apaga 1 de luz; o Assobio atordoa e ele cai.
 - Sem munição, sem inventário de armas.
 
 ## Poderes (cantos)

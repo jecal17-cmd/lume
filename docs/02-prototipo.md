@@ -9,6 +9,8 @@ Uma área (Raízes), dois poderes (Assobio, Planar), um mini-chefe (a Fenda, na 
 3. Poço das raízes - plataformas dormentes, ensina o Assobio. Saída alta.
 4. Primeiro eco - marca na parede revelada pelo Assobio.
 5. Corredor dos besouros - combate. Pena dourada libera o Planar no final.
+
+Morcegos (ver 01) vivem nas salas 7 e 8.
 6. Vão largo - salto grande demais; cruza planando.
 7. Atalho e Pouso - atalho de volta à sala 1, Pouso 2.
 8. Câmara da Fenda - sala do mini-chefe (v0.1 termina na pergunta).

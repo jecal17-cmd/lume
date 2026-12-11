@@ -17,6 +17,8 @@ var frames_andando := 0
 var poleiros_vistos := {}
 var viu_ameaca := false
 var espera_ms := 0
+var morcego
+var estados_morcego := []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
@@ -236,6 +238,33 @@ func _physics_process(_delta: float) -> void:
 		31:
 			if frames >= 60:
 				ok(player.light == player.max_light, "luz apagada pelo canto voltou sozinha")
+				step = 40; frames = 0
+		40:
+			# morcego: dorme, solta, voa, avisa, mergulha; o Assobio derruba
+			player.global_position = Vector2(800, 950)
+			player.velocity = Vector2.ZERO
+			morcego = load("res://scenes/enemies/bat.tscn").instantiate()
+			morcego.position = Vector2(800, 650)
+			game.add_child(morcego)
+			estados_morcego = []
+			step = 41; frames = 0
+		41:
+			player._invuln = 99.0
+			if estados_morcego.is_empty() or estados_morcego.back() != morcego.estado:
+				estados_morcego.append(morcego.estado)
+			if morcego.estado == "recua":
+				ok(estados_morcego == ["pendurado", "solta", "voo", "aviso", "mergulho", "recua"]
+					or estados_morcego == ["solta", "voo", "aviso", "mergulho", "recua"], "morcego: ciclo %s" % [estados_morcego])
+				morcego.atordoar(2.0)
+				step = 42; frames = 0
+			elif frames > 600:
+				ok(false, "morcego nao mergulhou %s" % [estados_morcego])
+				step = 42; frames = 0
+		42:
+			if frames == 60:
+				ok(morcego.estado == "atordoado" and morcego.global_position.y > 900.0, "atordoado, o morcego cai (y=%d)" % morcego.global_position.y)
+				morcego.queue_free()
+				player._invuln = 0.0
 				step = 21; frames = 0
 		21:
 			# ---------- luta da Fenda ----------
