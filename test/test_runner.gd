@@ -454,7 +454,33 @@ func _physics_process(_delta: float) -> void:
 				step = 99
 		53:
 			_ok_celular()
-			step = 99
+			var hud = get_tree().get_first_node_in_group("hud")
+			ok(not _botao(hud, "move_up").visible and not _botao(hud, "move_down").visible, "cima e baixo escondidos longe da porta")
+			player.global_position = Vector2(13150, 940)
+			player.velocity = Vector2.ZERO
+			step = 54; frames = 0
+		54:
+			if frames == 30:
+				var hud = get_tree().get_first_node_in_group("hud")
+				ok(_botao(hud, "move_up").visible and not _botao(hud, "move_down").visible, "na porta aparece so o botao de cima")
+				Input.action_press(_botao(hud, "move_up").action)
+			elif frames == 60:
+				var hud = get_tree().get_first_node_in_group("hud")
+				Input.action_release("move_up")
+				ok(player.global_position.x < 2000.0, "botao de cima atravessa o atalho (x=%d)" % player.global_position.x)
+				ok(not _botao(hud, "move_up").visible, "botao some depois da porta")
+				var cipo = load("res://scenes/objects/vine.tscn").instantiate()
+				cipo.position = player.global_position
+				game.add_child(cipo)
+			elif frames == 90:
+				var hud = get_tree().get_first_node_in_group("hud")
+				ok(_botao(hud, "move_up").visible and _botao(hud, "move_down").visible, "no cipo aparecem cima e baixo")
+				espera_ms = int(player.global_position.y)
+				Input.action_press("move_up")
+			elif frames == 105:
+				Input.action_release("move_up")
+				ok(player.global_position.y < espera_ms - 10, "cima escala o cipo")
+				step = 99
 		99:
 			print("TESTES FIM. falhas=", fails)
 			get_tree().quit(1 if fails > 0 else 0)
@@ -494,6 +520,12 @@ func _ok_celular() -> void:
 			b.pressed.emit()
 	ok(titulo._confirma.visible and GameState.data["items"].size() == 1, "Novo jogo pede confirmacao antes de apagar")
 	titulo.queue_free()
+
+func _botao(hud, acao: String) -> TouchScreenButton:
+	for d in hud._botoes:
+		if d["node"].action == acao:
+			return d["node"]
+	return null
 
 ## confere que a lembranca aberta toca o video pedido e a fecha
 func _fechar_video(hud, nome: String) -> bool:

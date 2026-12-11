@@ -44,11 +44,11 @@
 - [x] Volume de música e de efeitos na pausa
 - [x] CI aceita chave de assinatura fixa (segredo ANDROID_DEBUG_KEYSTORE_B64)
 - [ ] Criar o segredo no GitHub (Jean)
-- [ ] Atalho (porta) no toque: pede "cima" e não há esse botão
+- [x] Atalho no toque: botão "cima" aparece na porta; "cima" e "baixo" aparecem dentro de um cipó
 
 ## Escalada
 Código mantido para as próximas fases (decisão do Jean, 2026-12-11). Nenhuma sala do protótipo tem cipó;
-quando tiver, o toque vai precisar de botões de cima e baixo.
+os botões de toque de cima e baixo já aparecem dentro de um cipó.
 
 ## Ficou de fora (precisa de decisão ou arte)
 - [ ] Sala 3 vertical, com 2 telas de altura (muda o layout e o teste de travessia)

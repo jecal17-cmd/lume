@@ -22,8 +22,10 @@ func _process(delta: float) -> void:
 func _entrou(body: Node) -> void:
 	if body.is_in_group("player"):
 		_player = body
+		get_tree().call_group("hud", "botao_porta", true)
 		get_tree().call_group("hud", "mostrar_mensagem", "Uma passagem entre as raízes. Cima para entrar.")
 
 func _saiu(body: Node) -> void:
 	if body == _player:
 		_player = null
+		get_tree().call_group("hud", "botao_porta", false)

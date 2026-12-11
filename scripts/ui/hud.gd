@@ -19,6 +19,8 @@ var _pausa_lista: RichTextLabel
 var _pausa_titulo: Label
 var _final: Control
 var _usando_toque := false
+var _na_porta := false
+var _no_cipo := false
 var _caixa_luz: Control
 var _margem := Vector3.ZERO   # esquerda, topo, direita: recorte de camera e cantos
 
@@ -278,7 +280,29 @@ func _montar_toque() -> void:
 	_botao_toque("whistle", "dir:-400:-490", 160.0, "", "res://assets/art/btn_whistle.png")
 	_botao_toque("dodge", "dir:-186:-540", 150.0, "", "res://assets/art/btn_dodge.png")
 	_botao_toque("pause", "topdir:-170:30", 140.0, "||")
+	# cima e baixo so aparecem quando servem (porta do atalho, cipo); a seta e a de andar, girada
+	_botao_toque("move_up", "esq:436:-320", 150.0, "", "res://assets/art/btn_left.png")
+	_botao_toque("move_down", "esq:436:-160", 150.0, "", "res://assets/art/btn_left.png")
+	_botoes[-2]["icon"].rotation = PI / 2.0
+	_botoes[-1]["icon"].rotation = -PI / 2.0
+	_atualizar_verticais()
 	_posicionar_toque()
+
+func botao_porta(perto: bool) -> void:
+	_na_porta = perto
+	_atualizar_verticais()
+
+func botao_cipo(dentro: bool) -> void:
+	_no_cipo = dentro
+	_atualizar_verticais()
+
+func _atualizar_verticais() -> void:
+	for d in _botoes:
+		var acao: String = d["node"].action
+		if acao == "move_up" or acao == "move_down":
+			var mostrar := _no_cipo or (_na_porta and acao == "move_up")
+			d["node"].visible = mostrar
+			d["icon"].visible = mostrar
 
 func _posicionar_toque() -> void:
 	if _toque == null:
