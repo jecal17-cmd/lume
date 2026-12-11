@@ -52,7 +52,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## "Voltar" do Android: fecha a lembranca, abre ou fecha a pausa; nunca fecha o jogo direto.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		# saiu do app: volta na pausa (menu, lembranca e final ja param o jogo)
+		if _pausa != null and not get_tree().paused:
+			_alternar_pausa()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if _lembranca != null:
 			_fechar_lembranca()
 		elif _final.visible:
