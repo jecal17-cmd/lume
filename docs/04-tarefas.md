@@ -43,7 +43,7 @@
 - [x] Com toque, a câmera mostra mais chão e a Lume fica acima dos botões
 - [x] Volume de música e de efeitos na pausa
 - [x] CI aceita chave de assinatura fixa (segredo ANDROID_DEBUG_KEYSTORE_B64)
-- [ ] Criar o segredo no GitHub (Jean)
+- [x] Criar o segredo no GitHub (Jean, 2026-12-11; chave PKCS12 gerada com openssl, copia em ~/lume-debug.keystore)
 - [x] Atalho no toque: botão "cima" aparece na porta; "cima" e "baixo" aparecem dentro de um cipó
 
 ## Escalada
