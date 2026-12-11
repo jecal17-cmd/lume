@@ -1,0 +1,29 @@
+# Arte nova (Gemini / Nano Banana 3) – o que entrou e o que falta ligar
+
+Atualizado em 2026-12-11. Leia antes de mexer em sprites. Fonte das imagens: folhas aprovadas pelo Jean
+(`docs/arte/lume_folha_*.jpg`) e as imagens geradas a partir dos prompts da avaliação v0.9.
+
+## Já substituído (o jogo usa sem mudar código)
+- Lume: `lume_idle`, `lume_walk_1..8` (3 quadros distintos em ciclo), `lume_jump`, `lume_fall`, `lume_glide`,
+  `lume_dodge_1..3`, `lume_peck`, `lume_placeholder`. Mesma escala de antes (ave com ~98 px de altura,
+  pés na mesma linha). Telas novas: 192x160 px. A Lume NÃO é coruja: ave espiritual da arte conceitual.
+- Morcego: `bat_1`, `bat_2` (voo), `bat_hit`, `bat_death_1/2`. Olha para a direita, como antes.
+- Chefe rouxinol: `rouxinol_chefe_ouvindo` e `rouxinol_chefe_canto` (idle e cansado mantidos).
+- Nota do canto: `nota_canto_placeholder` = nota baixa (roxa).
+
+## Arquivos novos, ainda sem código (próximas tarefas, já aprovadas pelo Jean)
+- Lume: `lume_assobio`, `lume_escalar`, `lume_dano` (_placeholder).
+- Morcego fluido: `bat_voo_1..8`, `bat_pendurado`, `bat_solta`, `bat_aviso`, `bat_mergulho`, `bat_atordoado`.
+  Comportamento proposto: pendurado -> solta e cai 0,3 s -> voo irregular (~11 Hz) -> aviso 0,4 s ->
+  mergulho em arco -> recua; o Assobio atordoa e ele cai.
+- Chefe guardião (3 poleiros): `rouxinol_chefe_ameaca`, `rouxinol_chefe_carga_baixa`, `rouxinol_chefe_salto`,
+  `poleiro_alto`, `poleiro_raiz`, `laje_rachada`, `nota_alta`, `nota_baixa`.
+- Fenda: `flor_apagada`, `penas_caidas`.
+- Fundos por sala em `assets/art/fundos/`: `fenda_camara`, `sala3_poco`, `sala5_tunel`, `sala6_vao`
+  (o chão aparece contínuo sobre o abismo, refazer), `rouxinois_dormindo`. Hoje o jogo usa um fundo único
+  (game.gd), então falta um fundo por sala.
+
+## Vídeos de flashback
+Prompts em `/mnt/project-files/lume-design/prompts-videos-flashback.md` (fora do repo). Mestre do treino na
+memória = a "ave grande de luz" do eco "duas aves" (confirmado pelo Jean). Vídeos entram em `assets/video/`
+quando forem baixados do Gemini.
