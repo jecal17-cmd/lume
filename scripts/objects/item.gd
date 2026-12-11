@@ -2,7 +2,7 @@ extends Area2D
 ## Item de colecao (ex.: a pena sem dono). Vai para o Registro.
 
 @export var item_id := "pena_sem_dono"
-@export var mensagem := "Voce achou uma pena sem dono."
+@export var mensagem := "Você achou uma pena sem dono."
 
 func _ready() -> void:
 	body_entered.connect(_entrou)

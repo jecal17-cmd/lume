@@ -324,7 +324,7 @@ func _montar_pausa() -> void:
 	_pausa_lista.add_theme_font_size_override("bold_font_size", 36)
 	painel.add_child(_pausa_lista)
 	var bx := 700.0
-	for par in [["Continuar", _pausa_continuar], ["Registro", _pausa_registro], ["Mapa", _pausa_mapa], ["Salvar e ir ao titulo", _pausa_sair]]:
+	for par in [["Continuar", _pausa_continuar], ["Registro", _pausa_registro], ["Mapa", _pausa_mapa], ["Salvar e ir ao título", _pausa_sair]]:
 		var b := Button.new()
 		b.text = par[0]
 		b.position = Vector2(bx, 870)
@@ -369,7 +369,7 @@ func _pausa_mapa() -> void:
 	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
 	var lay: Dictionary = JSON.parse_string(f.get_as_text())
 	f.close()
-	var txt := "[b]Salas de Raizes[/b]\n\n"
+	var txt := "[b]Salas de Raízes[/b]\n\n"
 	for sala in lay.get("salas", []):
 		var vista: bool = GameState.data["rooms"].has(sala["id"])
 		txt += ("[color=#cfe8d0]■[/color] %s\n" % sala["nome"]) if vista else ("[color=#555]□ %s[/color]\n" % sala["nome"])
@@ -405,14 +405,14 @@ func _montar_final() -> void:
 	t.add_theme_font_size_override("font_size", 52)
 	painel.add_child(t)
 	var t2 := Label.new()
-	t2.text = "Fim do prototipo v0.9.\nObrigado por jogar!"
+	t2.text = "Fim do protótipo v0.9.\nObrigado por jogar!"
 	t2.position = Vector2(0, 440)
 	t2.size = Vector2(1920, 120)
 	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t2.add_theme_font_size_override("font_size", 34)
 	painel.add_child(t2)
 	var b := Button.new()
-	b.text = "Voltar ao titulo"
+	b.text = "Voltar ao título"
 	b.position = Vector2(760, 660)
 	b.custom_minimum_size = Vector2(400, 130)
 	b.add_theme_font_size_override("font_size", 32)

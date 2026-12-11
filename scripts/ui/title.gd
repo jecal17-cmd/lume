@@ -38,7 +38,7 @@ func _ready() -> void:
 	titulo.add_theme_constant_override("shadow_offset_y", 4)
 	col.add_child(titulo)
 	var sub := Label.new()
-	sub.text = "prototipo v0.9"
+	sub.text = "protótipo v0.9"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 30)
 	sub.add_theme_color_override("font_color", Color(0.75, 0.9, 0.8, 0.9))
@@ -53,7 +53,7 @@ func _ready() -> void:
 		_botao(col, "Continuar", func(): _comecar(false))
 		_botao(col, "Novo jogo", func(): _pedir_confirmacao(true))
 	else:
-		_botao(col, "Comecar", func(): _comecar(true))
+		_botao(col, "Começar", func(): _comecar(true))
 	var dica := Label.new()
 	dica.text = "Setas ou A/D movem - Z pula - X ataca - C assobia - Shift desvia - Esc pausa"
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

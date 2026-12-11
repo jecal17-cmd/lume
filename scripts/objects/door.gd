@@ -3,7 +3,7 @@ extends Area2D
 ## toque — a Lume entra quando o jogador aperta Cima (loop metroidvania).
 
 @export var target := Vector2.ZERO
-@export var mensagem := "Um atalho de volta ao comeco."
+@export var mensagem := "Um atalho de volta ao começo."
 var _player: Node2D = null
 var _cd := 0.0
 
@@ -22,7 +22,7 @@ func _process(delta: float) -> void:
 func _entrou(body: Node) -> void:
 	if body.is_in_group("player"):
 		_player = body
-		get_tree().call_group("hud", "mostrar_mensagem", "Uma passagem entre as raizes. Cima para entrar.")
+		get_tree().call_group("hud", "mostrar_mensagem", "Uma passagem entre as raízes. Cima para entrar.")
 
 func _saiu(body: Node) -> void:
 	if body == _player:
