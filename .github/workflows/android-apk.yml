@@ -35,10 +35,18 @@ jobs:
           rm -rf templates templates.tpz godot.zip
 
       - name: Chave de assinatura debug e configuracao do editor
+        env:
+          CHAVE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
         run: |
-          keytool -genkeypair -v -keystore ~/debug.keystore -alias androiddebugkey \
-            -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          # chave fixa (segredo do repositorio): o APK novo instala por cima do antigo sem perder o save
+          if [ -n "$CHAVE_B64" ]; then
+            echo "$CHAVE_B64" | base64 -d > ~/debug.keystore
+          else
+            echo "::warning::Sem o segredo ANDROID_DEBUG_KEYSTORE_B64: chave nova, sera preciso desinstalar o APK anterior."
+            keytool -genkeypair -v -keystore ~/debug.keystore -alias androiddebugkey \
+              -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
           mkdir -p ~/.config/godot
           for f in editor_settings-4.tres editor_settings-${GODOT_VERSION}.tres; do
             cat > ~/.config/godot/$f <<CFG
