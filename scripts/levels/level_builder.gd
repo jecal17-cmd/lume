@@ -23,6 +23,8 @@ func _ready() -> void:
 	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
 	layout = JSON.parse_string(f.get_as_text())
 	f.close()
+	_construir_fundos()
+	_construir_enfeites()
 	_construir_blocos()
 	_construir_objetos()
 
@@ -49,6 +51,32 @@ func _process(_delta: float) -> void:
 				if sala.has("mensagem"):
 					get_tree().call_group("hud", "mostrar_mensagem", sala["mensagem"])
 			break
+
+## Salas com arte propria cobrem o parallax com ela.
+func _construir_fundos() -> void:
+	for sala in layout.get("salas", []):
+		if not sala.has("fundo"):
+			continue
+		var r: Array = sala["rect"]
+		var s := Sprite2D.new()
+		s.texture = load("res://assets/art/fundos/%s_fundo_placeholder.jpg" % sala["fundo"])
+		s.centered = false
+		s.position = Vector2(r[0], r[1])
+		s.scale = Vector2(r[2], r[3]) / s.texture.get_size()
+		s.z_index = -10
+		add_child(s)
+
+## Enfeites sem colisao (sinais no chao), ancorados pela base.
+func _construir_enfeites() -> void:
+	for e in layout.get("enfeites", []):
+		var s := Sprite2D.new()
+		s.texture = load("res://assets/art/%s_placeholder.png" % e["arte"])
+		s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+		s.position = Vector2(e["x"], e["y"])
+		s.scale = Vector2.ONE * e.get("escala", 1.0)
+		s.modulate.a = e.get("alfa", 1.0)
+		s.z_index = -1
+		add_child(s)
 
 func _construir_blocos() -> void:
 	for b in layout.get("blocos", []):

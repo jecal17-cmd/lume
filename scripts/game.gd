@@ -7,6 +7,7 @@ const MUSICA: AudioStreamOggVorbis = preload("res://assets/audio/musica_raizes_p
 
 var player: Player
 var spawn_pos := Vector2.ZERO
+var _mat_fundo: ShaderMaterial
 
 func _ready() -> void:
 	_montar_fundo()
@@ -31,6 +32,15 @@ func _ready() -> void:
 	level.definir_alvo(player)
 	_tocar_musica()
 	_fade_entrada()
+
+func _process(_delta: float) -> void:
+	# as flores do fundo reacendem perto da lamparina; menos luz, menos brasa
+	if player == null or _mat_fundo == null:
+		return
+	var tela := get_viewport_rect().size
+	_mat_fundo.set_shader_parameter("lampada", player.get_global_transform_with_canvas().origin / tela)
+	_mat_fundo.set_shader_parameter("raio", 0.1 + 0.22 * player.light / float(player.max_light))
+	_mat_fundo.set_shader_parameter("aspecto", tela.x / tela.y)
 
 func _tocar_musica() -> void:
 	# ambiencia das Raizes em loop (o arquivo ja vem com a emenda cruzada)
@@ -68,6 +78,8 @@ func _montar_fundo() -> void:
 	var pb := ParallaxBackground.new()
 	pb.scroll_base_scale = Vector2(1, 1)
 	add_child(pb)
+	_mat_fundo = ShaderMaterial.new()
+	_mat_fundo.shader = preload("res://assets/art/flores_apagadas.gdshader")
 	# 4 camadas: ceu com a Lua (mais distante) -> penhascos/cachoeiras ->
 	# silhuetas de mata -> cortina de cipos em primeiro plano.
 	# Cada uma se move numa velocidade diferente, dando profundidade real.
@@ -87,11 +99,13 @@ func _montar_fundo() -> void:
 		s.texture = load(cfg["tex"])
 		s.centered = false
 		s.scale = Vector2(2.0, 2.2)
+		s.material = _mat_fundo
 		layer.add_child(s)
 		var s2 := Sprite2D.new()
 		s2.texture = s.texture
 		s2.centered = false
 		s2.position.x = 3840
 		s2.scale = Vector2(-2.0, 2.2)
+		s2.material = _mat_fundo
 		layer.add_child(s2)
 		pb.add_child(layer)

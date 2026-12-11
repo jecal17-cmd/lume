@@ -50,6 +50,7 @@
     {
       "id": "r5",
       "nome": "Corredor dos besouros",
+      "fundo": "sala5_tunel",
       "rect": [
         7680,
         0,
@@ -61,6 +62,7 @@
     {
       "id": "r6",
       "nome": "Vão largo",
+      "fundo": "sala6_vao",
       "rect": [
         9600,
         0,
@@ -82,14 +84,22 @@
     {
       "id": "r8",
       "nome": "Câmara da Fenda",
+      "fundo": "fenda_camara",
       "rect": [
         13440,
         0,
         1920,
         1080
-      ],
-      "mensagem": "A Câmara da Fenda. Algo canta aqui embaixo."
+      ]
     }
+  ],
+  "enfeites": [
+    { "arte": "flor_apagada", "x": 12500, "y": 984, "escala": 0.5 },
+    { "arte": "penas_caidas", "x": 12780, "y": 984, "escala": 0.7 },
+    { "arte": "penas_caidas", "x": 13300, "y": 984, "escala": 0.9 },
+    { "arte": "nota_baixa", "x": 12900, "y": 966, "escala": 0.5, "alfa": 0.45 },
+    { "arte": "nota_alta", "x": 13240, "y": 960, "escala": 0.6, "alfa": 0.4 },
+    { "arte": "flor_apagada", "x": 13380, "y": 984, "escala": 0.45 }
   ],
   "blocos": [
     {

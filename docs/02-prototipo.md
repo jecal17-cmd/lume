@@ -13,6 +13,11 @@ Uma área (Raízes), dois poderes (Assobio, Planar), um mini-chefe (a Fenda, na 
 7. Atalho e Pouso - atalho de volta à sala 1, Pouso 2.
 8. Câmara da Fenda - sala do mini-chefe (v0.1 termina na pergunta).
 
+## Fundos
+As salas 5, 6 e 8 têm arte própria (túnel de raízes, abismo, caverna com a rachadura). Nas outras,
+as flores em brasa do fundo ficam apagadas e só reacendem um pouco perto da lamparina. Na sala 7,
+penas de rouxinol e notas violetas apagadas no chão anunciam a Fenda.
+
 ## Fluxo
 Título -> 8 salas -> mini-chefe -> pergunta sem resposta -> "Fim do protótipo".
 
