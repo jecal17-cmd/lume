@@ -70,7 +70,10 @@ func _construir_fundos() -> void:
 func _construir_enfeites() -> void:
 	for e in layout.get("enfeites", []):
 		var s := Sprite2D.new()
-		s.texture = load("res://assets/art/%s_placeholder.png" % e["arte"])
+		var caminho := "res://assets/art/%s_placeholder.png" % e["arte"]
+		if not ResourceLoader.exists(caminho):
+			caminho = "res://assets/art/%s.png" % e["arte"]
+		s.texture = load(caminho)
 		s.offset = Vector2(0, -s.texture.get_height() / 2.0)
 		s.position = Vector2(e["x"], e["y"])
 		s.scale = Vector2.ONE * e.get("escala", 1.0)
@@ -96,7 +99,16 @@ func _construir_blocos() -> void:
 		poly.uv = pts
 		poly.texture = TEXTURAS.get(b.get("tipo", "chao"), TEXTURAS["chao"])
 		poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+		poly.color = Color(b.get("cor", "ffffff"))
 		sb.add_child(poly)
+		if b.get("tipo", "") == "plataforma":
+			# borda clara no topo: o galho fino sumia no fundo
+			poly.color = Color(1.5, 1.5, 1.5)
+			var borda := Line2D.new()
+			borda.points = PackedVector2Array([Vector2(0, 2), Vector2(b["w"], 2)])
+			borda.width = 4.0
+			borda.default_color = Color(0.65, 0.9, 0.75, 0.8)
+			sb.add_child(borda)
 		add_child(sb)
 
 func _inst(cena: String, pos: Vector2, props := {}) -> Node2D:

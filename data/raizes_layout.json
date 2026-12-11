@@ -28,6 +28,7 @@
     {
       "id": "r3",
       "nome": "Poço das raízes",
+      "fundo": "sala3_poco_largo",
       "rect": [
         3840,
         0,
@@ -94,6 +95,14 @@
     }
   ],
   "enfeites": [
+    { "arte": "poleiro_raiz", "x": 190, "y": 1000, "escala": 1.0 },
+    { "arte": "door_passage", "x": 1150, "y": 752, "alfa": 0.5 },
+    { "arte": "laje_rachada", "x": 6600, "y": 982, "escala": 1.2 },
+    { "arte": "poleiro_raiz", "x": 1936, "y": 986, "escala": 1.4 },
+    { "arte": "poleiro_raiz", "x": 3856, "y": 986, "escala": 1.4 },
+    { "arte": "poleiro_raiz", "x": 7696, "y": 986, "escala": 1.4 },
+    { "arte": "poleiro_raiz", "x": 9616, "y": 986, "escala": 1.4 },
+    { "arte": "poleiro_raiz", "x": 11536, "y": 986, "escala": 1.4 },
     { "arte": "flor_apagada", "x": 12500, "y": 984, "escala": 0.5 },
     { "arte": "penas_caidas", "x": 12780, "y": 984, "escala": 0.7 },
     { "arte": "penas_caidas", "x": 13300, "y": 984, "escala": 0.9 },
@@ -102,6 +111,9 @@
     { "arte": "flor_apagada", "x": 13380, "y": 984, "escala": 0.45 }
   ],
   "blocos": [
+    { "x": 1360, "y": 940, "w": 140, "h": 40, "tipo": "chao" },
+    { "x": 1500, "y": 900, "w": 140, "h": 80, "tipo": "chao" },
+    { "x": 7960, "y": 760, "w": 1380, "h": 70, "tipo": "parede", "cor": "6b5a4c" },
     {
       "x": -64,
       "y": 0,
