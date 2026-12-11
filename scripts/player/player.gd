@@ -57,16 +57,17 @@ var pulse_scene: PackedScene = preload("res://scenes/objects/whistle_pulse.tscn"
 
 # sprites animados da Lume (trocados por estado em _update_visual)
 const TEX_IDLE: Texture2D = preload("res://assets/art/lume_idle.png")
+# so os quadros inclinados (passada, passagem), que tem a mesma postura: misturar com os
+# quadros em pe (1 e 5) fazia a cabeca pular a cada passo
 const TEX_WALK: Array[Texture2D] = [
-	preload("res://assets/art/lume_walk_1.png"),
 	preload("res://assets/art/lume_walk_2.png"),
 	preload("res://assets/art/lume_walk_3.png"),
-	preload("res://assets/art/lume_walk_4.png"),
-	preload("res://assets/art/lume_walk_5.png"),
 	preload("res://assets/art/lume_walk_6.png"),
 	preload("res://assets/art/lume_walk_7.png"),
-	preload("res://assets/art/lume_walk_8.png"),
 ]
+const TEX_ARRANQUE: Texture2D = preload("res://assets/art/lume_walk_1.png")   # meio termo entre parada e corrida
+const ARRANQUE := 0.08
+const QUADROS_POR_S := 10.0      # na velocidade cheia
 const TEX_DODGE: Array[Texture2D] = [
 	preload("res://assets/art/lume_dodge_1.png"),
 	preload("res://assets/art/lume_dodge_2.png"),
@@ -85,6 +86,8 @@ const SOM_DANO: AudioStream = preload("res://assets/audio/dano_placeholder.wav")
 var _sons := {}
 
 var _walk_t := 0.0
+var _andando_t := 0.0
+var _no_ar := false
 var _assobio_anim_t := 0.0
 var _dano_anim_t := 0.0
 
@@ -204,6 +207,7 @@ func _pular() -> void:
 	_buffer = 0.0
 	_coyote = 0.0
 	velocity.y = -JUMP_VEL
+	sprite.scale = BASE_SCALE * Vector2(0.9, 1.12)
 	_tocar("pulo")
 
 func _dodge(delta: float) -> void:
@@ -320,7 +324,11 @@ func sair_vine() -> void:
 
 func _update_visual(delta: float) -> void:
 	sprite.flip_h = facing < 0
-	sprite.scale = sprite.scale.move_toward(BASE_SCALE, delta * 6.0)
+	# amassa um pouco ao pousar; o estica do pulo esta em _pular
+	if is_on_floor() and _no_ar:
+		sprite.scale = BASE_SCALE * Vector2(1.12, 0.88)
+	_no_ar = not is_on_floor()
+	sprite.scale = sprite.scale.move_toward(BASE_SCALE, delta * 2.0)
 	# animacao por estado: bico > chao (anda/parada) > planar > subida > queda
 	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
 	_assobio_anim_t = maxf(0.0, _assobio_anim_t - delta)
@@ -338,10 +346,16 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = TEX_PECK
 	elif is_on_floor():
 		if absf(velocity.x) > 20.0:
-			_walk_t += delta * 14.0
-			sprite.texture = TEX_WALK[int(_walk_t) % TEX_WALK.size()]
+			_andando_t += delta
+			if _andando_t < ARRANQUE:
+				sprite.texture = TEX_ARRANQUE
+			else:
+				# o passo acompanha a velocidade, para o pe nao patinar
+				_walk_t += delta * QUADROS_POR_S * clampf(absf(velocity.x) / SPEED, 0.5, 1.0)
+				sprite.texture = TEX_WALK[int(_walk_t) % TEX_WALK.size()]
 		else:
 			_walk_t = 0.0
+			_andando_t = 0.0
 			sprite.texture = TEX_IDLE
 	elif is_planando():
 		sprite.texture = TEX_GLIDE
