@@ -12,6 +12,8 @@ var idx_pulo := 0
 var luta
 var ultimo_assobio := 0
 var assobios := 0
+var pousou_embaixo := false
+var frames_andando := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
@@ -240,7 +242,14 @@ func _physics_process(_delta: float) -> void:
 			player.velocity = Vector2.ZERO
 			step = 22; frames = 0
 		22:
+			# fica bem onde ele vai pousar: tem que ser empurrada para fora, longe da presa
+			if luta.estado == "chegada" and not pousou_embaixo:
+				pousou_embaixo = true
+				player.global_position = Vector2(luta.chefe_pos.x + 20.0, 950)
+				player.velocity = Vector2.ZERO
 			if luta.estado == "fase1":
+				ok(player.global_position.x <= luta.chefe_pos.x - 130.0,
+					"pousando em cima, empurra a Lume para fora da presa (x=%d)" % player.global_position.x)
 				ok(luta._barreira != null and luta._chefe.visible, "chefe desceu e a sala fechou")
 				_ok_camera(13440, 15360, "Camara da Fenda")
 				for i in range(6):
@@ -259,6 +268,17 @@ func _physics_process(_delta: float) -> void:
 				step = 24; frames = 0
 		24:
 			player._invuln = 99.0
+			# andar contra ele (ja pousado) nao atravessa
+			if luta.estado == "fase1":
+				frames_andando += 1
+			if frames_andando == 1:
+				player.global_position = Vector2(luta.chefe_pos.x - 220.0, 950)
+				player.velocity = Vector2.ZERO
+				Input.action_press("move_right")
+			elif frames_andando == 90:
+				Input.action_release("move_right")
+				ok(player.global_position.x < luta.chefe_pos.x - 125.0,
+					"corpo do chefe barra a passagem (x=%d)" % player.global_position.x)
 			if luta.estado == "cansado":
 				step = 25; frames = 0
 			elif frames > 1500:
@@ -268,7 +288,8 @@ func _physics_process(_delta: float) -> void:
 			# bicadas na abertura (pode levar mais de um ciclo)
 			player._invuln = 99.0
 			if luta.estado == "cansado":
-				player.global_position = Vector2(luta._chefe.global_position.x - 70.0, 950)
+				# encostada no corpo solido: a bicada precisa alcancar
+				player.global_position = Vector2(luta._chefe.global_position.x - 140.0, 950)
 				player.velocity = Vector2.ZERO
 				player.facing = 1
 				if frames % 25 == 0:

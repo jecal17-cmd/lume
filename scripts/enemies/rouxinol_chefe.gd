@@ -5,6 +5,12 @@ extends StaticBody2D
 
 signal golpeado
 
+# corpo que a Lume nao atravessa. Se alargar, conferir se a bicada ainda alcanca a area de golpe
+const CORPO_MEIA_LARGURA := 120.0
+const CORPO_ALTURA := 210.0     # mais alto que o pulo: nao da para passar por cima
+const LUME_RAIO := 16.0         # capsula em scenes/player/player.tscn
+const EMPURRAO := 600.0         # px/s; maior que a esquiva (400)
+
 const POSES := {
 	"idle": preload("res://assets/art/rouxinol_chefe_idle_placeholder.png"),
 	"canto": preload("res://assets/art/rouxinol_chefe_canto_placeholder.png"),
@@ -26,7 +32,7 @@ func _ready() -> void:
 	add_child(_sprite)
 	var cs := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
-	r.size = Vector2(150, 200)
+	r.size = Vector2(200, 200)
 	cs.shape = r
 	cs.position = Vector2(0, -110)
 	add_child(cs)
@@ -48,6 +54,17 @@ func pose(nome: String) -> void:
 func olhar_para(x: float) -> void:
 	# a arte olha para a esquerda
 	_sprite.flip_h = x > global_position.x
+
+## Empurra a Lume para fora do corpo, sem atravessar paredes.
+## lado: -1 ou 1 forca o lado da saida; 0 sai pelo lado em que ela esta.
+func afastar(corpo: CharacterBody2D, delta: float, lado := 0.0) -> void:
+	var d := corpo.global_position - global_position
+	if d.y < -CORPO_ALTURA or d.y > 0.0 or absf(d.x) >= CORPO_MEIA_LARGURA + LUME_RAIO:
+		return
+	if lado == 0.0:
+		lado = 1.0 if d.x > 0.0 else -1.0
+	var falta := CORPO_MEIA_LARGURA + LUME_RAIO - d.x * lado
+	corpo.move_and_collide(Vector2(lado * minf(falta, EMPURRAO * delta), 0.0))
 
 func boca() -> Vector2:
 	var lado := 1.0 if _sprite.flip_h else -1.0

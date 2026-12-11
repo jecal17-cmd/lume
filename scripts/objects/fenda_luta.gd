@@ -79,7 +79,7 @@ func _ready() -> void:
 	if GameState.data.get("fenda_curada", false):
 		_mostrar_curado()
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 		if _player == null:
@@ -99,6 +99,9 @@ func _physics_process(_delta: float) -> void:
 				_fim_resposta(false)
 	if _chefe.visible and estado != "curado" and estado != "final":
 		_chefe.olhar_para(_player.global_position.x)
+	# durante a luta o corpo dele e solido; ao pousar, fica entre a Lume e a presa
+	if estado in ["chegada", "fase1", "cansado", "fase2", "fase2_vez"]:
+		_chefe.afastar(_player, delta, -1.0 if estado == "chegada" else 0.0)
 	# vagas do contracanto acompanham a Lume
 	for i in range(_vagas.size()):
 		_vagas[i].global_position = _player.global_position + Vector2((i - (_vagas.size() - 1) / 2.0) * 26.0, -120.0)
