@@ -62,3 +62,10 @@ ligada pelo poço e por um túnel). Para compor sem emendas: `tile_terra_placeho
 `raizes_penduradas_placeholder.png` (raízes que descem das bordas; Gemini, fundo magenta removido).
 `bat_chao_placeholder.png`: morcego atordoado deitado no chão (Gemini, fundo magenta removido).
 `tile_raizes_placeholder.png`: massa de raízes do labirinto da sala 5 (Gemini); a textura fica presa ao mundo, então blocos vizinhos continuam a mesma pintura.
+
+## Rouxinol chefe: canto, ouvindo e cansado animados (2026-12-12)
+`assets/art/rouxinol/canto_01..36`, `ouvindo_01..40` e `cansado_01..54` (placeholder): vídeos do Gemini (Veo) feitos
+a partir da pose desenhada sobre magenta, câmera parada. Trecho que fecha em laço escolhido pela menor diferença entre o
+primeiro e o último quadro, 12 quadros por segundo, magenta retirado com desmistura da cor (os anéis de luz do canto ficam
+semitransparentes), recorte centrado no corpo, pés na base, mesma altura da pose desenhada. Faltam vídeos de `ameaca`,
+`carga_baixa`, `rouxinois_dormindo` e `rouxinol_preso` (cota diária do Gemini).

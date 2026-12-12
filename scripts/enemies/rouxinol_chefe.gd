@@ -11,18 +11,21 @@ const CORPO_ALTURA := 210.0     # mais alto que o pulo: nao da para passar por c
 const LUME_RAIO := 16.0         # capsula em scenes/player/player.tscn
 const EMPURRAO := 600.0         # px/s; maior que a esquiva (400)
 
-# parado e salto sao animados (assets/art/rouxinol/); o resto e uma pose desenhada
+# poses animadas: quadros tirados de videos do Gemini (assets/art/rouxinol/<arquivo>_NN_placeholder.png),
+# cada uma um ciclo que fecha em si mesmo. pose: [arquivo, quadros, quadros por segundo]
+const ANIMADAS := {
+	"idle": ["parado", 48, 12.0],     # respira, mexe a cabeca e pisca
+	"salto": ["voo", 12, 16.0],       # um bater de asas completo
+	"canto": ["canto", 36, 12.0],     # canta: peito pulsa, bico abre e fecha, aneis de luz
+	"ouvindo": ["ouvindo", 40, 12.0], # escuta: vira a cabeca, pisca devagar
+	"cansado": ["cansado", 54, 12.0], # ofegante, asas caidas tremendo
+}
+# poses que ainda sao um desenho parado (respiram de leve)
 const POSES := {
-	"canto": preload("res://assets/art/rouxinol_chefe_canto_placeholder.png"),
-	"cansado": preload("res://assets/art/rouxinol_chefe_cansado_placeholder.png"),
-	"ouvindo": preload("res://assets/art/rouxinol_chefe_ouvindo_placeholder.png"),
-	"salto": preload("res://assets/art/rouxinol_chefe_salto_placeholder.png"),
 	"ameaca": preload("res://assets/art/rouxinol_chefe_ameaca_placeholder.png"),
 	"carga_baixa": preload("res://assets/art/rouxinol_chefe_carga_baixa_placeholder.png"),
 }
 
-const QUADROS_PARADO := 48      # respira, mexe a cabeca e pisca (12 por segundo)
-const QUADROS_VOO := 12         # um bater de asas completo (16 por segundo)
 const AFUNDA := 8.0             # garras um pouco dentro do chao ou do galho, para pisar
 const TROCA_POSE := 0.14        # s de transicao entre poses
 
@@ -35,8 +38,7 @@ var _salto: Tween
 var _sprite: Sprite2D
 var _respira := 0.0
 var _pose := "idle"
-var _parado: Array[Texture2D] = []
-var _voo: Array[Texture2D] = []
+var _quadros := {}               # pose -> Array[Texture2D]
 var _sombra_pes: Polygon2D
 var _t := 0.0
 var _amassa := 0.0
@@ -45,10 +47,11 @@ func _ready() -> void:
 	add_to_group("inimigos")
 	collision_layer = 4
 	collision_mask = 0
-	for i in range(QUADROS_PARADO):
-		_parado.append(load("res://assets/art/rouxinol/parado_%02d_placeholder.png" % (i + 1)))
-	for i in range(QUADROS_VOO):
-		_voo.append(load("res://assets/art/rouxinol/voo_%02d_placeholder.png" % (i + 1)))
+	for nome in ANIMADAS:
+		var lista: Array[Texture2D] = []
+		for i in range(ANIMADAS[nome][1]):
+			lista.append(load("res://assets/art/rouxinol/%s_%02d_placeholder.png" % [ANIMADAS[nome][0], i + 1]))
+		_quadros[nome] = lista
 	# sombra de contato: sem ela o passaro parece flutuar no fundo
 	_sombra_pes = _elipse(80.0, 11.0, Color(0.0, 0.0, 0.0, 0.45))
 	add_child(_sombra_pes)
@@ -68,15 +71,13 @@ func _process(delta: float) -> void:
 	_amassa = move_toward(_amassa, 0.0, delta * 0.6)
 	_sombra_pes.visible = not saltando
 	var resp := 1.0
-	if _pose == "idle":
-		_mostrar(_parado[int(_t * 12.0) % _parado.size()])
-	elif _pose == "salto":
-		_mostrar(_voo[int(_t * 16.0) % _voo.size()])
+	if _quadros.has(_pose):
+		var lista: Array = _quadros[_pose]
+		_mostrar(lista[int(_t * ANIMADAS[_pose][2]) % lista.size()])
 	else:
-		# poses desenhadas: respiracao leve; cansado respira mais fundo
-		var amp := 0.035 if _pose == "cansado" else 0.015
-		_respira += delta * (2.0 if _pose == "cansado" else 3.0)
-		resp = 1.0 + sin(_respira) * amp
+		# poses desenhadas: respiracao leve
+		_respira += delta * 3.0
+		resp = 1.0 + sin(_respira) * 0.015
 	_sprite.scale = Vector2(1.0 + _amassa, (1.0 - _amassa) * resp)
 
 func _mostrar(tex: Texture2D) -> void:
@@ -89,10 +90,8 @@ func pose(nome: String) -> void:
 		_deixar_rastro()
 	_pose = nome
 	_t = 0.0
-	if nome == "idle":
-		_mostrar(_parado[0])
-	elif nome == "salto":
-		_mostrar(_voo[0])
+	if _quadros.has(nome):
+		_mostrar(_quadros[nome][0])
 	else:
 		_mostrar(POSES[nome])
 
