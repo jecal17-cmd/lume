@@ -12,6 +12,8 @@ const TEXTURAS := {
 	"teto": preload("res://assets/art/tile_parede.png"),
 }
 
+const SHADER_ESCURECE := preload("res://assets/art/escurece_profundidade_placeholder.gdshader")
+
 const TRANSICAO_CAMERA := 0.35   # s para a camera passar para a sala vizinha
 const FOLGA_TOQUE := 150.0       # chao a mais que a camera mostra, para os polegares
 
@@ -142,24 +144,41 @@ func _construir_blocos() -> void:
 		poly.color = Color(b.get("cor", "ffffff"))
 		if b.has("irregular"):   # borda viva so no desenho; a colisao segue reta
 			poly.polygon = _contorno_irregular(b["w"], b["h"], b["irregular"], int(b["x"]) * 31 + int(b["y"]))
-			# textura presa ao mundo: blocos vizinhos continuam a mesma pintura
-			var desloc := Vector2(b["x"], b["y"])
-			var uv := PackedVector2Array()
-			for p in poly.polygon:
-				uv.append(p + desloc)
-			poly.uv = uv
-			poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		# textura presa ao mundo: blocos vizinhos continuam a mesma pintura.
+		# O chao so prende na horizontal: a grama do desenho fica sempre no topo, onde se pisa.
+		var chao: bool = b.get("tipo", "chao") == "chao"
+		var uv := PackedVector2Array()
+		for p in poly.polygon:
+			uv.append(p + Vector2(b["x"], 0.0 if chao else b["y"]))
+		poly.uv = uv
+		if b.get("tipo", "") in ["terra", "raizes"]:
+			poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # pinturas sem emenda, nao espelham
 		if b.has("escurece"):    # mais fundo, mais escuro: funde com o breu do poco
-			var cores := PackedColorArray()
-			for p in poly.polygon:
-				cores.append(Color.WHITE.lerp(Color(b["escurece"], b["escurece"], b["escurece"]), clampf(p.y / b["h"], 0.0, 1.0)))
-			poly.vertex_colors = cores
+			poly.material = _material_escurece(b)
 		sb.add_child(poly)
 		if b.get("galho_topo", false):   # laje que tambem e chao: o galho mostra onde pisar
 			sb.add_child(_arte_plataforma(b["w"]))
-		if b.get("tipo", "") == "chao":
+		if b.get("tipo", "") == "chao" and not _tem_bloco_embaixo(b):
 			sb.add_child(_terra(b["w"], b["h"]))
 		add_child(sb)
+
+## Escurece pela altura no mundo, pixel a pixel: com cor por vertice, a borda irregular
+## (cheia de vertices) escurecia sozinha e virava uma faixa preta ao lado do poco.
+## "escurece_de"/"escurece_ate" (y do mundo) dizem onde comeca e onde chega ao breu.
+func _material_escurece(b: Dictionary) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER_ESCURECE
+	m.set_shader_parameter("de", float(b.get("escurece_de", b["y"])))
+	m.set_shader_parameter("ate", float(b.get("escurece_ate", b["y"] + b["h"])))
+	m.set_shader_parameter("minimo", float(b["escurece"]))
+	return m
+
+## Bloco logo abaixo (terra da parede do poco): a terra escura do chao ficaria por cima dele.
+func _tem_bloco_embaixo(b: Dictionary) -> bool:
+	for o in layout.get("blocos", []):
+		if is_equal_approx(o["y"], b["y"] + b["h"]) and o["x"] <= b["x"] and o["x"] + o["w"] >= b["x"] + b["w"]:
+			return true
+	return false
 
 const PASSO_BORDA := 36.0
 const RECUO_BORDA := 22.0      # para dentro do bloco

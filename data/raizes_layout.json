@@ -327,7 +327,9 @@
       "irregular": [
         "dir"
       ],
-      "escurece": 0.05
+      "escurece": 0.05,
+      "escurece_de": 1200,
+      "escurece_ate": 1720
     },
     {
       "x": 13000,
