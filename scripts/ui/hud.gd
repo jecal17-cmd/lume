@@ -50,7 +50,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
 		if _usando_toque and not DisplayServer.is_touchscreen_available():
 			_mostrar_toque(false)
-	if event.is_action_pressed("pause") and not _final.visible:
+	# com uma lembranca na tela a pausa nao abre: a lembranca fecha sozinha e
+	# despausaria o jogo com o menu ainda aberto
+	if event.is_action_pressed("pause") and not _final.visible and _lembranca == null:
 		_alternar_pausa()
 
 ## "Voltar" do Android: fecha a lembranca, abre ou fecha a pausa; nunca fecha o jogo direto.
@@ -256,7 +258,7 @@ func _fechar_lembranca() -> void:
 	for v in l.find_children("*", "VideoStreamPlayer", true, false):
 		v.stop()
 	_abaixar_musica(false)
-	get_tree().paused = false
+	get_tree().paused = _pausa.visible   # nunca solta o jogo por tras do menu de pausa
 	var t := create_tween()
 	t.tween_property(l, "modulate:a", 0.0, 0.5)
 	t.tween_callback(l.queue_free)
