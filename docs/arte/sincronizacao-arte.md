@@ -54,3 +54,9 @@ A vinheta (`assets/video/vinheta_bentevi.ogv`) é a versão paisagem do vídeo d
 `fundos/sala4_parede_fundo_placeholder.jpg` (parede rachada) e `fundos/sala7_subsolo_fundo_placeholder.jpg` (poço subterrâneo)
 foram gerados no Gemini com o fundo do túnel como referência de estilo. `video/flashback_duas_aves_placeholder.ogv`: a ave de luz e a
 pequena em dueto (imagem de referência tirada do vídeo do Assobio). `audio/batidas_placeholder.wav`: sintetizado em Python (madeira, pedra e raiz).
+
+## Transição raízes → subterrâneo
+`mapa_raizes_placeholder.jpg` (em docs/arte): mapa em corte das 8 partes, referência da composição (a sala 8 fica sob a floresta,
+ligada pelo poço e por um túnel). Para compor sem emendas: `tile_terra_placeholder.png` (bordas de terra do poço),
+`fundos/sala7_poco_fundo_placeholder.jpg` (poço, esmaece no topo pelo shader `esmaece_topo_placeholder.gdshader`) e
+`raizes_penduradas_placeholder.png` (raízes que descem das bordas; Gemini, fundo magenta removido).

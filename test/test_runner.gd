@@ -273,7 +273,8 @@ func _physics_process(_delta: float) -> void:
 			ok(luta != null and luta.estado == "espera", "luta da Fenda montada na sala 8")
 			ok(luta._batidas != null and luta._batidas.playing, "a presa se debate (batidas) antes da luta")
 			player.restaurar_luz()
-			player.global_position = Vector2(luta.presa_pos.x - 90.0, 950)
+			player.kill_y = 2120.0   # o teleporte vem antes de a sala atualizar o limite de queda
+			player.global_position = Vector2(luta.presa_pos.x - 90.0, luta.piso_y - 30.0)
 			player.velocity = Vector2.ZERO
 			step = 22; frames = 0
 		22:
@@ -283,7 +284,7 @@ func _physics_process(_delta: float) -> void:
 			# fica bem onde ele vai pousar: tem que ser empurrada para fora, longe da presa
 			if luta.estado == "chegada" and not pousou_embaixo:
 				pousou_embaixo = true
-				player.global_position = Vector2(luta.chefe_pos.x + 20.0, 950)
+				player.global_position = Vector2(luta.chefe_pos.x + 20.0, luta.piso_y - 30.0)
 				player.velocity = Vector2.ZERO
 			if luta.estado == "chegada" and luta._chefe._pose == "ameaca":
 				viu_ameaca = true
@@ -293,7 +294,7 @@ func _physics_process(_delta: float) -> void:
 				ok(luta._barreira != null and luta._chefe.visible, "chefe desceu e a sala fechou")
 				ok(luta._batidas == null, "as batidas calam quando a luta comeca")
 				ok(viu_ameaca, "chega de asas abertas")
-				_ok_camera(13940, 15360, "arena da Fenda")
+				_ok_camera(13940, 15360, "arena da Fenda", 720, 1800)
 				for i in range(6):
 					player._invuln = 0.0
 					player.levar_dano(1, player.global_position + Vector2(10, 0))
@@ -306,7 +307,8 @@ func _physics_process(_delta: float) -> void:
 			if frames == 90:
 				ok(luta.estado == "espera" and luta._barreira == null and not luta._chefe.visible, "morte reinicia a luta")
 			if frames >= 160:
-				player.global_position = Vector2(luta.presa_pos.x - 90.0, 950)
+				player.kill_y = 2120.0   # o teleporte vem antes de a sala atualizar o limite de queda
+				player.global_position = Vector2(luta.presa_pos.x - 90.0, luta.piso_y - 30.0)
 				player.velocity = Vector2.ZERO
 				step = 24; frames = 0
 		24:
@@ -319,17 +321,17 @@ func _physics_process(_delta: float) -> void:
 				if not luta._chefe.saltando:
 					poleiros_vistos[luta._chefe.position.round()] = true
 			if frames_andando == 90:
-				player.global_position = Vector2(14900, 950)
+				player.global_position = Vector2(14900, luta.piso_y - 30.0)
 				player.velocity = Vector2.ZERO
 			elif frames_andando == 150:
-				ok(luta._chefe.position.y == 980.0 and luta._chefe.position.x > player.global_position.x
+				ok(is_equal_approx(luta._chefe.position.y, luta.piso_y) and luta._chefe.position.x > player.global_position.x
 					and luta._chefe.position.x < luta.presa_pos.x, "salta para bloquear a presa (x=%d)" % luta._chefe.position.x)
 				Input.action_press("move_right")
 			elif frames_andando == 240:
 				Input.action_release("move_right")
 				ok(player.global_position.x < luta._chefe.position.x - 125.0,
 					"corpo do chefe barra a passagem (x=%d)" % player.global_position.x)
-				player.global_position = Vector2(14500, 950)
+				player.global_position = Vector2(14500, luta.piso_y - 30.0)
 			if luta.estado == "cansado" and frames_andando > 240:
 				ok(poleiros_vistos.size() >= 2, "troca de poleiro entre as ondas (%d)" % poleiros_vistos.size())
 				step = 25; frames = 0
@@ -341,7 +343,7 @@ func _physics_process(_delta: float) -> void:
 			player._invuln = 99.0
 			if luta.estado == "cansado":
 				# encostada no corpo solido: a bicada precisa alcancar
-				player.global_position = Vector2(luta._chefe.global_position.x - 140.0, 950)
+				player.global_position = Vector2(luta._chefe.global_position.x - 140.0, luta.piso_y - 30.0)
 				player.velocity = Vector2.ZERO
 				player.facing = 1
 				if frames % 25 == 0:
@@ -551,7 +553,7 @@ func _physics_process(_delta: float) -> void:
 			for e in nivel.layout["ecos"]:
 				if e["id"] == "eco_fenda":
 					eco_f = Vector2(e["x"], e["y"])
-			ok(eco_f.y < 980.0 - 400.0, "eco do final fica no alto, alem do pulo e do alcance do Assobio")
+			ok(eco_f.y < 1700.0 - 400.0, "eco do final fica no alto, alem do pulo e do alcance do Assobio")
 			ok(not nivel.layout.get("dicas", []).is_empty(), "ha dicas de ambiente")
 			# sem planar o vao do fundo da descida nao passa
 			player.light = player.max_light
@@ -588,11 +590,24 @@ func _physics_process(_delta: float) -> void:
 				ok(true, "com planar o vao da descida passa (x=%d, y=%d)" % [player.global_position.x, player.global_position.y])
 				Input.action_release("move_right")
 				Input.action_release("jump")
-				step = 99; frames = 0
+				step = 65; frames = 0
 			elif frames > 500:
 				ok(false, "planar nao atravessou a descida (x=%d, y=%d)" % [player.global_position.x, player.global_position.y])
 				Input.action_release("move_right")
 				Input.action_release("jump")
+				step = 65; frames = 0
+		65:
+			# do fundo da descida um tunel leva a Camara da Fenda, subterranea
+			player._invuln = 99.0
+			if frames == 1:
+				player.global_position = Vector2(12940, 1600)
+				player.velocity = Vector2.ZERO
+				Input.action_press("move_right")
+			elif frames == 300:
+				Input.action_release("move_right")
+				var nivel = game.get_node("Raizes")
+				ok(nivel._sala_atual == "r8" and player.global_position.x > 13500.0, "o tunel do fundo leva a Camara da Fenda (sala %s, x=%d)" % [nivel._sala_atual, player.global_position.x])
+				ok(player.global_position.y > 1500.0, "a camara fica no subsolo (y=%d)" % player.global_position.y)
 				step = 99; frames = 0
 		99:
 			print("TESTES FIM. falhas=", fails)
@@ -651,9 +666,9 @@ func _fechar_video(hud, nome: String) -> bool:
 	hud._fechar_lembranca()
 	return true
 
-func _ok_camera(esq: int, dir: int, sala: String) -> void:
+func _ok_camera(esq: int, dir: int, sala: String, topo := 0, base := 1080) -> void:
 	var cam: Camera2D = game.get_node("Raizes").camera
-	ok(cam.limit_left == esq and cam.limit_right == dir and cam.limit_top == 0 and cam.limit_bottom == 1080,
+	ok(cam.limit_left == esq and cam.limit_right == dir and cam.limit_top == topo and cam.limit_bottom == base,
 		"camera presa na %s (%d..%d, base %d)" % [sala, cam.limit_left, cam.limit_right, cam.limit_bottom])
 
 ## nenhuma mensagem de sala pode citar tecla, e os marcadores precisam virar icone

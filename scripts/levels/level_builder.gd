@@ -7,6 +7,7 @@ const TEXTURAS := {
 	"chao": preload("res://assets/art/tile_chao.png"),
 	"plataforma": preload("res://assets/art/platform_sleep_placeholder.png"),
 	"parede": preload("res://assets/art/tile_parede.png"),
+	"terra": preload("res://assets/art/tile_terra_placeholder.png"),
 	"teto": preload("res://assets/art/tile_parede.png"),
 }
 
@@ -70,6 +71,21 @@ func _construir_fundos() -> void:
 		s.z_index = -10
 		add_child(s)
 		_fundos.append([s, Rect2(r[0], r[1], r[2], r[3])])
+		if sala.has("sobrefundo"):   # poco de terra que se funde com a floresta de cima
+			var sf: Dictionary = sala["sobrefundo"]
+			var rs: Array = sf["rect"]
+			var so := Sprite2D.new()
+			so.texture = load("res://assets/art/fundos/%s_fundo_placeholder.jpg" % sf["arte"])
+			so.centered = false
+			so.position = Vector2(rs[0], rs[1])
+			so.z_index = -9
+			var mat := ShaderMaterial.new()
+			mat.shader = preload("res://assets/art/esmaece_topo_placeholder.gdshader")
+			mat.set_shader_parameter("y0", float(sf["esmaece_topo"][0]))
+			mat.set_shader_parameter("y1", float(sf["esmaece_topo"][1]))
+			so.material = mat
+			add_child(so)
+			_fundos.append([so, Rect2(rs[0], rs[1], rs[2], rs[3])])
 		if sala.has("escurece_de"):   # o fundo da descida some no preto, sem pedras que parecam chao
 			var g := Gradient.new()
 			g.set_color(0, Color(0, 0, 0, 0))
@@ -117,7 +133,9 @@ func _construir_enfeites() -> void:
 		if not ResourceLoader.exists(caminho):
 			caminho = "res://assets/art/%s.png" % e["arte"]
 		s.texture = load(caminho)
-		s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+		# "pendurado": ancorado pelo topo (raizes que descem de uma borda)
+		var meio := s.texture.get_height() / 2.0
+		s.offset = Vector2(0, meio if e.get("pendurado", false) else -meio)
 		s.position = Vector2(e["x"], e["y"])
 		s.scale = Vector2.ONE * e.get("escala", 1.0)
 		s.modulate.a = e.get("alfa", 1.0)
