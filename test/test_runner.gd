@@ -10,7 +10,7 @@ var fails := 0
 var floor_y := 0.0
 var idx_pulo := 0
 var luta
-var ultimo_assobio := 0
+var ultimo_assobio := 0.0
 var assobios := 0
 var pousou_embaixo := false
 var frames_andando := 0
@@ -393,8 +393,8 @@ func _physics_process(_delta: float) -> void:
 			if frames % 2 == 1:
 				Input.action_release("whistle")
 			if luta.estado == "fase2_vez":
-				var agora := Time.get_ticks_msec()
-				if assobios == 0 or agora - ultimo_assobio >= 1000:
+				var agora: float = luta._agora()   # mesmo relogio da luta (para na pausa)
+				if assobios == 0 or agora - ultimo_assobio >= 1.0:
 					_assobiar()
 			else:
 				assobios = 0
@@ -603,5 +603,5 @@ func _bicar_presa() -> void:
 func _assobiar() -> void:
 	player._whistle_cd = 0.0
 	Input.action_press("whistle")
-	ultimo_assobio = Time.get_ticks_msec()
+	ultimo_assobio = luta._agora() if luta != null else 0.0
 	assobios += 1
