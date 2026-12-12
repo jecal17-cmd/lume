@@ -17,7 +17,7 @@ const DODGE_TIME := 0.22
 const DODGE_CD := 0.5
 const GLIDE_FALL := 70.0
 const CLIMB_SPEED := 150.0
-const KILL_Y := 1400.0
+const KILL_Y := 1400.0       # padrao; o nivel ajusta por sala (kill_y)
 const WHISTLE_CD := 0.8
 const ATTACK_TIME := 0.14
 const ATTACK_CD := 0.35
@@ -45,6 +45,7 @@ var whistle_recarga := WHISTLE_CD   # a luta encurta no contracanto
 var _invuln := 0.0
 var _in_vine := false
 var _last_safe := Vector2.ZERO
+var kill_y := KILL_Y
 var _safe_t := 0.0
 var _vida_id := 0                # muda a cada morte/recarga: cancela luz que ia voltar
 
@@ -137,7 +138,7 @@ func _physics_process(delta: float) -> void:
 	if cena:
 		_andar_em_cena(delta)
 		return
-	if position.y > KILL_Y:
+	if position.y > kill_y:
 		_caiu_no_vao()
 	match _state:
 		"move":

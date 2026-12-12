@@ -8,14 +8,20 @@ Uma área (Raízes), dois poderes (Assobio, Planar), um mini-chefe (a Fenda, na 
 2. Pena sem dono - primeiro item e o Pouso 1.
 3. Poço das raízes - na entrada, o eco da ave de luz ensina o Assobio (aparece só de chegar perto);
    depois as plataformas dormentes. Saída alta.
-4. Primeiro eco - marca na parede revelada pelo Assobio.
+4. Primeiro eco - marca numa parede de pedra rachada, revelada pelo Assobio. O eco guarda a lembrança
+   das duas aves (a ave de luz e a pequena cantando juntas).
 5. Corredor dos besouros - combate. Pena dourada libera o Planar no final.
 
 Morcegos (ver 01) vivem nas salas 7 e 8.
 6. Vão largo - salto grande demais; cruza planando.
 7. Atalho e Pouso - atalho de volta à sala 1, Pouso 2. O atalho começa fechado por raízes nas
-   duas pontas; três bicadas deste lado o abrem para os dois sentidos.
-8. Câmara da Fenda - sala do mini-chefe (v0.1 termina na pergunta).
+   duas pontas; três bicadas deste lado o abrem para os dois sentidos. Entre o Pouso e o atalho
+   há a Descida das raízes (sala 7b, subterrânea): degraus que descem pela parede da esquerda e, no
+   fundo, um vão largo que só o Planar atravessa, com degraus para subir do outro lado. De lá já
+   se ouvem raízes, madeira e pedra batendo: a presa tentando se soltar, sem canto.
+8. Câmara da Fenda - sala do mini-chefe (v0.1 termina na pergunta). Na parede da esquerda há um eco
+   num galho muito alto, visível e fora de alcance: só se chega lá com um poder de depois (Raiz-gancho).
+   Fica para a próxima fase; nesta, a Lume só percebe que ele existe.
 
 ## Silhueta das salas
 Sala 1: ninho de raiz, dois degraus para ensinar o pulo e o atalho visível, ainda fechado. Sala 4:

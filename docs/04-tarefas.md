@@ -79,3 +79,11 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [x] Vinheta Bentevi Apps na abertura (inteira 1x por dia, 1,5 s nas outras; toque pula)
 - [x] Itens com movimento: ecos, penas, Pouso e notas (shader, flutuação e faíscas)
 - [x] Ícone adaptativo com a arte dentro da área segura do Android
+
+## Retorno do teste no celular, parte 2 (2026-12-12)
+- [x] Eco da sala 4 numa parede de pedra rachada (fundo novo) e com vídeo próprio (dueto das duas aves)
+- [x] Eco do final num galho muito alto, fora de alcance (Raiz-gancho, poder da próxima fase), com dica
+- [x] Descida das raízes (sala 7b): degraus, vão largo que exige o Planar, câmera que desliza na vertical
+- [x] Barulho da presa se debatendo (batidas de raiz, madeira e pedra) ouvido da descida; cala quando a luta começa
+- [ ] Conferir no celular: descida, vão do fundo, som das batidas
+- [ ] Trocar as batidas sintéticas por sons de verdade

@@ -62,7 +62,7 @@ func _construir_fundos() -> void:
 	for sala in layout.get("salas", []):
 		if not sala.has("fundo"):
 			continue
-		var r: Array = sala["rect"]
+		var r: Array = sala.get("fundo_rect", sala["rect"])
 		var s := Sprite2D.new()
 		s.texture = load("res://assets/art/fundos/%s_fundo_placeholder.jpg" % sala["fundo"])
 		s.centered = false
@@ -70,6 +70,23 @@ func _construir_fundos() -> void:
 		s.z_index = -10
 		add_child(s)
 		_fundos.append([s, Rect2(r[0], r[1], r[2], r[3])])
+		if sala.has("escurece_de"):   # o fundo da descida some no preto, sem pedras que parecam chao
+			var g := Gradient.new()
+			g.set_color(0, Color(0, 0, 0, 0))
+			g.set_color(1, Color(0, 0, 0, 0.93))
+			var gt := GradientTexture2D.new()
+			gt.gradient = g
+			gt.fill_from = Vector2(0, 0)
+			gt.fill_to = Vector2(0, 1)
+			gt.width = 4
+			gt.height = 256
+			var sombra := Sprite2D.new()
+			sombra.texture = gt
+			sombra.centered = false
+			sombra.position = Vector2(r[0], sala["escurece_de"])
+			sombra.scale = Vector2(r[2] / 4.0, (r[1] + r[3] - sala["escurece_de"]) / 256.0)
+			sombra.z_index = -9
+			add_child(sombra)
 	_ajustar_fundos()
 
 ## O fundo cobre a sala (mais a folga) sem esticar: corta o que sobra nos lados.
@@ -182,7 +199,7 @@ func _construir_objetos() -> void:
 	for m in layout.get("morcegos", []):
 		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]), {"hp": m.get("hp", 2)})
 	for e in layout.get("ecos", []):
-		_inst("res://scenes/objects/echo.tscn", Vector2(e["x"], e["y"]), {"eco_id": e["id"]})
+		_inst("res://scenes/objects/echo.tscn", Vector2(e["x"], e["y"]), {"eco_id": e["id"], "chamativo": e.get("chamativo", false)})
 	if layout.has("licao_assobio"):
 		var la: Dictionary = layout["licao_assobio"]
 		var eco := _inst("res://scenes/objects/echo.tscn", Vector2(la["x"], la["y"]), {"eco_id": "licao_assobio", "licao": true})
@@ -199,6 +216,9 @@ func _construir_objetos() -> void:
 		_inst("res://scenes/objects/door.tscn", Vector2(porta["x"], porta["y"]),
 			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "..."),
 			"quebravel": porta.get("quebravel", false)})
+	for d in layout.get("dicas", []):
+		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
+			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})
 	for v in layout.get("cipos", []):
 		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]))
 	if layout.has("pena_dourada"):
@@ -235,9 +255,16 @@ func _montar_camera() -> void:
 func _limitar_camera(rect: Rect2) -> void:
 	var vizinha := _rect_atual.has_area() and (is_equal_approx(rect.position.x, _rect_atual.end.x)
 		or is_equal_approx(rect.end.x, _rect_atual.position.x))
+	var acima_abaixo := _rect_atual.has_area() and is_equal_approx(rect.position.x, _rect_atual.position.x) \
+		and (is_equal_approx(rect.position.y, _rect_atual.end.y) or is_equal_approx(rect.end.y, _rect_atual.position.y))
+	var rect_antes := _rect_atual
 	_rect_atual = rect
+	_player.kill_y = rect.end.y + 320.0   # cair alem da sala (vao, descida) devolve a Lume ao ultimo ponto seguro
 	if _camera_tween != null and _camera_tween.is_valid():
 		_camera_tween.kill()
+	if acima_abaixo:
+		_deslizar_vertical(rect_antes, rect)
+		return
 	camera.limit_top = int(rect.position.y)
 	camera.limit_bottom = int(rect.end.y + _folga)
 	var esq := _borda_esq(rect)
@@ -263,6 +290,21 @@ func soltar_camera() -> void:
 # a trava so vale na sala em que ela cai
 func _borda_esq(rect: Rect2) -> float:
 	return _trava_esq if _trava_esq > rect.position.x and _trava_esq < rect.end.x else rect.position.x
+
+## Descida: os limites de cima e de baixo deslizam em vez de cortar.
+func _deslizar_vertical(_de: Rect2, para: Rect2) -> void:
+	var meia := get_viewport_rect().size.y / camera.zoom.y / 2.0
+	var centro := camera.get_screen_center_position().y
+	var de_topo := centro - meia
+	var de_base := centro + meia
+	var base_nova := para.end.y + _folga
+	_camera_tween = create_tween()
+	_camera_tween.tween_method(func(t: float):
+		camera.limit_top = int(lerpf(de_topo, para.position.y, t))
+		camera.limit_bottom = int(lerpf(de_base, base_nova, t)), 0.0, 1.0, TRANSICAO_CAMERA)
+	_camera_tween.tween_callback(func():
+		camera.limit_top = int(para.position.y)
+		camera.limit_bottom = int(base_nova))
 
 func _deslizar_camera(esq: float, dir: float) -> void:
 	# parte das bordas que estao na tela agora

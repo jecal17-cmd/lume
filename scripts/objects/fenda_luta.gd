@@ -54,6 +54,7 @@ const RECARGA_CONTRACANTO := 0.5
 const SEQUENCIAS := [1, 2, 3]
 const TONS := [1.0, 1.25, 1.5]   # altura de cada nota; o Assobio responde igual
 const SOM_NOTA: AudioStream = preload("res://assets/audio/assobio_placeholder.wav")
+const SOM_BATIDAS: AudioStream = preload("res://assets/audio/batidas_placeholder.wav")   # a presa se debatendo, sem canto
 
 var estado := "espera"   # espera | chegada | fase1 | cansado | fase2 | fase2_vez | final | curado
 var acertos := 0
@@ -65,6 +66,7 @@ var _chefe: StaticBody2D
 var _presa: Sprite2D
 var _alvo_presa: StaticBody2D
 var _pedra: StaticBody2D
+var _batidas: AudioStreamPlayer2D
 var _icone: Sprite2D
 var _barreira: StaticBody2D
 var _luzes: Array[Polygon2D] = []
@@ -117,6 +119,31 @@ func _ready() -> void:
 		_luzes.append(l)
 	if GameState.data.get("fenda_curada", false):
 		_mostrar_curado()
+	else:
+		_montar_batidas()
+
+## Da descida da sala 7 ja se ouve raiz, madeira e pedra batendo: e a presa tentando se soltar.
+func _montar_batidas() -> void:
+	_batidas = AudioStreamPlayer2D.new()
+	_batidas.stream = SOM_BATIDAS
+	_batidas.bus = "Efeitos"
+	_batidas.position = presa_pos + Vector2(0, -80)
+	_batidas.max_distance = 3000.0
+	_batidas.attenuation = 0.8
+	_batidas.volume_db = -3.0
+	_batidas.finished.connect(func():
+		if _batidas != null and estado == "espera":
+			get_tree().create_timer(randf_range(0.6, 2.0), false).timeout.connect(func():
+				if _batidas != null and estado == "espera":
+					_batidas.play()))
+	add_child(_batidas)
+	_batidas.play()
+
+func _calar_batidas() -> void:
+	if _batidas != null:
+		_batidas.stop()
+		_batidas.queue_free()
+		_batidas = null
 
 func _physics_process(delta: float) -> void:
 	if _player == null:
@@ -149,6 +176,7 @@ func _physics_process(delta: float) -> void:
 
 # ---------- inicio e reinicio ----------
 func _iniciar() -> void:
+	_calar_batidas()
 	_gen += 1
 	var g := _gen
 	estado = "chegada"
@@ -197,6 +225,8 @@ func _ao_morrer() -> void:
 	_chefe.visible = false
 	for l in _luzes:
 		l.visible = false
+	if _batidas == null:
+		_montar_batidas()
 
 # ---------- fase 1 ----------
 func _fase1(g: int) -> void:
@@ -467,6 +497,7 @@ func _final(g: int) -> void:
 
 ## De volta a sala depois da luta: os dois dormem no galho alto.
 func _mostrar_curado() -> void:
+	_calar_batidas()
 	estado = "curado"
 	_presa.visible = false
 	_alvo_presa.collision_layer = 0

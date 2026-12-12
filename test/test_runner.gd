@@ -271,6 +271,7 @@ func _physics_process(_delta: float) -> void:
 			# ---------- luta da Fenda ----------
 			luta = get_tree().get_first_node_in_group("fenda_luta")
 			ok(luta != null and luta.estado == "espera", "luta da Fenda montada na sala 8")
+			ok(luta._batidas != null and luta._batidas.playing, "a presa se debate (batidas) antes da luta")
 			player.restaurar_luz()
 			player.global_position = Vector2(luta.presa_pos.x - 90.0, 950)
 			player.velocity = Vector2.ZERO
@@ -290,6 +291,7 @@ func _physics_process(_delta: float) -> void:
 				ok(player.global_position.x <= luta.chefe_pos.x - 130.0,
 					"pousando em cima, empurra a Lume para fora da presa (x=%d)" % player.global_position.x)
 				ok(luta._barreira != null and luta._chefe.visible, "chefe desceu e a sala fechou")
+				ok(luta._batidas == null, "as batidas calam quando a luta comeca")
 				ok(viu_ameaca, "chega de asas abertas")
 				_ok_camera(13940, 15360, "arena da Fenda")
 				for i in range(6):
@@ -511,7 +513,87 @@ func _physics_process(_delta: float) -> void:
 			elif frames == 125:
 				Input.action_release("move_up")
 				ok(player.global_position.y < espera_ms - 10, "cima escala o cipo")
+				step = 60; frames = 0
+		60:
+			# eco das duas aves (sala 4): guarda o dueto da ave de luz com a pequena
+			var hud = get_tree().get_first_node_in_group("hud")
+			hud._final.visible = false
+			get_tree().paused = false
+			var nivel = game.get_node("Raizes")
+			ok(nivel._fundos.any(func(p): return (p[0] as Sprite2D).texture.resource_path.contains("sala4_parede")), "sala 4 tem a parede rachada como fundo")
+			GameState.data["echoes"].erase("eco_ave")
+			var eco = load("res://scenes/objects/echo.tscn").instantiate()
+			eco.eco_id = "eco_ave"
+			game.add_child(eco)
+			eco.revelar()
+			step = 61; frames = 0
+		61:
+			var hud = get_tree().get_first_node_in_group("hud")
+			if _fechar_video(hud, "duas_aves"):
+				ok(true, "eco das duas aves toca o seu video")
+				step = 62; frames = 0
+			elif frames > 300:
+				ok(false, "video das duas aves nao abriu")
 				step = 99
+		62:
+			# descida da sala 7: geometria (degraus ate 130 px, bem abaixo do pulo de 144)
+			var nivel = game.get_node("Raizes")
+			var topos: Array = [980.0]
+			for b in nivel.layout["blocos"]:
+				if b.get("tipo", "") == "plataforma" and b["x"] >= 12000 and b["x"] < 13000 and b["y"] > 1000:
+					topos.append(float(b["y"]))
+			topos.sort()
+			var passo := 0.0
+			for i in range(1, topos.size()):
+				passo = maxf(passo, topos[i] - topos[i - 1])
+			ok(passo <= 130.0, "degraus da descida cabem no pulo (maior %d px)" % passo)
+			var eco_f := Vector2.ZERO
+			for e in nivel.layout["ecos"]:
+				if e["id"] == "eco_fenda":
+					eco_f = Vector2(e["x"], e["y"])
+			ok(eco_f.y < 980.0 - 400.0, "eco do final fica no alto, alem do pulo e do alcance do Assobio")
+			ok(not nivel.layout.get("dicas", []).is_empty(), "ha dicas de ambiente")
+			# sem planar o vao do fundo da descida nao passa
+			player.light = player.max_light
+			player.can_planar = false
+			player._invuln = 99.0
+			player.global_position = Vector2(12300, 1380)
+			player.velocity = Vector2.ZERO
+			step = 63; frames = 0
+		63:
+			if frames == 20:
+				var nivel = game.get_node("Raizes")
+				ok(nivel._sala_atual == "r7b", "camera e sala trocam na descida (%s)" % nivel._sala_atual)
+				ok(player.kill_y > 1900.0, "queda so mata bem abaixo da descida (kill_y=%d)" % player.kill_y)
+				Input.action_press("move_right")
+			elif frames >= 20 and player.is_on_floor() and player.global_position.x >= 12300.0 and frames < 200:
+				Input.action_press("jump")
+			elif frames == 260:
+				Input.action_release("move_right")
+				Input.action_release("jump")
+				ok(player.global_position.x < 12500.0, "sem planar o vao da descida nao passa (x=%d)" % player.global_position.x)
+				player.can_planar = true
+				player.global_position = Vector2(12300, 1380)
+				player.velocity = Vector2.ZERO
+				step = 64; frames = 0
+		64:
+			player._invuln = 99.0
+			if frames == 5:
+				Input.action_press("move_right")
+			if frames > 5 and player.is_on_floor() and player.global_position.x >= 12300.0 and player.global_position.x < 12400.0:
+				Input.action_press("jump")
+			if not player.is_on_floor() and player.global_position.x >= 12700.0:
+				Input.action_release("jump")
+			if frames > 20 and player.is_on_floor() and player.global_position.x > 12700.0:
+				ok(true, "com planar o vao da descida passa (x=%d, y=%d)" % [player.global_position.x, player.global_position.y])
+				Input.action_release("move_right")
+				Input.action_release("jump")
+				step = 99; frames = 0
+			elif frames > 500:
+				ok(false, "planar nao atravessou a descida (x=%d, y=%d)" % [player.global_position.x, player.global_position.y])
+				Input.action_release("move_right")
+				Input.action_release("jump")
+				step = 99; frames = 0
 		99:
 			print("TESTES FIM. falhas=", fails)
 			get_tree().quit(1 if fails > 0 else 0)

@@ -49,3 +49,8 @@ ficam um pouco mais apagados que as poses antigas. `raizes_porta_placeholder.png
 ## Movimento dos itens e vinheta
 Os itens usam o desenho parado com `itens_vivos_placeholder.gdshader` e `scripts/objects/vivo.gd`.
 A vinheta (`assets/video/vinheta_bentevi.ogv`) é a versão paisagem do vídeo de `feira-viva/docs/arte/vinheta/`.
+
+## Sala 4, descida e dueto
+`fundos/sala4_parede_fundo_placeholder.jpg` (parede rachada) e `fundos/sala7_subsolo_fundo_placeholder.jpg` (poço subterrâneo)
+foram gerados no Gemini com o fundo do túnel como referência de estilo. `video/flashback_duas_aves_placeholder.ogv`: a ave de luz e a
+pequena em dueto (imagem de referência tirada do vídeo do Assobio). `audio/batidas_placeholder.wav`: sintetizado em Python (madeira, pedra e raiz).
