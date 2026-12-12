@@ -63,7 +63,6 @@ func _ready() -> void:
 	_raiz.z_index = -1
 	_raiz.points = PackedVector2Array([Vector2(_casa.x + 6, 0), Vector2(_casa.x - 5, _casa.y * 0.55), _casa + Vector2(0, -70)])
 	add_child(_raiz)
-	$Hitbox.body_entered.connect(_tocou)
 
 func _mudar(novo: String) -> void:
 	estado = novo
@@ -125,6 +124,7 @@ func _physics_process(delta: float) -> void:
 			if _stun <= 0.0:
 				_mudar("voo")
 	move_and_slide()
+	_contato()
 	_desenhar(delta)
 
 func _desenhar(delta: float) -> void:
@@ -183,6 +183,13 @@ func atordoar(segundos: float) -> void:
 	_stun = segundos
 	velocity = Vector2.ZERO
 	_mudar("atordoado")
+
+## Confere o contato a cada quadro, nao so na entrada: a Lume atravessa os
+## inimigos, entao parada dentro de um deles ela tem que continuar levando dano
+## quando a invulnerabilidade acabar.
+func _contato() -> void:
+	for b in $Hitbox.get_overlapping_bodies():
+		_tocou(b)
 
 func _tocou(body: Node) -> void:
 	# dormindo ou caido nao machuca
