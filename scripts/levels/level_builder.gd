@@ -70,39 +70,10 @@ func _construir_fundos() -> void:
 		s.position = Vector2(r[0], r[1])
 		s.z_index = -10
 		add_child(s)
-		_fundos.append([s, Rect2(r[0], r[1], r[2], r[3])])
-		if sala.has("sobrefundo"):   # poco de terra que se funde com a floresta de cima
-			var sf: Dictionary = sala["sobrefundo"]
-			var rs: Array = sf["rect"]
-			var so := Sprite2D.new()
-			so.texture = load("res://assets/art/fundos/%s_fundo_placeholder.jpg" % sf["arte"])
-			so.centered = false
-			so.position = Vector2(rs[0], rs[1])
-			so.z_index = -9
-			var mat := ShaderMaterial.new()
-			mat.shader = preload("res://assets/art/esmaece_topo_placeholder.gdshader")
-			mat.set_shader_parameter("y0", float(sf["esmaece_topo"][0]))
-			mat.set_shader_parameter("y1", float(sf["esmaece_topo"][1]))
-			so.material = mat
-			add_child(so)
-			_fundos.append([so, Rect2(rs[0], rs[1], rs[2], rs[3])])
-		if sala.has("escurece_de"):   # o fundo da descida some no preto, sem pedras que parecam chao
-			var g := Gradient.new()
-			g.set_color(0, Color(0, 0, 0, 0))
-			g.set_color(1, Color(0, 0, 0, 0.93))
-			var gt := GradientTexture2D.new()
-			gt.gradient = g
-			gt.fill_from = Vector2(0, 0)
-			gt.fill_to = Vector2(0, 1)
-			gt.width = 4
-			gt.height = 256
-			var sombra := Sprite2D.new()
-			sombra.texture = gt
-			sombra.centered = false
-			sombra.position = Vector2(r[0], sala["escurece_de"])
-			sombra.scale = Vector2(r[2] / 4.0, (r[1] + r[3] - sala["escurece_de"]) / 256.0)
-			sombra.z_index = -9
-			add_child(sombra)
+		if sala.get("fundo_exato", false):   # pintado sob medida: cobre o retangulo sem recorte
+			s.scale = Vector2(r[2], r[3]) / s.texture.get_size()
+		else:
+			_fundos.append([s, Rect2(r[0], r[1], r[2], r[3])])
 	_ajustar_fundos()
 
 ## O fundo cobre a sala (mais a folga) sem esticar: corta o que sobra nos lados.
@@ -167,10 +138,42 @@ func _construir_blocos() -> void:
 		poly.texture = TEXTURAS.get(b.get("tipo", "chao"), TEXTURAS["chao"])
 		poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
 		poly.color = Color(b.get("cor", "ffffff"))
+		if b.has("irregular"):   # borda viva so no desenho; a colisao segue reta
+			poly.polygon = _contorno_irregular(b["w"], b["h"], b["irregular"], int(b["x"]) * 31 + int(b["y"]))
+			poly.uv = poly.polygon
+			poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		if b.has("escurece"):    # mais fundo, mais escuro: funde com o breu do poco
+			var cores := PackedColorArray()
+			for p in poly.polygon:
+				cores.append(Color.WHITE.lerp(Color(b["escurece"], b["escurece"], b["escurece"]), clampf(p.y / b["h"], 0.0, 1.0)))
+			poly.vertex_colors = cores
 		sb.add_child(poly)
 		if b.get("tipo", "") == "chao":
 			sb.add_child(_terra(b["w"], b["h"]))
 		add_child(sb)
+
+const PASSO_BORDA := 36.0
+const RECUO_BORDA := 22.0      # para dentro do bloco
+const SALIENCIA_BORDA := 8.0   # para fora: pouco, para a Lume nao parecer flutuar
+
+## Contorno com os lados pedidos ("topo", "dir", "base", "esq") recortados como terra e raiz.
+static func _contorno_irregular(w: float, h: float, lados: Array, semente: int) -> PackedVector2Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = semente
+	var cantos := [Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]
+	var nomes := ["topo", "dir", "base", "esq"]
+	var normais := [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]
+	var pts := PackedVector2Array()
+	for i in 4:
+		var a: Vector2 = cantos[i]
+		var b: Vector2 = cantos[(i + 1) % 4]
+		pts.append(a)
+		if nomes[i] in lados:
+			var n := maxi(1, int(a.distance_to(b) / PASSO_BORDA))
+			for k in range(1, n):
+				var p := a.lerp(b, float(k) / n)
+				pts.append(p + normais[i] * rng.randf_range(-RECUO_BORDA, SALIENCIA_BORDA))
+	return pts
 
 ## So a parte desenhada do galho, repetida na largura, com o topo na superficie de pisar:
 ## a textura tem margem transparente, que deixava a colisao "no ar" sobre o desenho.

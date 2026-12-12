@@ -86,33 +86,20 @@
     {
       "id": "r7b",
       "nome": "Descida das raízes",
-      "fundo": "sala7_subsolo",
+      "fundo": "sala7_descida",
       "fundo_rect": [
         11520,
         980,
         1920,
-        820
+        1000
       ],
-      "escurece_de": 1300,
       "rect": [
         11520,
         1080,
         1920,
         720
       ],
-      "sobrefundo": {
-        "arte": "sala7_poco",
-        "rect": [
-          12020,
-          980,
-          980,
-          820
-        ],
-        "esmaece_topo": [
-          980,
-          1180
-        ]
-      }
+      "fundo_exato": true
     },
     {
       "id": "r8",
@@ -324,28 +311,43 @@
       "y": 980,
       "w": 500,
       "h": 100,
-      "tipo": "chao"
+      "tipo": "chao",
+      "irregular": [
+        "dir"
+      ]
     },
     {
       "x": 13000,
       "y": 980,
       "w": 440,
       "h": 100,
-      "tipo": "chao"
+      "tipo": "chao",
+      "irregular": [
+        "esq"
+      ]
     },
     {
       "x": 11520,
       "y": 1080,
       "w": 500,
-      "h": 720,
-      "tipo": "terra"
+      "h": 900,
+      "tipo": "terra",
+      "irregular": [
+        "dir"
+      ],
+      "escurece": 0.05
     },
     {
       "x": 13000,
       "y": 1080,
       "w": 440,
       "h": 420,
-      "tipo": "terra"
+      "tipo": "terra",
+      "irregular": [
+        "esq",
+        "base"
+      ],
+      "escurece": 0.35
     },
     {
       "x": 12020,
@@ -484,8 +486,12 @@
       "x": 13000,
       "y": 1700,
       "w": 440,
-      "h": 100,
-      "tipo": "chao"
+      "h": 280,
+      "tipo": "terra",
+      "irregular": [
+        "esq"
+      ],
+      "escurece": 0.5
     },
     {
       "x": 13440,

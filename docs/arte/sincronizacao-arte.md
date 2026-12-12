@@ -51,12 +51,13 @@ Os itens usam o desenho parado com `itens_vivos_placeholder.gdshader` e `scripts
 A vinheta (`assets/video/vinheta_bentevi.ogv`) é a versão paisagem do vídeo de `feira-viva/docs/arte/vinheta/`.
 
 ## Sala 4, descida e dueto
-`fundos/sala4_parede_fundo_placeholder.jpg` (parede rachada) e `fundos/sala7_subsolo_fundo_placeholder.jpg` (poço subterrâneo)
+`fundos/sala4_parede_fundo_placeholder.jpg` (parede rachada)
 foram gerados no Gemini com o fundo do túnel como referência de estilo. `video/flashback_duas_aves_placeholder.ogv`: a ave de luz e a
 pequena em dueto (imagem de referência tirada do vídeo do Assobio). `audio/batidas_placeholder.wav`: sintetizado em Python (madeira, pedra e raiz).
 
 ## Transição raízes → subterrâneo
 `mapa_raizes_placeholder.jpg` (em docs/arte): mapa em corte das 8 partes, referência da composição (a sala 8 fica sob a floresta,
-ligada pelo poço e por um túnel). Para compor sem emendas: `tile_terra_placeholder.png` (bordas de terra do poço),
-`fundos/sala7_poco_fundo_placeholder.jpg` (poço, esmaece no topo pelo shader `esmaece_topo_placeholder.gdshader`) e
+ligada pelo poço e por um túnel). Para compor sem emendas: `tile_terra_placeholder.png` (terra e pedra pintadas no Gemini, sem espelhar),
+`fundos/sala7_descida_fundo_placeholder.jpg` (parede do fundo do poço, um só quadro do topo ao breu, `fundo_exato`), bordas com contorno irregular e escurecimento (`irregular`, `escurece` nos blocos) e
 `raizes_penduradas_placeholder.png` (raízes que descem das bordas; Gemini, fundo magenta removido).
+`bat_chao_placeholder.png`: morcego atordoado deitado no chão (Gemini, fundo magenta removido).
