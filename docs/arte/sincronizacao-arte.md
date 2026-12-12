@@ -61,3 +61,4 @@ ligada pelo poço e por um túnel). Para compor sem emendas: `tile_terra_placeho
 `fundos/sala7_descida_fundo_placeholder.jpg` (parede do fundo do poço, um só quadro do topo ao breu, `fundo_exato`), bordas com contorno irregular e escurecimento (`irregular`, `escurece` nos blocos) e
 `raizes_penduradas_placeholder.png` (raízes que descem das bordas; Gemini, fundo magenta removido).
 `bat_chao_placeholder.png`: morcego atordoado deitado no chão (Gemini, fundo magenta removido).
+`tile_raizes_placeholder.png`: massa de raízes do labirinto da sala 5 (Gemini); a textura fica presa ao mundo, então blocos vizinhos continuam a mesma pintura.

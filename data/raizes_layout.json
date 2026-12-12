@@ -229,14 +229,6 @@
       "tipo": "chao"
     },
     {
-      "x": 7960,
-      "y": 760,
-      "w": 1380,
-      "h": 70,
-      "tipo": "parede",
-      "cor": "6b5a4c"
-    },
-    {
       "x": -64,
       "y": 0,
       "w": 64,
@@ -548,6 +540,92 @@
       "w": 150,
       "h": 24,
       "tipo": "plataforma"
+    },
+    {
+      "x": 7712,
+      "y": 0,
+      "w": 1888,
+      "h": 390,
+      "tipo": "raizes",
+      "irregular": [
+        "base"
+      ]
+    },
+    {
+      "x": 7900,
+      "y": 760,
+      "w": 1200,
+      "h": 70,
+      "tipo": "raizes",
+      "irregular": [
+        "base",
+        "esq",
+        "dir"
+      ],
+      "galho_topo": true
+    },
+    {
+      "x": 7990,
+      "y": 540,
+      "w": 1410,
+      "h": 70,
+      "tipo": "raizes",
+      "irregular": [
+        "base",
+        "esq"
+      ],
+      "galho_topo": true
+    },
+    {
+      "x": 9300,
+      "y": 610,
+      "w": 100,
+      "h": 370,
+      "tipo": "raizes",
+      "irregular": [
+        "esq",
+        "dir"
+      ]
+    },
+    {
+      "x": 9110,
+      "y": 870,
+      "w": 120,
+      "h": 24,
+      "tipo": "plataforma",
+      "vazado": true
+    },
+    {
+      "x": 7800,
+      "y": 640,
+      "w": 160,
+      "h": 24,
+      "tipo": "plataforma",
+      "vazado": true
+    },
+    {
+      "x": 9420,
+      "y": 870,
+      "w": 120,
+      "h": 24,
+      "tipo": "plataforma",
+      "vazado": true
+    },
+    {
+      "x": 9480,
+      "y": 760,
+      "w": 120,
+      "h": 24,
+      "tipo": "plataforma",
+      "vazado": true
+    },
+    {
+      "x": 9420,
+      "y": 650,
+      "w": 120,
+      "h": 24,
+      "tipo": "plataforma",
+      "vazado": true
     }
   ],
   "plataformas_dormentes": [
@@ -596,22 +674,22 @@
   ],
   "besouros": [
     {
-      "x": 8200,
+      "x": 8500,
       "y": 940,
-      "esq": -200,
+      "esq": -350,
       "dir": 350
     },
     {
-      "x": 8800,
-      "y": 940,
-      "esq": -150,
-      "dir": 250
+      "x": 8500,
+      "y": 720,
+      "esq": -300,
+      "dir": 300
     },
     {
-      "x": 9300,
-      "y": 940,
-      "esq": -100,
-      "dir": 200,
+      "x": 8650,
+      "y": 500,
+      "esq": -400,
+      "dir": 350,
       "hp": 3
     }
   ],

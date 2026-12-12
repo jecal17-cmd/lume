@@ -20,6 +20,10 @@ var espera_ms := 0
 var morcego
 var estados_morcego := []
 var viu_boitata := false
+var saltos := []
+var salto_i := 0
+var salto_f := 0
+var salto_fase := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
@@ -611,6 +615,64 @@ func _physics_process(_delta: float) -> void:
 				var nivel = game.get_node("Raizes")
 				ok(nivel._sala_atual == "r8" and player.global_position.x > 13500.0, "o tunel do fundo leva a Camara da Fenda (sala %s, x=%d)" % [nivel._sala_atual, player.global_position.x])
 				ok(player.global_position.y > 1500.0, "a camara fica no subsolo (y=%d)" % player.global_position.y)
+				step = 66; frames = 0
+		66:
+			# labirinto da sala 5: cada degrau sobe com um pulo (teleporte so entre os trechos)
+			player._invuln = 99.0
+			player.kill_y = 1400.0
+			if frames == 1:
+				# [teleporte, andar ate x, direcao do pulo, topo onde deve pousar]
+				saltos = [
+					[Vector2(9150, 950), null, 0.0, 870.0, "chao -> degrau da direita"],
+					[null, 9125.0, -1.0, 760.0, "degrau -> corredor 2"],
+					[Vector2(7920, 730), null, 0.0, 640.0, "corredor 2 -> degrau da esquerda"],
+					[null, null, 1.0, 540.0, "degrau -> corredor 3"],
+					[Vector2(9480, 950), null, 0.0, 870.0, "volta: chao -> degrau vazado 1"],
+					[null, null, 1.0, 760.0, "volta: degrau 1 -> 2"],
+					[null, null, -1.0, 650.0, "volta: degrau 2 -> 3"],
+					[null, 9440.0, -1.0, 540.0, "volta: degrau 3 -> corredor 3"],
+				]
+				salto_i = 0
+				salto_f = 0
+				salto_fase = 0
+			var s: Array = saltos[salto_i]
+			salto_f += 1
+			if salto_fase == 0:
+				if s[0] != null and salto_f == 1:
+					player.global_position = s[0]
+					player.velocity = Vector2.ZERO
+				if salto_f > 20 and player.is_on_floor():
+					if s[1] != null and player.global_position.x > s[1]:
+						Input.action_press("move_left")
+					else:
+						Input.action_release("move_left")
+						if s[2] < 0.0:
+							Input.action_press("move_left")
+						elif s[2] > 0.0:
+							Input.action_press("move_right")
+						Input.action_press("jump")
+						salto_fase = 1
+						salto_f = 0
+			elif salto_fase == 1:
+				if salto_f == 25:
+					Input.action_release("jump")
+				var y: float = player.global_position.y
+				if salto_f > 10 and player.is_on_floor() and y < s[3] and y > s[3] - 60.0:
+					Input.action_release("move_left")
+					Input.action_release("move_right")
+					ok(true, "labirinto: %s" % s[4])
+					salto_i += 1
+					salto_fase = 0
+					salto_f = 0
+				elif salto_f > 120:
+					Input.action_release("move_left")
+					Input.action_release("move_right")
+					Input.action_release("jump")
+					ok(false, "labirinto: %s (x=%d, y=%d)" % [s[4], player.global_position.x, y])
+					salto_i += 1
+					salto_fase = 0
+					salto_f = 0
+			if salto_i >= saltos.size():
 				step = 99; frames = 0
 		99:
 			print("TESTES FIM. falhas=", fails)

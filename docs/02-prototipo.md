@@ -10,7 +10,10 @@ Uma área (Raízes), dois poderes (Assobio, Planar), um mini-chefe (a Fenda, na 
    depois as plataformas dormentes. Saída alta.
 4. Primeiro eco - marca numa parede de pedra rachada, revelada pelo Assobio. O eco guarda a lembrança
    das duas aves (a ave de luz e a pequena cantando juntas).
-5. Corredor dos besouros - combate. Pena dourada libera o Planar no final.
+5. Corredor dos besouros - combate. O alto da sala é tomado por raízes: um labirinto de três corredores
+   (chão para a direita, o do meio para a esquerda, o de cima para a direita), um besouro em cada, com 150 px
+   de altura (não dá para pular o besouro). Degraus vazados ligam os corredores e, no poço da saída, fazem
+   o caminho de volta. Pena dourada libera o Planar no final.
 
 Morcegos (ver 01) vivem nas salas 7 e 8.
 6. Vão largo - salto grande demais; cruza planando.

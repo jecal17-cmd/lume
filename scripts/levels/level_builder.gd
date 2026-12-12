@@ -8,6 +8,7 @@ const TEXTURAS := {
 	"plataforma": preload("res://assets/art/platform_sleep_placeholder.png"),
 	"parede": preload("res://assets/art/tile_parede.png"),
 	"terra": preload("res://assets/art/tile_terra_placeholder.png"),
+	"raizes": preload("res://assets/art/tile_raizes_placeholder.png"),
 	"teto": preload("res://assets/art/tile_parede.png"),
 }
 
@@ -128,6 +129,7 @@ func _construir_blocos() -> void:
 		cs.position = Vector2(b["w"] / 2.0, b["h"] / 2.0)
 		sb.add_child(cs)
 		if b.get("tipo", "") == "plataforma":
+			cs.one_way_collision = b.get("vazado", false)   # vazado: sobe por baixo, pisa por cima
 			sb.add_child(_arte_plataforma(b["w"]))
 			add_child(sb)
 			continue
@@ -140,7 +142,12 @@ func _construir_blocos() -> void:
 		poly.color = Color(b.get("cor", "ffffff"))
 		if b.has("irregular"):   # borda viva so no desenho; a colisao segue reta
 			poly.polygon = _contorno_irregular(b["w"], b["h"], b["irregular"], int(b["x"]) * 31 + int(b["y"]))
-			poly.uv = poly.polygon
+			# textura presa ao mundo: blocos vizinhos continuam a mesma pintura
+			var desloc := Vector2(b["x"], b["y"])
+			var uv := PackedVector2Array()
+			for p in poly.polygon:
+				uv.append(p + desloc)
+			poly.uv = uv
 			poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		if b.has("escurece"):    # mais fundo, mais escuro: funde com o breu do poco
 			var cores := PackedColorArray()
@@ -148,6 +155,8 @@ func _construir_blocos() -> void:
 				cores.append(Color.WHITE.lerp(Color(b["escurece"], b["escurece"], b["escurece"]), clampf(p.y / b["h"], 0.0, 1.0)))
 			poly.vertex_colors = cores
 		sb.add_child(poly)
+		if b.get("galho_topo", false):   # laje que tambem e chao: o galho mostra onde pisar
+			sb.add_child(_arte_plataforma(b["w"]))
 		if b.get("tipo", "") == "chao":
 			sb.add_child(_terra(b["w"], b["h"]))
 		add_child(sb)
