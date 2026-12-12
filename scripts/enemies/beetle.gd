@@ -34,6 +34,9 @@ func _ready() -> void:
 	sprite.scale = BASE_SCALE
 
 func _physics_process(delta: float) -> void:
+	# morrendo ele nao colide com mais nada: com gravidade, afundava no chao
+	if _dying:
+		return
 	_stun = maxf(0.0, _stun - delta)
 	velocity.y += GRAVITY * delta
 	if _stun <= 0.0:
@@ -46,8 +49,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = 0.0
 	move_and_slide()
-	if _dying:
-		return
 	_contato()
 	sprite.flip_h = _dir < 0
 	_hit_t = maxf(0.0, _hit_t - delta)
