@@ -23,8 +23,10 @@ var viu_boitata := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
-	GameState.data["fenda_curada"] = false
-	GameState.data["checkpoint_id"] = ""  # save de rodada anterior nao pode pre-ativar o pouso
+	# save proprio do teste: rodar o teste nao apaga nem mexe no jogo salvo de verdade,
+	# e o teste sempre comeca do zero, sem itens nem pouso de rodada anterior
+	GameState.save_path = "user://lume_save_teste.json"
+	GameState.new_game()
 	game = load("res://scenes/game.tscn").instantiate()
 	add_child(game)
 	await get_tree().process_frame
