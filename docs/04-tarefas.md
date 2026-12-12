@@ -32,7 +32,7 @@
 
 ## Feito depois da avaliação v0.9 (2026-12-11)
 - [x] Fenda: chefe guardião (3 poleiros, bloqueio), avisos de nota, fase 2 que ensina (1, 2, 3 notas),
-      abertura bicando as raízes, final encenado, pergunta "De quem é o canto que falta?"
+      abertura bicando as raízes, final encenado, pergunta "O que houve com os cantos dos animais dessa floresta?"
 - [x] Fundos das salas 3, 5, 6 e 8; brasas do fundo apagadas, reacendendo perto da lamparina
 - [x] Morcego fluido; ícones no lugar de teclas; silhueta própria nas salas
 
