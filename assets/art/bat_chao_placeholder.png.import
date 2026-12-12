@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vjj441laxw70"
-path="res://.godot/imported/sala7_subsolo_fundo_placeholder.jpg-b0f812242c96f64cbac4377f878fa755.ctex"
+uid="uid://uqwda3cqadch"
+path="res://.godot/imported/bat_chao_placeholder.png-666bb7cf9b36e3e0cafa94ba6080d503.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/fundos/sala7_subsolo_fundo_placeholder.jpg"
-dest_files=["res://.godot/imported/sala7_subsolo_fundo_placeholder.jpg-b0f812242c96f64cbac4377f878fa755.ctex"]
+source_file="res://assets/art/bat_chao_placeholder.png"
+dest_files=["res://.godot/imported/bat_chao_placeholder.png-666bb7cf9b36e3e0cafa94ba6080d503.ctex"]
 
 [params]
 

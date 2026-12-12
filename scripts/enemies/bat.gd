@@ -28,6 +28,8 @@ const TEX_SOLTA: Texture2D = preload("res://assets/art/bat_solta_placeholder.png
 const TEX_AVISO: Texture2D = preload("res://assets/art/bat_aviso_placeholder.png")
 const TEX_MERGULHO: Texture2D = preload("res://assets/art/bat_mergulho_placeholder.png")
 const TEX_ATORDOADO: Texture2D = preload("res://assets/art/bat_atordoado_placeholder.png")
+const TEX_CHAO: Texture2D = preload("res://assets/art/bat_chao_placeholder.png")
+const BASE_CORPO := 13.0   # metade da altura da colisao: onde ficam os pes
 const TEX_HIT: Texture2D = preload("res://assets/art/bat_hit.png")
 const TEX_DEATH_1: Texture2D = preload("res://assets/art/bat_death_1.png")
 const TEX_DEATH_2: Texture2D = preload("res://assets/art/bat_death_2.png")
@@ -144,9 +146,14 @@ func _desenhar(delta: float) -> void:
 		"mergulho":
 			sprite.texture = TEX_MERGULHO
 		"atordoado":
-			sprite.texture = TEX_ATORDOADO
+			sprite.texture = TEX_CHAO if is_on_floor() else TEX_ATORDOADO
 		_:
 			sprite.texture = TEX_FLY[int(_asa) % TEX_FLY.size()]
+	# caido: deitado sobre o chao, com a base da arte na base do corpo (nao afunda)
+	if sprite.texture == TEX_CHAO:
+		sprite.offset.y = BASE_CORPO / sprite.scale.y - TEX_CHAO.get_height() / 2.0 + 3.0
+	else:
+		sprite.offset.y = 0.0
 	if _hit_t > 0.0:
 		sprite.texture = TEX_HIT
 	sprite.modulate = Color(1.0, 0.6, 0.5) if _hit_t > 0.0 else Color.WHITE
