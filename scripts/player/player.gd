@@ -47,6 +47,7 @@ var _in_vine := false
 var _last_safe := Vector2.ZERO
 var _safe_t := 0.0
 var _vida_id := 0                # muda a cada morte/recarga: cancela luz que ia voltar
+var _morta := false              # entre a morte e o renascimento: avisa a morte uma vez so
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var glow: Sprite2D = $Glow
@@ -277,8 +278,7 @@ func levar_dano(qtd: int, de: Vector2) -> bool:
 	_tocar("dano")
 	velocity = (global_position - de).normalized() * Vector2(320.0, 260.0)
 	if light <= 0:
-		_vida_id += 1
-		morreu.emit()
+		_morrer()
 	return true
 
 ## Regra do canto (docs/01): a nota do canto estrangeiro apaga luz so por um tempo.
@@ -312,20 +312,33 @@ func afinar(tom := 1.0) -> void:
 	_sons["assobio"].pitch_scale = tom
 
 func restaurar_luz() -> void:
+	_morta = false
 	_vida_id += 1
 	light = max_light
 	light_changed.emit(light, max_light)
 
 func _caiu_no_vao() -> void:
+	if _morta:
+		return
 	light = maxi(0, light - 1)
 	light_changed.emit(light, max_light)
 	_tocar("dano")
-	if light <= 0:
-		morreu.emit()
-		return
+	# volta ao ultimo chao seguro mesmo morrendo: fora do vao, a queda nao se repete
+	# a cada quadro enquanto o jogo espera para renascer no Pouso
 	global_position = _last_safe
 	velocity = Vector2.ZERO
+	if light <= 0:
+		_morrer()
+		return
 	_invuln = 1.0
+
+## Avisa a morte uma vez so; restaurar_luz() libera de novo.
+func _morrer() -> void:
+	if _morta:
+		return
+	_morta = true
+	_vida_id += 1
+	morreu.emit()
 
 func entrar_vine() -> void:
 	_in_vine = true
