@@ -23,7 +23,17 @@ const POSES := {
 
 const QUADROS_PARADO := 48      # respira, mexe a cabeca e pisca (12 por segundo)
 const QUADROS_VOO := 12         # um bater de asas completo (16 por segundo)
-const AFUNDA := 8.0             # garras um pouco dentro do chao ou do galho, para pisar
+# A arte e em tres quartos: o pe de tras esta desenhado uns 20 px acima do da
+# frente. Com a base da imagem no chao, esse pe ficava no ar. A ancora agora e o
+# pe de tras; o da frente desce sobre o chao (passo mais perto da camera).
+const AFUNDA := 20.0
+# onde ficam os pes em cada pose, em px a partir do meio da imagem (arte olhando
+# para a esquerda); a sombra de contato vai para baixo deles, nao do meio do corpo
+const PES_X := {
+	"idle": -44.0, "canto": -40.0, "cansado": -41.0, "ouvindo": -55.0,
+	"ameaca": -31.0, "carga_baixa": -17.0,
+}
+const SOMBRA_Y := 6.0           # entre a altura do pe de tras e a do pe da frente
 const TROCA_POSE := 0.14        # s de transicao entre poses
 
 const DURACAO_SALTO := 0.6
@@ -50,7 +60,7 @@ func _ready() -> void:
 	for i in range(QUADROS_VOO):
 		_voo.append(load("res://assets/art/rouxinol/voo_%02d_placeholder.png" % (i + 1)))
 	# sombra de contato: sem ela o passaro parece flutuar no fundo
-	_sombra_pes = _elipse(80.0, 11.0, Color(0.0, 0.0, 0.0, 0.45))
+	_sombra_pes = _elipse(62.0, 15.0, Color(0.0, 0.0, 0.0, 0.45))
 	add_child(_sombra_pes)
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
@@ -67,6 +77,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	_amassa = move_toward(_amassa, 0.0, delta * 0.6)
 	_sombra_pes.visible = not saltando
+	var pes_x: float = PES_X.get(_pose, 0.0)
+	_sombra_pes.position = Vector2(-pes_x if _sprite.flip_h else pes_x, SOMBRA_Y)
 	var resp := 1.0
 	if _pose == "idle":
 		_mostrar(_parado[int(_t * 12.0) % _parado.size()])
@@ -81,7 +93,7 @@ func _process(delta: float) -> void:
 
 func _mostrar(tex: Texture2D) -> void:
 	_sprite.texture = tex
-	# ancora: pes no chao (base central da textura)
+	# ancora: pe de tras no chao (ver AFUNDA)
 	_sprite.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + AFUNDA)
 
 func pose(nome: String) -> void:
