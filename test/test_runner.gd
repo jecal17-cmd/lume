@@ -354,6 +354,8 @@ func _physics_process(_delta: float) -> void:
 			if luta.estado.begins_with("fase2"):
 				Input.action_release("attack")
 				ok(luta.acertos >= 3, "3 bicadas levam a fase 2")
+				var hud_l = get_tree().get_first_node_in_group("hud")
+				ok(hud_l._luta != null and hud_l._luta.visible and hud_l._luta_fase == 2, "penas da luta mostram a fase 2 (afinar)")
 				step = 26; frames = 0
 			elif frames > 5000:
 				ok(false, "fase 2 nao comecou (acertos=%d)" % luta.acertos)
@@ -417,6 +419,7 @@ func _physics_process(_delta: float) -> void:
 			if hud._final.visible:
 				ok(viu_boitata, "final: o video do Boitata toca ao soltar a presa")
 				ok(GameState.data.get("fenda_curada", false), "final: fenda curada salva")
+				ok(not get_tree().get_first_node_in_group("hud")._luta.visible, "penas da luta somem no final")
 				ok(player.whistle_recarga == player.WHISTLE_CD, "recarga do Assobio volta ao normal")
 				ok(luta._presa.texture == luta.TEX_SOLTO, "final: a presa saiu da Fenda")
 				ok(not player.cena and player.light == player.max_light, "final: a cena devolve o controle e a luz")

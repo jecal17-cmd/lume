@@ -3,6 +3,9 @@ extends CanvasLayer
 ## pausa (continuar, registro, mapa, sair) e a tela final.
 
 const Dados = preload("res://scripts/systems/dados.gd")
+const PENA := preload("res://assets/art/pena_placeholder.png")
+const PENA_DOURADA := preload("res://assets/art/pena_dourada_placeholder.png")
+const APAGADA := Color(0.75, 0.75, 0.85, 0.45)   # pena que ainda falta: visivel, mas sem brilho
 
 signal lembranca_fechada
 
@@ -22,6 +25,10 @@ var _usando_toque := false
 var _na_porta := false
 var _no_cipo := false
 var _caixa_luz: Control
+var _luta: HBoxContainer = null
+var _luta_legenda: Label
+var _luta_marcas: Array[TextureRect] = []
+var _luta_fase := 0
 var _margem := Vector3.ZERO   # esquerda, topo, direita: recorte de camera e cantos
 
 func _ready() -> void:
@@ -103,6 +110,60 @@ func _montar_luz() -> void:
 func atualizar_luz(valor: int, _maximo: int) -> void:
 	for i in range(_chamas.size()):
 		_chamas[i].modulate = Color.WHITE if i < valor else Color(0.25, 0.25, 0.25, 0.5)
+
+# ---------- progresso da luta da Fenda ----------
+## Ele nao tem vida: a luta e cansar (3 bicadas) e depois afinar (3 respostas).
+## fase 0 esconde; 1 = penas das bicadas; 2 = penas douradas das afinacoes.
+func luta_progresso(fase: int, feitos: int) -> void:
+	if _luta == null:
+		_montar_luta()
+	_luta.visible = fase > 0
+	if fase == 0:
+		_luta_fase = 0
+		return
+	if fase != _luta_fase:
+		_luta_fase = fase
+		_luta_legenda.text = "Bique quando ele cansar" if fase == 1 else "Responda o canto no ritmo"
+		var tex: Texture2D = PENA if fase == 1 else PENA_DOURADA
+		for m in _luta_marcas:
+			m.texture = tex
+	for i in _luta_marcas.size():
+		var m := _luta_marcas[i]
+		var acesa := i < feitos
+		var antes := m.modulate.a > 0.9
+		m.modulate = Color.WHITE if acesa else APAGADA
+		if acesa and not antes:
+			m.pivot_offset = m.size / 2.0
+			m.scale = Vector2.ONE * 1.6
+			create_tween().tween_property(m, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK)
+
+func _montar_luta() -> void:
+	# uma linha so (legenda + penas), entre o nome da sala e a faixa de mensagens
+	_luta = HBoxContainer.new()
+	_luta.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_luta.offset_left = -400.0
+	_luta.offset_right = 400.0
+	_luta.offset_top = 96.0
+	_luta.offset_bottom = 172.0
+	_luta.alignment = BoxContainer.ALIGNMENT_CENTER
+	_luta.add_theme_constant_override("separation", 14)
+	_luta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_luta)
+	_luta_legenda = Label.new()
+	_luta_legenda.add_theme_font_size_override("font_size", 30)
+	_luta_legenda.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8))
+	_contorno(_luta_legenda)
+	_luta.add_child(_luta_legenda)
+	var linha := _luta
+	for i in 3:
+		var m := TextureRect.new()
+		m.custom_minimum_size = Vector2(72, 72)
+		m.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		m.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		m.texture = PENA
+		m.modulate = APAGADA
+		linha.add_child(m)
+		_luta_marcas.append(m)
 
 # ---------- labels ----------
 func _montar_labels() -> void:

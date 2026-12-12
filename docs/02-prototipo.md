@@ -63,4 +63,6 @@ Como funciona no jogo (scripts/objects/fenda_luta.gd, valores no topo do arquivo
   no jogo: a Lume ergue a lamparina, uma nota violeta passa e a chama encolhe, o semelhante olha e baixa
   as asas. Depois a ilustração (cena_final_fenda) e a pergunta "O que houve com os cantos dos animais dessa floresta?".
   Fica salvo (fenda_curada); de volta à sala, os dois dormem no galho alto.
+- Ele não tem vida e não morre. No topo da tela, 3 penas mostram o progresso: "Bique quando ele cansar"
+  (uma pena acende a cada bicada) e, na fase 2, "Responda o canto no ritmo" (penas douradas, uma por afinação).
 - Morrer durante a luta volta ao Pouso e a luta recomeça do zero.

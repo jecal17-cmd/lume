@@ -206,6 +206,12 @@ func _iniciar() -> void:
 		return
 	_fase1(g)
 
+## Penas no topo da tela: mostram que a luta e cansar e afinar, nao tirar vida.
+func _progresso(fase: int, feitos: int) -> void:
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud != null and hud.has_method("luta_progresso"):
+		hud.luta_progresso(fase, feitos)
+
 func _ao_bicar_presa() -> void:
 	if estado == "espera" and _agora() >= _rearmar_em:
 		_iniciar()
@@ -215,6 +221,7 @@ func _ao_morrer() -> void:
 		return
 	_gen += 1
 	estado = "espera"
+	_progresso(0, 0)
 	_rearmar_em = _agora() + 2.0
 	_limpar_notas()
 	_limpar_vagas()
@@ -231,6 +238,7 @@ func _ao_morrer() -> void:
 # ---------- fase 1 ----------
 func _fase1(g: int) -> void:
 	estado = "fase1"
+	_progresso(1, 0)
 	while true:
 		for o in range(ONDAS_POR_CICLO):
 			# cada onda sai de um poleiro diferente
@@ -333,6 +341,7 @@ func _ao_golpear() -> void:
 	if estado != "cansado":
 		return
 	acertos += 1
+	_progresso(1, acertos)
 	_bicado = true
 	_chefe.vulneravel = false
 	if acertos >= BICADAS:
@@ -343,6 +352,7 @@ func _ao_golpear() -> void:
 # ---------- fase 2: contracanto ----------
 func _fase2(g: int) -> void:
 	estado = "fase2"
+	_progresso(2, 0)
 	_limpar_notas()
 	# vai para o galho alto, ao lado da presa
 	_chefe.saltar(poleiros["galho"], "ouvindo")
@@ -379,6 +389,7 @@ func _fase2(g: int) -> void:
 		if acertou:
 			_luzes[afinacao].color = Color(1.0, 0.85, 0.45)
 			afinacao += 1
+			_progresso(2, afinacao)
 			_player.afinar()
 			if not await _esperar(0.8, g):
 				return
@@ -421,6 +432,7 @@ func _fim_resposta(acertou: bool) -> void:
 # ---------- final ----------
 func _final(g: int) -> void:
 	estado = "final"
+	_progresso(0, 0)
 	_limpar_notas()
 	_modo_contracanto(false)
 	GameState.data["fenda_curada"] = true
