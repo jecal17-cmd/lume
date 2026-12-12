@@ -19,11 +19,8 @@ const ANIMADAS := {
 	"canto": ["canto", 36, 12.0],     # canta: peito pulsa, bico abre e fecha, aneis de luz
 	"ouvindo": ["ouvindo", 40, 12.0], # escuta: vira a cabeca, pisca devagar
 	"cansado": ["cansado", 54, 12.0], # ofegante, asas caidas tremendo
-}
-# poses que ainda sao um desenho parado (respiram de leve)
-const POSES := {
-	"ameaca": preload("res://assets/art/rouxinol_chefe_ameaca_placeholder.png"),
-	"carga_baixa": preload("res://assets/art/rouxinol_chefe_carga_baixa_placeholder.png"),
+	"ameaca": ["ameaca", 54, 12.0],   # asas erguidas batendo curto, bico aberto em alerta
+	"carga_baixa": ["carga_baixa", 50, 12.0], # agachado, balanca e abre a cauda
 }
 
 const AFUNDA := 8.0             # garras um pouco dentro do chao ou do galho, para pisar
@@ -36,7 +33,6 @@ var vulneravel := false
 var saltando := false
 var _salto: Tween
 var _sprite: Sprite2D
-var _respira := 0.0
 var _pose := "idle"
 var _quadros := {}               # pose -> Array[Texture2D]
 var _sombra_pes: Polygon2D
@@ -70,15 +66,9 @@ func _process(delta: float) -> void:
 	_t += delta
 	_amassa = move_toward(_amassa, 0.0, delta * 0.6)
 	_sombra_pes.visible = not saltando
-	var resp := 1.0
-	if _quadros.has(_pose):
-		var lista: Array = _quadros[_pose]
-		_mostrar(lista[int(_t * ANIMADAS[_pose][2]) % lista.size()])
-	else:
-		# poses desenhadas: respiracao leve
-		_respira += delta * 3.0
-		resp = 1.0 + sin(_respira) * 0.015
-	_sprite.scale = Vector2(1.0 + _amassa, (1.0 - _amassa) * resp)
+	var lista: Array = _quadros[_pose]
+	_mostrar(lista[int(_t * ANIMADAS[_pose][2]) % lista.size()])
+	_sprite.scale = Vector2(1.0 + _amassa, 1.0 - _amassa)
 
 func _mostrar(tex: Texture2D) -> void:
 	_sprite.texture = tex
@@ -90,10 +80,7 @@ func pose(nome: String) -> void:
 		_deixar_rastro()
 	_pose = nome
 	_t = 0.0
-	if _quadros.has(nome):
-		_mostrar(_quadros[nome][0])
-	else:
-		_mostrar(POSES[nome])
+	_mostrar(_quadros[nome][0])
 
 ## A pose anterior some aos poucos por cima da nova, em vez de trocar de estalo.
 func _deixar_rastro() -> void:

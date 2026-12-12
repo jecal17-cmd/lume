@@ -9,6 +9,9 @@ extends Node2D
 
 signal resposta_terminou(acertou: bool)
 
+# presa e dormindo animados: quadros tirados de videos do Gemini (assets/art/rouxinol/<nome>_NN_placeholder.png).
+# Sem quadros (a presa ainda nao tem video), fica o desenho parado.
+const QUADROS_FPS := 12.0
 const TEX_PRESO := preload("res://assets/art/rouxinol_preso_placeholder.png")
 const TEX_SOLTO := preload("res://assets/art/rouxinol_preso_solto_placeholder.png")
 const TEX_NOTA := preload("res://assets/art/nota_canto_placeholder.png")
@@ -19,7 +22,6 @@ const TEX_CENA_FINAL := preload("res://assets/art/cena_final_fenda_placeholder.p
 const VIDEO_BOITATA: VideoStream = preload("res://assets/video/flashback_boitata_placeholder.ogv")
 const TEX_POLEIRO_RAIZ := preload("res://assets/art/poleiro_raiz_placeholder.png")
 const TEX_POLEIRO_GALHO := preload("res://assets/art/poleiro_alto_placeholder.png")
-const TEX_DORMINDO := preload("res://assets/art/rouxinois_dormindo_placeholder.png")
 const TEX_ICONE_BICO := preload("res://assets/art/btn_attack.png")
 const PRESA_SCRIPT := preload("res://scripts/objects/presa_fenda.gd")
 const ESCALA_PRESA := 1.45       # ~140 px de altura
@@ -66,6 +68,11 @@ var _gen := 0            # cada (re)inicio invalida as esperas antigas
 var _player: Node2D
 var _chefe: StaticBody2D
 var _presa: Sprite2D
+var _presa_presa := true      # enquanto presa nas raizes, anima os quadros de "preso"
+var _quadros_preso: Array[Texture2D] = []
+var _quadros_dormindo: Array[Texture2D] = []
+var _dormindo: Sprite2D
+var _t_anim := 0.0
 var _alvo_presa: StaticBody2D
 var _pedra: StaticBody2D
 var _batidas: AudioStreamPlayer2D
@@ -88,7 +95,9 @@ func _ready() -> void:
 	_presa.centered = false
 	_presa.position = presa_pos
 	add_child(_presa)
-	_textura_pes(_presa, TEX_PRESO)
+	_quadros_preso = _carregar_quadros("preso", TEX_PRESO)
+	_quadros_dormindo = _carregar_quadros("dormindo", null)
+	_textura_pes(_presa, _quadros_preso[0])
 	_presa.scale = Vector2.ONE * ESCALA_PRESA
 	_alvo_presa = PRESA_SCRIPT.new()
 	_alvo_presa.position = presa_pos
@@ -450,7 +459,9 @@ func _final(g: int) -> void:
 	_estalar_raizes(14)
 	var t := create_tween()
 	t.tween_property(_presa, "modulate", Color(1.8, 1.8, 1.6), 0.4)
-	t.tween_callback(func(): _textura_pes(_presa, TEX_SOLTO))
+	t.tween_callback(func():
+		_presa_presa = false
+		_textura_pes(_presa, TEX_SOLTO))
 	t.tween_property(_presa, "modulate", Color.WHITE, 0.5)
 	_chefe.saltar(poleiros["chao"], "ouvindo")
 	if not await _esperar(1.0, g):
@@ -517,11 +528,12 @@ func _mostrar_curado() -> void:
 	_alvo_presa.collision_layer = 0
 	_pedra.collision_layer = 0
 	_chefe.collision_layer = 0
-	var s := Sprite2D.new()
-	s.texture = TEX_DORMINDO
-	s.centered = false
-	s.position = Vector2(arena_dir - TEX_DORMINDO.get_width() - 10.0, poleiros["galho"].y + 12.0 - TEX_DORMINDO.get_height())
-	add_child(s)
+	# canto de baixo a direita fica fixo no galho; os quadros variam de tamanho por dentro
+	_dormindo = Sprite2D.new()
+	_dormindo.centered = false
+	_dormindo.position = Vector2(arena_dir - 10.0, poleiros["galho"].y + 12.0)
+	add_child(_dormindo)
+	_quadro_dormindo(_quadros_dormindo[0])
 
 # ---------- utilitarios ----------
 ## A pedra onde a presa esta e solida: a Lume para nela em vez de passar por tras.
@@ -569,6 +581,29 @@ func _esperar(seg: float, g: int) -> bool:
 func _textura_pes(s: Sprite2D, tex: Texture2D) -> void:
 	s.texture = tex
 	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+
+func _quadro_dormindo(tex: Texture2D) -> void:
+	_dormindo.texture = tex
+	_dormindo.offset = Vector2(-tex.get_width(), -tex.get_height())
+
+func _carregar_quadros(nome: String, sem_video: Texture2D) -> Array[Texture2D]:
+	var lista: Array[Texture2D] = []
+	var i := 1
+	while ResourceLoader.exists("res://assets/art/rouxinol/%s_%02d_placeholder.png" % [nome, i]):
+		lista.append(load("res://assets/art/rouxinol/%s_%02d_placeholder.png" % [nome, i]))
+		i += 1
+	if lista.is_empty() and sem_video != null:
+		lista.append(sem_video)
+	return lista
+
+## Presa e dormindo: um ciclo que fecha em si mesmo, no lugar do desenho parado.
+func _process(delta: float) -> void:
+	_t_anim += delta
+	var q := int(_t_anim * QUADROS_FPS)
+	if _presa_presa and _presa.visible:
+		_textura_pes(_presa, _quadros_preso[q % _quadros_preso.size()])
+	if _dormindo != null:
+		_quadro_dormindo(_quadros_dormindo[q % _quadros_dormindo.size()])
 
 ## Lascas de raiz voando (placeholder em codigo).
 func _estalar_raizes(qtd: int) -> void:

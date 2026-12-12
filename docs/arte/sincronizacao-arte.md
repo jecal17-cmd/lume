@@ -67,5 +67,7 @@ ligada pelo poço e por um túnel). Para compor sem emendas: `tile_terra_placeho
 `assets/art/rouxinol/canto_01..36`, `ouvindo_01..40` e `cansado_01..54` (placeholder): vídeos do Gemini (Veo) feitos
 a partir da pose desenhada sobre magenta, câmera parada. Trecho que fecha em laço escolhido pela menor diferença entre o
 primeiro e o último quadro, 12 quadros por segundo, magenta retirado com desmistura da cor (os anéis de luz do canto ficam
-semitransparentes), recorte centrado no corpo, pés na base, mesma altura da pose desenhada. Faltam vídeos de `ameaca`,
-`carga_baixa`, `rouxinois_dormindo` e `rouxinol_preso` (cota diária do Gemini).
+semitransparentes), recorte centrado no corpo, pés na base, mesma altura da pose desenhada. Depois vieram `ameaca_01..54` e
+`carga_baixa_01..50` (todas as poses do chefe agora animadas) e `dormindo_01..79` (os dois no galho depois da luta, no
+lugar de `rouxinois_dormindo_placeholder.png`; o vídeo trouxe penas soltas no fundo, então o recorte guarda só a maior mancha
+ligada). Falta o vídeo de `rouxinol_preso` (cota diária do Gemini): enquanto não houver `preso_NN`, a presa usa o desenho parado.
