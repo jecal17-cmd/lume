@@ -540,7 +540,12 @@ func _montar_poleiros() -> void:
 	var raiz := Sprite2D.new()
 	raiz.texture = TEX_POLEIRO_RAIZ
 	raiz.centered = false
-	raiz.position = Vector2(poleiros["raiz"].x - TEX_POLEIRO_RAIZ.get_width() / 2.0, piso_y - TEX_POLEIRO_RAIZ.get_height())
+	# os pes entram no chao (atras da borda) e o topo, onde ele pousa, fica onde estava
+	var h := float(TEX_POLEIRO_RAIZ.get_height())
+	var enterra := h * 0.25
+	raiz.scale = Vector2.ONE * (h + enterra) / h
+	raiz.z_index = -1
+	raiz.position = Vector2(poleiros["raiz"].x - TEX_POLEIRO_RAIZ.get_width() * raiz.scale.x / 2.0, piso_y - h)
 	add_child(raiz)
 	# o galho sai da parede da Fenda, a direita
 	var galho := Sprite2D.new()
