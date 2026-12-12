@@ -17,6 +17,7 @@ const TEX_CENA_FINAL := preload("res://assets/art/cena_final_fenda_placeholder.p
 const VIDEO_BOITATA: VideoStream = preload("res://assets/video/flashback_boitata_placeholder.ogv")
 const TEX_POLEIRO_RAIZ := preload("res://assets/art/poleiro_raiz_placeholder.png")
 const TEX_POLEIRO_GALHO := preload("res://assets/art/poleiro_alto_placeholder.png")
+const RAIZ_AFUNDA := 12.0       # px da arte da raiz abaixo do chao
 const TEX_DORMINDO := preload("res://assets/art/rouxinois_dormindo_placeholder.png")
 const TEX_ICONE_BICO := preload("res://assets/art/btn_attack.png")
 const PRESA_SCRIPT := preload("res://scripts/objects/presa_fenda.gd")
@@ -77,6 +78,7 @@ var _resp_alvo := 0
 var _resp_inicio := 0.0
 var _resp_ultima := 0.0
 var _rearmar_em := 0.0
+var _relogio := 0.0          # segundos de jogo rodando (para na pausa)
 var _bicado := false
 var _bloqueio_em := 0.0
 
@@ -146,6 +148,7 @@ func _calar_batidas() -> void:
 		_batidas = null
 
 func _physics_process(delta: float) -> void:
+	_relogio += delta
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 		if _player == null:
@@ -528,7 +531,9 @@ func _montar_poleiros() -> void:
 	var raiz := Sprite2D.new()
 	raiz.texture = TEX_POLEIRO_RAIZ
 	raiz.centered = false
-	raiz.position = Vector2(poleiros["raiz"].x - TEX_POLEIRO_RAIZ.get_width() / 2.0, piso_y - TEX_POLEIRO_RAIZ.get_height())
+	# as pontas da raiz acabam acima da base da imagem: afunda para elas tocarem
+	# o chao (o topo do arco, onde ele pousa, e poleiros["raiz"] no layout)
+	raiz.position = Vector2(poleiros["raiz"].x - TEX_POLEIRO_RAIZ.get_width() / 2.0, piso_y - TEX_POLEIRO_RAIZ.get_height() + RAIZ_AFUNDA)
 	add_child(raiz)
 	# o galho sai da parede da Fenda, a direita
 	var galho := Sprite2D.new()
@@ -539,8 +544,11 @@ func _montar_poleiros() -> void:
 	galho.position = Vector2(arena_dir - TEX_POLEIRO_GALHO.get_width() * 1.4, poleiros["galho"].y - 103.0)   # superficie do galho nos pes dele
 	add_child(galho)
 
+## Relogio da luta: so anda com o jogo rodando. Com o relogio real, pausar na
+## vez da Lume (ou o celular pausar sozinho ao sair do app) contava como erro
+## de ritmo ao voltar.
 func _agora() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return _relogio
 
 func _esperar(seg: float, g: int) -> bool:
 	# timer que respeita a pausa do jogo

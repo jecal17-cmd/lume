@@ -2,7 +2,8 @@ extends Node
 ## GameState (autoload): save local, checkpoint, ecos, itens e salas visitadas.
 ## O save e um arquivo JSON simples, igual em todas as plataformas (web usa IndexedDB).
 
-const SAVE_PATH := "user://lume_save.json"
+# o teste automatico (test/test_runner.gd) troca por um arquivo proprio
+var save_path := "user://lume_save.json"
 
 var data := {
 	"has_save": false,
@@ -67,15 +68,15 @@ func set_planar(value: bool) -> void:
 	save_game()
 
 func save_game() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data, "  "))
 		f.close()
 
 func load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f := FileAccess.open(save_path, FileAccess.READ)
 	if not f:
 		return
 	var parsed = JSON.parse_string(f.get_as_text())

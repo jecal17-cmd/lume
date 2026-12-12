@@ -32,9 +32,11 @@ func _ready() -> void:
 	add_to_group("inimigos")
 	_start_x = global_position.x
 	sprite.scale = BASE_SCALE
-	$Hitbox.body_entered.connect(_tocou)
 
 func _physics_process(delta: float) -> void:
+	# morrendo ele nao colide com mais nada: com gravidade, afundava no chao
+	if _dying:
+		return
 	_stun = maxf(0.0, _stun - delta)
 	velocity.y += GRAVITY * delta
 	if _stun <= 0.0:
@@ -47,8 +49,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = 0.0
 	move_and_slide()
-	if _dying:
-		return
+	_contato()
 	sprite.flip_h = _dir < 0
 	_hit_t = maxf(0.0, _hit_t - delta)
 	if _hit_t > 0.0:
@@ -91,6 +92,13 @@ func _morrer() -> void:
 
 func atordoar(segundos: float) -> void:
 	_stun = segundos
+
+## Confere o contato a cada quadro, nao so na entrada: a Lume atravessa os
+## inimigos, entao parada dentro de um deles ela tem que continuar levando dano
+## quando a invulnerabilidade acabar.
+func _contato() -> void:
+	for b in $Hitbox.get_overlapping_bodies():
+		_tocou(b)
 
 func _tocou(body: Node) -> void:
 	if body.is_in_group("player") and body.has_method("levar_dano"):

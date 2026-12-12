@@ -32,6 +32,7 @@ const TEX_HIT: Texture2D = preload("res://assets/art/bat_hit.png")
 const TEX_DEATH_1: Texture2D = preload("res://assets/art/bat_death_1.png")
 const TEX_DEATH_2: Texture2D = preload("res://assets/art/bat_death_2.png")
 const BASE_SCALE := Vector2(1.4, 1.4)
+const BASE_CORPO := 13.0        # metade da altura do corpo (40x26 em scenes/enemies/bat.tscn)
 
 var estado := "pendurado"   # pendurado | solta | voo | aviso | mergulho | recua | atordoado
 var _t := 0.0                # tempo no estado
@@ -63,7 +64,6 @@ func _ready() -> void:
 	_raiz.z_index = -1
 	_raiz.points = PackedVector2Array([Vector2(_casa.x + 6, 0), Vector2(_casa.x - 5, _casa.y * 0.55), _casa + Vector2(0, -70)])
 	add_child(_raiz)
-	$Hitbox.body_entered.connect(_tocou)
 
 func _mudar(novo: String) -> void:
 	estado = novo
@@ -125,6 +125,7 @@ func _physics_process(delta: float) -> void:
 			if _stun <= 0.0:
 				_mudar("voo")
 	move_and_slide()
+	_contato()
 	_desenhar(delta)
 
 func _desenhar(delta: float) -> void:
@@ -150,6 +151,12 @@ func _desenhar(delta: float) -> void:
 	if _hit_t > 0.0:
 		sprite.texture = TEX_HIT
 	sprite.modulate = Color(1.0, 0.6, 0.5) if _hit_t > 0.0 else Color.WHITE
+	# caido de costas, o desenho e bem mais alto que o corpo: centrado, metade
+	# dele ficava enterrada no chao. Atordoado, a base da arte fica na base do corpo.
+	if estado == "atordoado":
+		sprite.position.y = BASE_CORPO - sprite.texture.get_height() * BASE_SCALE.y / 2.0
+	else:
+		sprite.position.y = 0.0
 
 func levar_dano(qtd: int, de: Vector2) -> void:
 	if _dying:
@@ -183,6 +190,13 @@ func atordoar(segundos: float) -> void:
 	_stun = segundos
 	velocity = Vector2.ZERO
 	_mudar("atordoado")
+
+## Confere o contato a cada quadro, nao so na entrada: a Lume atravessa os
+## inimigos, entao parada dentro de um deles ela tem que continuar levando dano
+## quando a invulnerabilidade acabar.
+func _contato() -> void:
+	for b in $Hitbox.get_overlapping_bodies():
+		_tocou(b)
 
 func _tocou(body: Node) -> void:
 	# dormindo ou caido nao machuca
