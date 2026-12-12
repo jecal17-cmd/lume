@@ -46,7 +46,7 @@ nesta luta. O igual não morre e fica na floresta. Curar, não destruir.
 Como funciona no jogo (scripts/objects/fenda_luta.gd, valores no topo do arquivo):
 - Início: a Lume bica as raízes da presa (o ícone do botão aparece perto). As raízes estalam, um grito
   responde de longe, o semelhante mergulha e pousa entre as duas (pose de ameaça) e só então
-  raízes fecham a passagem da esquerda (x=13940, para a arena caber na tela).
+  raízes brotam do chão e fecham a passagem da esquerda (recolhem para a terra quando a luta acaba) (x=13940, para a arena caber na tela).
 - Guarda: três poleiros (raiz baixa, chão, galho alto ao lado da Fenda). Antes de cada onda ele salta
   para outro, em arco de 0,6 s com sombra no pouso. Se a Lume vai até a presa, ele salta para bloquear.
   Bicar fora da hora: ele desvia com um pulinho.

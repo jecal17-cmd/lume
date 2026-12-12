@@ -12,7 +12,9 @@ signal resposta_terminou(acertou: bool)
 const TEX_PRESO := preload("res://assets/art/rouxinol_preso_placeholder.png")
 const TEX_SOLTO := preload("res://assets/art/rouxinol_preso_solto_placeholder.png")
 const TEX_NOTA := preload("res://assets/art/nota_canto_placeholder.png")
-const TEX_PAREDE := preload("res://assets/art/tile_parede.png")
+const TEX_RAIZES := preload("res://assets/art/raizes_penduradas_placeholder.png")
+const BARREIRA_LARGURA := 48.0
+const BARREIRA_ALTURA := 300.0   # mais alta que o pulo
 const TEX_CENA_FINAL := preload("res://assets/art/cena_final_fenda_placeholder.png")
 const VIDEO_BOITATA: VideoStream = preload("res://assets/video/flashback_boitata_placeholder.ogv")
 const TEX_POLEIRO_RAIZ := preload("res://assets/art/poleiro_raiz_placeholder.png")
@@ -637,30 +639,52 @@ func _limpar_notas() -> void:
 
 func _fechar_sala(fechar: bool) -> void:
 	if _barreira != null:
-		_barreira.queue_free()
+		_recolher_raizes(_barreira)
 		_barreira = null
 	if not fechar:
 		get_parent().soltar_camera()
 		return
 	get_parent().travar_camera(arena_esq)
-	# raizes fecham a passagem da esquerda durante a luta
+	# raizes brotam do chao e fecham a passagem da esquerda durante a luta
 	_barreira = StaticBody2D.new()
 	_barreira.collision_layer = 1
 	_barreira.collision_mask = 0
-	var w := 32.0
-	var h := 160.0
-	_barreira.position = Vector2(arena_esq, piso_y - h)
+	_barreira.position = Vector2(arena_esq, piso_y)
 	var cs := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
-	r.size = Vector2(w, h)
+	r.size = Vector2(BARREIRA_LARGURA, BARREIRA_ALTURA)
 	cs.shape = r
-	cs.position = Vector2(w / 2.0, h / 2.0)
+	cs.position = Vector2(BARREIRA_LARGURA / 2.0, -BARREIRA_ALTURA / 2.0)
 	_barreira.add_child(cs)
-	var poly := Polygon2D.new()
-	var pts := PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)])
-	poly.polygon = pts
-	poly.uv = pts
-	poly.texture = TEX_PAREDE
-	poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
-	_barreira.add_child(poly)
+	var escala := (BARREIRA_ALTURA + 30.0) / TEX_RAIZES.get_height()
+	for i in 3:
+		var s := Sprite2D.new()
+		s.texture = TEX_RAIZES
+		s.flip_v = true            # as raizes penduradas, de cabeca para baixo: crescem do chao
+		s.flip_h = i == 1
+		s.centered = false
+		s.offset = Vector2(-TEX_RAIZES.get_width() / 2.0, -TEX_RAIZES.get_height())
+		s.position = Vector2(BARREIRA_LARGURA / 2.0 + (i - 1) * 34.0, 24.0)   # base atras da borda do chao
+		s.z_index = -1
+		var alvo := escala * (1.0 - absf(i - 1) * 0.15)
+		s.scale = Vector2(alvo, 0.0)
+		_barreira.add_child(s)
+		var t := s.create_tween()
+		t.tween_interval(i * 0.08)
+		t.tween_property(s, "scale:y", alvo, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		# depois balancam de leve, vivas
+		var lado := 1.0 if i % 2 == 0 else -1.0
+		var balanco := s.create_tween().set_loops()
+		balanco.tween_property(s, "rotation", 0.035 * lado, 1.4 + i * 0.3).set_trans(Tween.TRANS_SINE)
+		balanco.tween_property(s, "rotation", -0.035 * lado, 1.4 + i * 0.3).set_trans(Tween.TRANS_SINE)
 	add_child(_barreira)
+	_estalar_raizes(4)
+
+## A passagem abre na hora; o desenho volta para dentro da terra.
+func _recolher_raizes(barreira: StaticBody2D) -> void:
+	barreira.collision_layer = 0
+	var t := barreira.create_tween().set_parallel()
+	for s in barreira.get_children():
+		if s is Sprite2D:
+			t.tween_property(s, "scale:y", 0.0, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	t.chain().tween_callback(barreira.queue_free)
