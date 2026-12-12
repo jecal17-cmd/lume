@@ -110,6 +110,7 @@ func _montar_labels() -> void:
 	_sala.position = Vector2(48, 100)
 	_sala.add_theme_font_size_override("font_size", 30)
 	_sala.add_theme_color_override("font_color", Color(0.8, 0.95, 0.85, 0.9))
+	_contorno(_sala)
 	add_child(_sala)
 	_msg = RichTextLabel.new()   # aceita os icones dos botoes no meio do texto
 	_msg.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -120,6 +121,7 @@ func _montar_labels() -> void:
 	_msg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_msg.add_theme_font_size_override("normal_font_size", 34)
 	_msg.add_theme_color_override("default_color", Color(1.0, 0.95, 0.75))
+	_contorno(_msg)
 	_msg.modulate.a = 0.0
 	add_child(_msg)
 	# faixa pequena com o nome da sala, no topo, com fade: nunca em cima da acao
@@ -135,6 +137,11 @@ func _montar_labels() -> void:
 	_banner.add_theme_constant_override("shadow_offset_y", 3)
 	_banner.modulate.a = 0.0
 	add_child(_banner)
+
+## Contorno escuro: o texto continua legivel mesmo sobre trechos claros do fundo.
+func _contorno(c: Control) -> void:
+	c.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	c.add_theme_constant_override("outline_size", 8)
 
 func mostrar_sala(nome: String) -> void:
 	_sala.text = nome
@@ -239,6 +246,7 @@ func _dica_pular() -> RichTextLabel:
 	d.autowrap_mode = TextServer.AUTOWRAP_OFF
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	d.add_theme_font_size_override("normal_font_size", 34)
+	_contorno(d)
 	d.text = "Toque para pular" if _usando_toque else "[img=center width=56]res://assets/art/btn_jump.png[/img] pular"
 	d.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	d.offset_left = -420.0
