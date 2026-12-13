@@ -21,6 +21,8 @@ const KILL_Y := 1400.0       # padrao; o nivel ajusta por sala (kill_y)
 const WHISTLE_CD := 0.8
 const ATTACK_TIME := 0.14
 const ATTACK_CD := 0.35
+const PROTEGIDA := 0.4           # quem leva a bicada primeiro nao fere a Lume por esse tempo
+const ALCANCE_BICO := 74.0       # frente do bico (44 + metade da caixa de 52 + folga)
 
 signal light_changed(value: int, maximum: int)
 signal morreu
@@ -48,6 +50,8 @@ var _last_safe := Vector2.ZERO
 var kill_y := KILL_Y
 var _safe_t := 0.0
 var _vida_id := 0                # muda a cada morte/recarga: cancela luz que ia voltar
+var _protegida := {}             # bicho -> ate quando (s) o contato dele nao fere
+var _acertados := {}             # bichos ja bicados nesta bicada (nao bica duas vezes)
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var glow: Sprite2D = $Glow
@@ -248,6 +252,7 @@ func is_planando() -> bool:
 
 func _atacar() -> void:
 	_attack_cd = ATTACK_CD
+	_acertados.clear()
 	attack_box.position.x = 44.0 * facing
 	attack_shape.disabled = false
 	get_tree().create_timer(ATTACK_TIME).timeout.connect(func(): attack_shape.disabled = true)
@@ -265,12 +270,47 @@ func _assobiar() -> void:
 	assobiou.emit()
 
 func _on_attack_hit(body: Node) -> void:
-	if body.is_in_group("inimigos") and body.has_method("levar_dano"):
-		body.levar_dano(1, global_position)
+	_bicar(body)
 
-func levar_dano(qtd: int, de: Vector2) -> bool:
+## Regra do dano (docs/01): quem alcanca primeiro leva a vantagem.
+## O bicho bicado fica PROTEGIDA s sem ferir a Lume; os outros ferem normalmente.
+func _bicar(body: Node) -> void:
+	if _acertados.has(body) or not body.is_in_group("inimigos") or not body.has_method("levar_dano"):
+		return
+	_acertados[body] = true
+	_protegida[body] = _agora() + PROTEGIDA
+	body.levar_dano(1, global_position)
+
+func _agora() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+func _bico_saindo() -> bool:
+	return not attack_shape.disabled
+
+## O bicho nao fere se acabou de ser bicado, ou se o bico esta saindo e alcanca ele
+## agora (empate no mesmo quadro: a bicada ganha).
+func protegida_de(bicho: Node) -> bool:
+	if bicho == null or not is_instance_valid(bicho):
+		return false
+	if bicho.get("fere_sempre") == true:
+		return false
+	if _protegida.get(bicho, 0.0) > _agora():
+		return true
+	if _bico_saindo() and bicho is Node2D:
+		var d: Vector2 = (bicho as Node2D).global_position - global_position
+		if signf(d.x) == facing and absf(d.x) <= ALCANCE_BICO + 30.0 and absf(d.y) <= 50.0:
+			_bicar(bicho)
+			return true
+	return false
+
+## fonte: o bicho que encostou (null para dano sem dono). Devolve se a luz caiu.
+func levar_dano(qtd: int, de: Vector2, fonte: Node = null) -> bool:
 	if cena or _invuln > 0.0 or _state == "dodge":
 		return false
+	if fonte != null and protegida_de(fonte):
+		return false
+	# quem foi tocado primeiro perde a bicada que estava saindo
+	attack_shape.set_deferred("disabled", true)
 	light = maxi(0, light - qtd)
 	light_changed.emit(light, max_light)
 	_invuln = 1.0

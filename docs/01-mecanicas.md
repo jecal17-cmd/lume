@@ -11,6 +11,10 @@
 - Bico: golpe curto à frente. Inimigos comuns têm 1-3 de vida.
 - Morcego das raízes: dorme pendurado; solta-se quando a Lume chega perto, voa irregular, avisa (0,4 s),
   mergulha em arco e recua. 2 de vida; o contato apaga 1 de luz; o Assobio atordoa e ele cai.
+- Quem alcança primeiro (definido pelo Jean em 2026-12-12): se o bico alcança o bicho antes do contato,
+  o bicho leva o dano, recua 0,35 s sem ferir e não fere a Lume por 0,4 s. Os outros bichos continuam
+  ferindo. Se o bicho encosta primeiro, a Lume perde 1 de luz e a bicada que saía é cancelada. Empate no
+  mesmo quadro: a bicada ganha. Exceção: bicho com espinhos (taturana) fere mesmo bicado.
 - Sem munição, sem inventário de armas.
 
 ## Poderes (cantos)

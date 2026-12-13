@@ -12,6 +12,7 @@ const TEMPO_RECUA := 0.5
 const ENTRE_MERGULHOS := 1.4
 const BATIDAS := 11.0            # quadros de asa por segundo
 const GRAVIDADE := 1200.0
+const RECUO := 0.35              # depois da bicada nao fere por esse tempo
 
 const TEX_FLY: Array[Texture2D] = [
 	preload("res://assets/art/bat_voo_1_placeholder.png"),
@@ -47,6 +48,7 @@ var _p0 := Vector2.ZERO
 var _p1 := Vector2.ZERO
 var _p2 := Vector2.ZERO
 var _raiz: Line2D
+var _recuo := 0.0
 
 @export var hp := 2
 
@@ -80,6 +82,10 @@ func _physics_process(delta: float) -> void:
 			return
 	_t += delta
 	_hit_t = maxf(0.0, _hit_t - delta)
+	if _recuo > 0.0:
+		_recuo -= delta
+		if _recuo <= 0.0:
+			$Hitbox.monitoring = true
 	var alvo := _player.global_position
 	match estado:
 		"pendurado":
@@ -163,6 +169,8 @@ func levar_dano(qtd: int, de: Vector2) -> void:
 		return
 	hp -= qtd
 	velocity = (global_position - de).normalized() * 200.0
+	_recuo = RECUO
+	$Hitbox.set_deferred("monitoring", false)
 	if hp <= 0:
 		_morrer()
 		return
@@ -196,4 +204,4 @@ func _tocou(body: Node) -> void:
 	if estado == "pendurado" or estado == "atordoado":
 		return
 	if body.is_in_group("player") and body.has_method("levar_dano"):
-		body.levar_dano(1, global_position)
+		body.levar_dano(1, global_position, self)
