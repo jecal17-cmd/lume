@@ -27,12 +27,14 @@ var _camera_tween: Tween
 var _trava_esq := -INF
 var _folga := 0.0
 var _fundos: Array = []          # [sprite, rect da sala, escala extra]
+var _mat_brasas: ShaderMaterial  # o mesmo efeito das brasas apagadas do fundo (game.gd)
 
 func _ready() -> void:
 	add_to_group("nivel")
 	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
 	layout = JSON.parse_string(f.get_as_text())
 	f.close()
+	_mat_brasas = get_parent().get("_mat_fundo") if get_parent() != null else null
 	_construir_fundos()
 	_construir_neblinas()
 	_construir_enfeites()
@@ -177,11 +179,15 @@ func _construir_blocos() -> void:
 			poly.polygon = _contorno_irregular(b["w"], b["h"], b["irregular"], int(b["x"]) * 31 + int(b["y"]))
 		# textura presa ao mundo: blocos vizinhos continuam a mesma pintura.
 		# O chao so prende na horizontal: a grama do desenho fica sempre no topo, onde se pisa.
+		# "sem_grama" (salas subterraneas): o chao comeca abaixo da faixa de grama da textura.
 		var chao: bool = b.get("tipo", "chao") == "chao"
+		var desloca := Vector2(b["x"], (SEM_GRAMA if b.get("sem_grama", false) else 0.0) if chao else float(b["y"]))
 		var uv := PackedVector2Array()
 		for p in poly.polygon:
-			uv.append(p + Vector2(b["x"], 0.0 if chao else b["y"]))
+			uv.append(p + desloca)
 		poly.uv = uv
+		if chao and not b.get("sem_grama", false) and not b.has("escurece") and _mat_brasas != null:
+			poly.material = _mat_brasas   # as flores em brasa do chao tambem ficam apagadas
 		if b.get("tipo", "") in ["terra", "raizes"]:
 			poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # pinturas sem emenda, nao espelham
 		if b.has("escurece"):    # mais fundo, mais escuro: funde com o breu do poco
@@ -210,6 +216,8 @@ func _tem_bloco_embaixo(b: Dictionary) -> bool:
 		if is_equal_approx(o["y"], b["y"] + b["h"]) and o["x"] <= b["x"] and o["x"] + o["w"] >= b["x"] + b["w"]:
 			return true
 	return false
+
+const SEM_GRAMA := 44.0       # px da faixa de grama no topo de tile_chao.png
 
 const PASSO_BORDA := 36.0
 const RECUO_BORDA := 22.0      # para dentro do bloco

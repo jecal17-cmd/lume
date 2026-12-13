@@ -360,7 +360,8 @@
       "y": 980,
       "w": 2880,
       "h": 100,
-      "tipo": "chao"
+      "tipo": "chao",
+      "sem_grama": true
     },
     {
       "x": 11300,
@@ -419,7 +420,8 @@
       "y": 980,
       "w": 3840,
       "h": 100,
-      "tipo": "chao"
+      "tipo": "chao",
+      "sem_grama": true
     },
     {
       "x": 12900,
@@ -560,7 +562,8 @@
       "y": 980,
       "w": 5760,
       "h": 100,
-      "tipo": "chao"
+      "tipo": "chao",
+      "sem_grama": true
     },
     {
       "x": 16352,
@@ -782,7 +785,8 @@
       "y": 1700,
       "w": 1920,
       "h": 100,
-      "tipo": "chao"
+      "tipo": "chao",
+      "sem_grama": true
     },
     {
       "x": 27840,
