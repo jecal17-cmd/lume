@@ -780,8 +780,18 @@ func _ok_caminhos() -> void:
 		Rect2(2550, 820, 280, 160), Rect2(2900, 720, 180, 24), Rect2(3150, 620, 180, 24)])
 	# o canto da pena da sala 1 e o alto da sala 2 nao se alcancam pulando (so planando / passagem)
 	var g := Rect2(3150, 620, 180, 24)
-	var pena1 := Rect2(3570, 690, 270, 290)
+	var pena1 := Rect2(3570, 690, 270, 40)
 	ok(pena1.position.x - g.end.x > 200.0, "pena da sala 1 so planando (vao %d)" % (pena1.position.x - g.end.x))
+	# sala 1: a saida para a sala 2 fica livre no chao, por baixo do alto da pena
+	var saida := Rect2(3300, 900, 600, 79)
+	var tampa := ""
+	for b in nivel.layout["blocos"]:
+		if b.get("tipo", "") != "plataforma" and Rect2(b["x"], b["y"], b["w"], b["h"]).intersects(saida):
+			tampa += " (%d, %d)" % [b["x"], b["y"]]
+	ok(tampa == "", "saida da sala 1 livre no chao%s" % tampa)
+	# quem cai do galho no fosso volta ao morro pelo degrau
+	_ok_caminho("de volta do fosso da sala 1", [Rect2(2950, 980, 890, 100), Rect2(2830, 900, 120, 80),
+		Rect2(2550, 820, 280, 160)])
 	ok(980.0 - 380.0 > 144.0 and 560.0 - 380.0 > 144.0, "o alto da sala 2 nao se alcanca pulando")
 	# vao da taturana: sem planar, pelo galho
 	_ok_caminho("do galho da taturana (sala 6)", [Rect2(23340, 980, 960, 100), Rect2(24430, 900, 220, 24)])

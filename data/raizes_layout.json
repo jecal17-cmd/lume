@@ -218,11 +218,22 @@
       "tipo": "plataforma"
     },
     {
+      "x": 2830,
+      "y": 900,
+      "w": 120,
+      "h": 80,
+      "tipo": "chao"
+    },
+    {
       "x": 3570,
       "y": 690,
       "w": 270,
-      "h": 290,
-      "tipo": "chao"
+      "h": 40,
+      "tipo": "raizes",
+      "irregular": [
+        "base"
+      ],
+      "galho_topo": true
     },
     {
       "x": 3840,
