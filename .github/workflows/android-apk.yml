@@ -81,3 +81,8 @@ jobs:
           name: lume-apk-${{ github.sha }}
           path: build/android/lume-debug.apk
           retention-days: 14
+
+      # Depois do APK, para ele sair mesmo quando um teste falha.
+      # O teste encerra com erro se algum passo falhar (test/test_runner.gd).
+      - name: Rodar o teste automatico
+        run: timeout 900 ~/godot/godot --headless res://test/test_runner.tscn

@@ -10,7 +10,7 @@ var fails := 0
 var floor_y := 0.0
 var idx_pulo := 0
 var luta
-var ultimo_assobio := 0
+var ultimo_assobio := 0.0
 var assobios := 0
 var pousou_embaixo := false
 var frames_andando := 0
@@ -27,9 +27,10 @@ var salto_fase := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
-	GameState.data["fenda_curada"] = false
-	GameState.data["checkpoint_id"] = ""  # save de rodada anterior nao pode pre-ativar o pouso
-	GameState.data["segredos"] = []      # nem deixar as passagens secretas ja abertas
+	# save proprio do teste: rodar o teste nao apaga nem mexe no jogo salvo de verdade,
+	# e o teste sempre comeca do zero, sem itens nem pouso de rodada anterior
+	GameState.save_path = "user://lume_save_teste.json"
+	GameState.new_game()
 	game = load("res://scenes/game.tscn").instantiate()
 	add_child(game)
 	await get_tree().process_frame
@@ -289,6 +290,10 @@ func _physics_process(_delta: float) -> void:
 		21:
 			# ---------- luta da Fenda ----------
 			luta = get_tree().get_first_node_in_group("fenda_luta")
+			# o som das batidas dura 7 s e para de 0,6 a 2 s antes de repetir:
+			# se o teste chegar nessa pausa, espera a batida seguinte (ate 3 s)
+			if luta != null and luta._batidas != null and not luta._batidas.playing and frames < 180:
+				return
 			ok(luta != null and luta.estado == "espera", "luta da Fenda montada na sala 8")
 			ok(luta._batidas != null and luta._batidas.playing, "a presa se debate (batidas) antes da luta")
 			player.restaurar_luz()
@@ -418,8 +423,8 @@ func _physics_process(_delta: float) -> void:
 			if frames % 2 == 1:
 				Input.action_release("whistle")
 			if luta.estado == "fase2_vez":
-				var agora := Time.get_ticks_msec()
-				if assobios == 0 or agora - ultimo_assobio >= 1000:
+				var agora: float = luta._agora()   # mesmo relogio da luta (para na pausa)
+				if assobios == 0 or agora - ultimo_assobio >= 1.0:
 					_assobiar()
 			else:
 				assobios = 0
@@ -878,5 +883,5 @@ func _bicar_presa() -> void:
 func _assobiar() -> void:
 	player._whistle_cd = 0.0
 	Input.action_press("whistle")
-	ultimo_assobio = Time.get_ticks_msec()
+	ultimo_assobio = luta._agora() if luta != null else 0.0
 	assobios += 1
