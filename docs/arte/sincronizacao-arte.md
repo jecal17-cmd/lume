@@ -87,8 +87,11 @@ esquerda, fundo magenta retirado (no "roubando" o recorte poupa o violeta da cor
 `assets/art/boitata/parado_01..64` (2026-12-13): vídeo do Gemini a partir da pose parada; enrolado, chamas tremulando,
 respiração lenta e uma passada de língua; laço de 5,3 s a 12 quadros por segundo, mesma altura da pose desenhada. Também
 ainda não entra no jogo. `bravo_01..84` (2026-12-13): sibila de boca aberta, a juba de fogo cresce e as rachaduras brilham,
-corpo balança ameaçando; laço de 7 s (a baforada de fogo que se solta do corpo foi tirada no recorte). Falta o vídeo de
-`roubando`.
+corpo balança ameaçando; laço de 7 s (a baforada de fogo que se solta do corpo foi tirada no recorte). `roubando_01..58`
+(2026-12-13): de boca aberta, suga a corrente violeta de notas que entra pela esquerda; laço de 4,8 s (fecha menos liso que
+os outros, porque a corrente corre). O recorte poupa o violeta e tira as notinhas soltas que o vídeo espalhou no fundo; a
+corrente sai do quadro pela esquerda, mais comprida que na pose parada (984x604 contra 637x600, mesma altura da cobra).
+Nenhum dos três entra no jogo ainda.
 
 
 ## Bichos das Raízes (2026-12-12)
