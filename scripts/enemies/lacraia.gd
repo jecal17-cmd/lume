@@ -16,7 +16,9 @@ var _x0 := 0.0
 
 func _init() -> void:
 	nome = "lacraia"
-	tamanho = Vector2(56, 16)
+	pose_ref = "andando_1"
+	largura_arte = 150.0
+	tamanho = Vector2(120, 20)
 	cor = Color(0.6, 0.25, 0.12)
 	hp = 2
 
