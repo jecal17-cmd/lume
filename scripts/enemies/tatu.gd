@@ -16,6 +16,7 @@ var _t := 0.0
 
 func _init() -> void:
 	nome = "tatu"
+	pose_ref = "bola"
 	tamanho = Vector2(44, 34)
 	cor = Color(0.55, 0.5, 0.45)
 	hp = 3
@@ -73,3 +74,6 @@ func _desenho_provisorio(c: Color) -> void:
 	else:
 		draw_circle(Vector2.ZERO, 17.0, c)
 		draw_arc(Vector2.ZERO, 11.0, 0.0, TAU, 16, c.darkened(0.3), 2.0)
+
+func _escala_arte() -> float:
+	return 1.0      # a bola cobre o corpo
