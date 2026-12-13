@@ -2,22 +2,39 @@ extends Node2D
 ## Constroi a area Raizes a partir de data/raizes_layout.json.
 ## Blocos crus (placeholder): retangulos coloridos + cenas de objetos.
 
+const Vivo = preload("res://scripts/objects/vivo.gd")
 const TEXTURAS := {
 	"chao": preload("res://assets/art/tile_chao.png"),
 	"plataforma": preload("res://assets/art/platform_sleep_placeholder.png"),
 	"parede": preload("res://assets/art/tile_parede.png"),
+	"terra": preload("res://assets/art/tile_terra_placeholder.png"),
+	"raizes": preload("res://assets/art/tile_raizes_placeholder.png"),
 	"teto": preload("res://assets/art/tile_parede.png"),
 }
+
+const SHADER_ESCURECE := preload("res://assets/art/escurece_profundidade_placeholder.gdshader")
+
+const TRANSICAO_CAMERA := 0.35   # s para a camera passar para a sala vizinha
+const FOLGA_TOQUE := 150.0       # chao a mais que a camera mostra, para os polegares
+const TELA := Vector2(1920, 1080)  # uma tela de sala
 
 var layout: Dictionary = {}
 var _player: Node2D
 var _sala_atual := ""
 var camera: Camera2D
+var _rect_atual := Rect2()
+var _camera_tween: Tween
+var _trava_esq := -INF
+var _folga := 0.0
+var _fundos: Array = []          # [sprite, rect da sala]
 
 func _ready() -> void:
+	add_to_group("nivel")
 	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
 	layout = JSON.parse_string(f.get_as_text())
 	f.close()
+	_construir_fundos()
+	_construir_enfeites()
 	_construir_blocos()
 	_construir_objetos()
 
@@ -38,11 +55,78 @@ func _process(_delta: float) -> void:
 		if rect.has_point(_player.global_position):
 			if _sala_atual != sala["id"]:
 				_sala_atual = sala["id"]
+				_limitar_camera(rect)
 				GameState.add_room(sala["id"])
 				get_tree().call_group("hud", "mostrar_sala", sala.get("nome", sala["id"]))
 				if sala.has("mensagem"):
 					get_tree().call_group("hud", "mostrar_mensagem", sala["mensagem"])
 			break
+
+## Salas com arte propria cobrem o parallax com ela.
+func _construir_fundos() -> void:
+	for sala in layout.get("salas", []):
+		if not sala.has("fundo"):
+			continue
+		var r: Array = sala.get("fundo_rect", sala["rect"])
+		var s := Sprite2D.new()
+		s.texture = load("res://assets/art/fundos/%s_fundo_placeholder.jpg" % sala["fundo"])
+		s.centered = false
+		s.position = Vector2(r[0], r[1])
+		s.z_index = -10
+		add_child(s)
+		if sala.get("fundo_exato", false):   # pintado sob medida: cobre o retangulo sem recorte
+			s.scale = Vector2(r[2], r[3]) / s.texture.get_size()
+		else:
+			_fundos.append([s, Rect2(r[0], r[1], r[2], r[3])])
+	_ajustar_fundos()
+
+## O fundo cobre a sala (mais a folga) sem esticar: corta o que sobra nos lados.
+func _ajustar_fundos() -> void:
+	for par in _fundos:
+		var s: Sprite2D = par[0]
+		var rect: Rect2 = par[1]
+		var tam := s.texture.get_size()
+		var altura := rect.size.y + _folga
+		if rect.size.x > TELA.x * 1.2 or rect.size.y > TELA.y * 1.2:
+			# sala maior que uma tela: a pintura se repete espelhada no tamanho de uma tela,
+			# em vez de esticar (esticada 2-3 vezes, borrava)
+			var esc := maxf(TELA.x / tam.x, TELA.y / tam.y)
+			s.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+			s.region_enabled = true
+			s.region_rect = Rect2(Vector2.ZERO, Vector2(rect.size.x, altura) / esc)
+			s.scale = Vector2.ONE * esc
+			continue
+		var escala := maxf(rect.size.x / tam.x, altura / tam.y)
+		var recorte := Vector2(rect.size.x, altura) / escala
+		s.region_enabled = true
+		s.region_rect = Rect2((tam - recorte) / 2.0, recorte)
+		s.scale = Vector2.ONE * escala
+
+## Com botoes na tela, a camera desce e mostra mais terra: a Lume fica acima dos polegares.
+func definir_folga(toque: bool) -> void:
+	_folga = FOLGA_TOQUE if toque else 0.0
+	_ajustar_fundos()
+	if camera != null and _rect_atual.has_area():
+		camera.limit_bottom = int(_rect_atual.end.y + _folga)
+
+## Enfeites sem colisao (sinais no chao), ancorados pela base.
+func _construir_enfeites() -> void:
+	for e in layout.get("enfeites", []):
+		var s := Sprite2D.new()
+		var caminho := "res://assets/art/%s_placeholder.png" % e["arte"]
+		if not ResourceLoader.exists(caminho):
+			caminho = "res://assets/art/%s.png" % e["arte"]
+		s.texture = load(caminho)
+		# "pendurado": ancorado pelo topo (raizes que descem de uma borda)
+		var meio := s.texture.get_height() / 2.0
+		s.offset = Vector2(0, meio if e.get("pendurado", false) else -meio)
+		s.position = Vector2(e["x"], e["y"])
+		s.scale = Vector2.ONE * e.get("escala", 1.0)
+		s.modulate.a = e.get("alfa", 1.0)
+		s.z_index = -1
+		add_child(s)
+		if str(e["arte"]).begins_with("nota_"):   # notas soltas do canto flutuam
+			Vivo.flutuar(s, 14.0, 0.2)
 
 func _construir_blocos() -> void:
 	for b in layout.get("blocos", []):
@@ -56,14 +140,106 @@ func _construir_blocos() -> void:
 		cs.shape = rect
 		cs.position = Vector2(b["w"] / 2.0, b["h"] / 2.0)
 		sb.add_child(cs)
+		if b.get("tipo", "") == "plataforma":
+			cs.one_way_collision = b.get("vazado", false)   # vazado: sobe por baixo, pisa por cima
+			sb.add_child(_arte_plataforma(b["w"]))
+			add_child(sb)
+			continue
 		var poly := Polygon2D.new()
 		var pts := PackedVector2Array([Vector2(0,0), Vector2(b["w"],0), Vector2(b["w"],b["h"]), Vector2(0,b["h"])])
 		poly.polygon = pts
 		poly.uv = pts
 		poly.texture = TEXTURAS.get(b.get("tipo", "chao"), TEXTURAS["chao"])
 		poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+		poly.color = Color(b.get("cor", "ffffff"))
+		if b.has("irregular"):   # borda viva so no desenho; a colisao segue reta
+			poly.polygon = _contorno_irregular(b["w"], b["h"], b["irregular"], int(b["x"]) * 31 + int(b["y"]))
+		# textura presa ao mundo: blocos vizinhos continuam a mesma pintura.
+		# O chao so prende na horizontal: a grama do desenho fica sempre no topo, onde se pisa.
+		var chao: bool = b.get("tipo", "chao") == "chao"
+		var uv := PackedVector2Array()
+		for p in poly.polygon:
+			uv.append(p + Vector2(b["x"], 0.0 if chao else b["y"]))
+		poly.uv = uv
+		if b.get("tipo", "") in ["terra", "raizes"]:
+			poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # pinturas sem emenda, nao espelham
+		if b.has("escurece"):    # mais fundo, mais escuro: funde com o breu do poco
+			poly.material = _material_escurece(b)
 		sb.add_child(poly)
+		if b.get("galho_topo", false):   # laje que tambem e chao: o galho mostra onde pisar
+			sb.add_child(_arte_plataforma(b["w"]))
+		if b.get("tipo", "") == "chao" and not _tem_bloco_embaixo(b):
+			sb.add_child(_terra(b["w"], b["h"]))
 		add_child(sb)
+
+## Escurece pela altura no mundo, pixel a pixel: com cor por vertice, a borda irregular
+## (cheia de vertices) escurecia sozinha e virava uma faixa preta ao lado do poco.
+## "escurece_de"/"escurece_ate" (y do mundo) dizem onde comeca e onde chega ao breu.
+func _material_escurece(b: Dictionary) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER_ESCURECE
+	m.set_shader_parameter("de", float(b.get("escurece_de", b["y"])))
+	m.set_shader_parameter("ate", float(b.get("escurece_ate", b["y"] + b["h"])))
+	m.set_shader_parameter("minimo", float(b["escurece"]))
+	return m
+
+## Bloco logo abaixo (terra da parede do poco): a terra escura do chao ficaria por cima dele.
+func _tem_bloco_embaixo(b: Dictionary) -> bool:
+	for o in layout.get("blocos", []):
+		if is_equal_approx(o["y"], b["y"] + b["h"]) and o["x"] <= b["x"] and o["x"] + o["w"] >= b["x"] + b["w"]:
+			return true
+	return false
+
+const PASSO_BORDA := 36.0
+const RECUO_BORDA := 22.0      # para dentro do bloco
+const SALIENCIA_BORDA := 8.0   # para fora: pouco, para a Lume nao parecer flutuar
+
+## Contorno com os lados pedidos ("topo", "dir", "base", "esq") recortados como terra e raiz.
+static func _contorno_irregular(w: float, h: float, lados: Array, semente: int) -> PackedVector2Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = semente
+	var cantos := [Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]
+	var nomes := ["topo", "dir", "base", "esq"]
+	var normais := [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]
+	var pts := PackedVector2Array()
+	for i in 4:
+		var a: Vector2 = cantos[i]
+		var b: Vector2 = cantos[(i + 1) % 4]
+		pts.append(a)
+		if nomes[i] in lados:
+			var n := maxi(1, int(a.distance_to(b) / PASSO_BORDA))
+			for k in range(1, n):
+				var p := a.lerp(b, float(k) / n)
+				pts.append(p + normais[i] * rng.randf_range(-RECUO_BORDA, SALIENCIA_BORDA))
+	return pts
+
+## So a parte desenhada do galho, repetida na largura, com o topo na superficie de pisar:
+## a textura tem margem transparente, que deixava a colisao "no ar" sobre o desenho.
+static func _arte_plataforma(largura: float) -> TextureRect:
+	var recorte := AtlasTexture.new()
+	recorte.atlas = TEXTURAS["plataforma"]
+	recorte.region = Rect2(7, 5, 82, 16)
+	var t := TextureRect.new()
+	t.texture = ImageTexture.create_from_image(recorte.atlas.get_image().get_region(Rect2i(recorte.region)))
+	t.stretch_mode = TextureRect.STRETCH_TILE
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	t.size = Vector2(largura / 1.5, 16)
+	t.scale = Vector2.ONE * 1.5
+	t.position = Vector2(0, -2)
+	t.self_modulate = Color(1.7, 1.7, 1.7)   # o galho fino sumia no fundo
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+## Terra escura sob o chao (so desenho), visivel quando a camera usa a folga.
+func _terra(largura: float, topo: float) -> Polygon2D:
+	var p := Polygon2D.new()
+	p.polygon = PackedVector2Array([Vector2(0, topo), Vector2(largura, topo),
+		Vector2(largura, topo + FOLGA_TOQUE), Vector2(0, topo + FOLGA_TOQUE)])
+	p.uv = p.polygon
+	p.texture = TEXTURAS["parede"]
+	p.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	p.color = Color(0.4, 0.4, 0.45)
+	return p
 
 func _inst(cena: String, pos: Vector2, props := {}) -> Node2D:
 	var n: Node2D = load(cena).instantiate()
@@ -81,8 +257,23 @@ func _construir_objetos() -> void:
 			{"patrol_left": b.get("esq", 0.0), "patrol_right": b.get("dir", 200.0), "hp": b.get("hp", 2)})
 	for m in layout.get("morcegos", []):
 		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]), {"hp": m.get("hp", 2)})
+	for ps in layout.get("passagens", []):
+		var n: StaticBody2D = preload("res://scripts/objects/passagem.gd").new()
+		n.position = Vector2(ps["x"], ps["y"])
+		n.id = ps["id"]
+		n.modo = ps["modo"]
+		n.tamanho = Vector2(ps["w"], ps["h"])
+		add_child(n)
+	for b in layout.get("bichos", []):
+		_bicho(b)
 	for e in layout.get("ecos", []):
-		_inst("res://scenes/objects/echo.tscn", Vector2(e["x"], e["y"]), {"eco_id": e["id"]})
+		_inst("res://scenes/objects/echo.tscn", Vector2(e["x"], e["y"]), {"eco_id": e["id"], "chamativo": e.get("chamativo", false)})
+	if layout.has("licao_assobio"):
+		var la: Dictionary = layout["licao_assobio"]
+		var eco := _inst("res://scenes/objects/echo.tscn", Vector2(la["x"], la["y"]), {"eco_id": "licao_assobio", "licao": true})
+		var area := CircleShape2D.new()
+		area.radius = 130.0
+		eco.get_node("CollisionShape2D").shape = area
 	for i in layout.get("itens", []):
 		_inst("res://scenes/objects/item.tscn", Vector2(i["x"], i["y"]),
 			{"item_id": i["id"], "mensagem": i.get("mensagem", "Item encontrado.")})
@@ -91,7 +282,11 @@ func _construir_objetos() -> void:
 		n.scale.x = pd.get("w", 96) / 96.0
 	for porta in layout.get("portas", []):
 		_inst("res://scenes/objects/door.tscn", Vector2(porta["x"], porta["y"]),
-			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "...")})
+			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "..."),
+			"quebravel": porta.get("quebravel", false)})
+	for d in layout.get("dicas", []):
+		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
+			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})
 	for v in layout.get("cipos", []):
 		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]))
 	if layout.has("pena_dourada"):
@@ -107,21 +302,100 @@ func _construir_objetos() -> void:
 		luta.set_script(preload("res://scripts/objects/fenda_luta.gd"))
 		luta.presa_pos = Vector2(fd["presa"][0], fd["presa"][1])
 		luta.chefe_pos = Vector2(fd["chefe"][0], fd["chefe"][1])
-		luta.gatilho_x = fd["gatilho_x"]
 		luta.arena_esq = fd["arena"][0]
 		luta.arena_dir = fd["arena"][1]
 		luta.piso_y = fd["chefe"][1]
+		for nome in fd["poleiros"]:
+			var pol: Array = fd["poleiros"][nome]
+			luta.poleiros[nome] = Vector2(pol[0], pol[1])
 		add_child(luta)
+
+## Bichos novos (scripts/enemies/<tipo>.gd): o resto das chaves vira propriedade.
+## "bloco" (lacraia) e um retangulo [x, y, w, h].
+func _bicho(b: Dictionary) -> Node2D:
+	var n: Node2D = load("res://scripts/enemies/%s.gd" % b["tipo"]).new()
+	n.position = Vector2(b["x"], b["y"])
+	for k in b.keys():
+		if k in ["tipo", "x", "y"]:
+			continue
+		var v = b[k]
+		if k == "bloco":
+			v = Rect2(v[0], v[1], v[2], v[3])
+		n.set(k, v)
+	add_child(n)
+	return n
 
 func _montar_camera() -> void:
 	camera = Camera2D.new()
 	camera.zoom = Vector2(1.35, 1.35)
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 6.0
-	var lim: Dictionary = layout.get("limites", {"esq": -64, "cim": -200, "dir": 15424, "bai": 1200})
-	camera.limit_left = lim["esq"]
-	camera.limit_top = lim["cim"]
-	camera.limit_right = lim["dir"]
-	camera.limit_bottom = lim["bai"]
 	_player.add_child(camera)
 	camera.make_current()
+
+## A camera nao mostra fora da sala atual (o retangulo da sala no layout).
+## Entre salas vizinhas os limites deslizam; em teleporte (porta, renascer) corta direto.
+func _limitar_camera(rect: Rect2) -> void:
+	var vizinha := _rect_atual.has_area() and (is_equal_approx(rect.position.x, _rect_atual.end.x)
+		or is_equal_approx(rect.end.x, _rect_atual.position.x))
+	var acima_abaixo := _rect_atual.has_area() and is_equal_approx(rect.position.x, _rect_atual.position.x) \
+		and (is_equal_approx(rect.position.y, _rect_atual.end.y) or is_equal_approx(rect.end.y, _rect_atual.position.y))
+	var rect_antes := _rect_atual
+	_rect_atual = rect
+	_player.kill_y = rect.end.y + 320.0   # cair alem da sala (vao, descida) devolve a Lume ao ultimo ponto seguro
+	if _camera_tween != null and _camera_tween.is_valid():
+		_camera_tween.kill()
+	if acima_abaixo:
+		_deslizar_vertical(rect_antes, rect)
+		return
+	camera.limit_top = int(rect.position.y)
+	camera.limit_bottom = int(rect.end.y + _folga)
+	var esq := _borda_esq(rect)
+	if not vizinha:
+		camera.limit_left = int(esq)
+		camera.limit_right = int(rect.end.x)
+		camera.reset_smoothing()
+		return
+	_deslizar_camera(esq, rect.end.x)
+
+## Na luta, a camera fica dentro da arena para o chefe nao sair da tela.
+func travar_camera(esq: float) -> void:
+	_trava_esq = esq
+	if camera == null or not _rect_atual.has_area():
+		return
+	if _camera_tween != null and _camera_tween.is_valid():
+		_camera_tween.kill()
+	_deslizar_camera(_borda_esq(_rect_atual), _rect_atual.end.x)
+
+func soltar_camera() -> void:
+	travar_camera(-INF)
+
+# a trava so vale na sala em que ela cai
+func _borda_esq(rect: Rect2) -> float:
+	return _trava_esq if _trava_esq > rect.position.x and _trava_esq < rect.end.x else rect.position.x
+
+## Descida: os limites de cima e de baixo deslizam em vez de cortar.
+func _deslizar_vertical(_de: Rect2, para: Rect2) -> void:
+	var meia := get_viewport_rect().size.y / camera.zoom.y / 2.0
+	var centro := camera.get_screen_center_position().y
+	var de_topo := centro - meia
+	var de_base := centro + meia
+	var base_nova := para.end.y + _folga
+	_camera_tween = create_tween()
+	_camera_tween.tween_method(func(t: float):
+		camera.limit_top = int(lerpf(de_topo, para.position.y, t))
+		camera.limit_bottom = int(lerpf(de_base, base_nova, t)), 0.0, 1.0, TRANSICAO_CAMERA)
+	_camera_tween.tween_callback(func():
+		camera.limit_top = int(para.position.y)
+		camera.limit_bottom = int(base_nova))
+
+func _deslizar_camera(esq: float, dir: float) -> void:
+	# parte das bordas que estao na tela agora
+	var meia := get_viewport_rect().size.x / camera.zoom.x / 2.0
+	var centro := camera.get_screen_center_position().x
+	var de_esq := centro - meia
+	var de_dir := centro + meia
+	_camera_tween = create_tween()
+	_camera_tween.tween_method(func(t: float):
+		camera.limit_left = int(lerpf(de_esq, esq, t))
+		camera.limit_right = int(lerpf(de_dir, dir, t)), 0.0, 1.0, TRANSICAO_CAMERA)

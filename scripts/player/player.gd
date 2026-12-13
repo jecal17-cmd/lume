@@ -17,14 +17,19 @@ const DODGE_TIME := 0.22
 const DODGE_CD := 0.5
 const GLIDE_FALL := 70.0
 const CLIMB_SPEED := 150.0
-const KILL_Y := 1400.0
+const KILL_Y := 1400.0       # padrao; o nivel ajusta por sala (kill_y)
 const WHISTLE_CD := 0.8
 const ATTACK_TIME := 0.14
 const ATTACK_CD := 0.35
+const PROTEGIDA := 0.4           # quem leva a bicada primeiro nao fere a Lume por esse tempo
+const ALCANCE_BICO := 74.0       # frente do bico (44 + metade da caixa de 52 + folga)
 
 signal light_changed(value: int, maximum: int)
 signal morreu
 signal assobiou
+
+const TEX_ASSOBIO: Texture2D = preload("res://assets/art/lume_assobio_placeholder.png")
+const TEX_DANO: Texture2D = preload("res://assets/art/lume_dano_placeholder.png")
 
 var max_light := 5
 var light := 5
@@ -38,11 +43,15 @@ var _dodge_t := 0.0
 var _dodge_cd := 0.0
 var _attack_cd := 0.0
 var _whistle_cd := 0.0
+var whistle_recarga := WHISTLE_CD   # a luta encurta no contracanto
 var _invuln := 0.0
 var _in_vine := false
 var _last_safe := Vector2.ZERO
+var kill_y := KILL_Y
 var _safe_t := 0.0
 var _vida_id := 0                # muda a cada morte/recarga: cancela luz que ia voltar
+var _protegida := {}             # bicho -> ate quando (s) o contato dele nao fere
+var _acertados := {}             # bichos ja bicados nesta bicada (nao bica duas vezes)
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var glow: Sprite2D = $Glow
@@ -53,16 +62,24 @@ var pulse_scene: PackedScene = preload("res://scenes/objects/whistle_pulse.tscn"
 
 # sprites animados da Lume (trocados por estado em _update_visual)
 const TEX_IDLE: Texture2D = preload("res://assets/art/lume_idle.png")
+# corrida: 12 quadros de um ciclo completo (as duas passadas), todos na mesma postura
 const TEX_WALK: Array[Texture2D] = [
-	preload("res://assets/art/lume_walk_1.png"),
-	preload("res://assets/art/lume_walk_2.png"),
-	preload("res://assets/art/lume_walk_3.png"),
-	preload("res://assets/art/lume_walk_4.png"),
-	preload("res://assets/art/lume_walk_5.png"),
-	preload("res://assets/art/lume_walk_6.png"),
-	preload("res://assets/art/lume_walk_7.png"),
-	preload("res://assets/art/lume_walk_8.png"),
+	preload("res://assets/art/lume_run_01_placeholder.png"),
+	preload("res://assets/art/lume_run_02_placeholder.png"),
+	preload("res://assets/art/lume_run_03_placeholder.png"),
+	preload("res://assets/art/lume_run_04_placeholder.png"),
+	preload("res://assets/art/lume_run_05_placeholder.png"),
+	preload("res://assets/art/lume_run_06_placeholder.png"),
+	preload("res://assets/art/lume_run_07_placeholder.png"),
+	preload("res://assets/art/lume_run_08_placeholder.png"),
+	preload("res://assets/art/lume_run_09_placeholder.png"),
+	preload("res://assets/art/lume_run_10_placeholder.png"),
+	preload("res://assets/art/lume_run_11_placeholder.png"),
+	preload("res://assets/art/lume_run_12_placeholder.png"),
 ]
+const TEX_ARRANQUE: Texture2D = preload("res://assets/art/lume_walk_1.png")   # meio termo entre parada e corrida
+const ARRANQUE := 0.08
+const QUADROS_POR_S := 18.0      # na velocidade cheia
 const TEX_DODGE: Array[Texture2D] = [
 	preload("res://assets/art/lume_dodge_1.png"),
 	preload("res://assets/art/lume_dodge_2.png"),
@@ -73,6 +90,8 @@ const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
 const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
 const TEX_PECK: Texture2D = preload("res://assets/art/lume_peck.png")
 const BASE_SCALE := Vector2(1.3, 1.3)
+const ALTURA_SPRITE := -17.0    # pes um pouco dentro do capim, nao 25 px abaixo da superficie
+const SHADER_PARADA: Shader = preload("res://assets/art/lume_parada_placeholder.gdshader")
 
 # sons placeholder (regra 4: trocar na semana 7)
 const SOM_PULO: AudioStream = preload("res://assets/audio/pulo_placeholder.wav")
@@ -81,6 +100,16 @@ const SOM_DANO: AudioStream = preload("res://assets/audio/dano_placeholder.wav")
 var _sons := {}
 
 var _walk_t := 0.0
+var _andando_t := 0.0
+var _no_ar := false
+var _mat_parada: ShaderMaterial
+var _assobio_anim_t := 0.0
+var _dano_anim_t := 0.0
+
+# cena encenada (final da luta): a Lume anda ate cena_x sozinha e nao leva dano
+var cena := false
+var cena_x := 0.0
+var cena_textura: Texture2D = null
 var _attack_anim_t := 0.0
 
 func _ready() -> void:
@@ -89,12 +118,18 @@ func _ready() -> void:
 	attack_shape.disabled = true
 	_last_safe = global_position
 	sprite.scale = BASE_SCALE
+	sprite.position.y = ALTURA_SPRITE
 	if GameState.data.get("planar", false):
 		can_planar = true
+	max_light = GameState.luz_maxima()
+	light = max_light
 	light_changed.emit(light, max_light)
+	_mat_parada = ShaderMaterial.new()
+	_mat_parada.shader = SHADER_PARADA
 	for nome in ["pulo", "assobio", "dano"]:
 		var p := AudioStreamPlayer.new()
 		p.name = "Som_" + nome
+		p.bus = "Efeitos"
 		p.stream = {"pulo": SOM_PULO, "assobio": SOM_ASSOBIO, "dano": SOM_DANO}[nome]
 		add_child(p)
 		_sons[nome] = p
@@ -106,7 +141,10 @@ func _tocar(nome: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	_timers(delta)
-	if position.y > KILL_Y:
+	if cena:
+		_andar_em_cena(delta)
+		return
+	if position.y > kill_y:
 		_caiu_no_vao()
 	match _state:
 		"move":
@@ -115,6 +153,17 @@ func _physics_process(delta: float) -> void:
 			_dodge(delta)
 		"climb":
 			_climb(delta)
+	move_and_slide()
+	_update_visual(delta)
+
+func _andar_em_cena(delta: float) -> void:
+	velocity.x = clampf((cena_x - global_position.x) * 6.0, -SPEED, SPEED)
+	velocity.y += GRAVITY * delta
+	if absf(velocity.x) <= 20.0:
+		velocity.x = 0.0
+		facing = 1
+	else:
+		facing = signi(velocity.x)
 	move_and_slide()
 	_update_visual(delta)
 
@@ -178,6 +227,7 @@ func _pular() -> void:
 	_buffer = 0.0
 	_coyote = 0.0
 	velocity.y = -JUMP_VEL
+	sprite.scale = BASE_SCALE * Vector2(0.9, 1.12)
 	_tocar("pulo")
 
 func _dodge(delta: float) -> void:
@@ -204,6 +254,7 @@ func is_planando() -> bool:
 
 func _atacar() -> void:
 	_attack_cd = ATTACK_CD
+	_acertados.clear()
 	attack_box.position.x = 44.0 * facing
 	attack_shape.disabled = false
 	get_tree().create_timer(ATTACK_TIME).timeout.connect(func(): attack_shape.disabled = true)
@@ -212,7 +263,8 @@ func _atacar() -> void:
 	sprite.scale = Vector2(BASE_SCALE.x * 1.2, BASE_SCALE.y * 0.85)
 
 func _assobiar() -> void:
-	_whistle_cd = WHISTLE_CD
+	_whistle_cd = whistle_recarga
+	_assobio_anim_t = 0.35
 	var pulse := pulse_scene.instantiate()
 	pulse.global_position = global_position
 	get_parent().add_child(pulse)
@@ -220,15 +272,51 @@ func _assobiar() -> void:
 	assobiou.emit()
 
 func _on_attack_hit(body: Node) -> void:
-	if body.is_in_group("inimigos") and body.has_method("levar_dano"):
-		body.levar_dano(1, global_position)
+	_bicar(body)
 
-func levar_dano(qtd: int, de: Vector2) -> bool:
-	if _invuln > 0.0 or _state == "dodge":
+## Regra do dano (docs/01): quem alcanca primeiro leva a vantagem.
+## O bicho bicado fica PROTEGIDA s sem ferir a Lume; os outros ferem normalmente.
+func _bicar(body: Node) -> void:
+	if _acertados.has(body) or not body.is_in_group("inimigos") or not body.has_method("levar_dano"):
+		return
+	_acertados[body] = true
+	_protegida[body] = _agora() + PROTEGIDA
+	body.levar_dano(1, global_position)
+
+func _agora() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+func _bico_saindo() -> bool:
+	return not attack_shape.disabled
+
+## O bicho nao fere se acabou de ser bicado, ou se o bico esta saindo e alcanca ele
+## agora (empate no mesmo quadro: a bicada ganha).
+func protegida_de(bicho: Node) -> bool:
+	if bicho == null or not is_instance_valid(bicho):
 		return false
+	if bicho.get("fere_sempre") == true:
+		return false
+	if _protegida.get(bicho, 0.0) > _agora():
+		return true
+	if _bico_saindo() and bicho is Node2D:
+		var d: Vector2 = (bicho as Node2D).global_position - global_position
+		if signf(d.x) == facing and absf(d.x) <= ALCANCE_BICO + 30.0 and absf(d.y) <= 50.0:
+			_bicar(bicho)
+			return true
+	return false
+
+## fonte: o bicho que encostou (null para dano sem dono). Devolve se a luz caiu.
+func levar_dano(qtd: int, de: Vector2, fonte: Node = null) -> bool:
+	if cena or _invuln > 0.0 or _state == "dodge":
+		return false
+	if fonte != null and protegida_de(fonte):
+		return false
+	# quem foi tocado primeiro perde a bicada que estava saindo
+	attack_shape.set_deferred("disabled", true)
 	light = maxi(0, light - qtd)
 	light_changed.emit(light, max_light)
 	_invuln = 1.0
+	_dano_anim_t = 0.25
 	_tocar("dano")
 	velocity = (global_position - de).normalized() * Vector2(320.0, 260.0)
 	if light <= 0:
@@ -241,12 +329,41 @@ func levar_dano(qtd: int, de: Vector2) -> bool:
 func apagar_luz(qtd: int, de: Vector2, segundos: float) -> void:
 	if not levar_dano(qtd, de) or light <= 0:
 		return
+	_anel_apagando()
 	var id := _vida_id
 	await get_tree().create_timer(segundos, false).timeout
 	if id != _vida_id or not is_inside_tree():
 		return
 	light = mini(max_light, light + qtd)
 	light_changed.emit(light, max_light)
+
+## O canto "engole" a luz: um anel violeta fecha em volta dela e o brilho encolhe.
+func _anel_apagando() -> void:
+	var anel := Line2D.new()
+	for i in range(33):
+		anel.add_point(Vector2.from_angle(TAU * i / 32.0) * 120.0)
+	anel.width = 8.0
+	anel.default_color = Color(0.7, 0.45, 1.0, 0.9)
+	add_child(anel)
+	var t := anel.create_tween()
+	t.tween_property(anel, "scale", Vector2(0.2, 0.2), 0.45).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(anel, "modulate:a", 0.0, 0.45).set_ease(Tween.EASE_IN)
+	t.tween_callback(anel.queue_free)
+
+## Altura do som do proximo Assobio (a luta responde no mesmo tom das notas).
+func afinar(tom := 1.0) -> void:
+	_sons["assobio"].pitch_scale = tom
+
+## Uma pena completou a conta: a lamparina ganha uma chama e enche, com um clarao.
+func ganhar_chama() -> void:
+	max_light = GameState.luz_maxima()
+	_vida_id += 1
+	light = max_light
+	light_changed.emit(light, max_light)
+	var t := glow.create_tween()
+	glow.scale = Vector2.ONE * 3.2
+	glow.modulate.a = 1.0
+	t.tween_property(glow, "scale", Vector2.ONE * 1.8, 0.8).set_ease(Tween.EASE_OUT)
 
 func restaurar_luz() -> void:
 	_vida_id += 1
@@ -274,20 +391,38 @@ func sair_vine() -> void:
 
 func _update_visual(delta: float) -> void:
 	sprite.flip_h = facing < 0
-	sprite.scale = sprite.scale.move_toward(BASE_SCALE, delta * 6.0)
+	# amassa um pouco ao pousar; o estica do pulo esta em _pular
+	if is_on_floor() and _no_ar:
+		sprite.scale = BASE_SCALE * Vector2(1.12, 0.88)
+	_no_ar = not is_on_floor()
+	sprite.scale = sprite.scale.move_toward(BASE_SCALE, delta * 2.0)
 	# animacao por estado: bico > chao (anda/parada) > planar > subida > queda
 	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
-	if _state == "dodge":
+	_assobio_anim_t = maxf(0.0, _assobio_anim_t - delta)
+	_dano_anim_t = maxf(0.0, _dano_anim_t - delta)
+	if cena and cena_textura != null and absf(velocity.x) <= 20.0:
+		sprite.texture = cena_textura
+	elif _dano_anim_t > 0.0:
+		sprite.texture = TEX_DANO
+	elif _assobio_anim_t > 0.0:
+		sprite.texture = TEX_ASSOBIO
+	elif _state == "dodge":
 		var prog := 1.0 - (_dodge_t / DODGE_TIME)
 		sprite.texture = TEX_DODGE[clampi(int(prog * TEX_DODGE.size()), 0, TEX_DODGE.size() - 1)]
 	elif _attack_anim_t > 0.0:
 		sprite.texture = TEX_PECK
 	elif is_on_floor():
 		if absf(velocity.x) > 20.0:
-			_walk_t += delta * 14.0
-			sprite.texture = TEX_WALK[int(_walk_t) % TEX_WALK.size()]
+			_andando_t += delta
+			if _andando_t < ARRANQUE:
+				sprite.texture = TEX_ARRANQUE
+			else:
+				# o passo acompanha a velocidade, para o pe nao patinar
+				_walk_t += delta * QUADROS_POR_S * clampf(absf(velocity.x) / SPEED, 0.5, 1.0)
+				sprite.texture = TEX_WALK[int(_walk_t) % TEX_WALK.size()]
 		else:
 			_walk_t = 0.0
+			_andando_t = 0.0
 			sprite.texture = TEX_IDLE
 	elif is_planando():
 		sprite.texture = TEX_GLIDE
@@ -297,7 +432,13 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = TEX_FALL
 	# a lamparina enfraquece: o brilho acompanha a luz
 	var frac := float(light) / float(max_light)
-	glow.scale = Vector2.ONE * lerpf(0.4, 1.6, frac)
-	glow.modulate.a = lerpf(0.15, 0.55, frac)
+	glow.scale = glow.scale.move_toward(Vector2.ONE * lerpf(0.25, 1.8, frac), delta * 3.0)
+	glow.modulate.a = lerpf(0.08, 0.6, frac)
+	# parada, ela respira e a chama tremula (o brilho em volta acompanha)
+	var parada := sprite.texture == TEX_IDLE
+	sprite.material = _mat_parada if parada else null
+	if parada:
+		var t := Time.get_ticks_msec() / 1000.0
+		glow.modulate.a *= 1.0 + 0.10 * sin(t * 7.3) + 0.06 * sin(t * 13.1 + 1.7)
 	# pisca quando invulneravel
 	sprite.modulate.a = 0.45 if _invuln > 0.0 and int(_invuln * 12.0) % 2 == 0 else 1.0

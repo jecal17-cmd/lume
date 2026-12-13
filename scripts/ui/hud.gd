@@ -3,11 +3,14 @@ extends CanvasLayer
 ## pausa (continuar, registro, mapa, sair) e a tela final.
 
 const Dados = preload("res://scripts/systems/dados.gd")
+const PENA := preload("res://assets/art/pena_placeholder.png")
+const PENA_DOURADA := preload("res://assets/art/pena_dourada_placeholder.png")
+const APAGADA := Color(0.75, 0.75, 0.85, 0.45)   # pena que ainda falta: visivel, mas sem brilho
 
 signal lembranca_fechada
 
 var _chamas: Array[TextureRect] = []
-var _msg: Label
+var _msg: RichTextLabel
 var _sala: Label
 var _banner: Label
 var _banner_tween: Tween = null
@@ -19,19 +22,28 @@ var _pausa_lista: RichTextLabel
 var _pausa_titulo: Label
 var _final: Control
 var _usando_toque := false
+var _na_porta := false
+var _no_cipo := false
+var _caixa_luz: Control
+var _luta: HBoxContainer = null
+var _luta_legenda: Label
+var _luta_marcas: Array[TextureRect] = []
+var _luta_fase := 0
+var _margem := Vector3.ZERO   # esquerda, topo, direita: recorte de camera e cantos
 
 func _ready() -> void:
 	add_to_group("hud")
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_viewport().size_changed.connect(_posicionar_toque)
+	get_viewport().size_changed.connect(_aplicar_area_segura)
 	_montar_luz()
 	_montar_labels()
 	_montar_toque()
 	_montar_pausa()
 	_montar_final()
-	_usando_toque = DisplayServer.is_touchscreen_available()
-	_toque.visible = _usando_toque
+	_aplicar_area_segura()
+	_mostrar_toque(DisplayServer.is_touchscreen_available())
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _lembranca != null and Time.get_ticks_msec() - _lembranca_ms > 1200:
@@ -41,32 +53,118 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if event is InputEventScreenTouch and event.pressed:
 		if not _usando_toque:
-			_usando_toque = true
-			_toque.visible = true
+			_mostrar_toque(true)
 	elif (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
 		if _usando_toque and not DisplayServer.is_touchscreen_available():
-			_usando_toque = false
-			_toque.visible = false
+			_mostrar_toque(false)
 	if event.is_action_pressed("pause") and not _final.visible:
 		_alternar_pausa()
+
+## "Voltar" do Android: fecha a lembranca, abre ou fecha a pausa; nunca fecha o jogo direto.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		# saiu do app: volta na pausa (menu, lembranca e final ja param o jogo)
+		if _pausa != null and not get_tree().paused:
+			_alternar_pausa()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _lembranca != null:
+			_fechar_lembranca()
+		elif _final.visible:
+			_pausa_sair()
+		else:
+			_alternar_pausa()
+
+## Afasta a luz, o nome da sala e os botoes do recorte da camera do celular.
+func _aplicar_area_segura() -> void:
+	_margem = Vector3.ZERO
+	if OS.has_feature("mobile"):   # no computador a "area segura" desconta a barra de tarefas
+		var janela := Vector2(DisplayServer.window_get_size())
+		var segura := Rect2(DisplayServer.get_display_safe_area())
+		var escala := get_viewport().get_visible_rect().size.x / janela.x
+		_margem = Vector3(maxf(0.0, segura.position.x), maxf(0.0, segura.position.y),
+			maxf(0.0, janela.x - segura.end.x)) * escala
+	_caixa_luz.position = Vector2(48.0 + _margem.x, 36.0 + _margem.y)
+	_sala.position = Vector2(48.0 + _margem.x, 100.0 + _margem.y)
+	_posicionar_toque()
+
+func _mostrar_toque(mostrar: bool) -> void:
+	_usando_toque = mostrar
+	_toque.visible = mostrar
+	get_tree().call_group("nivel", "definir_folga", mostrar)
 
 # ---------- luz ----------
 func _montar_luz() -> void:
 	var box := HBoxContainer.new()
 	box.position = Vector2(48, 36)
+	_caixa_luz = box
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
-	for i in range(5):
+
+## Uma chama por ponto de luz maxima (as penas aumentam de 5 ate 10).
+func atualizar_luz(valor: int, maximo: int) -> void:
+	while _chamas.size() < maximo:
 		var tr := TextureRect.new()
 		tr.texture = preload("res://assets/art/flame_icon.png")
 		tr.custom_minimum_size = Vector2(44, 44)
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		box.add_child(tr)
+		_caixa_luz.add_child(tr)
 		_chamas.append(tr)
-
-func atualizar_luz(valor: int, _maximo: int) -> void:
 	for i in range(_chamas.size()):
 		_chamas[i].modulate = Color.WHITE if i < valor else Color(0.25, 0.25, 0.25, 0.5)
+
+# ---------- progresso da luta da Fenda ----------
+## Ele nao tem vida: a luta e cansar (3 bicadas) e depois afinar (3 respostas).
+## fase 0 esconde; 1 = penas das bicadas; 2 = penas douradas das afinacoes.
+func luta_progresso(fase: int, feitos: int) -> void:
+	if _luta == null:
+		_montar_luta()
+	_luta.visible = fase > 0
+	if fase == 0:
+		_luta_fase = 0
+		return
+	if fase != _luta_fase:
+		_luta_fase = fase
+		_luta_legenda.text = "Bique quando ele cansar" if fase == 1 else "Responda o canto no ritmo"
+		var tex: Texture2D = PENA if fase == 1 else PENA_DOURADA
+		for m in _luta_marcas:
+			m.texture = tex
+	for i in _luta_marcas.size():
+		var m := _luta_marcas[i]
+		var acesa := i < feitos
+		var antes := m.modulate.a > 0.9
+		m.modulate = Color.WHITE if acesa else APAGADA
+		if acesa and not antes:
+			m.pivot_offset = m.size / 2.0
+			m.scale = Vector2.ONE * 1.6
+			create_tween().tween_property(m, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK)
+
+func _montar_luta() -> void:
+	# uma linha so (legenda + penas), entre o nome da sala e a faixa de mensagens
+	_luta = HBoxContainer.new()
+	_luta.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_luta.offset_left = -400.0
+	_luta.offset_right = 400.0
+	_luta.offset_top = 96.0
+	_luta.offset_bottom = 172.0
+	_luta.alignment = BoxContainer.ALIGNMENT_CENTER
+	_luta.add_theme_constant_override("separation", 14)
+	_luta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_luta)
+	_luta_legenda = Label.new()
+	_luta_legenda.add_theme_font_size_override("font_size", 30)
+	_luta_legenda.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8))
+	_contorno(_luta_legenda)
+	_luta.add_child(_luta_legenda)
+	var linha := _luta
+	for i in 3:
+		var m := TextureRect.new()
+		m.custom_minimum_size = Vector2(72, 72)
+		m.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		m.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		m.texture = PENA
+		m.modulate = APAGADA
+		linha.add_child(m)
+		_luta_marcas.append(m)
 
 # ---------- labels ----------
 func _montar_labels() -> void:
@@ -74,27 +172,38 @@ func _montar_labels() -> void:
 	_sala.position = Vector2(48, 100)
 	_sala.add_theme_font_size_override("font_size", 30)
 	_sala.add_theme_color_override("font_color", Color(0.8, 0.95, 0.85, 0.9))
+	_contorno(_sala)
 	add_child(_sala)
-	_msg = Label.new()
-	_msg.position = Vector2(0, 180)
-	_msg.size = Vector2(1920, 60)
-	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_msg.add_theme_font_size_override("font_size", 34)
-	_msg.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
+	_msg = RichTextLabel.new()   # aceita os icones dos botoes no meio do texto
+	_msg.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_msg.offset_top = 180.0
+	_msg.offset_bottom = 290.0
+	_msg.bbcode_enabled = true
+	_msg.scroll_active = false
+	_msg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_msg.add_theme_font_size_override("normal_font_size", 34)
+	_msg.add_theme_color_override("default_color", Color(1.0, 0.95, 0.75))
+	_contorno(_msg)
 	_msg.modulate.a = 0.0
 	add_child(_msg)
-	# faixa grande com o nome da sala, no centro, com fade (metroidvania)
+	# faixa pequena com o nome da sala, no topo, com fade: nunca em cima da acao
 	_banner = Label.new()
-	_banner.position = Vector2(0, 290)
-	_banner.size = Vector2(1920, 120)
+	_banner.set_anchors_preset(Control.PRESET_TOP_WIDE)   # centrado em qualquer tela
+	_banner.offset_top = 36.0
+	_banner.offset_bottom = 90.0
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner.add_theme_font_size_override("font_size", 88)
+	_banner.add_theme_font_size_override("font_size", 38)
 	_banner.add_theme_color_override("font_color", Color(0.85, 0.95, 0.88))
 	_banner.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
-	_banner.add_theme_constant_override("shadow_offset_x", 5)
-	_banner.add_theme_constant_override("shadow_offset_y", 5)
+	_banner.add_theme_constant_override("shadow_offset_x", 3)
+	_banner.add_theme_constant_override("shadow_offset_y", 3)
 	_banner.modulate.a = 0.0
 	add_child(_banner)
+
+## Contorno escuro: o texto continua legivel mesmo sobre trechos claros do fundo.
+func _contorno(c: Control) -> void:
+	c.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	c.add_theme_constant_override("outline_size", 8)
 
 func mostrar_sala(nome: String) -> void:
 	_sala.text = nome
@@ -102,19 +211,23 @@ func mostrar_sala(nome: String) -> void:
 	if _banner_tween != null and _banner_tween.is_valid():
 		_banner_tween.kill()
 	_banner_tween = create_tween()
-	_banner_tween.tween_property(_banner, "modulate:a", 1.0, 0.7)
-	_banner_tween.tween_interval(2.4)
-	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.9)
+	_banner_tween.tween_property(_banner, "modulate:a", 1.0, 0.3)
+	_banner_tween.tween_interval(2.0)
+	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
 
+## "{whistle}", "{attack}", "{dodge}" no texto viram o icone do botao: nada de nome de tecla.
 func mostrar_mensagem(texto: String) -> void:
-	_msg.text = texto
+	for acao in ["whistle", "attack", "dodge"]:
+		texto = texto.replace("{%s}" % acao, "[img=center width=56]res://assets/art/btn_%s.png[/img]" % acao)
+	_msg.text = "[center]%s[/center]" % texto
 	var t := create_tween()
 	_msg.modulate.a = 1.0
 	t.tween_interval(3.0)
 	t.tween_property(_msg, "modulate:a", 0.0, 0.8)
 
 # ---------- lembranca (fade estilo Nine Sols) ----------
-func mostrar_lembranca(linhas: Array, textura: Texture2D = null) -> void:
+## Com video, ele toma o lugar da ilustracao e a lembranca fecha quando ele acaba.
+func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStream = null) -> void:
 	if _lembranca != null:
 		return
 	_lembranca = Control.new()
@@ -125,42 +238,104 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null) -> void:
 	fundo.color = Color(0.03, 0.02, 0.03, 0.0)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_lembranca.add_child(fundo)
-	var arte := TextureRect.new()
-	arte.texture = textura if textura != null else preload("res://assets/art/memoria_planar.png")
-	arte.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	arte.position = Vector2(360, 130)
-	arte.size = Vector2(1200, 675)
+	var arte: Control
+	var tocador: VideoStreamPlayer = null
+	if video != null:
+		var moldura := AspectRatioContainer.new()   # sem esticar em tela larga de celular
+		moldura.ratio = 16.0 / 9.0
+		moldura.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tocador = VideoStreamPlayer.new()
+		tocador.stream = video
+		tocador.expand = true
+		tocador.bus = "Efeitos"
+		tocador.finished.connect(_fechar_lembranca)
+		tocador.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		moldura.add_child(tocador)
+		arte = moldura
+	else:
+		var imagem := TextureRect.new()
+		imagem.texture = textura if textura != null else preload("res://assets/art/memoria_planar.png")
+		imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		imagem.set_anchors_preset(Control.PRESET_CENTER)
+		imagem.offset_left = -600.0
+		imagem.offset_right = 600.0
+		imagem.offset_top = -410.0
+		imagem.offset_bottom = 265.0
+		arte = imagem
 	arte.modulate.a = 0.0
 	_lembranca.add_child(arte)
 	var texto := Label.new()
 	texto.text = "\n".join(linhas)
-	texto.position = Vector2(0, 820)
-	texto.size = Vector2(1920, 220)
+	texto.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	texto.add_theme_constant_override("shadow_offset_x", 3)
+	texto.add_theme_constant_override("shadow_offset_y", 3)
+	texto.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	texto.offset_top = -260.0
+	texto.offset_bottom = -40.0
 	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texto.add_theme_font_size_override("font_size", 40)
 	texto.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
 	texto.modulate.a = 0.0
 	_lembranca.add_child(texto)
+	arte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lembranca.add_child(_dica_pular())
+	fundo.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and Time.get_ticks_msec() - _lembranca_ms > 1200:
+			_fechar_lembranca())
 	get_tree().paused = true
 	_lembranca_ms = Time.get_ticks_msec()
+	if tocador != null:
+		_abaixar_musica(true)
+		tocador.play()
 	var t := create_tween()
 	t.tween_property(fundo, "color:a", 0.94, 0.8)
 	t.parallel().tween_property(arte, "modulate:a", 1.0, 1.4).set_delay(0.2)
 	t.parallel().tween_property(texto, "modulate:a", 1.0, 1.0).set_delay(0.6)
-	t.tween_interval(8.0)
-	t.tween_callback(_fechar_lembranca)
+	if tocador == null:
+		t.tween_interval(8.0)
+		t.tween_callback(_fechar_lembranca)
+
+## Aviso discreto de que a lembranca pode ser pulada.
+func _dica_pular() -> RichTextLabel:
+	var d := RichTextLabel.new()
+	d.name = "DicaPular"
+	d.bbcode_enabled = true
+	d.fit_content = true
+	d.scroll_active = false
+	d.autowrap_mode = TextServer.AUTOWRAP_OFF
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.add_theme_font_size_override("normal_font_size", 34)
+	_contorno(d)
+	d.text = "Toque para pular" if _usando_toque else "[img=center width=56]res://assets/art/btn_jump.png[/img] pular"
+	d.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	d.offset_left = -420.0
+	d.offset_right = -60.0
+	d.offset_top = 40.0
+	d.modulate.a = 0.0
+	d.ready.connect(func(): d.create_tween().tween_property(d, "modulate:a", 0.75, 0.6).set_delay(1.2))
+	return d
 
 func _fechar_lembranca() -> void:
 	if _lembranca == null:
 		return
 	var l := _lembranca
 	_lembranca = null
+	for v in l.find_children("*", "VideoStreamPlayer", true, false):
+		v.stop()
+	_abaixar_musica(false)
 	get_tree().paused = false
 	var t := create_tween()
 	t.tween_property(l, "modulate:a", 0.0, 0.5)
 	t.tween_callback(l.queue_free)
 	lembranca_fechada.emit()
+
+func _abaixar_musica(abaixar: bool) -> void:
+	var m := get_parent().get_node_or_null("Musica") as AudioStreamPlayer
+	if m != null:
+		m.volume_db = -30.0 if abaixar else -6.0
 
 # ---------- toque ----------
 const TOQUE_ALPHA := 0.32
@@ -201,8 +376,30 @@ func _montar_toque() -> void:
 	_botao_toque("attack", "dir:-436:-280", 170.0, "", "res://assets/art/btn_attack.png")
 	_botao_toque("whistle", "dir:-400:-490", 160.0, "", "res://assets/art/btn_whistle.png")
 	_botao_toque("dodge", "dir:-186:-540", 150.0, "", "res://assets/art/btn_dodge.png")
-	_botao_toque("pause", "topdir:-120:36", 90.0, "||")
+	_botao_toque("pause", "topdir:-170:30", 140.0, "||")
+	# cima e baixo so aparecem quando servem (porta do atalho, cipo); a seta e a de andar, girada
+	_botao_toque("move_up", "esq:436:-320", 150.0, "", "res://assets/art/btn_left.png")
+	_botao_toque("move_down", "esq:436:-160", 150.0, "", "res://assets/art/btn_left.png")
+	_botoes[-2]["icon"].rotation = PI / 2.0
+	_botoes[-1]["icon"].rotation = -PI / 2.0
+	_atualizar_verticais()
 	_posicionar_toque()
+
+func botao_porta(perto: bool) -> void:
+	_na_porta = perto
+	_atualizar_verticais()
+
+func botao_cipo(dentro: bool) -> void:
+	_no_cipo = dentro
+	_atualizar_verticais()
+
+func _atualizar_verticais() -> void:
+	for d in _botoes:
+		var acao: String = d["node"].action
+		if acao == "move_up" or acao == "move_down":
+			var mostrar := _no_cipo or (_na_porta and acao == "move_up")
+			d["node"].visible = mostrar
+			d["icon"].visible = mostrar
 
 func _posicionar_toque() -> void:
 	if _toque == null:
@@ -217,11 +414,11 @@ func _posicionar_toque() -> void:
 		var pos := Vector2.ZERO
 		match lado:
 			"esq":
-				pos = Vector2(dx, area.y + dy)
+				pos = Vector2(dx + _margem.x, area.y + dy)
 			"dir":
-				pos = Vector2(area.x + dx, area.y + dy)
+				pos = Vector2(area.x + dx - _margem.z, area.y + dy)
 			"topdir":
-				pos = Vector2(area.x + dx, dy)
+				pos = Vector2(area.x + dx - _margem.z, dy + _margem.y)
 		d["node"].position = pos
 		if d["label"] != null:
 			d["label"].position = pos + Vector2(tam / 2.0 - 34.0, tam / 2.0 - 20.0)
@@ -230,45 +427,80 @@ func _posicionar_toque() -> void:
 			var ts: Vector2 = d["icon"].texture.get_size()
 			d["icon"].scale = Vector2.ONE * ((tam * 0.52) / maxf(ts.x, ts.y))
 
+## Area de 1920x1080 sempre no meio, para telas mais largas que 16:9.
+func _painel_central(pai: Control) -> Control:
+	var p := Control.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.set_anchors_preset(Control.PRESET_CENTER)
+	p.offset_left = -960.0
+	p.offset_right = 960.0
+	p.offset_top = -540.0
+	p.offset_bottom = 540.0
+	pai.add_child(p)
+	return p
+
 # ---------- pausa ----------
 func _montar_pausa() -> void:
 	_pausa = Control.new()
 	_pausa.visible = false
 	_pausa.process_mode = Node.PROCESS_MODE_ALWAYS
+	_pausa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_pausa)
 	var fundo := ColorRect.new()
 	fundo.color = Color(0, 0, 0, 0.75)
-	fundo.size = Vector2(1920, 1080)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pausa.add_child(fundo)
+	var painel := _painel_central(_pausa)
 	_pausa_titulo = Label.new()
 	_pausa_titulo.text = "Pausa"
 	_pausa_titulo.position = Vector2(0, 120)
 	_pausa_titulo.size = Vector2(1920, 70)
 	_pausa_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pausa_titulo.add_theme_font_size_override("font_size", 56)
-	_pausa.add_child(_pausa_titulo)
+	painel.add_child(_pausa_titulo)
 	_pausa_lista = RichTextLabel.new()
 	_pausa_lista.position = Vector2(360, 240)
-	_pausa_lista.size = Vector2(1200, 560)
+	_pausa_lista.size = Vector2(1200, 440)
 	_pausa_lista.bbcode_enabled = true
 	_pausa_lista.add_theme_font_size_override("normal_font_size", 30)
-	_pausa.add_child(_pausa_lista)
+	_pausa_lista.add_theme_font_size_override("bold_font_size", 36)
+	painel.add_child(_pausa_lista)
+	_controle_volume(painel, "Música", "Musica", 360.0)
+	_controle_volume(painel, "Efeitos", "Efeitos", 1000.0)
 	var bx := 700.0
-	for par in [["Continuar", _pausa_continuar], ["Registro", _pausa_registro], ["Mapa", _pausa_mapa], ["Salvar e ir ao titulo", _pausa_sair]]:
+	for par in [["Continuar", _pausa_continuar], ["Registro", _pausa_registro], ["Mapa", _pausa_mapa], ["Salvar e ir ao título", _pausa_sair]]:
 		var b := Button.new()
 		b.text = par[0]
-		b.position = Vector2(bx, 840)
-		b.custom_minimum_size = Vector2(260, 70)
+		b.position = Vector2(bx, 870)
+		b.custom_minimum_size = Vector2(260, 130)
 		b.add_theme_font_size_override("font_size", 30)
 		b.pressed.connect(par[1])
-		_pausa.add_child(b)
+		painel.add_child(b)
 		bx += 280.0
+
+func _controle_volume(painel: Control, rotulo: String, canal: String, x: float) -> void:
+	var l := Label.new()
+	l.text = rotulo
+	l.position = Vector2(x, 735)
+	l.add_theme_font_size_override("font_size", 34)
+	painel.add_child(l)
+	var barra := HSlider.new()
+	barra.name = "Volume" + canal
+	barra.min_value = 0.0
+	barra.max_value = 1.0
+	barra.step = 0.1
+	barra.value = Opcoes.volume[canal]
+	barra.position = Vector2(x + 160.0, 700)
+	barra.size = Vector2(400, 130)   # area de toque alta
+	barra.value_changed.connect(func(v: float): Opcoes.definir(canal, v))
+	painel.add_child(barra)
 
 func _alternar_pausa() -> void:
 	_pausa.visible = not _pausa.visible
 	get_tree().paused = _pausa.visible
 	if _pausa.visible:
 		_pausa_registro()
+		_pausa.find_children("*", "Button", true, false)[0].grab_focus.call_deferred()
 
 func _pausa_continuar() -> void:
 	_pausa.visible = false
@@ -284,7 +516,11 @@ func _pausa_registro() -> void:
 	for id in GameState.data["items"]:
 		var it: Dictionary = itens.get(id, {})
 		txt += "- %s: %s\n" % [it.get("nome", id), it.get("texto", "")]
-	txt += "\n[b]Ecos[/b]\n"
+	var faltam := GameState.penas_para_proxima()
+	txt += "\nPenas: %d" % GameState.penas()
+	if faltam > 0:
+		txt += " (mais %d para a lamparina ganhar uma chama)" % faltam
+	txt += "\n\n[b]Ecos[/b]\n"
 	if GameState.data["echoes"].is_empty():
 		txt += "Nenhum eco revelado ainda.\n"
 	for id in GameState.data["echoes"]:
@@ -299,7 +535,7 @@ func _pausa_mapa() -> void:
 	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
 	var lay: Dictionary = JSON.parse_string(f.get_as_text())
 	f.close()
-	var txt := "[b]Salas de Raizes[/b]\n\n"
+	var txt := "[b]Salas de Raízes[/b]\n\n"
 	for sala in lay.get("salas", []):
 		var vista: bool = GameState.data["rooms"].has(sala["id"])
 		txt += ("[color=#cfe8d0]■[/color] %s\n" % sala["nome"]) if vista else ("[color=#555]□ %s[/color]\n" % sala["nome"])
@@ -315,38 +551,41 @@ func _montar_final() -> void:
 	_final = Control.new()
 	_final.visible = false
 	_final.process_mode = Node.PROCESS_MODE_ALWAYS
+	_final.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_final)
 	var fundo := ColorRect.new()
 	fundo.color = Color(0.02, 0.05, 0.03, 0.92)
-	fundo.size = Vector2(1920, 1080)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_final.add_child(fundo)
+	var painel := _painel_central(_final)
 	var img := TextureRect.new()
 	img.texture = preload("res://assets/art/pergunta_placeholder.png")
 	img.position = Vector2(928, 200)
 	img.scale = Vector2(1.0, 1.0)
-	_final.add_child(img)
+	painel.add_child(img)
 	var t := Label.new()
-	t.text = "O que apagou as chamas da floresta?"
+	t.text = "O que houve com os cantos dos animais dessa floresta?"
 	t.position = Vector2(0, 320)
 	t.size = Vector2(1920, 80)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.add_theme_font_size_override("font_size", 52)
-	_final.add_child(t)
+	painel.add_child(t)
 	var t2 := Label.new()
-	t2.text = "Fim do prototipo v0.9.\nObrigado por jogar!"
+	t2.text = "Fim do protótipo v0.9.\nObrigado por jogar!"
 	t2.position = Vector2(0, 440)
 	t2.size = Vector2(1920, 120)
 	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t2.add_theme_font_size_override("font_size", 34)
-	_final.add_child(t2)
+	painel.add_child(t2)
 	var b := Button.new()
-	b.text = "Voltar ao titulo"
-	b.position = Vector2(810, 660)
-	b.custom_minimum_size = Vector2(300, 80)
+	b.text = "Voltar ao título"
+	b.position = Vector2(760, 660)
+	b.custom_minimum_size = Vector2(400, 130)
 	b.add_theme_font_size_override("font_size", 32)
 	b.pressed.connect(_pausa_sair)
-	_final.add_child(b)
+	painel.add_child(b)
 
 func mostrar_final() -> void:
 	_final.visible = true
 	get_tree().paused = true
+	_final.find_children("*", "Button", true, false)[0].grab_focus.call_deferred()

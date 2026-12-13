@@ -27,8 +27,35 @@
       9 testes novos no test_runner; anel do Assobio corrigido (virava disco cheio)
 
 ## Pendências de regra (confirmar com o Jean)
-- [ ] Inimigo "morcego" existe no código (scripts/enemies/bat.gd) mas não está em docs/01 nem docs/02
+- [x] Inimigo "morcego" (scripts/enemies/bat.gd): o Jean decidiu manter, também o da arena da Fenda (2026-12-10). Descrito em docs/01 e docs/02, com o comportamento novo (2026-12-11)
 - [ ] Arte nova sem "placeholder" no nome (regra 4 do CLAUDE.md)
+
+## Feito depois da avaliação v0.9 (2026-12-11)
+- [x] Fenda: chefe guardião (3 poleiros, bloqueio), avisos de nota, fase 2 que ensina (1, 2, 3 notas),
+      abertura bicando as raízes, final encenado, pergunta "O que houve com os cantos dos animais dessa floresta?"
+- [x] Fundos das salas 3, 5, 6 e 8; brasas do fundo apagadas, reacendendo perto da lamparina
+- [x] Morcego fluido; ícones no lugar de teclas; silhueta própria nas salas
+
+## Celular (análise de 2026-12-11)
+- [x] "Novo jogo" pede confirmação; pausa, final e lembranças cobrem telas largas
+- [x] "Voltar" do Android abre a pausa; pausa automática ao sair do app
+- [x] Botões de menu maiores; área segura; foco para gamepad; textos com acento
+- [x] Com toque, a câmera mostra mais chão e a Lume fica acima dos botões
+- [x] Volume de música e de efeitos na pausa
+- [x] CI aceita chave de assinatura fixa (segredo ANDROID_DEBUG_KEYSTORE_B64)
+- [x] Criar o segredo no GitHub (Jean, 2026-12-11; chave PKCS12 gerada com openssl, copia em ~/lume-debug.keystore)
+- [x] Atalho no toque: botão "cima" aparece na porta; "cima" e "baixo" aparecem dentro de um cipó
+
+## Escalada
+Código mantido para as próximas fases (decisão do Jean, 2026-12-11). Nenhuma sala do protótipo tem cipó;
+os botões de toque de cima e baixo já aparecem dentro de um cipó.
+
+## Ficou de fora (precisa de decisão ou arte)
+- [ ] Sala 3 vertical, com 2 telas de altura (muda o layout e o teste de travessia)
+- [ ] Cipó/escalar: o toque não tem botão de cima/baixo
+- [ ] Plataforma alta na sala 2 (o Planar não sobe; falta definir como se chega lá)
+- [ ] Sinal do Boitatá, ou nada
+- [ ] Música/sons com tom no resto do jogo
 
 ## Próximas (critério de pronto entre parênteses)
 - [ ] Afinar a luta da Fenda jogando no PC e no celular (velocidade das notas, tempo cansado, ritmo)
@@ -37,5 +64,26 @@
 - [x] Preset de export Android (APK debug arm64) + CI que gera o APK a cada push
 - [ ] Testar o APK no celular (roda a 60 fps no aparelho do Jean)
 - [ ] Ajuste de valores de movimento jogando no celular e no PC (pular confortável nas 8 salas)
-- [ ] Câmera: limites por sala, olhar para cima/baixo (câmera não mostra fora do mapa)
+- [x] Câmera: limites por sala (câmera não mostra fora do mapa)
+- [ ] Câmera: olhar para cima/baixo
 - [ ] Névoa (parallax já tem 4 camadas no v0.4)
+
+## Retorno do teste no celular
+- [x] Rouxinol com animação contínua (parado e voo), sombra e pés no chão, na raiz e no galho
+- [x] Pedra da presa sólida: a Lume para nela
+- [x] Eco que ensina o Assobio antes das plataformas dormentes
+- [x] Plataformas: desenho alinhado à superfície de pisar
+- [x] Atalho trancado por raízes até ser aberto pela sala 7; vale nos dois sentidos
+- [x] Ícone do app (placeholder) e aviso de que o vídeo pode ser pulado
+- [ ] Conferir tudo isso no celular
+- [x] Vinheta Bentevi Apps na abertura (inteira 1x por dia, 1,5 s nas outras; toque pula)
+- [x] Itens com movimento: ecos, penas, Pouso e notas (shader, flutuação e faíscas)
+- [x] Ícone adaptativo com a arte dentro da área segura do Android
+
+## Retorno do teste no celular, parte 2 (2026-12-12)
+- [x] Eco da sala 4 numa parede de pedra rachada (fundo novo) e com vídeo próprio (dueto das duas aves)
+- [x] Eco do final num galho muito alto, fora de alcance (Raiz-gancho, poder da próxima fase), com dica
+- [x] Descida das raízes (sala 7b): degraus, vão largo que exige o Planar, câmera que desliza na vertical
+- [x] Barulho da presa se debatendo (batidas de raiz, madeira e pedra) ouvido da descida; cala quando a luta começa
+- [ ] Conferir no celular: descida, vão do fundo, som das batidas
+- [ ] Trocar as batidas sintéticas por sons de verdade

@@ -2,6 +2,9 @@ extends Control
 ## Tela de titulo: arte de fundo gerada, layout ancorado (retrato e paisagem).
 ## Toque ou Enter para comecar.
 
+var _menu: VBoxContainer
+var _confirma: VBoxContainer
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	# arte de fundo cobrindo a tela toda, em qualquer rotacao
@@ -35,7 +38,7 @@ func _ready() -> void:
 	titulo.add_theme_constant_override("shadow_offset_y", 4)
 	col.add_child(titulo)
 	var sub := Label.new()
-	sub.text = "prototipo v0.9"
+	sub.text = "protótipo v0.9"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 30)
 	sub.add_theme_color_override("font_color", Color(0.75, 0.9, 0.8, 0.9))
@@ -48,9 +51,9 @@ func _ready() -> void:
 	col.add_child(esp)
 	if GameState.continue_game():
 		_botao(col, "Continuar", func(): _comecar(false))
-		_botao(col, "Novo jogo", func(): _comecar(true))
+		_botao(col, "Novo jogo", func(): _pedir_confirmacao(true))
 	else:
-		_botao(col, "Comecar", func(): _comecar(true))
+		_botao(col, "Começar", func(): _comecar(true))
 	var dica := Label.new()
 	dica.text = "Setas ou A/D movem - Z pula - X ataca - C assobia - Shift desvia - Esc pausa"
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -60,14 +63,50 @@ func _ready() -> void:
 	dica.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	dica.add_theme_constant_override("shadow_offset_x", 2)
 	dica.add_theme_constant_override("shadow_offset_y", 2)
+	dica.visible = not DisplayServer.is_touchscreen_available()   # no celular nao ha teclas
 	col.add_child(dica)
+	_menu = col
+	_focar(col)
+	_confirma = VBoxContainer.new()
+	_confirma.add_theme_constant_override("separation", 26)
+	_confirma.visible = false
+	centro.add_child(_confirma)
+	var aviso := Label.new()
+	aviso.text = "Começar de novo apaga o jogo salvo."
+	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	aviso.add_theme_font_size_override("font_size", 40)
+	aviso.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	aviso.add_theme_constant_override("shadow_offset_x", 3)
+	aviso.add_theme_constant_override("shadow_offset_y", 3)
+	_confirma.add_child(aviso)
+	_botao(_confirma, "Voltar", func(): _pedir_confirmacao(false))
+	_botao(_confirma, "Apagar e começar", func(): _comecar(true))
+
+## No titulo, o "voltar" do Android cancela a confirmacao ou sai.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _confirma != null and _confirma.visible:
+			_pedir_confirmacao(false)
+		else:
+			get_tree().quit()
+
+func _pedir_confirmacao(pedir: bool) -> void:
+	_menu.visible = not pedir
+	_confirma.visible = pedir
+	_focar(_confirma if pedir else _menu)
+
+## o gamepad precisa de um botao ja focado para navegar
+func _focar(col: VBoxContainer) -> void:
+	var botoes := col.find_children("*", "Button", true, false)
+	if not botoes.is_empty():
+		botoes[0].grab_focus.call_deferred()
 
 func _botao(col: VBoxContainer, texto: String, acao: Callable) -> void:
 	var centro := CenterContainer.new()
 	col.add_child(centro)
 	var b := Button.new()
 	b.text = texto
-	b.custom_minimum_size = Vector2(420, 84)
+	b.custom_minimum_size = Vector2(520, 130)
 	b.add_theme_font_size_override("font_size", 36)
 	b.pressed.connect(acao)
 	centro.add_child(b)
@@ -80,5 +119,9 @@ func _comecar(novo: bool) -> void:
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _confirma.visible:
+		if event.is_action_pressed("pause"):
+			_pedir_confirmacao(false)
+		return
 	if event.is_action_pressed("jump") or event.is_action_pressed("pause"):
 		_comecar(not GameState.continue_game())
