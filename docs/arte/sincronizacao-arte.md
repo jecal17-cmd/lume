@@ -33,8 +33,9 @@ Novos: `rouxinois_dormindo_placeholder.png` (recorte do .jpg) e `sala3_poco_larg
 Prompts em `/mnt/project-files/lume-design/prompts-videos-flashback.md` (fora do repo). Mestre do treino na
 memória = a "ave grande de luz" do eco "duas aves" (confirmado pelo Jean). Vídeos em `assets/video/` como Ogg Theora (.ogv), o único
 formato que o VideoStreamPlayer do Godot 4.3 toca. Prontos: `flashback_assobio_placeholder.ogv` (ave de luz assobia e acorda as plataformas, Lume observa), `flashback_planar_placeholder.ogv` (ave de luz
-plana sobre o abismo, Lume observa) e `flashback_boitata_placeholder.ogv` (sombra rouba o canto do rouxinol,
-Boitatá surge). No jogo (hud.mostrar_lembranca): Assobio no eco-lição da entrada da sala 3 (a Lume já começa sabendo assobiar),
+plana sobre o abismo, Lume observa) e `flashback_boitata_placeholder.ogv` (refeito em 2026-12-13: chamas
+acesas, o rouxinol preso canta notas violeta pedindo ajuda, as chamas se apagam uma a uma, o Boitatá de escamas âmbar sobe e
+suga as notas do bico; o rouxinol fica sem voz). No jogo (hud.mostrar_lembranca): Assobio no eco-lição da entrada da sala 3 (a Lume já começa sabendo assobiar),
 Planar ao pegar a pena dourada e Boitatá no final, depois de soltar a presa. Toque na tela ou botão de ação pula.
 
 ## Corrida da Lume
