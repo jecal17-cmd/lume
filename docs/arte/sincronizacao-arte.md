@@ -70,7 +70,9 @@ primeiro e o último quadro, 12 quadros por segundo, magenta retirado com desmis
 semitransparentes), recorte centrado no corpo, pés na base, mesma altura da pose desenhada. Depois vieram `ameaca_01..54` e
 `carga_baixa_01..50` (todas as poses do chefe agora animadas) e `dormindo_01..79` (os dois no galho depois da luta, no
 lugar de `rouxinois_dormindo_placeholder.png`; o vídeo trouxe penas soltas no fundo, então o recorte guarda só a maior mancha
-ligada). Falta o vídeo de `rouxinol_preso` (cota diária do Gemini): enquanto não houver `preso_NN`, a presa usa o desenho parado.
+ligada). Por fim `preso_01..79` (2026-12-13): o rouxinol pequeno preso nas raízes respira assustado, se debate de leve e
+abre o bico sem som; laço de 6,6 s, mesma altura de `rouxinol_preso_placeholder.png`. A `fenda_luta.gd` já anima os quadros
+sozinha enquanto a presa está presa.
 
 ## Sala 7 inteira (2026-12-12)
 `fundos/sala7_inteira_fundo_placeholder.jpg` (1920x1980, `fundo_exato`): um só quadro do Gemini, da floresta à noite no alto
