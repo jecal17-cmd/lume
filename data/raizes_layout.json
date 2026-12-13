@@ -34,8 +34,9 @@
         2880,
         2160
       ],
-      "fundo": "sala3_poco_largo",
-      "mensagem": "Plataformas dormentes..."
+      "fundo": "sala3_poco_alto",
+      "mensagem": "Plataformas dormentes...",
+      "fundo_exato": true
     },
     {
       "id": "r4",

@@ -96,3 +96,8 @@ folha. Arquivos em assets/art/bichos/<bicho>_<pose>_placeholder.png, olhando par
 - tatu: aberto, bola
 No jogo, bicho.gd usa uma escala só por bicho, tirada da pose de referência (pose_ref), para o
 sapo saltando continuar maior que o parado, como na folha. Ainda são quadros parados (sem vídeo).
+
+## Poço alto, sala 3 (2026-12-13)
+sala3_poco_alto_fundo_placeholder.jpg (2880x2160, fundo_exato): pintado no Gemini a partir do poço
+antigo, com o chão só numa faixa fina embaixo (pedido de novo: na primeira versão o chão ocupava um
+quarto da altura e ficaria no meio da sala). Substitui a pintura repetida espelhada, que mostrava emenda.
