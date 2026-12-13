@@ -247,6 +247,8 @@ func _construir_objetos() -> void:
 			{"patrol_left": b.get("esq", 0.0), "patrol_right": b.get("dir", 200.0), "hp": b.get("hp", 2)})
 	for m in layout.get("morcegos", []):
 		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]), {"hp": m.get("hp", 2)})
+	for b in layout.get("bichos", []):
+		_bicho(b)
 	for e in layout.get("ecos", []):
 		_inst("res://scenes/objects/echo.tscn", Vector2(e["x"], e["y"]), {"eco_id": e["id"], "chamativo": e.get("chamativo", false)})
 	if layout.has("licao_assobio"):
@@ -290,6 +292,21 @@ func _construir_objetos() -> void:
 			var pol: Array = fd["poleiros"][nome]
 			luta.poleiros[nome] = Vector2(pol[0], pol[1])
 		add_child(luta)
+
+## Bichos novos (scripts/enemies/<tipo>.gd): o resto das chaves vira propriedade.
+## "bloco" (lacraia) e um retangulo [x, y, w, h].
+func _bicho(b: Dictionary) -> Node2D:
+	var n: Node2D = load("res://scripts/enemies/%s.gd" % b["tipo"]).new()
+	n.position = Vector2(b["x"], b["y"])
+	for k in b.keys():
+		if k in ["tipo", "x", "y"]:
+			continue
+		var v = b[k]
+		if k == "bloco":
+			v = Rect2(v[0], v[1], v[2], v[3])
+		n.set(k, v)
+	add_child(n)
+	return n
 
 func _montar_camera() -> void:
 	camera = Camera2D.new()

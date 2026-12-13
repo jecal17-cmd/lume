@@ -11,6 +11,19 @@
 - Bico: golpe curto à frente. Inimigos comuns têm 1-3 de vida.
 - Morcego das raízes: dorme pendurado; solta-se quando a Lume chega perto, voa irregular, avisa (0,4 s),
   mergulha em arco e recua. 2 de vida; o contato apaga 1 de luz; o Assobio atordoa e ele cai.
+- Bichos das Raízes (aprovados pelo Jean em 2026-12-12; scripts/enemies/, base comum bicho.gd):
+  - Aranha-caranguejeira: no teto; desce no fio quando a Lume passa embaixo, fica 1 s parada
+    (hora de bicar) e sobe. 2 de vida. Assobio: recolhe o fio e some por 3 s.
+  - Sapo-cururu: na beira; incha a garganta (aviso de 0,4 s) e salta em arco na direção da Lume.
+    3 de vida. Assobio: pula para trás e fica 2 s quieto.
+  - Formigas de correição: fila no chão. O bico não resolve e o contato sempre fere. Fila curta se
+    pula; com o Assobio a fila se abre por 2 s.
+  - Lacraia: contorna um bloco de raiz (em cima, pelo lado, por baixo). Só leva bicada em cima.
+    2 de vida. Assobio: no teto ou na parede, cai de costas atordoada 2,5 s.
+  - Taturana: lenta, nos galhos; os espinhos ferem mesmo quando bicada. 2 de vida. Assobio: se
+    enrola numa bola baixa por 3 s e dá para passar por cima.
+  - Tatu-bola: rola em bola (não leva bicada, a bola fere) e, parado, se abre por 1,5 s.
+    3 de vida. Assobio: para de rolar onde está e abre 1 s depois.
 - Quem alcança primeiro (definido pelo Jean em 2026-12-12): se o bico alcança o bicho antes do contato,
   o bicho leva o dano, recua 0,35 s sem ferir e não fere a Lume por 0,4 s. Os outros bichos continuam
   ferindo. Se o bicho encosta primeiro, a Lume perde 1 de luz e a bicada que saía é cancelada. Empate no
