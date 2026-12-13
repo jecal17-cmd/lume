@@ -67,7 +67,13 @@
         1080
       ],
       "fundo": "sala5_tunel",
-      "mensagem": "Besouros! Ataque {attack} ou desvie {dodge}."
+      "mensagem": "Besouros! Ataque {attack} ou desvie {dodge}.",
+      "fundo_rect": [
+        16320,
+        145,
+        5760,
+        1080
+      ]
     },
     {
       "id": "r6",
@@ -79,7 +85,8 @@
         1080
       ],
       "fundo": "sala6_vao",
-      "mensagem": "Um vão grande demais para pular. Segure o pulo no ar para planar."
+      "mensagem": "Um vão grande demais para pular. Segure o pulo no ar para planar.",
+      "fundo_escala": 1.1
     },
     {
       "id": "r7",
@@ -850,6 +857,29 @@
       "w": 150,
       "h": 24,
       "tipo": "plataforma"
+    }
+  ],
+  "neblinas": [
+    {
+      "x": 22900,
+      "y": 940,
+      "w": 440,
+      "h": 290,
+      "cor": "668f9e"
+    },
+    {
+      "x": 24300,
+      "y": 940,
+      "w": 520,
+      "h": 290,
+      "cor": "668f9e"
+    },
+    {
+      "x": 25800,
+      "y": 940,
+      "w": 460,
+      "h": 290,
+      "cor": "668f9e"
     }
   ],
   "enfeites": [
