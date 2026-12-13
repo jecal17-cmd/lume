@@ -14,6 +14,7 @@ var _enrolada := 0.0
 
 func _init() -> void:
 	nome = "taturana"
+	pose_ref = "andando"
 	tamanho = Vector2(50, 22)
 	cor = Color(0.85, 0.65, 0.2)
 	hp = 2
