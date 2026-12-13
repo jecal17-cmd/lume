@@ -290,6 +290,10 @@ func _physics_process(_delta: float) -> void:
 		21:
 			# ---------- luta da Fenda ----------
 			luta = get_tree().get_first_node_in_group("fenda_luta")
+			# o som das batidas dura 7 s e para de 0,6 a 2 s antes de repetir:
+			# se o teste chegar nessa pausa, espera a batida seguinte (ate 3 s)
+			if luta != null and luta._batidas != null and not luta._batidas.playing and frames < 180:
+				return
 			ok(luta != null and luta.estado == "espera", "luta da Fenda montada na sala 8")
 			ok(luta._batidas != null and luta._batidas.playing, "a presa se debate (batidas) antes da luta")
 			player.restaurar_luz()
