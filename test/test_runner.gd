@@ -24,6 +24,7 @@ var saltos := []
 var salto_i := 0
 var salto_f := 0
 var salto_fase := 0
+var ultimo_x := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
@@ -696,6 +697,37 @@ func _physics_process(_delta: float) -> void:
 					salto_fase = 0
 					salto_f = 0
 			if salto_i >= saltos.size():
+				step = 67; frames = 0
+		67:
+			# volta da pena do poco (sala 3): da laje da pena, pela parede rachada aberta,
+			# de volta a dormente do poco. A dormente fica a menos que a largura da Lume
+			# da ponta da laje: a Lume nao pode entalar na fresta entre as duas.
+			player._invuln = 99.0
+			player.kill_y = 1400.0
+			if frames == 1:
+				ok(_frestas_que_entalam() == "", "nenhuma fresta entre blocos entala a Lume%s" % _frestas_que_entalam())
+				player.global_position = Vector2(9500, 340)
+				player.velocity = Vector2.ZERO
+			elif frames == 30:
+				player.can_planar = false   # so o pulo: planando passaria por cima da dormente
+				Input.action_press("move_right")
+			elif frames > 30 and frames < 220:
+				if player.is_on_floor() and player.global_position.y < 320.0:
+					Input.action_release("move_right")   # chegou na dormente: para ali
+				elif player.is_on_floor() and frames > 45 and absf(player.global_position.x - ultimo_x) < 0.5:
+					Input.action_press("jump")   # como quem joga: anda ate parar na beirada e pula
+				elif Input.is_action_pressed("jump") and player.velocity.y > 0.0:
+					Input.action_release("jump")
+				ultimo_x = player.global_position.x
+			elif frames == 220:
+				Input.action_release("jump")
+				Input.action_release("move_right")
+				player.can_planar = true
+			elif frames == 240:
+				var pos: Vector2 = player.global_position
+				print("TEST volta da pena do poco: x=%d y=%d no_chao=%s" % [pos.x, pos.y, player.is_on_floor()])
+				ok(player.is_on_floor() and pos.x > 9640.0 and pos.y < 320.0,
+					"volta da pena do poco: a Lume sobe da laje para a dormente (x=%d, y=%d)" % [pos.x, pos.y])
 				step = 99; frames = 0
 		99:
 			print("TESTES FIM. falhas=", fails)
@@ -802,6 +834,33 @@ func _ok_caminhos() -> void:
 	_ok_caminho("do galho da taturana (sala 6)", [Rect2(23340, 980, 960, 100), Rect2(24430, 900, 220, 24)])
 	var galho := Rect2(24430, 900, 220, 24)
 	ok(24820.0 - galho.end.x < 190.0, "do galho da taturana se pula para o outro lado (vao %d)" % (24820.0 - galho.end.x))
+
+## Fresta que entala: entre a quina de um bloco e a face de outro mais alto, com vao menor
+## que a Lume (capsula 32 x 52), a Lume para na quina sem estar no chao (inclinacao acima de 45
+## graus): nao pula nem cai. Devolve as frestas achadas ("" se nenhuma).
+func _frestas_que_entalam() -> String:
+	var nivel = game.get_node("Raizes")
+	var rs: Array = []
+	for b in nivel.layout["blocos"]:
+		rs.append(Rect2(b["x"], b["y"], b["w"], b["h"]))
+	for d in nivel.layout["plataformas_dormentes"]:
+		rs.append(Rect2(d["x"], d["y"], d["w"], 24))
+	var achou := ""
+	for a in rs:
+		for b in rs:
+			var vao: float = b.position.x - a.end.x
+			if vao <= 0.0 or vao >= 32.0:
+				continue
+			if _entala(a.position.y, b.position.y, b.end.y, vao) or _entala(b.position.y, a.position.y, a.end.y, vao):
+				achou += " (%d, %d) | (%d, %d)" % [a.position.x, a.position.y, b.position.x, b.position.y]
+	return achou
+
+func _entala(topo_quina: float, face_cima: float, face_baixo: float, vao: float) -> bool:
+	var dx := absf(16.0 - vao)
+	if dx <= 16.0 * sin(PI / 4.0):
+		return false   # a quina fica sob a Lume: e chao, ela pula dali
+	var centro := topo_quina - sqrt(256.0 - dx * dx) - 10.0
+	return face_cima < centro + 10.0 and face_baixo > centro - 10.0
 
 ## Salas altas: a camera cobre a altura inteira (o poco e a sala 4 vao de -1080 a 1080).
 func _ok_camera_alta() -> void:
