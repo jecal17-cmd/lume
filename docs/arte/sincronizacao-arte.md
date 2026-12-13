@@ -101,3 +101,8 @@ sapo saltando continuar maior que o parado, como na folha. Ainda são quadros pa
 sala3_poco_alto_fundo_placeholder.jpg (2880x2160, fundo_exato): pintado no Gemini a partir do poço
 antigo, com o chão só numa faixa fina embaixo (pedido de novo: na primeira versão o chão ocupava um
 quarto da altura e ficaria no meio da sala). Substitui a pintura repetida espelhada, que mostrava emenda.
+
+## Sala 4 alta (2026-12-13)
+sala4_alta_fundo_placeholder.jpg (3840x2160, fundo_exato): pintado no Gemini a partir da parede antiga.
+A rachada grande ficou no centro, onde está o eco (x 14400). O chão pintado começa a 89% da altura;
+o fundo_rect tem 2315 de altura (7% esticado) para ele cair no chão do jogo (y 980).

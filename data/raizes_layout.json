@@ -47,8 +47,15 @@
         3840,
         2160
       ],
-      "fundo": "sala4_parede",
-      "mensagem": "Uma marca na parede. Assobie perto dela."
+      "fundo": "sala4_alta",
+      "mensagem": "Uma marca na parede. Assobie perto dela.",
+      "fundo_exato": true,
+      "fundo_rect": [
+        12480,
+        -1080,
+        3840,
+        2315
+      ]
     },
     {
       "id": "r5",

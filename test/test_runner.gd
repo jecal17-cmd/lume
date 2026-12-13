@@ -544,7 +544,7 @@ func _physics_process(_delta: float) -> void:
 			hud._final.visible = false
 			get_tree().paused = false
 			var nivel = game.get_node("Raizes")
-			ok(nivel._fundos.any(func(p): return (p[0] as Sprite2D).texture.resource_path.contains("sala4_parede")), "sala 4 tem a parede rachada como fundo")
+			ok(nivel.get_children().any(func(n): return n is Sprite2D and n.texture != null and n.texture.resource_path.contains("sala4_alta")), "sala 4 tem a parede rachada como fundo")
 			GameState.data["echoes"].erase("eco_ave")
 			var eco = load("res://scenes/objects/echo.tscn").instantiate()
 			eco.eco_id = "eco_ave"
