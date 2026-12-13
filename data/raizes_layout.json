@@ -76,28 +76,18 @@
     {
       "id": "r7",
       "nome": "Atalho e Pouso",
+      "fundo": "sala7_inteira",
+      "fundo_rect": [
+        11520,
+        0,
+        1920,
+        1980
+      ],
       "rect": [
         11520,
         0,
         1920,
-        1080
-      ]
-    },
-    {
-      "id": "r7b",
-      "nome": "Descida das raízes",
-      "fundo": "sala7_descida",
-      "fundo_rect": [
-        11520,
-        980,
-        1920,
-        1000
-      ],
-      "rect": [
-        11520,
-        1080,
-        1920,
-        720
+        1800
       ],
       "fundo_exato": true
     },

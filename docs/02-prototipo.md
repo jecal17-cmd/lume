@@ -19,7 +19,7 @@ Morcegos (ver 01) vivem nas salas 7 e 8.
 6. Vão largo - salto grande demais; cruza planando.
 7. Atalho e Pouso - atalho de volta à sala 1, Pouso 2. O atalho começa fechado por raízes nas
    duas pontas; três bicadas deste lado o abrem para os dois sentidos. Entre o Pouso e o atalho
-   há a Descida das raízes (sala 7b, subterrânea): degraus que descem pela parede da esquerda e, no
+   há a Descida das raízes (subterrânea, na mesma sala: a câmera desce acompanhando a Lume, sem trocar de quadro, e um só fundo pintado vai da floresta ao fundo do poço): degraus que descem pela parede da esquerda e, no
    fundo, um vão largo que só o Planar atravessa, com degraus para subir do outro lado (por onde também se
    volta à superfície). No fundo há um túnel até a sala 8, que fica sob a floresta. De lá já
    se ouvem raízes, madeira e pedra batendo: a presa tentando se soltar, sem canto.

@@ -71,3 +71,14 @@ semitransparentes), recorte centrado no corpo, pés na base, mesma altura da pos
 `carga_baixa_01..50` (todas as poses do chefe agora animadas) e `dormindo_01..79` (os dois no galho depois da luta, no
 lugar de `rouxinois_dormindo_placeholder.png`; o vídeo trouxe penas soltas no fundo, então o recorte guarda só a maior mancha
 ligada). Falta o vídeo de `rouxinol_preso` (cota diária do Gemini): enquanto não houver `preso_NN`, a presa usa o desenho parado.
+
+## Sala 7 inteira (2026-12-12)
+`fundos/sala7_inteira_fundo_placeholder.jpg` (1920x1980, `fundo_exato`): um só quadro do Gemini, da floresta à noite no alto
+ao poço de raízes embaixo, com a boca do poço na largura do buraco do jogo (26% a 77%). Substitui o fundo da antiga sala 7b,
+que virou parte da sala 7: a câmera segue a Lume na descida sem trocar de enquadramento.
+
+## Boitatá (2026-12-12)
+`docs/arte/boitata_folha_fisionomia_placeholder.jpg`: folha de personagem (Gemini, a partir do Boitatá do vídeo do eco e no formato
+da folha da Lume). `assets/art/boitata/boitata_parado`, `_bravo` e `_roubando_placeholder.png`: poses de lado, viradas para a
+esquerda, fundo magenta retirado (no "roubando" o recorte poupa o violeta da corrente do canto). Ainda não entram no jogo.
+

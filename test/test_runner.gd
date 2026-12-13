@@ -572,7 +572,10 @@ func _physics_process(_delta: float) -> void:
 		63:
 			if frames == 20:
 				var nivel = game.get_node("Raizes")
-				ok(nivel._sala_atual == "r7b", "camera e sala trocam na descida (%s)" % nivel._sala_atual)
+				# a descida e a mesma sala da superficie: a camera so acompanha, sem trocar de enquadramento
+				ok(nivel._sala_atual == "r7", "descida fica na mesma sala da superficie (%s)" % nivel._sala_atual)
+				ok(nivel.camera.limit_top == 0 and nivel.camera.limit_bottom >= 1800,
+					"camera cobre da superficie ao fundo da descida (%d..%d)" % [nivel.camera.limit_top, nivel.camera.limit_bottom])
 				ok(player.kill_y > 1900.0, "queda so mata bem abaixo da descida (kill_y=%d)" % player.kill_y)
 				Input.action_press("move_right")
 			elif frames >= 20 and player.is_on_floor() and player.global_position.x >= 12300.0 and frames < 200:
