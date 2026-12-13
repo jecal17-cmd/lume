@@ -13,6 +13,8 @@ const TEXTURAS := {
 }
 
 const SHADER_ESCURECE := preload("res://assets/art/escurece_profundidade_placeholder.gdshader")
+const SHADER_EMENDA := preload("res://assets/art/fundo_emenda.gdshader")
+const EMENDA := 0.3   # parte da pintura em que uma copia do fundo se mistura com a seguinte
 
 const TRANSICAO_CAMERA := 0.35   # s para a camera passar para a sala vizinha
 const FOLGA_TOQUE := 150.0       # chao a mais que a camera mostra, para os polegares
@@ -93,13 +95,33 @@ func _ajustar_fundos() -> void:
 		var tam := s.texture.get_size()
 		var altura := rect.size.y + _folga
 		if rect.size.x > TELA.x * 1.2 or rect.size.y > TELA.y * 1.2:
-			# sala maior que uma tela: a pintura se repete espelhada no tamanho de uma tela,
-			# em vez de esticar (esticada 2-3 vezes, borrava)
+			# sala maior que uma tela: a pintura se repete no tamanho de uma tela, em vez de
+			# esticar (esticada 2-3 vezes, borrava). Cada copia entra por cima da anterior
+			# com a borda esmaecida: sem emenda dura e sem o espelho (arvores simetricas).
 			var esc := maxf(TELA.x / tam.x, TELA.y / tam.y) * float(par[2])
-			s.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+			s.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR   # so na vertical: cobre a folga
 			s.region_enabled = true
-			s.region_rect = Rect2(Vector2.ZERO, Vector2(rect.size.x, altura) / esc)
 			s.scale = Vector2.ONE * esc
+			for velha in s.get_children():
+				velha.queue_free()
+			var largura := rect.size.x / esc   # em pixels da pintura
+			var passo := tam.x * (1.0 - EMENDA)
+			s.region_rect = Rect2(0, 0, minf(tam.x, largura), altura / esc)
+			var x := passo
+			while x < largura:
+				var copia := Sprite2D.new()
+				copia.texture = s.texture
+				copia.centered = false
+				copia.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+				copia.region_enabled = true
+				copia.region_rect = Rect2(0, 0, minf(tam.x, largura - x), altura / esc)
+				copia.position = Vector2(x, 0)
+				var m := ShaderMaterial.new()
+				m.shader = SHADER_EMENDA
+				m.set_shader_parameter("emenda", EMENDA)
+				copia.material = m
+				s.add_child(copia)
+				x += passo
 			continue
 		var escala := maxf(rect.size.x / tam.x, altura / tam.y)
 		var recorte := Vector2(rect.size.x, altura) / escala
