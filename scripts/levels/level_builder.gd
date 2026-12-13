@@ -187,7 +187,10 @@ func _construir_blocos() -> void:
 		sb.add_child(cs)
 		if b.get("tipo", "") == "plataforma":
 			cs.one_way_collision = b.get("vazado", false)   # vazado: sobe por baixo, pisa por cima
-			sb.add_child(_arte_plataforma(b["w"]))
+			if b.get("arte", "") == "pedra":   # ressalto da parede de pedra, em vez do galho
+				sb.add_child(_arte_ressalto(b["w"], b["h"]))
+			else:
+				sb.add_child(_arte_plataforma(b["w"]))
 			add_child(sb)
 			continue
 		var poly := Polygon2D.new()
@@ -277,9 +280,38 @@ static func _arte_plataforma(largura: float) -> TextureRect:
 	t.size = Vector2(largura / 1.5, 16)
 	t.scale = Vector2.ONE * 1.5
 	t.position = Vector2(0, -2)
-	t.self_modulate = Color(1.7, 1.7, 1.7)   # o galho fino sumia no fundo
+	t.self_modulate = Color(1.3, 1.3, 1.3)   # o galho fino sumia no fundo; 1,7 brilhava demais
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return t
+
+## Ressalto de pedra: uma laje que sai da parede, nas cores das pedras pintadas, com o
+## tampo claro em cima, a frente escurecendo para baixo, contorno escuro e sombra na parede.
+static func _arte_ressalto(largura: float, altura: float) -> Node2D:
+	var n := Node2D.new()
+	var sombra := Polygon2D.new()
+	sombra.polygon = PackedVector2Array([Vector2(4, altura), Vector2(largura - 4, altura),
+		Vector2(largura - 14, altura + 16), Vector2(14, altura + 16)])
+	sombra.color = Color(0, 0, 0, 0.45)
+	n.add_child(sombra)
+	var frente := Polygon2D.new()
+	frente.polygon = PackedVector2Array([Vector2(0, 6), Vector2(largura, 6),
+		Vector2(largura - 3, altura), Vector2(3, altura)])
+	var claro := Color8(88, 102, 92)
+	var escuro := Color8(46, 56, 52)
+	frente.vertex_colors = PackedColorArray([claro, claro, escuro, escuro])
+	n.add_child(frente)
+	var tampo := Polygon2D.new()
+	tampo.polygon = PackedVector2Array([Vector2(5, 0), Vector2(largura - 5, 0),
+		Vector2(largura, 6), Vector2(0, 6)])
+	tampo.color = Color8(128, 140, 122)
+	n.add_child(tampo)
+	var contorno := Line2D.new()
+	contorno.points = PackedVector2Array([Vector2(5, 0), Vector2(largura - 5, 0), Vector2(largura, 6),
+		Vector2(largura - 3, altura), Vector2(3, altura), Vector2(0, 6), Vector2(5, 0)])
+	contorno.width = 2.0
+	contorno.default_color = Color(0.08, 0.1, 0.1, 0.8)
+	n.add_child(contorno)
+	return n
 
 ## Terra escura sob o chao (so desenho), visivel quando a camera usa a folga.
 func _terra(largura: float, topo: float) -> Polygon2D:
