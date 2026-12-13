@@ -110,12 +110,19 @@
       "id": "r8",
       "nome": "Câmara da Fenda",
       "fundo": "fenda_camara",
+      "fundo_rect": [
+        29760,
+        720,
+        2104,
+        1184
+      ],
       "rect": [
         29760,
         720,
         1920,
         1080
-      ]
+      ],
+      "fundo_exato": true
     }
   ],
   "blocos": [
