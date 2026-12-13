@@ -18,3 +18,11 @@ A Lume devolve os cantos ao mundo. Tom: curar, não destruir.
   efeito na lamparina.
 - O semelhante **fica** na floresta: espera o canto da presa voltar para levá-la de volta para casa.
   Esse é o gancho que dá peso ao chefe final e faz a criatura estrangeira fazer sentido na trama.
+
+## O Boitatá e o canto roubado (definido pelo Jean em 2026-12-12)
+- Ordem dos fatos (é a que o eco do Boitatá mostra): a presa já está **presa** nas raízes da Fenda;
+  canta porque está presa, quase pedindo ajuda; o canto dela apaga as chamas da floresta ao redor;
+  o **Boitatá** chega bravo e **rouba o canto** dela. Não há sombra antes de ela estar presa.
+- O Boitatá é recorrente: o desenho dele não muda ao longo do jogo. Folha de referência:
+  `docs/arte/boitata_folha_fisionomia_placeholder.jpg` (serpente de fogo, escamas âmbar com rachaduras
+  de brasa, ventre creme em placas, crina de chamas da cabeça às costas, olhos âmbar de pupila em fenda).
