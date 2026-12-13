@@ -86,7 +86,9 @@ da folha da Lume). `assets/art/boitata/boitata_parado`, `_bravo` e `_roubando_pl
 esquerda, fundo magenta retirado (no "roubando" o recorte poupa o violeta da corrente do canto). Ainda não entram no jogo.
 `assets/art/boitata/parado_01..64` (2026-12-13): vídeo do Gemini a partir da pose parada; enrolado, chamas tremulando,
 respiração lenta e uma passada de língua; laço de 5,3 s a 12 quadros por segundo, mesma altura da pose desenhada. Também
-ainda não entra no jogo. Faltam os vídeos de `bravo` e `roubando`.
+ainda não entra no jogo. `bravo_01..84` (2026-12-13): sibila de boca aberta, a juba de fogo cresce e as rachaduras brilham,
+corpo balança ameaçando; laço de 7 s (a baforada de fogo que se solta do corpo foi tirada no recorte). Falta o vídeo de
+`roubando`.
 
 
 ## Bichos das Raízes (2026-12-12)
