@@ -68,12 +68,7 @@
       ],
       "fundo": "sala5_tunel",
       "mensagem": "Besouros! Ataque {attack} ou desvie {dodge}.",
-      "fundo_rect": [
-        16320,
-        145,
-        5760,
-        1080
-      ]
+      "fundo_escala": 1.115
     },
     {
       "id": "r6",
