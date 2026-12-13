@@ -1,27 +1,38 @@
 # 02 - Protótipo (escopo)
 
 Uma área (Raízes), dois poderes (Assobio, Planar), um mini-chefe (a Fenda, na semana 6).
-15-25 minutos de jogo. Não entra: outros poderes, áreas, chefes, Boitatá, mapa completo, final da história.
+40-60 minutos de jogo (salas 1-6 aumentadas em 2026-12-12, a pedido do Jean). Não entra: outros poderes, áreas, chefes, Boitatá, mapa completo, final da história.
 
 ## As 8 salas
-1. Despertar - ensina andar e pular.
-2. Pena sem dono - primeiro item e o Pouso 1.
-3. Poço das raízes - na entrada, o eco da ave de luz ensina o Assobio (aparece só de chegar perto);
-   depois as plataformas dormentes. Saída alta.
-4. Primeiro eco - marca numa parede de pedra rachada, revelada pelo Assobio. O eco guarda a lembrança
-   das duas aves (a ave de luz e a pequena cantando juntas).
+Tamanhos (uma tela = 1920x1080): sala 1, 2 telas; sala 2, 3 telas; sala 3, 1,5 x 2 (alta); sala 4, 2 x 2
+(alta); salas 5 e 6, 3 telas cada; salas 7 e 8 como estavam. Bichos das Raízes: ver docs/01.
+1. Despertar - ensina andar e pular. Depois dos dois degraus, um morro de raiz sobe até um galho; dali
+   se vê o alto da raiz com uma pena, que só se alcança planando (volta, depois do Planar).
+2. Pena sem dono - Pouso 1, primeiro item, um buraco pequeno para pular, dois sapos e um besouro.
+   No fim, bem no alto, uma laje com uma pena: só se chega pela passagem rachada do poço.
+3. Poço das raízes (alto) - na entrada, o eco da ave de luz ensina o Assobio (aparece só de chegar perto);
+   depois 12 plataformas dormentes sobem em zigue-zague, com duas aranhas no caminho. No meio, uma parede
+   rachada (o Assobio a derruba) leva ao alto da sala 2. No topo, um descanso de raiz com uma lacraia
+   e a saída alta.
+4. Primeiro eco (alta) - entra-se pelo alto; uma escada de galhos desce até o chão (degraus de 110 px,
+   dá para subir de volta), passando por uma raiz com uma lacraia. No chão, a marca na parede de pedra
+   rachada, revelada pelo Assobio: o eco guarda a lembrança das duas aves (a ave de luz e a pequena
+   cantando juntas). Embaixo da entrada, raízes (três bicadas) guardam um canto com uma pena.
 5. Corredor dos besouros - combate. O alto da sala é tomado por raízes: um labirinto de três corredores
-   (chão para a direita, o do meio para a esquerda, o de cima para a direita), um besouro em cada, com 150 px
-   de altura (não dá para pular o besouro). Degraus vazados ligam os corredores e, no poço da saída, fazem
-   o caminho de volta. Pena dourada libera o Planar no final.
+   (chão para a direita, o do meio para a esquerda, o de cima para a direita), dois besouros em cada, com
+   150 px de altura (não dá para pular o besouro). No corredor do chão, uma fila de formigas que só se
+   passa com o Assobio; no do meio, uma lacraia que atravessa as raízes. Degraus vazados ligam os
+   corredores e, no poço da saída, fazem o caminho de volta. Pena dourada libera o Planar no final.
 
 Morcegos (ver 01) vivem nas salas 7 e 8.
-6. Vão largo - salto grande demais; cruza planando.
+6. Vão largo - três vãos: o primeiro e o último só planando (uma pena no meio do último); o do meio
+   tem um galho com uma taturana, que se passa pulando. Um sapo em cada lado do meio.
 7. Atalho e Pouso - atalho de volta à sala 1, Pouso 2. O atalho começa fechado por raízes nas
    duas pontas; três bicadas deste lado o abrem para os dois sentidos. Entre o Pouso e o atalho
    há a Descida das raízes (subterrânea, na mesma sala: a câmera desce acompanhando a Lume, sem trocar de quadro, e um só fundo pintado vai da floresta ao fundo do poço): degraus que descem pela parede da esquerda e, no
    fundo, um vão largo que só o Planar atravessa, com degraus para subir do outro lado (por onde também se
-   volta à superfície). No fundo há um túnel até a sala 8, que fica sob a floresta. De lá já
+   volta à superfície). Uma aranha desce da beira para os degraus da esquerda. No fundo há um túnel até a sala 8, com um
+   tatu-bola rolando, que fica sob a floresta. De lá já
    se ouvem raízes, madeira e pedra batendo: a presa tentando se soltar, sem canto.
 8. Câmara da Fenda - sala do mini-chefe (v0.1 termina na pergunta). Na parede da esquerda há um eco
    num galho muito alto, visível e fora de alcance: só se chega lá com um poder de depois (Raiz-gancho).

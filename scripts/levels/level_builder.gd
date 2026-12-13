@@ -16,6 +16,7 @@ const SHADER_ESCURECE := preload("res://assets/art/escurece_profundidade_placeho
 
 const TRANSICAO_CAMERA := 0.35   # s para a camera passar para a sala vizinha
 const FOLGA_TOQUE := 150.0       # chao a mais que a camera mostra, para os polegares
+const TELA := Vector2(1920, 1080)  # uma tela de sala
 
 var layout: Dictionary = {}
 var _player: Node2D
@@ -86,6 +87,15 @@ func _ajustar_fundos() -> void:
 		var rect: Rect2 = par[1]
 		var tam := s.texture.get_size()
 		var altura := rect.size.y + _folga
+		if rect.size.x > TELA.x * 1.2 or rect.size.y > TELA.y * 1.2:
+			# sala maior que uma tela: a pintura se repete espelhada no tamanho de uma tela,
+			# em vez de esticar (esticada 2-3 vezes, borrava)
+			var esc := maxf(TELA.x / tam.x, TELA.y / tam.y)
+			s.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+			s.region_enabled = true
+			s.region_rect = Rect2(Vector2.ZERO, Vector2(rect.size.x, altura) / esc)
+			s.scale = Vector2.ONE * esc
+			continue
 		var escala := maxf(rect.size.x / tam.x, altura / tam.y)
 		var recorte := Vector2(rect.size.x, altura) / escala
 		s.region_enabled = true
@@ -247,6 +257,13 @@ func _construir_objetos() -> void:
 			{"patrol_left": b.get("esq", 0.0), "patrol_right": b.get("dir", 200.0), "hp": b.get("hp", 2)})
 	for m in layout.get("morcegos", []):
 		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]), {"hp": m.get("hp", 2)})
+	for ps in layout.get("passagens", []):
+		var n: StaticBody2D = preload("res://scripts/objects/passagem.gd").new()
+		n.position = Vector2(ps["x"], ps["y"])
+		n.id = ps["id"]
+		n.modo = ps["modo"]
+		n.tamanho = Vector2(ps["w"], ps["h"])
+		add_child(n)
 	for b in layout.get("bichos", []):
 		_bicho(b)
 	for e in layout.get("ecos", []):

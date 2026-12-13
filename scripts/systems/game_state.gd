@@ -16,6 +16,7 @@ var data := {
 	"fenda_curada": false,
 	"licao_assobio": false,
 	"atalho_aberto": false,
+	"segredos": [],                  # passagens secretas abertas
 }
 
 func _ready() -> void:
@@ -33,6 +34,7 @@ func new_game() -> void:
 	data["fenda_curada"] = false
 	data["licao_assobio"] = false
 	data["atalho_aberto"] = false
+	data["segredos"] = []
 	save_game()
 
 func continue_game() -> bool:
@@ -60,6 +62,11 @@ func add_echo(id: String) -> void:
 func add_room(id: String) -> void:
 	if not data["rooms"].has(id):
 		data["rooms"].append(id)
+		save_game()
+
+func add_segredo(id: String) -> void:
+	if not data["segredos"].has(id):
+		data["segredos"].append(id)
 		save_game()
 
 func set_planar(value: bool) -> void:

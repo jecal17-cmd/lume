@@ -40,5 +40,7 @@ func _atingiu(alvo: Node) -> void:
 		alvo.atordoar(2.0)
 	elif alvo.is_in_group("dormindo") and alvo.has_method("acordar"):
 		alvo.acordar()
+	elif alvo.is_in_group("rachada") and alvo.has_method("abrir"):
+		alvo.abrir()
 	elif alvo.is_in_group("ecos") and alvo.has_method("revelar"):
 		alvo.revelar()
