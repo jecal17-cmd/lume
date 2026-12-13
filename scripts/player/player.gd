@@ -121,6 +121,8 @@ func _ready() -> void:
 	sprite.position.y = ALTURA_SPRITE
 	if GameState.data.get("planar", false):
 		can_planar = true
+	max_light = GameState.luz_maxima()
+	light = max_light
 	light_changed.emit(light, max_light)
 	_mat_parada = ShaderMaterial.new()
 	_mat_parada.shader = SHADER_PARADA
@@ -351,6 +353,17 @@ func _anel_apagando() -> void:
 ## Altura do som do proximo Assobio (a luta responde no mesmo tom das notas).
 func afinar(tom := 1.0) -> void:
 	_sons["assobio"].pitch_scale = tom
+
+## Uma pena completou a conta: a lamparina ganha uma chama e enche, com um clarao.
+func ganhar_chama() -> void:
+	max_light = GameState.luz_maxima()
+	_vida_id += 1
+	light = max_light
+	light_changed.emit(light, max_light)
+	var t := glow.create_tween()
+	glow.scale = Vector2.ONE * 3.2
+	glow.modulate.a = 1.0
+	t.tween_property(glow, "scale", Vector2.ONE * 1.8, 0.8).set_ease(Tween.EASE_OUT)
 
 func restaurar_luz() -> void:
 	_vida_id += 1

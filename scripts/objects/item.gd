@@ -18,6 +18,11 @@ func _ready() -> void:
 func _entrou(body: Node) -> void:
 	if not body.is_in_group("player"):
 		return
+	var antes := GameState.luz_maxima()
 	GameState.add_item(item_id)
-	get_tree().call_group("hud", "mostrar_mensagem", mensagem)
+	if GameState.luz_maxima() > antes and body.has_method("ganhar_chama"):
+		body.ganhar_chama()
+		get_tree().call_group("hud", "mostrar_mensagem", mensagem + " A lamparina ganhou uma chama.")
+	else:
+		get_tree().call_group("hud", "mostrar_mensagem", mensagem)
 	queue_free()

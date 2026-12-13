@@ -37,6 +37,10 @@
 
 ## Sistemas
 - Luz da lamparina = vida (5 pontos). A lamparina enfraquece visualmente conforme perde pontos.
+- Penas reacendem a lamparina (definido pelo Jean em 2026-12-12): a cada 4 penas, +1 de luz máxima
+  (a luz enche e a lamparina dá um clarão). Começa em 5 e chega a 10 no fim do jogo, para enfrentar o
+  Boitatá: 20 penas no jogo todo. A fase 1 tem 6 (dá 1 chama; as 2 que sobram contam para a próxima).
+  A pena dourada é outra coisa: libera o Planar e não conta. O Registro mostra quantas faltam.
 - Regra do canto: notas do canto estrangeiro apagam luz temporariamente (mecânica-assinatura, na luta da Fenda).
 - Pouso: lamparinas de pedra salvam e recuperam. Morte volta ao último Pouso mantendo itens/ecos.
 - Mapa simples: salas visitadas. Registro: ecos e itens.

@@ -29,6 +29,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # a cena final pausa o jogo
 	GameState.data["fenda_curada"] = false
 	GameState.data["checkpoint_id"] = ""  # save de rodada anterior nao pode pre-ativar o pouso
+	GameState.data["segredos"] = []      # nem deixar as passagens secretas ja abertas
 	game = load("res://scenes/game.tscn").instantiate()
 	add_child(game)
 	await get_tree().process_frame
@@ -206,6 +207,7 @@ func _physics_process(_delta: float) -> void:
 						tipos[t] = tipos.get(t, 0) + 1
 				for t in ["aranha", "sapo", "formigas", "lacraia", "taturana", "tatu"]:
 					ok(tipos.get(t, 0) > 0, "%s colocado nas salas (%d)" % [t, tipos.get(t, 0)])
+				_ok_penas()
 				player.can_planar = true
 				step = 17; frames = 0
 		17:
@@ -793,6 +795,27 @@ func _ok_camera_alta() -> void:
 	nivel._process(0.0)
 	ok(nivel._sala_atual == "r3" and nivel.camera.limit_top == -1080 and nivel.camera.limit_bottom >= 1080,
 		"camera do poco vai do alto ao chao (%d..%d)" % [nivel.camera.limit_top, nivel.camera.limit_bottom])
+
+## A cada 4 penas a lamparina ganha uma chama (5 ate 10).
+func _ok_penas() -> void:
+	var guardados: Array = GameState.data["items"].duplicate()
+	GameState.data["items"] = ["pena_sem_dono", "pena_despertar", "pena_poco"]
+	ok(GameState.luz_maxima() == 5 and GameState.penas_para_proxima() == 1, "3 penas ainda nao dao chama")
+	var item = load("res://scenes/objects/item.tscn").instantiate()
+	item.item_id = "pena_raiz"
+	game.add_child(item)
+	player.light = 3
+	item._entrou(player)
+	var hud = get_tree().get_first_node_in_group("hud")
+	ok(player.max_light == 6 and player.light == 6, "a quarta pena da uma chama e enche a luz (%d/%d)" % [player.light, player.max_light])
+	ok(hud._chamas.size() == 6, "o HUD mostra 6 chamas (%d)" % hud._chamas.size())
+	hud._pausa_registro()
+	ok(hud._pausa_lista.text.contains("Penas: 4"), "o Registro conta as penas")
+	GameState.data["items"] = ["pena_sem_dono", "ponta_pena", "pena_despertar", "pena_poco", "pena_raiz", "pena_vao"]
+	ok(GameState.luz_maxima() == 6, "as 6 penas da fase 1 dao uma chama so (luz %d)" % GameState.luz_maxima())
+	GameState.data["items"] = guardados
+	player.max_light = GameState.luz_maxima()
+	player.restaurar_luz()
 
 func _botao(hud, acao: String) -> TouchScreenButton:
 	for d in hud._botoes:

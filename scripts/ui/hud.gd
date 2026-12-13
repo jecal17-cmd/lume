@@ -99,15 +99,16 @@ func _montar_luz() -> void:
 	_caixa_luz = box
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
-	for i in range(5):
+
+## Uma chama por ponto de luz maxima (as penas aumentam de 5 ate 10).
+func atualizar_luz(valor: int, maximo: int) -> void:
+	while _chamas.size() < maximo:
 		var tr := TextureRect.new()
 		tr.texture = preload("res://assets/art/flame_icon.png")
 		tr.custom_minimum_size = Vector2(44, 44)
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		box.add_child(tr)
+		_caixa_luz.add_child(tr)
 		_chamas.append(tr)
-
-func atualizar_luz(valor: int, _maximo: int) -> void:
 	for i in range(_chamas.size()):
 		_chamas[i].modulate = Color.WHITE if i < valor else Color(0.25, 0.25, 0.25, 0.5)
 
@@ -515,7 +516,11 @@ func _pausa_registro() -> void:
 	for id in GameState.data["items"]:
 		var it: Dictionary = itens.get(id, {})
 		txt += "- %s: %s\n" % [it.get("nome", id), it.get("texto", "")]
-	txt += "\n[b]Ecos[/b]\n"
+	var faltam := GameState.penas_para_proxima()
+	txt += "\nPenas: %d" % GameState.penas()
+	if faltam > 0:
+		txt += " (mais %d para a lamparina ganhar uma chama)" % faltam
+	txt += "\n\n[b]Ecos[/b]\n"
 	if GameState.data["echoes"].is_empty():
 		txt += "Nenhum eco revelado ainda.\n"
 	for id in GameState.data["echoes"]:

@@ -26,3 +26,9 @@ A Lume devolve os cantos ao mundo. Tom: curar, não destruir.
 - O Boitatá é recorrente: o desenho dele não muda ao longo do jogo. Folha de referência:
   `docs/arte/boitata_folha_fisionomia_placeholder.jpg` (serpente de fogo, escamas âmbar com rachaduras
   de brasa, ventre creme em placas, crina de chamas da cabeça às costas, olhos âmbar de pupila em fenda).
+
+## As penas (definido pelo Jean em 2026-12-12)
+- As penas espalhadas pela floresta ("pena sem dono", penas caídas) são restos das aves que perderam
+  o canto. Cada uma ainda guarda um pouco da chama antiga; juntando-as, a Lume reacende a lamparina
+  (a cada 4 penas, +1 chama). Ninguém explica isso no jogo: a chama simplesmente cresce.
+- A Lume chega ao Boitatá com 10 chamas. Curar, não destruir: as penas dão luz, não dano.

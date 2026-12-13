@@ -4,6 +4,13 @@ extends Node
 
 const SAVE_PATH := "user://lume_save.json"
 
+## Penas reacendem a lamparina (definido pelo Jean em 2026-12-12): a cada PENAS_POR_CHAMA penas,
+## +1 de luz maxima, de LUZ_INICIAL ate LUZ_FINAL (o jogo todo leva a Lume a 10 chamas).
+const PENAS_POR_CHAMA := 4
+const LUZ_INICIAL := 5
+const LUZ_FINAL := 10
+const Dados = preload("res://scripts/systems/dados.gd")
+
 var data := {
 	"has_save": false,
 	"checkpoint_pos": [0, 0],
@@ -68,6 +75,24 @@ func add_segredo(id: String) -> void:
 	if not data["segredos"].has(id):
 		data["segredos"].append(id)
 		save_game()
+
+## Quantas penas (itens marcados "pena" em data/itens.json) a Lume ja juntou.
+func penas() -> int:
+	var itens := Dados.carregar("res://data/itens.json")
+	var n := 0
+	for id in data["items"]:
+		if itens.get(id, {}).get("pena", false):
+			n += 1
+	return n
+
+func luz_maxima() -> int:
+	return mini(LUZ_FINAL, LUZ_INICIAL + penas() / PENAS_POR_CHAMA)
+
+## Penas que faltam para a proxima chama (0 quando ja chegou a LUZ_FINAL).
+func penas_para_proxima() -> int:
+	if luz_maxima() >= LUZ_FINAL:
+		return 0
+	return PENAS_POR_CHAMA - penas() % PENAS_POR_CHAMA
 
 func set_planar(value: bool) -> void:
 	data["planar"] = value

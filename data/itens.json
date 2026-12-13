@@ -1,4 +1,8 @@
 {
-  "pena_sem_dono": {"nome": "Pena sem dono", "texto": "Uma pena grande, de uma ave que não está mais aqui."},
-  "ponta_pena": {"nome": "Ponta de pena", "texto": "A ponta de uma pena, caída perto do vão. Alguém passou por aqui planando."}
+  "pena_sem_dono": {"nome": "Pena sem dono", "texto": "Uma pena grande, de uma ave que não está mais aqui.", "pena": true},
+  "ponta_pena": {"nome": "Ponta de pena", "texto": "A ponta de uma pena, caída perto do vão. Alguém passou por aqui planando.", "pena": true},
+  "pena_despertar": {"nome": "Pena do alto da raiz", "texto": "Uma pena presa no alto da raiz, onde só se chega planando.", "pena": true},
+  "pena_poco": {"nome": "Pena atrás da parede", "texto": "Uma pena guardada atrás da parede rachada do poço.", "pena": true},
+  "pena_raiz": {"nome": "Pena entre as raízes", "texto": "Uma pena que as raízes guardaram, ainda morna.", "pena": true},
+  "pena_vao": {"nome": "Pena do vão", "texto": "Uma pena perdida no meio do vão, no caminho de quem plana.", "pena": true}
 }
