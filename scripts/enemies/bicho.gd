@@ -14,6 +14,10 @@ var tamanho := Vector2(40, 28)       # corpo (a Hitbox e 6 px maior)
 var cor := Color(0.5, 0.4, 0.3)
 var fere_sempre := false             # espinhos: fere mesmo bicado
 var pose := "parado"
+var pose_ref := "parado"             # a arte de todas as poses usa a escala desta
+var largura_arte := 0.0              # >0: a pose_ref fica com esta largura (bichos compridos)
+var ancora_base := true              # pes na base do corpo; false: arte centrada (aranha no fio)
+var _esc := 0.0
 
 var _recuo := 0.0
 var _hit_t := 0.0
@@ -142,11 +146,23 @@ func _mostrar(p: String) -> void:
 		tex = _textura("parado")
 	sprite.texture = tex
 	if tex != null:
-		# a arte cobre o corpo pela altura, com os pes na base do corpo
-		var esc := (tamanho.y + 10.0) / tex.get_height() * _escala_arte()
+		var esc := _escala()
 		sprite.scale = Vector2(esc, esc)
-		sprite.offset.y = (tamanho.y / 2.0) / esc - tex.get_height() / 2.0
+		sprite.offset.y = (tamanho.y / 2.0) / esc - tex.get_height() / 2.0 if ancora_base else 0.0
 	queue_redraw()
+
+## Uma escala so para todas as poses (o sapo saltando fica mais alto que parado, como na folha):
+## a pose_ref cobre o corpo pela altura (ou pela largura_arte).
+func _escala() -> float:
+	if _esc <= 0.0:
+		var ref := _textura(pose_ref)
+		if ref == null:
+			ref = sprite.texture
+		if largura_arte > 0.0:
+			_esc = largura_arte / ref.get_width()
+		else:
+			_esc = (tamanho.y + 10.0) / ref.get_height() * _escala_arte()
+	return _esc
 
 ## Para os filhos: arte maior que o corpo (pernas, antenas).
 func _escala_arte() -> float:

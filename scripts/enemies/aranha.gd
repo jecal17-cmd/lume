@@ -18,6 +18,8 @@ var _linha: Line2D
 
 func _init() -> void:
 	nome = "aranha"
+	pose_ref = "encolhida"
+	ancora_base = false
 	tamanho = Vector2(38, 30)
 	cor = Color(0.35, 0.22, 0.15)
 	hp = 2

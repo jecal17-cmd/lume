@@ -82,3 +82,17 @@ que virou parte da sala 7: a câmera segue a Lume na descida sem trocar de enqua
 da folha da Lume). `assets/art/boitata/boitata_parado`, `_bravo` e `_roubando_placeholder.png`: poses de lado, viradas para a
 esquerda, fundo magenta retirado (no "roubando" o recorte poupa o violeta da corrente do canto). Ainda não entram no jogo.
 
+
+## Bichos das Raízes (2026-12-12)
+Gerados no Gemini (Nano Banana) com a prancha de estilo (Lume, rouxinol, morcego e besouro) como
+referência: uma folha por bicho, poses lado a lado, fundo magenta. Recorte: tira o magenta
+(desmistura), separa as poses pela mancha maior, e todas as poses do bicho mantêm a mesma escala da
+folha. Arquivos em assets/art/bichos/<bicho>_<pose>_placeholder.png, olhando para a direita.
+- aranha: pendurada (o fio de seda da folha foi apagado; o jogo desenha o fio), encolhida
+- sapo: parado, incha, salto, assustado
+- formiga: andando_1, andando_2 (o jogo desenha a fila com uma formiga repetida)
+- lacraia: andando_1, andando_2, costas
+- taturana: andando, enrolada
+- tatu: aberto, bola
+No jogo, bicho.gd usa uma escala só por bicho, tirada da pose de referência (pose_ref), para o
+sapo saltando continuar maior que o parado, como na folha. Ainda são quadros parados (sem vídeo).
