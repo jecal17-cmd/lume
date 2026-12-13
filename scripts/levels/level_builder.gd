@@ -26,14 +26,17 @@ var _rect_atual := Rect2()
 var _camera_tween: Tween
 var _trava_esq := -INF
 var _folga := 0.0
-var _fundos: Array = []          # [sprite, rect da sala]
+var _fundos: Array = []          # [sprite, rect da sala, escala extra]
+var _mat_brasas: ShaderMaterial  # o mesmo efeito das brasas apagadas do fundo (game.gd)
 
 func _ready() -> void:
 	add_to_group("nivel")
 	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
 	layout = JSON.parse_string(f.get_as_text())
 	f.close()
+	_mat_brasas = get_parent().get("_mat_fundo") if get_parent() != null else null
 	_construir_fundos()
+	_construir_neblinas()
 	_construir_enfeites()
 	_construir_blocos()
 	_construir_objetos()
@@ -77,10 +80,12 @@ func _construir_fundos() -> void:
 		if sala.get("fundo_exato", false):   # pintado sob medida: cobre o retangulo sem recorte
 			s.scale = Vector2(r[2], r[3]) / s.texture.get_size()
 		else:
-			_fundos.append([s, Rect2(r[0], r[1], r[2], r[3])])
+			_fundos.append([s, Rect2(r[0], r[1], r[2], r[3]), sala.get("fundo_escala", 1.0)])
 	_ajustar_fundos()
 
 ## O fundo cobre a sala (mais a folga) sem esticar: corta o que sobra nos lados.
+## "fundo_escala" (salas maiores que uma tela) amplia a pintura a partir do topo, para o
+## chao pintado descer ate o chao de verdade.
 func _ajustar_fundos() -> void:
 	for par in _fundos:
 		var s: Sprite2D = par[0]
@@ -90,7 +95,7 @@ func _ajustar_fundos() -> void:
 		if rect.size.x > TELA.x * 1.2 or rect.size.y > TELA.y * 1.2:
 			# sala maior que uma tela: a pintura se repete espelhada no tamanho de uma tela,
 			# em vez de esticar (esticada 2-3 vezes, borrava)
-			var esc := maxf(TELA.x / tam.x, TELA.y / tam.y)
+			var esc := maxf(TELA.x / tam.x, TELA.y / tam.y) * float(par[2])
 			s.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
 			s.region_enabled = true
 			s.region_rect = Rect2(Vector2.ZERO, Vector2(rect.size.x, altura) / esc)
@@ -101,6 +106,24 @@ func _ajustar_fundos() -> void:
 		s.region_enabled = true
 		s.region_rect = Rect2((tam - recorte) / 2.0, recorte)
 		s.scale = Vector2.ONE * escala
+
+## Neblina nos vaos: o fundo pintado tem pedra onde o mapa tem buraco; a neblina,
+## transparente em cima e fechada embaixo, esconde essa pedra e mostra que ali se cai.
+func _construir_neblinas() -> void:
+	for n in layout.get("neblinas", []):
+		var w: float = n["w"]
+		var h: float = n["h"]
+		var meio := h * 0.35   # ate aqui a neblina vai fechando
+		var cor := Color(n.get("cor", "3c5359"))
+		var p := Polygon2D.new()
+		p.polygon = PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, meio),
+			Vector2(w, h), Vector2(0, h), Vector2(0, meio)])
+		var transp := Color(cor, 0.0)
+		var cheia := Color(cor, 0.97)
+		p.vertex_colors = PackedColorArray([transp, transp, cheia, cheia, cheia, cheia])
+		p.position = Vector2(n["x"], n["y"])
+		p.z_index = -5   # na frente do fundo pintado, atras do chao e da Lume
+		add_child(p)
 
 ## Com botoes na tela, a camera desce e mostra mais terra: a Lume fica acima dos polegares.
 func definir_folga(toque: bool) -> void:
@@ -156,11 +179,15 @@ func _construir_blocos() -> void:
 			poly.polygon = _contorno_irregular(b["w"], b["h"], b["irregular"], int(b["x"]) * 31 + int(b["y"]))
 		# textura presa ao mundo: blocos vizinhos continuam a mesma pintura.
 		# O chao so prende na horizontal: a grama do desenho fica sempre no topo, onde se pisa.
+		# "sem_grama" (salas subterraneas): o chao comeca abaixo da faixa de grama da textura.
 		var chao: bool = b.get("tipo", "chao") == "chao"
+		var desloca := Vector2(b["x"], (SEM_GRAMA if b.get("sem_grama", false) else 0.0) if chao else float(b["y"]))
 		var uv := PackedVector2Array()
 		for p in poly.polygon:
-			uv.append(p + Vector2(b["x"], 0.0 if chao else b["y"]))
+			uv.append(p + desloca)
 		poly.uv = uv
+		if chao and not b.get("sem_grama", false) and not b.has("escurece") and _mat_brasas != null:
+			poly.material = _mat_brasas   # as flores em brasa do chao tambem ficam apagadas
 		if b.get("tipo", "") in ["terra", "raizes"]:
 			poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # pinturas sem emenda, nao espelham
 		if b.has("escurece"):    # mais fundo, mais escuro: funde com o breu do poco
@@ -189,6 +216,8 @@ func _tem_bloco_embaixo(b: Dictionary) -> bool:
 		if is_equal_approx(o["y"], b["y"] + b["h"]) and o["x"] <= b["x"] and o["x"] + o["w"] >= b["x"] + b["w"]:
 			return true
 	return false
+
+const SEM_GRAMA := 44.0       # px da faixa de grama no topo de tile_chao.png
 
 const PASSO_BORDA := 36.0
 const RECUO_BORDA := 22.0      # para dentro do bloco
