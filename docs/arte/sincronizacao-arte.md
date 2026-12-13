@@ -84,6 +84,9 @@ que virou parte da sala 7: a câmera segue a Lume na descida sem trocar de enqua
 `docs/arte/boitata_folha_fisionomia_placeholder.jpg`: folha de personagem (Gemini, a partir do Boitatá do vídeo do eco e no formato
 da folha da Lume). `assets/art/boitata/boitata_parado`, `_bravo` e `_roubando_placeholder.png`: poses de lado, viradas para a
 esquerda, fundo magenta retirado (no "roubando" o recorte poupa o violeta da corrente do canto). Ainda não entram no jogo.
+`assets/art/boitata/parado_01..64` (2026-12-13): vídeo do Gemini a partir da pose parada; enrolado, chamas tremulando,
+respiração lenta e uma passada de língua; laço de 5,3 s a 12 quadros por segundo, mesma altura da pose desenhada. Também
+ainda não entra no jogo. Faltam os vídeos de `bravo` e `roubando`.
 
 
 ## Bichos das Raízes (2026-12-12)
