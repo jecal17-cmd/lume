@@ -42,6 +42,7 @@ var _buffer := 0.0
 var _dodge_t := 0.0
 var _dodge_cd := 0.0
 var _attack_cd := 0.0
+var _relogio := 0.0
 var _whistle_cd := 0.0
 var whistle_recarga := WHISTLE_CD   # a luta encurta no contracanto
 var _invuln := 0.0
@@ -91,7 +92,7 @@ const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
 const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
 const TEX_PECK: Texture2D = preload("res://assets/art/lume_peck.png")
 const BASE_SCALE := Vector2(1.3, 1.3)
-const ALTURA_SPRITE := -17.0    # pes um pouco dentro do capim, nao 25 px abaixo da superficie
+const ALTURA_SPRITE := -23.0    # pes 3 px dentro da superficie (Pes.AFUNDA); antes eram 9 px, parecia afundar
 const SHADER_PARADA: Shader = preload("res://assets/art/lume_parada_placeholder.gdshader")
 
 # sons placeholder (regra 4: trocar na semana 7)
@@ -169,6 +170,7 @@ func _andar_em_cena(delta: float) -> void:
 	_update_visual(delta)
 
 func _timers(delta: float) -> void:
+	_relogio += delta
 	_coyote = maxf(0.0, _coyote - delta)
 	_buffer = maxf(0.0, _buffer - delta)
 	_dodge_cd = maxf(0.0, _dodge_cd - delta)
@@ -282,10 +284,17 @@ func _bicar(body: Node) -> void:
 		return
 	_acertados[body] = true
 	_protegida[body] = _agora() + PROTEGIDA
+	var pega: bool = not body.has_method("pode_levar_bicada") or body.pode_levar_bicada()
 	body.levar_dano(1, global_position)
+	if pega:
+		Impacto.bicada(body, global_position, body.get("_dying") == true)
+	else:   # casco, bola, teto: o bico resvala (so a faisca, sem pausa)
+		Impacto.faiscas(get_parent(), (body as Node2D).global_position.lerp(global_position, 0.4), Impacto.COR_BICADA, 4, 160.0)
 
+## Tempo de jogo (nao o do relogio): a pausa do impacto (Impacto.pausa) desacelera o jogo,
+## e a protecao de quem bicou primeiro tem que andar junto com o recuo do bicho.
 func _agora() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return _relogio
 
 func _bico_saindo() -> bool:
 	return not attack_shape.disabled
@@ -319,6 +328,7 @@ func levar_dano(qtd: int, de: Vector2, fonte: Node = null) -> bool:
 	_invuln = 1.0
 	_dano_anim_t = 0.25
 	_tocar("dano")
+	Impacto.dano(self)
 	velocity = (global_position - de).normalized() * Vector2(320.0, 260.0)
 	if light <= 0:
 		_morrer()

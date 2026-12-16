@@ -72,7 +72,11 @@ func _physics_process(delta: float) -> void:
 			hitbox.monitoring = true
 	_mover(delta)
 	_mostrar(pose)
-	sprite.modulate = Color(1.0, 0.6, 0.5) if _hit_t > 0.0 else _tinta()
+	# bicada: clarao branco curto e depois avermelhado; o corpo amassa e volta
+	if _hit_t > 0.16:
+		sprite.modulate = Color(2.2, 2.2, 2.2)
+	else:
+		sprite.modulate = Color(1.0, 0.6, 0.5) if _hit_t > 0.0 else _tinta()
 
 ## Para os filhos: movimento por quadro.
 func _mover(_delta: float) -> void:
@@ -99,7 +103,11 @@ func levar_dano(qtd: int, de: Vector2) -> void:
 	hitbox.set_deferred("monitoring", false)
 	_ao_levar_dano(de)
 	if hp <= 0:
-		_morrer()
+		_morrer(de)
+	elif sprite != null:
+		var esc := sprite.scale
+		sprite.scale = esc * Vector2(1.2, 0.8)
+		sprite.create_tween().tween_property(sprite, "scale", esc, 0.18)
 
 ## Para os filhos: empurrao e troca de estado ao levar a bicada.
 func _ao_levar_dano(de: Vector2) -> void:
@@ -119,17 +127,20 @@ func _tocou(body: Node) -> void:
 	if body.is_in_group("player") and body.has_method("levar_dano"):
 		body.levar_dano(1, global_position, self)
 
-func _morrer() -> void:
+## Derrubado: o Desfecho joga o bicho para tras, ele cai no chao de verdade, fica de costas
+## e se apaga em brasas (docs/01, "Contato e impacto").
+func _morrer(de := Vector2.INF) -> void:
 	_dying = true
-	velocity = Vector2.ZERO
-	collision_layer = 0
-	collision_mask = 0
 	hitbox.set_deferred("monitoring", false)
-	sprite.modulate = Color.WHITE
-	var t := create_tween()
-	t.tween_property(self, "scale", Vector2(1.2, 0.3), 0.25)
-	t.parallel().tween_property(self, "modulate:a", 0.0, 0.45)
-	t.tween_callback(queue_free)
+	sprite.visible = true
+	_ao_morrer()
+	if de == Vector2.INF:
+		de = global_position - Vector2(1, 0)
+	Desfecho.comecar(self, sprite, tamanho.y / 2.0, de, _textura("caido"))
+
+## Para os filhos: arrumar o que nao e o corpo (fio da aranha, rotacao da bola).
+func _ao_morrer() -> void:
+	pass
 
 # ---------- desenho ----------
 
@@ -148,7 +159,10 @@ func _mostrar(p: String) -> void:
 	if tex != null:
 		var esc := _escala()
 		sprite.scale = Vector2(esc, esc)
-		sprite.offset.y = (tamanho.y / 2.0) / esc - tex.get_height() / 2.0 if ancora_base else 0.0
+		if ancora_base:
+			Pes.alinhar(sprite, tamanho.y / 2.0)   # a base opaca da arte encosta no chao
+		else:
+			sprite.offset.y = 0.0
 	queue_redraw()
 
 ## Uma escala so para todas as poses (o sapo saltando fica mais alto que parado, como na folha):

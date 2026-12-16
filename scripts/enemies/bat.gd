@@ -122,7 +122,7 @@ func _physics_process(delta: float) -> void:
 			if k >= 1.0:
 				_mudar("recua")
 		"recua":
-			velocity = velocity.move_toward(Vector2(0, -90), 900.0 * delta)
+			velocity = velocity.move_toward(Vector2(0, -90), 500.0 * delta)
 			if _t >= TEMPO_RECUA:
 				_mudar("voo")
 		"atordoado":
@@ -162,35 +162,33 @@ func _desenhar(delta: float) -> void:
 		sprite.offset.y = 0.0
 	if _hit_t > 0.0:
 		sprite.texture = TEX_HIT
-	sprite.modulate = Color(1.0, 0.6, 0.5) if _hit_t > 0.0 else Color.WHITE
+	if _hit_t > 0.16:
+		sprite.modulate = Color(2.2, 2.2, 2.2)
+	else:
+		sprite.modulate = Color(1.0, 0.6, 0.5) if _hit_t > 0.0 else Color.WHITE
 
 func levar_dano(qtd: int, de: Vector2) -> void:
 	if _dying:
 		return
 	hp -= qtd
-	velocity = (global_position - de).normalized() * 200.0
+	# empurrao que tira o morcego de cima da Lume: com 200 px/s e freio forte ele ficava
+	# encostado e voltava a ferir quando a protecao de 0,4 s acabava
+	velocity = (global_position - de).normalized() * 340.0 + Vector2(0, -80)
 	_recuo = RECUO
 	$Hitbox.set_deferred("monitoring", false)
 	if hp <= 0:
-		_morrer()
+		_morrer(de)
 		return
 	_hit_t = 0.22
 	if estado != "atordoado":
 		_mudar("recua")
 
-func _morrer() -> void:
+## Derrubado: cai rodando (asas fechadas), deita no chao com as estrelinhas e se apaga.
+func _morrer(de: Vector2) -> void:
 	_dying = true
-	velocity = Vector2.ZERO
-	collision_layer = 0
-	collision_mask = 0
 	$Hitbox.set_deferred("monitoring", false)
-	sprite.texture = TEX_DEATH_1
-	sprite.modulate = Color.WHITE
-	await get_tree().create_timer(0.28).timeout
-	sprite.texture = TEX_DEATH_2
-	var t := create_tween()
-	t.tween_property(sprite, "modulate:a", 0.0, 0.45)
-	t.tween_callback(queue_free)
+	sprite.flip_v = false
+	Desfecho.comecar(self, sprite, BASE_CORPO, de, TEX_CHAO, TEX_DEATH_1)
 
 func atordoar(segundos: float) -> void:
 	if _dying:

@@ -57,6 +57,9 @@ func _mudar(novo: String) -> void:
 	_estado = novo
 	_t = 0.0
 
+func _ao_morrer() -> void:
+	sprite.rotation = 0.0
+
 func pode_levar_bicada() -> bool:
 	return _estado == "aberto"
 

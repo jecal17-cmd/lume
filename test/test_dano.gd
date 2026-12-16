@@ -95,6 +95,11 @@ func _preparar() -> void:
 	player._protegida.clear()
 	player.attack_shape.disabled = true
 	await _quadros(20)
+	# os bichos do caso anterior so somem no fim do quadro: a luz e a protecao voltam
+	# depois da espera, para cada caso comecar com a Lume inteira
+	player.light = 5
+	player._invuln = 0.0
+	player._protegida.clear()
 
 func _besouro(dx: float, dir: float):
 	var b = load("res://scenes/enemies/beetle.tscn").instantiate()
