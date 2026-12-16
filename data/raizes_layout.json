@@ -13,7 +13,8 @@
         3840,
         1080
       ],
-      "mensagem": "Lume acorda numa raiz. Siga para a direita."
+      "mensagem": "Lume acorda numa raiz. Siga para a direita.",
+      "cena": "r1"
     },
     {
       "id": "r2",
@@ -23,7 +24,8 @@
         0,
         5760,
         1080
-      ]
+      ],
+      "cena": "r2"
     },
     {
       "id": "r3",
@@ -36,7 +38,8 @@
       ],
       "fundo": "sala3_poco_alto",
       "mensagem": "Plataformas dormentes...",
-      "fundo_exato": true
+      "fundo_exato": true,
+      "cena": "r3"
     },
     {
       "id": "r4",
@@ -55,7 +58,8 @@
         -1080,
         3840,
         2315
-      ]
+      ],
+      "cena": "r4"
     },
     {
       "id": "r5",
@@ -68,7 +72,8 @@
       ],
       "fundo": "sala5_tunel",
       "mensagem": "Besouros! Ataque {attack} ou desvie {dodge}.",
-      "fundo_escala": 1.115
+      "fundo_escala": 1.115,
+      "cena": "r5"
     },
     {
       "id": "r6",
@@ -80,7 +85,8 @@
         1080
       ],
       "fundo": "sala6_vao",
-      "mensagem": "Um vão grande demais para pular. Segure o pulo no ar para planar."
+      "mensagem": "Um vão grande demais para pular. Segure o pulo no ar para planar.",
+      "cena": "r6"
     },
     {
       "id": "r7",
@@ -98,7 +104,8 @@
         1920,
         1800
       ],
-      "fundo_exato": true
+      "fundo_exato": true,
+      "cena": "r7"
     },
     {
       "id": "r8",
@@ -116,7 +123,8 @@
         1920,
         1080
       ],
-      "fundo_exato": true
+      "fundo_exato": true,
+      "cena": "r8"
     }
   ],
   "blocos": [

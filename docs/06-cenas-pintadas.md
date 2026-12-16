@@ -65,12 +65,12 @@ Objeto novo que precise de arte da cena implementa esse método. Ids: `passagens
 
 ## Piloto (2026-12-16)
 Sala 8 (Câmara da Fenda) pintada pelo Nano Banana 3 com o molde e o fundo antigo como estilo, num painel só:
-`assets/art/cenas/r8/` (1K, ainda não ligada no layout). O chão e o galho saíram a ~10 px do molde; a Lume pousa
+`assets/art/cenas/r8/` (1K; trocada depois pela repintura do Gemini). O chão e o galho saíram a ~10 px do molde; a Lume pousa
 no galho pintado. Ver `test/demo_cena.tscn` (`-- --sem-cena` mostra a sala antiga, `-- --fisico` os contornos).
 
 ## Repintura da fase 1 (2026-12-16)
 As 8 salas repintadas no Gemini (conta do Jean), painéis 2304x1728, montadas em `assets/art/cenas/`;
-ainda sem `"cena"` ligado no layout. O Gemini acerta bordas e vãos com folga de 20 a 60 px e costuma pintar o topo
+`"cena"` ligado nas 8 salas do layout em 16/12, a pedido do Jean. O Gemini acerta bordas e vãos com folga de 20 a 60 px e costuma pintar o topo
 do chão (grama, laje) acima da linha amarela; a frente do chão bate. Ver `docs/arte/cenas/<sala>/conferir.jpg`.
 
 Diferenças entre pintura e física, por sala (para ajustar ao ligar a cena):
