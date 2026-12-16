@@ -1,6 +1,8 @@
 extends Node2D
-## Constroi a area Raizes a partir de data/raizes_layout.json.
-## Blocos crus (placeholder): retangulos coloridos + cenas de objetos.
+## Constroi uma area a partir do seu layout (hoje data/raizes_layout.json).
+## Sala sem cena pintada: blocos desenhados (texturas) + objetos.
+## Sala com cena pintada (docs/06-cenas-pintadas.md): a pintura da sala ja traz chao,
+## paredes e plataformas; os blocos e "solidos" viram so fisica invisivel por cima dela.
 
 const Vivo = preload("res://scripts/objects/vivo.gd")
 const TEXTURAS := {
@@ -19,6 +21,14 @@ const EMENDA := 0.3   # parte da pintura em que uma copia do fundo se mistura co
 const TRANSICAO_CAMERA := 0.35   # s para a camera passar para a sala vizinha
 const FOLGA_TOQUE := 150.0       # chao a mais que a camera mostra, para os polegares
 const TELA := Vector2(1920, 1080)  # uma tela de sala
+const PASTA_CENAS := "res://assets/art/cenas/"
+const Z_FUNDO := -10
+const Z_FRENTE := 5   # folhas e raizes pintadas na frente da Lume
+
+## Trocar antes de entrar na arvore para montar outra area (fase 2) ou um layout de teste.
+var caminho_layout := "res://data/raizes_layout.json"
+## Mostra o contorno da fisica invisivel (rodar com: -- --fisico), para conferir com a pintura.
+var mostrar_fisico := OS.get_cmdline_user_args().has("--fisico")
 
 var layout: Dictionary = {}
 var _player: Node2D
@@ -30,17 +40,22 @@ var _trava_esq := -INF
 var _folga := 0.0
 var _fundos: Array = []          # [sprite, rect da sala, escala extra]
 var _mat_brasas: ShaderMaterial  # o mesmo efeito das brasas apagadas do fundo (game.gd)
+## sala_id -> {"pasta", "dados" (cena.json), "rect" (mundo), "escala", "no", "pecas": [[Sprite2D, caminho]]}
+var _cenas := {}
 
 func _ready() -> void:
 	add_to_group("nivel")
-	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
+	var f := FileAccess.open(caminho_layout, FileAccess.READ)
 	layout = JSON.parse_string(f.get_as_text())
 	f.close()
 	_mat_brasas = get_parent().get("_mat_fundo") if get_parent() != null else null
+	_ler_cenas()
+	_construir_cenas()
 	_construir_fundos()
 	_construir_neblinas()
 	_construir_enfeites()
 	_construir_blocos()
+	_construir_solidos()
 	_construir_objetos()
 
 func chamar_ponto_spawn() -> Vector2:
@@ -61,6 +76,7 @@ func _process(_delta: float) -> void:
 			if _sala_atual != sala["id"]:
 				_sala_atual = sala["id"]
 				_limitar_camera(rect)
+				carregar_cenas_perto(rect)
 				GameState.add_room(sala["id"])
 				get_tree().call_group("hud", "mostrar_sala", sala.get("nome", sala["id"]))
 				if sala.has("mensagem"):
@@ -70,7 +86,7 @@ func _process(_delta: float) -> void:
 ## Salas com arte propria cobrem o parallax com ela.
 func _construir_fundos() -> void:
 	for sala in layout.get("salas", []):
-		if not sala.has("fundo"):
+		if not sala.has("fundo") or _cenas.has(sala["id"]):
 			continue
 		var r: Array = sala.get("fundo_rect", sala["rect"])
 		var s := Sprite2D.new()
@@ -133,6 +149,8 @@ func _ajustar_fundos() -> void:
 ## transparente em cima e fechada embaixo, esconde essa pedra e mostra que ali se cai.
 func _construir_neblinas() -> void:
 	for n in layout.get("neblinas", []):
+		if tem_cena_em(Vector2(n["x"], n["y"])):
+			continue   # a pintura ja mostra o vao
 		var w: float = n["w"]
 		var h: float = n["h"]
 		var meio := h * 0.35   # ate aqui a neblina vai fechando
@@ -157,6 +175,8 @@ func definir_folga(toque: bool) -> void:
 ## Enfeites sem colisao (sinais no chao), ancorados pela base.
 func _construir_enfeites() -> void:
 	for e in layout.get("enfeites", []):
+		if tem_cena_em(Vector2(e["x"], e["y"])):
+			continue   # na sala pintada, o enfeite vem pintado ou como objeto da cena
 		var s := Sprite2D.new()
 		var caminho := "res://assets/art/%s_placeholder.png" % e["arte"]
 		if not ResourceLoader.exists(caminho):
@@ -187,6 +207,14 @@ func _construir_blocos() -> void:
 		sb.add_child(cs)
 		if b.get("tipo", "") == "plataforma":
 			cs.one_way_collision = b.get("vazado", false)   # vazado: sobe por baixo, pisa por cima
+		if tem_cena_em(Vector2(b["x"] + b["w"] / 2.0, b["y"] + minf(b["h"] / 2.0, 10.0))):
+			sb.add_to_group("fisica_da_cena")   # o desenho esta na pintura: so a colisao
+			if mostrar_fisico:
+				sb.add_child(_contorno_fisico(PackedVector2Array([Vector2.ZERO, Vector2(b["w"], 0),
+					Vector2(b["w"], b["h"]), Vector2(0, b["h"])]), b.get("vazado", false)))
+			add_child(sb)
+			continue
+		if b.get("tipo", "") == "plataforma":
 			if b.get("arte", "") == "pedra":   # ressalto da parede de pedra, em vez do galho
 				sb.add_child(_arte_ressalto(b["w"], b["h"]))
 			else:
@@ -347,6 +375,7 @@ func _construir_objetos() -> void:
 		n.modo = ps["modo"]
 		n.tamanho = Vector2(ps["w"], ps["h"])
 		add_child(n)
+		_arte_da_cena(n, ps["id"])
 	for b in layout.get("bichos", []):
 		_bicho(b)
 	for e in layout.get("ecos", []):
@@ -360,9 +389,12 @@ func _construir_objetos() -> void:
 	for i in layout.get("itens", []):
 		_inst("res://scenes/objects/item.tscn", Vector2(i["x"], i["y"]),
 			{"item_id": i["id"], "mensagem": i.get("mensagem", "Item encontrado.")})
+	var i_dormente := 0
 	for pd in layout.get("plataformas_dormentes", []):
 		var n := _inst("res://scenes/objects/sleeping_platform.tscn", Vector2(pd["x"], pd["y"]))
 		n.scale.x = pd.get("w", 96) / 96.0
+		_arte_da_cena(n, pd.get("id", "dormente_%d" % i_dormente))
+		i_dormente += 1
 	for porta in layout.get("portas", []):
 		_inst("res://scenes/objects/door.tscn", Vector2(porta["x"], porta["y"]),
 			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "..."),
@@ -482,3 +514,122 @@ func _deslizar_camera(esq: float, dir: float) -> void:
 	_camera_tween.tween_method(func(t: float):
 		camera.limit_left = int(lerpf(de_esq, esq, t))
 		camera.limit_right = int(lerpf(de_dir, dir, t)), 0.0, 1.0, TRANSICAO_CAMERA)
+
+# ---------- cenas pintadas (docs/06-cenas-pintadas.md) ----------
+
+## Sala com "cena" no layout e a pasta da cena com cena.json: a sala usa a pintura.
+## Sem cena.json (arte ainda nao gerada), a sala segue desenhada como antes.
+func _ler_cenas() -> void:
+	for sala in layout.get("salas", []):
+		if not sala.has("cena"):
+			continue
+		var pasta: String = sala["cena"]
+		if not pasta.begins_with("res://"):
+			pasta = PASTA_CENAS + pasta
+		if not pasta.ends_with("/"):
+			pasta += "/"
+		if not FileAccess.file_exists(pasta + "cena.json"):
+			continue
+		var f := FileAccess.open(pasta + "cena.json", FileAccess.READ)
+		var dados = JSON.parse_string(f.get_as_text())
+		f.close()
+		if typeof(dados) != TYPE_DICTIONARY:
+			push_warning("cena.json invalido: " + pasta)
+			continue
+		# a pintura comeca no canto da sala ("origem" desloca, em px do mundo) e cobre "tamanho"
+		# (px do mundo; em geral a sala mais a folga de baixo). Mover a sala no layout move a pintura.
+		var sala_r := _rect_da_sala(sala)
+		var o: Array = dados.get("origem", [0, 0])
+		var t: Array = dados.get("tamanho", [sala_r.size.x, sala_r.size.y + FOLGA_TOQUE])
+		_cenas[sala["id"]] = {"pasta": pasta, "dados": dados, "escala": float(dados.get("escala", 1.0)),
+			"rect": Rect2(sala_r.position + Vector2(o[0], o[1]), Vector2(t[0], t[1])), "pecas": []}
+
+func _rect_da_sala(sala: Dictionary) -> Rect2:
+	var r: Array = sala["rect"]
+	return Rect2(r[0], r[1], r[2], r[3])
+
+## O ponto esta dentro de uma pintura de sala? (o chao fica na borda de baixo da sala, mas
+## dentro da pintura, que desce a folga)
+func tem_cena_em(p: Vector2) -> bool:
+	return _cena_em(p) != ""
+
+func _cena_em(p: Vector2) -> String:
+	for id in _cenas:
+		if _cenas[id]["rect"].has_point(p):
+			return id
+	return ""
+
+## Pecas da pintura (quadros de ate 2048 px, para caber em qualquer celular). A textura so
+## e carregada quando a sala esta perto da camera (carregar_cenas_perto), para poupar memoria.
+func _construir_cenas() -> void:
+	for id in _cenas:
+		var c: Dictionary = _cenas[id]
+		var no := Node2D.new()
+		no.name = "Cena_" + str(id)
+		no.position = c["rect"].position
+		add_child(no)
+		c["no"] = no
+		for camada in ["fundo", "frente"]:
+			for peca in c["dados"].get(camada, []):
+				var sp := Sprite2D.new()
+				sp.centered = false
+				sp.position = Vector2(peca["x"], peca["y"]) * c["escala"]
+				sp.scale = Vector2.ONE * c["escala"]
+				sp.z_index = Z_FUNDO if camada == "fundo" else Z_FRENTE
+				no.add_child(sp)
+				c["pecas"].append([sp, c["pasta"] + str(peca["arquivo"])])
+
+## Carrega a pintura das salas que tocam a regiao (a sala atual e as vizinhas) e solta as outras.
+func carregar_cenas_perto(rect: Rect2) -> void:
+	var perto := rect.grow(TELA.x)
+	for id in _cenas:
+		var c: Dictionary = _cenas[id]
+		var usar: bool = perto.intersects(c["rect"])
+		for par in c["pecas"]:
+			var sp: Sprite2D = par[0]
+			if usar and sp.texture == null:
+				sp.texture = load(par[1])
+			elif not usar:
+				sp.texture = null
+
+## Objeto que se mexe ou some (plataforma dormente, parede que quebra): desenhado pela IA
+## dentro da pintura, recortado no lugar exato (tools/cena_recortar.py) e entregue ao objeto.
+func _arte_da_cena(n: Node2D, id: String) -> void:
+	var sala := _cena_em(n.position)
+	if sala == "" or not n.has_method("usar_arte_da_cena"):
+		return
+	var c: Dictionary = _cenas[sala]
+	var o: Dictionary = c["dados"].get("objetos", {}).get(id, {})
+	if o.is_empty():
+		return
+	var tex: Texture2D = load(c["pasta"] + str(o["arquivo"]))
+	var pos: Vector2 = c["rect"].position + Vector2(o["x"], o["y"]) * c["escala"]
+	n.usar_arte_da_cena(tex, pos, c["escala"])
+
+## Formas livres de chao, rampa, pedra ou galho (pontos no mundo), so fisica:
+## "solidos": [{"pontos": [[x, y], ...], "vazado": false}]. Seguem o contorno da pintura.
+func _construir_solidos() -> void:
+	for so in layout.get("solidos", []):
+		var pts := PackedVector2Array()
+		for p in so["pontos"]:
+			pts.append(Vector2(p[0], p[1]))
+		var sb := StaticBody2D.new()
+		sb.collision_layer = 1
+		sb.collision_mask = 0
+		sb.add_to_group("fisica_da_cena")
+		var cp := CollisionPolygon2D.new()
+		cp.polygon = pts
+		cp.one_way_collision = so.get("vazado", false)
+		sb.add_child(cp)
+		if mostrar_fisico:
+			sb.add_child(_contorno_fisico(pts, so.get("vazado", false)))
+		add_child(sb)
+
+static func _contorno_fisico(pts: PackedVector2Array, vazado: bool) -> Line2D:
+	var l := Line2D.new()
+	l.points = pts
+	l.closed = not vazado
+	l.width = 3.0
+	l.default_color = Color(0.2, 1.0, 1.0, 0.9) if vazado else Color(1.0, 0.2, 0.8, 0.9)
+	l.z_index = 50
+	return l

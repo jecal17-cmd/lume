@@ -7,7 +7,7 @@ extends StaticBody2D
 const LevelArte = preload("res://scripts/levels/level_builder.gd")
 
 var _acordada := false
-var _arte: TextureRect
+var _arte: CanvasItem
 @onready var sprite: Sprite2D = $Sprite2D
 
 func _ready() -> void:
@@ -21,6 +21,19 @@ func _ready() -> void:
 	_arte.modulate = Color(0.7, 0.75, 1.0, 0.45)
 	add_child(_arte)
 
+## Sala com cena pintada: a plataforma vem desenhada pela IA no lugar dela, apagada ate o Assobio.
+func usar_arte_da_cena(tex: Texture2D, pos_mundo: Vector2, escala: float) -> void:
+	if _arte != null:
+		_arte.queue_free()
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.centered = false
+	sp.scale = Vector2(escala / scale.x, escala)
+	sp.position = (pos_mundo - position) / Vector2(scale.x, 1.0)
+	sp.modulate = Color(0.7, 0.75, 1.0, 0.45) if not _acordada else Color.WHITE
+	add_child(sp)
+	_arte = sp
+
 func acordar() -> void:
 	if _acordada:
 		return
@@ -29,3 +42,5 @@ func acordar() -> void:
 	collision_layer = 1
 	var t := create_tween()
 	t.tween_property(_arte, "modulate", Color(0.8, 1.25, 0.95, 1.0), 0.3)
+	if _arte is Sprite2D:   # arte da cena: volta a cor da pintura depois do brilho
+		t.tween_property(_arte, "modulate", Color.WHITE, 0.6)

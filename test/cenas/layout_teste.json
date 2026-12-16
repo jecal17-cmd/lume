@@ -1,0 +1,96 @@
+{
+ "spawn": [
+  200,
+  800
+ ],
+ "salas": [
+  {
+   "id": "pintada",
+   "nome": "Pintada",
+   "rect": [
+    0,
+    0,
+    3000,
+    900
+   ],
+   "cena": "res://test/cenas/teste"
+  },
+  {
+   "id": "desenhada",
+   "nome": "Desenhada",
+   "rect": [
+    3000,
+    0,
+    1920,
+    900
+   ]
+  },
+  {
+   "id": "longe",
+   "nome": "Longe",
+   "rect": [
+    20000,
+    0,
+    1920,
+    1080
+   ],
+   "cena": "res://test/cenas/teste"
+  }
+ ],
+ "blocos": [
+  {
+   "x": 0,
+   "y": 900,
+   "w": 3000,
+   "h": 60,
+   "tipo": "chao"
+  },
+  {
+   "x": 3000,
+   "y": 900,
+   "w": 1920,
+   "h": 60,
+   "tipo": "chao"
+  },
+  {
+   "x": 1200,
+   "y": 600,
+   "w": 200,
+   "h": 20,
+   "tipo": "plataforma",
+   "vazado": true
+  }
+ ],
+ "solidos": [
+  {
+   "pontos": [
+    [
+     1800,
+     900
+    ],
+    [
+     2400,
+     700
+    ],
+    [
+     2400,
+     900
+    ]
+   ]
+  }
+ ],
+ "plataformas_dormentes": [
+  {
+   "x": 600,
+   "y": 610,
+   "w": 120
+  }
+ ],
+ "enfeites": [
+  {
+   "x": 500,
+   "y": 900,
+   "arte": "nota_canto"
+  }
+ ]
+}

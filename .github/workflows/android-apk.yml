@@ -93,3 +93,4 @@ jobs:
           timeout 600 ~/godot/godot --headless res://test/test_dano.tscn
           timeout 600 ~/godot/godot --headless res://test/test_bichos.tscn
           timeout 600 ~/godot/godot --headless res://test/test_contato.tscn
+          timeout 600 ~/godot/godot --headless res://test/test_cenas.tscn
