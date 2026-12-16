@@ -73,6 +73,9 @@ func _mudar(novo: String) -> void:
 func _ao_levar_dano(_de: Vector2) -> void:
 	_mudar("sobe")
 
+func _ao_morrer() -> void:
+	_linha.visible = false
+
 func _ao_assobio(_s: float) -> void:
 	_mudar("escondida")
 

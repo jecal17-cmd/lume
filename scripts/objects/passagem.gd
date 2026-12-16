@@ -41,6 +41,19 @@ func _ready() -> void:
 			risco.add_point(Vector2(tamanho.x / 2.0 + (8.0 if i % 2 else -8.0), tamanho.y * i / n))
 		add_child(risco)
 
+## Sala com cena pintada: a parede (rachada ou de raizes) vem desenhada pela IA no lugar
+## exato; a pintura por tras ja mostra a passagem aberta.
+func usar_arte_da_cena(tex: Texture2D, pos_mundo: Vector2, escala: float) -> void:
+	for c in get_children():
+		if c is Polygon2D or c is Line2D:
+			c.queue_free()
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.centered = false
+	sp.scale = Vector2.ONE * escala
+	sp.position = pos_mundo - position
+	add_child(sp)
+
 func abrir() -> void:
 	if _aberta:
 		return

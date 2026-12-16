@@ -86,3 +86,11 @@ jobs:
       # O teste encerra com erro se algum passo falhar (test/test_runner.gd).
       - name: Rodar o teste automatico
         run: timeout 900 ~/godot/godot --headless res://test/test_runner.tscn
+
+      # Regra do dano, bichos e contato com o chao (pes, derrubada, nada atravessa o piso).
+      - name: Rodar os testes de combate e contato
+        run: |
+          timeout 600 ~/godot/godot --headless res://test/test_dano.tscn
+          timeout 600 ~/godot/godot --headless res://test/test_bichos.tscn
+          timeout 600 ~/godot/godot --headless res://test/test_contato.tscn
+          timeout 600 ~/godot/godot --headless res://test/test_cenas.tscn

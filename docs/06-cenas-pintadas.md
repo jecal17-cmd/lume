@@ -1,0 +1,86 @@
+# 06 - Cenas pintadas (como a arte das salas é feita a partir da fase 2)
+
+Decisão do Jean (2026-12-16): as plataformas e tudo o que é preciso para jogar ficam **na imagem de fundo**;
+o Godot só põe a **física invisível** que corresponde à pintura. Itens de cenário que entram depois (inclusive os
+que se mexem ou somem) também são **desenhados pela IA de imagem com a sala como referência e na posição certa**,
+para parecerem parte do cenário, não figuras coladas por cima. Toda a fase 1 será refeita nesse modelo.
+
+Leia antes de mexer em salas, layout ou arte de cenário.
+
+## Como o jogo monta uma sala pintada
+- No layout, a sala ganha `"cena": "<pasta>"` (pasta em `assets/art/cenas/`). Sem `cena.json` na pasta, a sala
+  segue no modelo antigo (blocos desenhados com textura). Dá para migrar sala por sala.
+- `cena.json` (gerado por `tools/cena.py montar`):
+  - `origem` [dx, dy]: onde a pintura começa, a partir do canto da sala (em geral [0, 0]);
+  - `tamanho` [w, h] em px do mundo: a sala mais a folga de baixo (150 px de terra que a câmera mostra com
+    botões de toque);
+  - `escala`: px do mundo por px da pintura (1,0 = um para um);
+  - `fundo` e `frente`: peças de até 2048 px (`x`, `y` em px da pintura). A frente (PNG com transparência, folhas e
+    raízes na frente da Lume) é opcional;
+  - `objetos`: `{id: {arquivo, x, y}}`, recortes de objetos que mudam (veja abaixo).
+- Na sala pintada, os `blocos` e os `solidos` viram **só colisão** (grupo `fisica_da_cena`); neblinas e enfeites do
+  layout não são desenhados (a pintura já mostra).
+- `solidos`: formas livres de colisão, em pontos do mundo, para o chão, rampa, pedra ou galho seguirem o contorno
+  pintado: `{"pontos": [[x, y], ...], "vazado": false}`. `vazado: true` = sobe por baixo, pisa por cima.
+- A pintura só é carregada quando a sala (ou a vizinha) está na câmera (`carregar_cenas_perto`), para caber na
+  memória do celular. Peças de no máximo 2048 px.
+- Para conferir a física no jogo: rodar com `-- --fisico` desenha os contornos (magenta sólido, ciano vazado).
+
+## Objetos que mudam ou somem
+Plataforma dormente, parede rachada, trama de raízes, porta: a **pintura limpa** mostra a sala sem o objeto (o que
+fica atrás dele). A IA então **edita aquele painel acrescentando só o objeto** no retângulo do layout; a ferramenta
+recorta a diferença entre as duas imagens e grava `obj_<id>.png` com transparência e a posição exata. O jogo entrega
+o recorte ao objeto (`usar_arte_da_cena(tex, pos, escala)`); hoje: `sleeping_platform.gd` e `passagem.gd`.
+Objeto novo que precise de arte da cena implementa esse método. Ids: `passagens[].id`; plataformas dormentes usam
+`id` do layout ou `dormente_<n>` (ordem no layout).
+
+## Passo a passo de uma sala
+1. Layout primeiro: blocos, plataformas e objetos no lugar (o mapa manda; a pintura segue o mapa).
+2. `python3 tools/cena.py molde <sala>`: gera em `docs/arte/cenas/<sala>/` um molde por painel (1920x1440 do
+   mundo, 4:3, 25% repetidos do vizinho), o molde da sala inteira, `paineis.json` e `pedido.md` com o texto
+   de cada pedido. Cores do molde: marrom escuro = sólido (pisa-se na linha amarela), laranja = galho/ressalto,
+   cinza-claro = vão, marrom quase preto = terra abaixo do chão, ciano/magenta = lugar de objeto (fica vazio).
+3. `python3 tools/cena.py entrada <sala> <painel>`: cola no molde só a faixa de sobra já pintada pelos vizinhos
+   (`entrada_<painel>.jpg`, fora do git). Gerar o painel na IA (Gemini, proporção 4:3, maior resolução) anexando
+   a entrada, a imagem de estilo do piloto e o fundo antigo da sala; ordem: esquerda para a direita, de cima para
+   baixo. Onde houver vão ou galho, diga no pedido a posição em % da largura (o Gemini tende a fechar vãos).
+   Salvar como `pintado_<i>_<j>.png|jpg` na mesma pasta.
+4. `python3 tools/cena.py montar <sala>`: junta os painéis (cada ponto tem um painel dono; só a faixa da emenda
+   mistura), grava `pintura_inteira.jpg` e a cena
+   do jogo em `assets/art/cenas/<sala>/`.
+5. Objetos: para cada um listado em `pedido.md`, editar o painel na IA e rodar
+   `python3 tools/cena.py objeto <sala> <id> <painel> <imagem_editada>`.
+6. `python3 tools/cena.py conferir <sala>`: desenha a física sobre a pintura (`conferir.jpg`). Onde o chão pintado
+   não bate, ajuste o layout (blocos ou `solidos`) ao desenho, nunca o contrário depois de pintado.
+7. Ligar `"cena"` na sala, rodar o jogo e os testes (`test_runner`, `test_cenas`, `test_contato`).
+
+## Regras
+- A borda de pisar tem de ser legível: contraste claro contra o fundo, sem folhagem cobrindo a linha.
+- Sem personagens, bichos ou texto na pintura; eles são cenas do jogo.
+- As peças gravadas por `tools/cena.py` levam `_placeholder` no nome (regra 4 do CLAUDE.md); trocar a pintura
+  não mexe em código.
+- Resolução: peça a maior que a IA der (2K ou mais por painel). Painel de 1K (1248 px para 1920 do mundo)
+  fica mole na tela do celular.
+- Salas grandes (fase 2) cabem no modelo sem mudança: mais painéis por sala.
+
+## Piloto (2026-12-16)
+Sala 8 (Câmara da Fenda) pintada pelo Nano Banana 3 com o molde e o fundo antigo como estilo, num painel só:
+`assets/art/cenas/r8/` (1K; trocada depois pela repintura do Gemini). O chão e o galho saíram a ~10 px do molde; a Lume pousa
+no galho pintado. Ver `test/demo_cena.tscn` (`-- --sem-cena` mostra a sala antiga, `-- --fisico` os contornos).
+
+## Repintura da fase 1 (2026-12-16)
+As 8 salas repintadas no Gemini (conta do Jean), painéis 2304x1728, montadas em `assets/art/cenas/`;
+`"cena"` ligado nas 8 salas do layout em 16/12, a pedido do Jean. O Gemini acerta bordas e vãos com folga de 20 a 60 px e costuma pintar o topo
+do chão (grama, laje) acima da linha amarela; a frente do chão bate. Ver `docs/arte/cenas/<sala>/conferir.jpg`.
+
+Diferenças entre pintura e física, por sala (para ajustar ao ligar a cena):
+- r1: laje em x 1500-1750 passa um pouco da física.
+- r2: monte de pedra pintado no painel 2_0 sem física.
+- r3: patamares e galhos batem; topo do chão de baixo ~20 px alto; emenda leve a 24% do painel 1_0.
+  As 13 plataformas dormentes não estão pintadas (são objetos à parte, `tools/cena.py objeto`).
+- r4: escada de galhos e chão batem; parede pintada da esquerda (painel 0_1) mais grossa que a física; faixa de
+  neblina no meio da sala. O objeto sob o patamar de 0_1 não está pintado.
+- r5: acertada em 16/12 (laje pintada cortada e estendida; tábua vazada e borda baixa medidas na pintura). O topo pintado é o fundo de um chão visto levemente de cima: a borda da frente já fica em 980.
+- r6: acertada em 16/12 (4 painéis novos sem repetir árvore nem cascata; chão, tábua e neblina medidos na pintura). O último vão ficou com 88 px, como pintado.
+- r7: acertada em 16/12 (tábuas pintadas nos degraus, tábua solta apagada; terra e tatu no chão pintado).
+- r8: bate.

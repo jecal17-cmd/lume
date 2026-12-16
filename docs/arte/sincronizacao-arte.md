@@ -117,3 +117,9 @@ quarto da altura e ficaria no meio da sala). Substitui a pintura repetida espelh
 sala4_alta_fundo_placeholder.jpg (3840x2160, fundo_exato): pintado no Gemini a partir da parede antiga.
 A rachada grande ficou no centro, onde está o eco (x 14400). O chão pintado começa a 89% da altura;
 o fundo_rect tem 2315 de altura (7% esticado) para ele cair no chão do jogo (y 980).
+
+## Cenas pintadas e bichos caídos (2026-12-16)
+Arte de cenário passa a ser feita no modelo de docs/06-cenas-pintadas.md (pintura da sala inteira + física invisível,
+objetos recortados da própria pintura). Moldes e pedidos por sala em `docs/arte/cenas/<sala>/pedido.md`.
+Falta gerar, para o desfecho dos bichos: `bichos/<nome>_caido_placeholder.png` (sapo, taturana, tatu,
+lacraia, aranha; as formigas não levam bicada), o bicho de costas, patas para cima, mesma escala e luz das outras poses, fundo transparente.

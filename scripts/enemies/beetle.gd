@@ -15,6 +15,7 @@ const TEX_HIT: Texture2D = preload("res://assets/art/beetle_hit.png")
 const TEX_DEATH_1: Texture2D = preload("res://assets/art/beetle_death_1.png")
 const TEX_DEATH_2: Texture2D = preload("res://assets/art/beetle_death_2.png")
 const BASE_SCALE := Vector2(1.4, 1.4)
+const BASE_CORPO := 14.0   # metade da altura da colisao (52x28): onde ficam os pes
 
 @export var patrol_left := 0.0
 @export var patrol_right := 200.0
@@ -68,7 +69,11 @@ func _physics_process(delta: float) -> void:
 	else:
 		_walk_t = 0.0
 		sprite.texture = TEX_WALK[0]
-	if _hit_t > 0.0:
+	# a pintura tem margem embaixo: sem isso o besouro andava 29 px dentro do chao
+	Pes.alinhar(sprite, BASE_CORPO)
+	if _hit_t > 0.16:
+		sprite.modulate = Color(2.2, 2.2, 2.2)
+	elif _hit_t > 0.0:
 		sprite.modulate = Color(1.0, 0.6, 0.5)
 	else:
 		sprite.modulate = Color(0.7, 0.9, 1.0) if _stun > 0.0 else Color.WHITE
@@ -81,27 +86,20 @@ func levar_dano(qtd: int, de: Vector2) -> void:
 	_recuo = RECUO
 	$Hitbox.set_deferred("monitoring", false)
 	if hp <= 0:
-		_morrer()
+		_morrer(de)
 	else:
 		_hit_t = 0.22
 		sprite.modulate = Color(1.0, 0.6, 0.5)
 
-func _morrer() -> void:
+func _morrer(de: Vector2) -> void:
 	_dying = true
-	velocity = Vector2.ZERO
-	collision_layer = 0
-	collision_mask = 0
 	$Hitbox.set_deferred("monitoring", false)
-	sprite.texture = TEX_DEATH_1
-	sprite.modulate = Color.WHITE
-	await get_tree().create_timer(0.28).timeout
-	sprite.texture = TEX_DEATH_2
-	var t := create_tween()
-	t.tween_property(sprite, "modulate:a", 0.0, 0.45)
-	t.tween_callback(queue_free)
+	sprite.texture = TEX_HIT
+	Desfecho.comecar(self, sprite, BASE_CORPO, de, null, TEX_HIT)
 
 func atordoar(segundos: float) -> void:
-	_stun = segundos
+	if not _dying:
+		_stun = segundos
 
 ## Confere o contato a cada quadro, nao so na entrada: a Lume atravessa os
 ## inimigos, entao parada dentro de um deles ela tem que continuar levando dano

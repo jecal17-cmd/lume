@@ -3,3 +3,6 @@
 *.tmp
 *.translation
 export_presets.cfg.user
+
+# guias intermediarios gerados por tools/cena.py entrada
+docs/arte/cenas/*/entrada_*.jpg

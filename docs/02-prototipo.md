@@ -10,6 +10,8 @@ Tamanhos (uma tela = 1920x1080): sala 1, 2 telas; sala 2, 3 telas; sala 3, 1,5 x
    se vê o alto da raiz com uma pena, que só se alcança planando (volta, depois do Planar).
 2. Pena sem dono - Pouso 1, primeiro item, um buraco pequeno para pular, dois sapos e um besouro.
    No fim, bem no alto, uma laje com uma pena: só se chega pela passagem rachada do poço.
+   Fase 2: a plataforma alta da sala ganha um nó de raiz; com o Raiz-gancho chega-se a ela, e ali fica a
+   pena 6 da área 2 (docs/07).
 3. Poço das raízes (alto) - na entrada, o eco da ave de luz ensina o Assobio (aparece só de chegar perto);
    depois 12 plataformas dormentes sobem em zigue-zague, com duas aranhas no caminho. No meio, uma parede
    rachada (o Assobio a derruba) leva ao alto da sala 2. No topo, um descanso de raiz com uma lacraia
@@ -37,6 +39,8 @@ Morcegos (ver 01) vivem nas salas 7 e 8.
 8. Câmara da Fenda - sala do mini-chefe (v0.1 termina na pergunta). Na parede da esquerda há um eco
    num galho muito alto, visível e fora de alcance: só se chega lá com um poder de depois (Raiz-gancho).
    Fica para a próxima fase; nesta, a Lume só percebe que ele existe.
+   Fase 2: um nó de raiz brilhante leva a esse galho com o Raiz-gancho. A rachadura da Fenda vira a
+   entrada do Mangue Calado (área 2, docs/07).
 
 ## Silhueta das salas
 Sala 1: ninho de raiz, dois degraus para ensinar o pulo e o atalho visível, ainda fechado. Sala 4:

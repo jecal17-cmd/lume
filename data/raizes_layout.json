@@ -13,7 +13,8 @@
         3840,
         1080
       ],
-      "mensagem": "Lume acorda numa raiz. Siga para a direita."
+      "mensagem": "Lume acorda numa raiz. Siga para a direita.",
+      "cena": "r1"
     },
     {
       "id": "r2",
@@ -23,7 +24,8 @@
         0,
         5760,
         1080
-      ]
+      ],
+      "cena": "r2"
     },
     {
       "id": "r3",
@@ -36,7 +38,8 @@
       ],
       "fundo": "sala3_poco_alto",
       "mensagem": "Plataformas dormentes...",
-      "fundo_exato": true
+      "fundo_exato": true,
+      "cena": "r3"
     },
     {
       "id": "r4",
@@ -55,7 +58,8 @@
         -1080,
         3840,
         2315
-      ]
+      ],
+      "cena": "r4"
     },
     {
       "id": "r5",
@@ -68,7 +72,8 @@
       ],
       "fundo": "sala5_tunel",
       "mensagem": "Besouros! Ataque {attack} ou desvie {dodge}.",
-      "fundo_escala": 1.115
+      "fundo_escala": 1.115,
+      "cena": "r5"
     },
     {
       "id": "r6",
@@ -80,7 +85,8 @@
         1080
       ],
       "fundo": "sala6_vao",
-      "mensagem": "Um vão grande demais para pular. Segure o pulo no ar para planar."
+      "mensagem": "Um vão grande demais para pular. Segure o pulo no ar para planar.",
+      "cena": "r6"
     },
     {
       "id": "r7",
@@ -98,7 +104,8 @@
         1920,
         1800
       ],
-      "fundo_exato": true
+      "fundo_exato": true,
+      "cena": "r7"
     },
     {
       "id": "r8",
@@ -116,7 +123,8 @@
         1920,
         1080
       ],
-      "fundo_exato": true
+      "fundo_exato": true,
+      "cena": "r8"
     }
   ],
   "blocos": [
@@ -586,7 +594,7 @@
     {
       "x": 16540,
       "y": 760,
-      "w": 5040,
+      "w": 4960,
       "h": 70,
       "tipo": "raizes",
       "irregular": [
@@ -620,9 +628,9 @@
       ]
     },
     {
-      "x": 21590,
+      "x": 21505,
       "y": 870,
-      "w": 120,
+      "w": 200,
       "h": 24,
       "tipo": "plataforma",
       "vazado": true
@@ -669,35 +677,35 @@
     {
       "x": 22080,
       "y": 980,
-      "w": 820,
+      "w": 906,
       "h": 100,
       "tipo": "chao"
     },
     {
-      "x": 23340,
+      "x": 23271,
       "y": 980,
-      "w": 960,
+      "w": 1049,
       "h": 100,
       "tipo": "chao"
     },
     {
-      "x": 24430,
+      "x": 24410,
       "y": 900,
-      "w": 220,
+      "w": 245,
       "h": 24,
       "tipo": "plataforma"
     },
     {
-      "x": 24820,
+      "x": 24745,
       "y": 980,
-      "w": 980,
+      "w": 1181,
       "h": 100,
       "tipo": "chao"
     },
     {
-      "x": 26260,
+      "x": 26014,
       "y": 980,
-      "w": 1580,
+      "w": 1826,
       "h": 100,
       "tipo": "chao"
     },
@@ -812,9 +820,9 @@
     },
     {
       "x": 29320,
-      "y": 1700,
+      "y": 1645,
       "w": 440,
-      "h": 280,
+      "h": 335,
       "tipo": "terra",
       "irregular": [
         "esq"
@@ -880,23 +888,23 @@
   ],
   "neblinas": [
     {
-      "x": 22900,
+      "x": 22986,
       "y": 940,
-      "w": 440,
+      "w": 285,
       "h": 290,
       "cor": "668f9e"
     },
     {
-      "x": 24300,
+      "x": 24320,
       "y": 940,
-      "w": 520,
+      "w": 425,
       "h": 290,
       "cor": "668f9e"
     },
     {
-      "x": 25800,
+      "x": 25926,
       "y": 940,
-      "w": 460,
+      "w": 88,
       "h": 290,
       "cor": "668f9e"
     },
@@ -1234,7 +1242,7 @@
     {
       "tipo": "tatu",
       "x": 29500,
-      "y": 1683,
+      "y": 1628,
       "patrol_left": -150,
       "patrol_right": 220
     }
