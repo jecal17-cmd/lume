@@ -53,7 +53,7 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 ## Ficou de fora (precisa de decisão ou arte)
 - [ ] Sala 3 vertical, com 2 telas de altura (muda o layout e o teste de travessia)
 - [ ] Cipó/escalar: o toque não tem botão de cima/baixo
-- [ ] Plataforma alta na sala 2 (o Planar não sobe; falta definir como se chega lá)
+- [ ] Plataforma alta na sala 2 (o Planar não sobe). Decidido em 2026-12-16: um nó do Raiz-gancho leva a ela, e ali fica a pena 6 da área 2 (docs/07)
 - [ ] Sinal do Boitatá, ou nada
 - [ ] Música/sons com tom no resto do jogo
 

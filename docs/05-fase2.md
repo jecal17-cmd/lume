@@ -21,7 +21,7 @@ marcado **[proposta]** precisa do sim dele antes de virar código (regra 3 do CL
 - Ferramentas: `tools/cena.py` (molde, montar, objeto, conferir). Moldes das 8 salas em `docs/arte/cenas/`.
 - Piloto: sala 8 pintada pela IA (1 painel) com a física por baixo, ainda não ligada.
 
-## Tamanho das salas **[proposta]**
+## Tamanho das salas **[decidido para a área 2: 11 salas + chefe, ver docs/07]**
 Fase 1: de 1 a 3 telas por sala (sala 2 e salas 5-6 com 3; salas 3 e 4 com 2 de altura). 8 salas.
 Fase 2: 4 a 6 telas por sala (ex.: 5x1 corredor, 3x2 caverna, 2x3 poço), 10 a 12 salas, mais 1 sala de chefe.
 Uma sala grande pede pontos de referência para não perder a Lume: um marco pintado por tela (árvore, cachoeira,
@@ -30,17 +30,20 @@ pedra com forma), e um Pouso a cada 3 salas.
 O motor aguenta sem mudança: câmera já limita por sala e desliza na vertical; a pintura de uma sala de 6 telas
 são ~6 painéis da IA e ~8 peças de 2048 px.
 
-## O que só o Jean decide
-1. Área da fase 2: nome, ambiente (ex.: copa das árvores, rio subterrâneo, mangue) e a cor dominante.
-2. Raiz-gancho: como funciona. Sugestão: a Lume lança uma raiz até um ponto marcado (nó de raiz brilhante),
-   é puxada até ele e pode se soltar com impulso; o Assobio mostra os pontos escondidos.
-3. Bichos: reusar os das Raízes (aranha, sapo, lacraia, taturana, tatu-bola, formigas, morcego), criar novos
-   da nova área, ou os dois.
-4. Mini-chefe ou chefe da área, e o que ele ensina.
-5. Penas: a fase 1 tem 6 de 20. Quantas na fase 2.
-6. Como se volta às Raízes (pilar 2: o Raiz-gancho abre o galho alto da sala 8 e outros lugares da fase 1).
-7. Quem gera a arte: Gemini do Jean (grátis, painel por painel) ou a IA de imagem daqui (gasta créditos do
-   ElevenLabs; cerca de 100 a 200 créditos por imagem).
+## O que o Jean decidiu (2026-12-16)
+Detalhes da área 2 em docs/07-area2-mangue.md.
+1. Área 2: Mangue Calado, manguezal à noite, prata da lua e verde-lodo; os guarás são a única cor quente.
+2. Raiz-gancho: a Lume lança uma raiz até um nó de raiz brilhante, é puxada até ele e pode se soltar com
+   impulso; o Assobio mostra os nós escondidos. Ganho na sala M4, pela Raiz-mestra e pelo eco da ave de luz.
+3. Bichos: três novos (chama-maré, baiacu, maruim) e quatro das Raízes com arte nova (morcego, aranha,
+   taturana, lacraia). Regra nova: água funda devolve ao último chão seguro e apaga 1 de luz.
+4. Chefe: o socó-boi; a maré sobe só na fase 2 da luta. Final: a Lume reacende as flores do ninhal e a tela
+   pergunta "Quem calou o mangue?".
+5. Penas: 6 na área 2, a última na plataforma alta da sala 2 das Raízes.
+6. Volta às Raízes: a Fenda fica aberta, M11 liga de volta a M2, e o gancho abre o galho alto da sala 8 e a
+   plataforma alta da sala 2.
+7. Arte: gerada no Gemini do Jean, painel por painel (sem gastar créditos do ElevenLabs).
+8. Canon: o Boitatá levou o canto de vários bichos, revelado aos poucos; na área 2 ninguém o nomeia.
 
 ## Ordem de trabalho (marcos)
 1. **Fase 1 pintada**: 33 painéis + 14 objetos (12 plataformas dormentes, parede rachada, trama de raízes);
@@ -50,7 +53,7 @@ são ~6 painéis da IA e ~8 peças de 2048 px.
    usa se existir; hoje vira o desenho de cabeça para baixo.
 3. **Memória das pinturas no celular**: ativar compressão de textura (ETC2/ASTC) nas peças das cenas; uma tela
    pintada sem compressão ocupa ~10 MB de memória de vídeo.
-4. **Área 2 no papel**: mapa em corte das salas, com o Jean (itens da lista acima).
+4. **Área 2 no papel** **[feito, docs/07]**: mapa das salas, bichos, chefe, roteiro e penas.
 5. **Troca de área**: porta que leva a outro layout, área salva no GameState, mapa da pausa por área.
 6. **Layout da área 2 em blocos crus** e teste de travessia (como `test_runner` faz na fase 1).
 7. **Raiz-gancho** (código e teste), depois dos pontos do mapa.
