@@ -80,7 +80,7 @@ Diferenças entre pintura e física, por sala (para ajustar ao ligar a cena):
   As 13 plataformas dormentes não estão pintadas (são objetos à parte, `tools/cena.py objeto`).
 - r4: escada de galhos e chão batem; parede pintada da esquerda (painel 0_1) mais grossa que a física; faixa de
   neblina no meio da sala. O objeto sob o patamar de 0_1 não está pintado.
-- r5: topo do chão ~50 px acima da física; patamares 20-50 px fora.
-- r6: bordas das lajes 40-60 px além da física; árvores e cachoeira se repetem em cada painel.
-- r7: topos dos penhascos ~35 px acima; dois patamares não batem.
+- r5: acertada em 16/12 (laje pintada cortada e estendida; tábua vazada e borda baixa medidas na pintura). O topo pintado é o fundo de um chão visto levemente de cima: a borda da frente já fica em 980.
+- r6: acertada em 16/12 (4 painéis novos sem repetir árvore nem cascata; chão, tábua e neblina medidos na pintura). O último vão ficou com 88 px, como pintado.
+- r7: acertada em 16/12 (tábuas pintadas nos degraus, tábua solta apagada; terra e tatu no chão pintado).
 - r8: bate.
