@@ -257,7 +257,7 @@ def cmd_montar(a):
         cena["objetos"] = json.load(open(antiga, encoding="utf-8")).get("objetos", {})
     for j in range(0, H, PECA):
         for i in range(0, W, PECA):
-            nome = "fundo_%d_%d.jpg" % (i // PECA, j // PECA)
+            nome = "fundo_%d_%d_placeholder.jpg" % (i // PECA, j // PECA)
             Image.fromarray(pinta[j:j + PECA, i:i + PECA]).save(os.path.join(destino, nome), quality=90)
             cena["fundo"].append({"arquivo": nome, "x": i, "y": j})
     frente = _achar(pasta, "frente")
@@ -268,7 +268,7 @@ def cmd_montar(a):
                 peca = fr.crop((i, j, min(i + PECA, W), min(j + PECA, H)))
                 if peca.getchannel("A").getbbox() is None:
                     continue
-                nome = "frente_%d_%d.png" % (i // PECA, j // PECA)
+                nome = "frente_%d_%d_placeholder.png" % (i // PECA, j // PECA)
                 peca.save(os.path.join(destino, nome))
                 cena["frente"].append({"arquivo": nome, "x": i, "y": j})
     with open(antiga, "w", encoding="utf-8") as f:
@@ -311,7 +311,7 @@ def cmd_objeto(a):
     fator = 1.0 / (k * cena["escala"])
     tam = (max(1, round(recorte.size[0] * fator)), max(1, round(recorte.size[1] * fator)))
     recorte = recorte.resize(tam, Image.LANCZOS)
-    nome = "obj_%s.png" % a.id
+    nome = "obj_%s_placeholder.png" % a.id
     recorte.save(os.path.join(destino, nome))
     x0, y0 = info["area"][:2]
     mx = px + (caixa[0] + bb[0]) / k
