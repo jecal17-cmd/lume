@@ -69,6 +69,18 @@ Sala 8 (Câmara da Fenda) pintada pelo Nano Banana 3 com o molde e o fundo antig
 no galho pintado. Ver `test/demo_cena.tscn` (`-- --sem-cena` mostra a sala antiga, `-- --fisico` os contornos).
 
 ## Repintura da fase 1 (2026-12-16)
-Salas 1, 2, 5, 6, 7 e 8 repintadas no Gemini (conta do Jean), painéis 2304x1728, montadas em `assets/art/cenas/`;
+As 8 salas repintadas no Gemini (conta do Jean), painéis 2304x1728, montadas em `assets/art/cenas/`;
 ainda sem `"cena"` ligado no layout. O Gemini acerta bordas e vãos com folga de 20 a 60 px e costuma pintar o topo
 do chão (grama, laje) acima da linha amarela; a frente do chão bate. Ver `docs/arte/cenas/<sala>/conferir.jpg`.
+
+Diferenças entre pintura e física, por sala (para ajustar ao ligar a cena):
+- r1: laje em x 1500-1750 passa um pouco da física.
+- r2: monte de pedra pintado no painel 2_0 sem física.
+- r3: patamares e galhos batem; topo do chão de baixo ~20 px alto; emenda leve a 24% do painel 1_0.
+  As 13 plataformas dormentes não estão pintadas (são objetos à parte, `tools/cena.py objeto`).
+- r4: escada de galhos e chão batem; parede pintada da esquerda (painel 0_1) mais grossa que a física; faixa de
+  neblina no meio da sala. O objeto sob o patamar de 0_1 não está pintado.
+- r5: topo do chão ~50 px acima da física; patamares 20-50 px fora.
+- r6: bordas das lajes 40-60 px além da física; árvores e cachoeira se repetem em cada painel.
+- r7: topos dos penhascos ~35 px acima; dois patamares não batem.
+- r8: bate.
