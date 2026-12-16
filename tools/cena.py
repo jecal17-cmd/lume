@@ -3,12 +3,16 @@
 
   python3 tools/cena.py molde    <sala> [--layout data/raizes_layout.json]
       Gera, em docs/arte/cenas/<sala>/, os moldes que vao para a IA de imagem: um por painel
-      (uma tela de 1920x1280 do mundo, com 25% de sobra para o painel vizinho), o molde da
+      (1920x1440 do mundo, 4:3, com 25% de sobra para o painel vizinho), o molde da
       sala inteira, paineis.json e pedido.md com o texto de cada pedido.
+
+  python3 tools/cena.py entrada  <sala> <painel>
+      Gera entrada_<painel>.jpg: o molde do painel com a faixa de sobra ja pintada pelos
+      vizinhos colada por cima (so a faixa), para a IA continuar sem emenda.
 
   python3 tools/cena.py montar   <sala> [--escala 1.0] [--layout ...]
       Junta os paineis pintados (docs/arte/cenas/<sala>/pintado_<i>_<j>.png|jpg) numa pintura
-      so, com as sobras misturadas aos poucos, corta em pecas de ate 2048 px e grava a cena do
+      so; cada ponto tem um painel dono (o mais perto do centro) e so a faixa da emenda mistura, corta em pecas de ate 2048 px e grava a cena do
       jogo em assets/art/cenas/<sala>/ (fundo_*.jpg + cena.json). Se houver frente.png (mesmo
       tamanho da pintura inteira, com transparencia), grava tambem as pecas da frente.
 

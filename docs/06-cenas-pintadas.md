@@ -36,13 +36,17 @@ Objeto novo que precise de arte da cena implementa esse método. Ids: `passagens
 
 ## Passo a passo de uma sala
 1. Layout primeiro: blocos, plataformas e objetos no lugar (o mapa manda; a pintura segue o mapa).
-2. `python3 tools/cena.py molde <sala>`: gera em `docs/arte/cenas/<sala>/` um molde por painel (uma tela de
-   1920x1280 do mundo, 25% repetidos do vizinho), o molde da sala inteira, `paineis.json` e `pedido.md` com o texto
+2. `python3 tools/cena.py molde <sala>`: gera em `docs/arte/cenas/<sala>/` um molde por painel (1920x1440 do
+   mundo, 4:3, 25% repetidos do vizinho), o molde da sala inteira, `paineis.json` e `pedido.md` com o texto
    de cada pedido. Cores do molde: marrom escuro = sólido (pisa-se na linha amarela), laranja = galho/ressalto,
    cinza-claro = vão, marrom quase preto = terra abaixo do chão, ciano/magenta = lugar de objeto (fica vazio).
-3. Gerar cada painel na IA (Gemini / Nano Banana): anexar o molde, uma imagem de estilo e, a partir do segundo, o
-   painel vizinho já pintado (para continuar sem emenda). Salvar como `pintado_<i>_<j>.png|jpg` na mesma pasta.
-4. `python3 tools/cena.py montar <sala>`: junta os painéis misturando as sobras, grava `pintura_inteira.jpg` e a cena
+3. `python3 tools/cena.py entrada <sala> <painel>`: cola no molde só a faixa de sobra já pintada pelos vizinhos
+   (`entrada_<painel>.jpg`, fora do git). Gerar o painel na IA (Gemini, proporção 4:3, maior resolução) anexando
+   a entrada, a imagem de estilo do piloto e o fundo antigo da sala; ordem: esquerda para a direita, de cima para
+   baixo. Onde houver vão ou galho, diga no pedido a posição em % da largura (o Gemini tende a fechar vãos).
+   Salvar como `pintado_<i>_<j>.png|jpg` na mesma pasta.
+4. `python3 tools/cena.py montar <sala>`: junta os painéis (cada ponto tem um painel dono; só a faixa da emenda
+   mistura), grava `pintura_inteira.jpg` e a cena
    do jogo em `assets/art/cenas/<sala>/`.
 5. Objetos: para cada um listado em `pedido.md`, editar o painel na IA e rodar
    `python3 tools/cena.py objeto <sala> <id> <painel> <imagem_editada>`.
@@ -63,3 +67,8 @@ Objeto novo que precise de arte da cena implementa esse método. Ids: `passagens
 Sala 8 (Câmara da Fenda) pintada pelo Nano Banana 3 com o molde e o fundo antigo como estilo, num painel só:
 `assets/art/cenas/r8/` (1K, ainda não ligada no layout). O chão e o galho saíram a ~10 px do molde; a Lume pousa
 no galho pintado. Ver `test/demo_cena.tscn` (`-- --sem-cena` mostra a sala antiga, `-- --fisico` os contornos).
+
+## Repintura da fase 1 (2026-12-16)
+Salas 1, 2, 5, 6, 7 e 8 repintadas no Gemini (conta do Jean), painéis 2304x1728, montadas em `assets/art/cenas/`;
+ainda sem `"cena"` ligado no layout. O Gemini acerta bordas e vãos com folga de 20 a 60 px e costuma pintar o topo
+do chão (grama, laje) acima da linha amarela; a frente do chão bate. Ver `docs/arte/cenas/<sala>/conferir.jpg`.
