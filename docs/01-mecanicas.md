@@ -30,6 +30,17 @@
   mesmo quadro: a bicada ganha. Exceção: bicho com espinhos (taturana) fere mesmo bicado.
 - Sem munição, sem inventário de armas.
 
+## Contato e impacto (2026-12-16, a pedido do Jean)
+- Pés no chão: a base opaca da arte fica de 0 a 6 px dentro da superfície (nem flutua, nem afunda). Lume a 3 px,
+  bichos e besouro alinhados pela arte (`scripts/systems/pes.gd`). Arte nova de bicho segue a mesma regra.
+- Bicada que acerta (`scripts/systems/impacto.gd`): faíscas no ponto do golpe, pausa de 0,045 s (0,09 s quando
+  derruba) e tremor leve da câmera. O bicho pisca branco e encolhe/estica. O morcego bicado é jogado para longe.
+- Dano na Lume: faíscas vermelhas, pausa de 0,07 s e tremor mais forte.
+- Bicho derrubado (`scripts/enemies/desfecho.gd`): sai do grupo "inimigos" na hora (não fere mais), é lançado
+  para longe da Lume girando, cai sem atravessar o chão, fica de costas 0,8 s (pequeno quique e perninhas
+  mexendo) e se apaga em brasas âmbar em 0,7 s. Sem chão embaixo, some em 2,5 s. Pose `_caido` opcional.
+- Teste: `test/test_contato.tscn` (pés de cada pose e desfecho de cada bicho).
+
 ## Poderes (cantos)
 - Assobio: pulso de som em círculo. Acorda plataformas dormentes, revela ecos, atordoa bichos pequenos. Na luta da Fenda vira contracanto (ritmo).
 - Planar: segurar o pulo no ar abre as asas, queda lenta.

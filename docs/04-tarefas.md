@@ -87,3 +87,15 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [x] Barulho da presa se debatendo (batidas de raiz, madeira e pedra) ouvido da descida; cala quando a luta começa
 - [ ] Conferir no celular: descida, vão do fundo, som das batidas
 - [ ] Trocar as batidas sintéticas por sons de verdade
+
+## Fase 2: motor e arte (2026-12-16, ramo fase2/contato-e-cenas)
+- [x] Contato e impacto: pés no chão (Lume, bichos, besouro), faíscas, pausa e tremor na bicada e no dano
+- [x] Bicho derrubado cai de costas sem atravessar o chão e se apaga em brasas (todos os bichos, besouro e morcego)
+- [x] Teste de contato (`test_contato`) e testes de combate no CI; `test_dano` corrigido (sobra do caso D)
+- [x] Cena pintada: física invisível sob a pintura, `solidos`, peças carregadas perto da câmera, arte de objeto
+- [x] `tools/cena.py` e moldes das 8 salas; piloto da sala 8 pintado pela IA
+- [ ] Decisões do Jean listadas em docs/05-fase2.md ("O que só o Jean decide")
+- [ ] Fase 1 pintada: 33 painéis + 14 objetos; ligar `"cena"` sala por sala
+- [ ] Poses `_caido` dos 5 bichos que levam bicada (de costas)
+- [ ] Compressão de textura das peças pintadas no celular
+- [ ] Troca de área (porta para outro layout, área no save, mapa por área)

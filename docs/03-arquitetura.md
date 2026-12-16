@@ -5,6 +5,24 @@
 - scripts/: player/, enemies/, systems/ (game_state, plataforma), objects/, ui/, levels/
 - assets/art/: placeholders ("placeholder" no nome)
 - data/: raizes_layout.json (salas, blocos, objetos), itens.json, ecos.json
+- assets/art/cenas/<sala>/: pintura da sala em peças + cena.json (docs/06-cenas-pintadas.md)
+- docs/arte/cenas/<sala>/: moldes, pedidos e painéis pintados (trabalho, fora do jogo; .gdignore)
+- tools/: `cena.py` (molde, montar, objeto, conferir). Fora do export.
+
+## Layout (data/*_layout.json)
+- `salas`: id, nome, rect [x, y, w, h]; `fundo` (modelo antigo) ou `cena` (pintura com física invisível).
+- `blocos`: retângulos de colisão; numa sala sem cena também são desenhados.
+- `solidos`: polígonos livres só de colisão (`pontos`, `vazado`), para seguir o contorno da pintura.
+- Objetos: `plataformas_dormentes`, `passagens`, `portas`, `pousos`, `ecos`, `itens`, `bichos`, ... Objeto com
+  arte da cena implementa `usar_arte_da_cena(tex, pos, escala)`.
+- `level_builder.caminho_layout` escolhe o arquivo (outra área, teste). Rodar com `-- --fisico` mostra a física.
+
+## Sistemas de combate
+- `Impacto` (scripts/systems/impacto.gd): faíscas, pausa curta (Engine.time_scale) e tremor da câmera.
+  `Impacto.ligado = false` nos testes.
+- `Pes` (scripts/systems/pes.gd): alinha a base opaca da arte à base do corpo.
+- `Desfecho` (scripts/enemies/desfecho.gd): derrubada, queda de costas e brasas, para todo bicho.
+- Proteção da Lume conta tempo de jogo (`_relogio`), não do relógio do sistema: a pausa de impacto não a encurta.
 
 ## Convenções
 - Código em GDScript, identação com TAB, nomes em português para o domínio (Assobio, Pouso, eco) e inglês para o técnico (speed, delta).
