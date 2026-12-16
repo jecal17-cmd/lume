@@ -32,7 +32,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAINEL = (1920, 1280)      # mundo: uma tela (1080) + folga de baixo e um pouco mais; 3:2
+PAINEL = (1920, 1440)      # mundo: uma tela (1080) + folga de baixo e mais; 4:3 (proporcao que o Gemini aceita)
 SOBRA = 0.25               # parte do painel que repete o vizinho (onde as pinturas se misturam)
 FOLGA = 150                # chao a mais que a camera mostra com botoes na tela (level_builder)
 PECA = 2048                # maior lado de uma peca da pintura no jogo
@@ -144,7 +144,7 @@ def cmd_molde(a):
     linhas = ["# Pedidos para a IA de imagem: sala %s (%s)" % (a.sala, sala["nome"]), "",
               "Gerado por `tools/cena.py molde`. Leia docs/06-cenas-pintadas.md antes.", "",
               "Anexe sempre o molde do painel e uma imagem de estilo (o fundo atual da sala ou a arte "
-              "conceitual aprovada). Peça a imagem em 3:2, a maior resolução possível. As cores do molde "
+              "conceitual aprovada). Peça a imagem em 4:3, a maior resolução possível. As cores do molde "
               "são só posição e nunca aparecem na pintura.", "",
               "Legenda do molde: marrom escuro = chão, rocha ou massa de raízes sólida (a Lume pisa na "
               "borda de cima, a linha amarela); laranja = galho ou ressalto fino onde se pisa; cinza-claro "
@@ -207,6 +207,25 @@ def _rampa(n):
     return np.linspace(0.0, 1.0, n, dtype=np.float32) if n > 0 else np.zeros(0, np.float32)
 
 
+def _pesos(p, lista, eixo, n, escala):
+    """Peso do painel p ao longo de um eixo (0 = x, 1 = y), em px da cena."""
+    w = np.ones(n, np.float32)
+    s = round(n * SOBRA)
+    ini, tam = p["rect"][eixo], p["rect"][2 + eixo]
+    outro = "j" if eixo == 0 else "i"
+    meu = "i" if eixo == 0 else "j"
+    for q in lista:
+        if q is p or q[outro] != p[outro]:
+            continue
+        if q[meu] == p[meu] - 1:          # vizinho antes: entro aos poucos
+            w[:s] = np.minimum(w[:s], _rampa(s))
+        elif q[meu] == p[meu] + 1:        # vizinho depois: saio aos poucos a partir da borda dele
+            a = round((q["rect"][eixo] - ini) / escala)
+            w[a:a + s] = np.minimum(w[a:a + s], _rampa(s)[::-1][:max(0, min(s, n - a))])
+            w[a + s:] = 0.0
+    return w
+
+
 def montar_pintura(sid, escala):
     """Pintura inteira da sala (numpy RGB) em px da cena (mundo / escala)."""
     pasta = pasta_trabalho(sid)
@@ -222,18 +241,10 @@ def montar_pintura(sid, escala):
         px, py, pw, ph = p["rect"]
         tw, th = round(pw / escala), round(ph / escala)
         img = np.asarray(Image.open(arq).convert("RGB").resize((tw, th), Image.LANCZOS), np.float32)
-        # peso: sobe de 0 a 1 ao longo da sobra nas bordas que encostam em outro painel
-        wx = np.ones(tw, np.float32)
-        wy = np.ones(th, np.float32)
-        sx, sy = round(tw * SOBRA), round(th * SOBRA)
-        if px > x0:
-            wx[:sx] = _rampa(sx)
-        if px + pw < x0 + w:
-            wx[tw - sx:] = np.minimum(wx[tw - sx:], _rampa(sx)[::-1])
-        if py > y0:
-            wy[:sy] = _rampa(sy)
-        if py + ph < y0 + h:
-            wy[th - sy:] = np.minimum(wy[th - sy:], _rampa(sy)[::-1])
+        # peso: na faixa de mistura (SOBRA do painel, a partir da borda do painel seguinte) um
+        # painel some aos poucos e o outro aparece; fora dela cada ponto tem um dono so
+        wx = _pesos(p, info["paineis"], 0, tw, escala)
+        wy = _pesos(p, info["paineis"], 1, th, escala)
         wgt = np.maximum(wy[:, None] * wx[None, :], 1e-4)[..., None]
         ox, oy = round((px - x0) / escala), round((py - y0) / escala)
         a0, b0 = max(0, -oy), max(0, -ox)
@@ -352,21 +363,59 @@ def cmd_conferir(a):
     print("conferencia em", os.path.relpath(saida, RAIZ))
 
 
+def cmd_entrada(a):
+    """Molde do painel com a pintura dos vizinhos ja pintados colada na sobra: a IA so continua."""
+    pasta = pasta_trabalho(a.sala)
+    info = json.load(open(os.path.join(pasta, "paineis.json"), encoding="utf-8"))
+    alvo = next((p for p in info["paineis"] if "%d_%d" % (p["i"], p["j"]) == a.painel), None)
+    if alvo is None:
+        sys.exit("painel %s nao existe em %s" % (a.painel, a.sala))
+    molde = Image.open(os.path.join(pasta, "molde_%s.jpg" % a.painel)).convert("RGB")
+    esc = molde.size[0] / PAINEL[0]
+    tx, ty, tw, th = alvo["rect"]
+    colados = []
+    for p in info["paineis"]:
+        if p is alvo:
+            continue
+        arq = _achar(pasta, "pintado_%d_%d" % (p["i"], p["j"]))
+        if arq is None:
+            continue
+        px, py, pw, ph = p["rect"]
+        # so a faixa de mistura que montar usa (SOBRA a partir da borda do painel que vem depois)
+        sx, sy = round(tw * SOBRA), round(th * SOBRA)
+        bx = (tx, tx + sx) if px < tx else ((px, px + sx) if px > tx else (tx, tx + tw))
+        by = (ty, ty + sy) if py < ty else ((py, py + sy) if py > ty else (ty, ty + th))
+        ix0, iy0 = max(tx, px, bx[0]), max(ty, py, by[0])
+        ix1, iy1 = min(tx + tw, px + pw, bx[1]), min(ty + th, py + ph, by[1])
+        if ix1 <= ix0 or iy1 <= iy0:
+            continue
+        viz = Image.open(arq).convert("RGB").resize((round(pw * esc), round(ph * esc)), Image.LANCZOS)
+        caixa = [round((ix0 - px) * esc), round((iy0 - py) * esc), round((ix1 - px) * esc), round((iy1 - py) * esc)]
+        molde.paste(viz.crop(caixa), (round((ix0 - tx) * esc), round((iy0 - ty) * esc)))
+        colados.append("%d_%d" % (p["i"], p["j"]))
+    saida = os.path.join(pasta, "entrada_%s.jpg" % a.painel)
+    molde.save(saida, quality=92)
+    print("entrada em", os.path.relpath(saida, RAIZ), "- vizinhos colados:", ", ".join(colados) or "nenhum")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for nome in ("molde", "montar", "objeto", "conferir"):
+    for nome in ("molde", "montar", "objeto", "conferir", "entrada"):
         s = sub.add_parser(nome)
         s.add_argument("sala")
         s.add_argument("--layout", default="data/raizes_layout.json")
         if nome == "montar":
             s.add_argument("--escala", type=float, default=1.0, help="px do mundo por px da pintura")
+        if nome == "entrada":
+            s.add_argument("painel")
         if nome == "objeto":
             s.add_argument("id")
             s.add_argument("painel")
             s.add_argument("imagem")
     a = ap.parse_args()
-    {"molde": cmd_molde, "montar": cmd_montar, "objeto": cmd_objeto, "conferir": cmd_conferir}[a.cmd](a)
+    {"molde": cmd_molde, "montar": cmd_montar, "objeto": cmd_objeto, "conferir": cmd_conferir,
+     "entrada": cmd_entrada}[a.cmd](a)
 
 
 if __name__ == "__main__":
