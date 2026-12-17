@@ -50,6 +50,7 @@ COR_OBJETO = (0, 230, 255)
 COR_PASSAGEM = (255, 0, 200)
 COR_VAO = (200, 210, 220)
 COR_FOLGA = (30, 26, 22)
+COR_AGUA = (40, 70, 110)   # agua funda (area 2): superficie na borda de cima
 
 
 def ler_layout(caminho):
@@ -101,6 +102,9 @@ def objetos(layout):
     for ps in layout.get("passagens", []):
         nome = "parede rachada" if ps["modo"] == "assobio" else "trama de raizes que quebra"
         out.append((ps["id"], nome, [ps["x"], ps["y"], ps["w"], ps["h"]]))
+    for k, n in enumerate(layout.get("nos", [])):
+        out.append((n.get("id", "no_%d" % k), "no de raiz brilhante (bolo de raiz com brilho verde-agua no meio)",
+                    [n["x"] - 36, n["y"] - 36, 72, 72]))
     return out
 
 
@@ -118,6 +122,8 @@ def desenhar_molde(layout, rect, escala):
         d.rectangle(r(sx, sy + sh, sw, FOLGA), fill=COR_FOLGA)
     for n in layout.get("neblinas", []):
         d.rectangle(r(n["x"], n["y"], n["w"], n["h"]), fill=COR_VAO)
+    for a in layout.get("aguas", []):
+        d.rectangle(r(a["x"], a["y"], a["w"], a["h"]), fill=COR_AGUA)
     for b in layout.get("blocos", []):
         if b.get("tipo") == "plataforma":
             d.rectangle(r(b["x"], b["y"], b["w"], max(b["h"], 14)), fill=COR_PLATAFORMA)
@@ -153,7 +159,7 @@ def cmd_molde(a):
               "Legenda do molde: marrom escuro = chão, rocha ou massa de raízes sólida (a Lume pisa na "
               "borda de cima, a linha amarela); laranja = galho ou ressalto fino onde se pisa; cinza-claro "
               "= vão (neblina e queda); marrom quase preto embaixo = terra abaixo do chão; cinza-azulado "
-              "= ar, fundo da floresta; retângulos ciano ou magenta = lugar de um objeto que entra depois "
+              "= ar, fundo da floresta; azul escuro = água funda (a superfície é a borda de cima); retângulos ciano ou magenta = lugar de um objeto que entra depois "
               "(deixe ali só o fundo, sem nada sólido).", ""]
     for p in lista:
         nome = "%d_%d" % (p["i"], p["j"])
@@ -172,7 +178,8 @@ def cmd_molde(a):
                    "Pinte este trecho de cenário 2D de plataforma, vista lateral, no estilo e paleta da imagem de "
                    "referência, seguindo o molde à risca nas posições: cada área marrom escura vira chão, rocha ou "
                    "raízes sólidas com a superfície de pisar exatamente na linha amarela; cada barra laranja vira um "
-                   "galho ou ressalto na mesma posição e espessura; áreas cinza-claras viram vão com neblina. "
+                   "galho ou ressalto na mesma posição e espessura; áreas cinza-claras viram vão com neblina; áreas azul-escuras viram água escura e parada com a "
+                   "superfície exatamente na borda de cima. "
                    "Nos retângulos ciano ou magenta, só fundo, sem nada sólido. Pinte as bordas de pisar bem "
                    "legíveis, com contraste contra o fundo. Sem personagens, sem bichos, sem texto, sem as cores e "
                    "linhas do molde." + (" Continuidade: " + "; ".join(viz) + ", sem emenda." if viz else ""), ""]
