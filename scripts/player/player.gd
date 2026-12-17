@@ -410,6 +410,13 @@ func restaurar_luz() -> void:
 	light = max_light
 	light_changed.emit(light, max_light)
 
+## Baiacu inchado (area 2): pisar nele joga a Lume para cima.
+func quicar(vel: float) -> void:
+	velocity.y = -vel
+	_coyote = 0.0
+	sprite.scale = BASE_SCALE * Vector2(0.85, 1.18)
+	_tocar("pulo")
+
 ## Agua funda (area 2): o mesmo que cair num vao, volta ao ultimo chao seguro e apaga 1 de luz.
 func cair_na_agua() -> void:
 	if cena:
