@@ -171,3 +171,9 @@ jogando.
   não deve ser rodado de novo por cima.
 - Imagem do Gemini volta para o container por captura de tela da imagem em tamanho 1:1 (topo e base, depois
   costuradas); o Gemini entrega 1152x864 por painel.
+- **M2 (Lodo baixo) pintada:** 7 painéis em `docs/arte/cenas/m2/pintado_*.jpg`, sempre ao nível da lama (nada de
+  paisagem vista de cima). O painel 0_0 foi subido 62 px para o chão bater com o molde. Física acertada à pintura:
+  chão do meio e do fim em 2033/2035, fim do primeiro chão em 7480 e do meio em 9330 (poças mais largas, água em
+  2100), os galhos viraram troncos caídos mais longos (7530 w480 y1990; 9545 w290 y2012), tocos em 1978 e 1922,
+  chama-maré do fim em y 2020.
+- Cada painel novo pede uma conversa nova no Gemini (dentro da mesma conversa ele tende a repetir a imagem anterior).
