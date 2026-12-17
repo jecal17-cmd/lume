@@ -3,5 +3,10 @@
     "nome": "Raízes",
     "layout": "res://data/raizes_layout.json",
     "musica": "res://assets/audio/musica_raizes_placeholder.ogg"
+  },
+  "mangue": {
+    "nome": "Mangue Calado",
+    "layout": "res://data/mangue_layout.json",
+    "musica": ""
   }
 }

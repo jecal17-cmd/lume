@@ -398,7 +398,9 @@ func _construir_objetos() -> void:
 	for porta in layout.get("portas", []):
 		_inst("res://scenes/objects/door.tscn", Vector2(porta["x"], porta["y"]),
 			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "..."),
-			"quebravel": porta.get("quebravel", false), "area": porta.get("area", "")})
+			"quebravel": porta.get("quebravel", false), "area": porta.get("area", ""),
+			"atalho": porta.get("atalho", "" if porta.has("area") else "atalho"),
+			"requer": porta.get("requer", ""), "arte": porta.get("arte", true)})
 	# fase 2 (docs/07): nos do Raiz-gancho, agua funda e a Raiz-mestra
 	for i in layout.get("nos", []).size():
 		var no: Dictionary = layout["nos"][i]
@@ -427,7 +429,7 @@ func _construir_objetos() -> void:
 		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
 			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})
 	for v in layout.get("cipos", []):
-		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]))
+		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]), {"altura": v.get("altura", 288.0)})
 	if layout.has("pena_dourada"):
 		var pd2: Dictionary = layout["pena_dourada"]
 		_inst("res://scenes/objects/feather_pickup.tscn", Vector2(pd2["x"], pd2["y"]))

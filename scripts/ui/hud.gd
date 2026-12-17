@@ -21,6 +21,8 @@ var _pausa: Control
 var _pausa_lista: RichTextLabel
 var _pausa_titulo: Label
 var _final: Control
+var _final_img: TextureRect
+var _final_pergunta: Label
 var _usando_toque := false
 var _na_porta := false
 var _no_cipo := false
@@ -573,34 +575,33 @@ func _montar_final() -> void:
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_final.add_child(fundo)
 	var painel := _painel_central(_final)
-	var img := TextureRect.new()
-	img.texture = preload("res://assets/art/pergunta_placeholder.png")
-	img.position = Vector2(928, 200)
-	img.scale = Vector2(1.0, 1.0)
-	painel.add_child(img)
-	var t := Label.new()
-	t.text = "O que houve com os cantos dos animais dessa floresta?"
-	t.position = Vector2(0, 320)
-	t.size = Vector2(1920, 80)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 52)
-	painel.add_child(t)
-	var t2 := Label.new()
-	t2.text = "Fim do protótipo v0.9.\nObrigado por jogar!"
-	t2.position = Vector2(0, 440)
-	t2.size = Vector2(1920, 120)
-	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t2.add_theme_font_size_override("font_size", 34)
-	painel.add_child(t2)
-	var b := Button.new()
-	b.text = "Voltar ao título"
-	b.position = Vector2(760, 660)
-	b.custom_minimum_size = Vector2(400, 130)
-	b.add_theme_font_size_override("font_size", 32)
-	b.pressed.connect(_pausa_sair)
-	painel.add_child(b)
+	_final_img = TextureRect.new()
+	_final_img.texture = preload("res://assets/art/pergunta_placeholder.png")
+	_final_img.position = Vector2(928, 200)
+	painel.add_child(_final_img)
+	_final_pergunta = Label.new()
+	_final_pergunta.position = Vector2(0, 320)
+	_final_pergunta.size = Vector2(1920, 80)
+	_final_pergunta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_final_pergunta.add_theme_font_size_override("font_size", 52)
+	painel.add_child(_final_pergunta)
+	# a historia continua: a pergunta fica, e a Lume segue (fase 2)
+	for par in [["Continuar", _final_continuar, 560.0], ["Voltar ao título", _pausa_sair, 980.0]]:
+		var b := Button.new()
+		b.text = par[0]
+		b.position = Vector2(par[2], 560)
+		b.custom_minimum_size = Vector2(380, 130)
+		b.add_theme_font_size_override("font_size", 32)
+		b.pressed.connect(par[1])
+		painel.add_child(b)
 
-func mostrar_final() -> void:
+## Pergunta do fim de cada area (a Fenda; "Quem calou o mangue?" no Mangue).
+func mostrar_final(pergunta := "O que houve com os cantos dos animais dessa floresta?") -> void:
+	_final_pergunta.text = pergunta
 	_final.visible = true
 	get_tree().paused = true
 	_final.find_children("*", "Button", true, false)[0].grab_focus.call_deferred()
+
+func _final_continuar() -> void:
+	_final.visible = false
+	get_tree().paused = false

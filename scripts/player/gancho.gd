@@ -135,6 +135,9 @@ func mover(delta: float) -> void:
 			if Input.is_action_just_pressed("move_down"):
 				soltar(false)
 				return
+			# pendurada da para assobiar: o canto revela o proximo no escondido
+			if Input.is_action_just_pressed("whistle") and lume._whistle_cd <= 0.0:
+				lume._assobiar()
 	if fase != "lancando" and Input.is_action_just_pressed("jump"):
 		soltar(true)
 		return
