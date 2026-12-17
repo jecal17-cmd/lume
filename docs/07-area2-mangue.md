@@ -184,4 +184,10 @@ jogando.
   como no molde (39 em 14282 y1302, 40 em 14548 y1182) mais um galho vazado em 1380. Física acertada à pintura:
   margem de cima vazada (13440..14230, y1915) sobre a laje de lama (y2052), degraus 35 a 38 em 1786/1667/1552/1432,
   plataforma da pena 15150 w510 y1348, tocos 1898/1818/1697/1893/1942, água em 2052 e margem direita em 1978.
-- A margem direita da M3 fica em 1978 e o chão da M4 começa em 2060: ao pintar a M4, ajustar o começo dela à margem.
+- A margem direita da M3 fica em 1978 e o chão da M4 começa em 2060: na passagem há um degrau de 82 px para baixo
+  (a M4 foi pintada com o chão plano em 2060 do começo ao fim).
+- **M4 (Ninhal calado) pintada:** 8 painéis (4x2) em `docs/arte/cenas/m4/pintado_*.jpg`, com ninhos vazios nas copas.
+  O Gemini repetiu o par de plataformas do molde no meio da sala; ficaram, com física: 50 em 20600 w260 y1900,
+  51 em 20905 w410 y1780, novas em 21565 w255 y1900 e 21860 w380 y1780, 54 em 22730 w370 y1900 e 55 em 23105 w370 y1780.
+  Na linha de cima, pedir só a parte alta da floresta (troncos, galhos, copas) sem colar a faixa de baixo: com ela o
+  Gemini repete o chão no alto.
