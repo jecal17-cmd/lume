@@ -6,6 +6,9 @@ extends Area2D
 @export var mensagem := "Um atalho de volta ao começo."
 ## So a porta do lado de la tem raizes que cedem as bicadas; abrir uma abre as duas.
 @export var quebravel := false
+## Porta de area (fase 2): leva ao layout de outra area (id em data/areas.json); target e a posicao la.
+## Nao depende do atalho das Raizes.
+@export var area := ""
 const TEX_RAIZES := preload("res://assets/art/raizes_porta_placeholder.png")
 const RAIZES := preload("res://scripts/objects/raizes_atalho.gd")
 var _player: Node2D = null
@@ -17,7 +20,7 @@ func _ready() -> void:
 	z_index = -1   # a Lume passa na frente da porta e das raizes
 	body_entered.connect(_entrou)
 	body_exited.connect(_saiu)
-	if not GameState.data["atalho_aberto"]:
+	if area == "" and not GameState.data["atalho_aberto"]:
 		_fechar()
 
 func _fechar() -> void:
@@ -57,6 +60,10 @@ func _process(delta: float) -> void:
 	_cd = maxf(0.0, _cd - delta)
 	if _player != null and _raizes == null and _cd <= 0.0 and Input.is_action_just_pressed("move_up"):
 		_cd = 1.5
+		if area != "" and area != GameState.area():
+			get_tree().call_group("hud", "botao_porta", false)
+			get_tree().call_group("jogo", "trocar_area", area, target)
+			return
 		_player.global_position = target
 		_player.velocity = Vector2.ZERO
 		get_tree().call_group("hud", "mostrar_mensagem", mensagem)

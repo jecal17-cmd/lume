@@ -534,10 +534,10 @@ func _pausa_registro() -> void:
 
 func _pausa_mapa() -> void:
 	_pausa_titulo.text = "Mapa"
-	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
-	var lay: Dictionary = JSON.parse_string(f.get_as_text())
-	f.close()
-	var txt := "[b]Salas de Raízes[/b]\n\n"
+	# o mapa mostra as salas da area em que a Lume esta
+	var info := GameState.info_area()
+	var lay := Dados.carregar(info.get("layout", "res://data/raizes_layout.json"))
+	var txt := "[b]Salas de %s[/b]\n\n" % info.get("nome", "Raízes")
 	for sala in lay.get("salas", []):
 		var vista: bool = GameState.data["rooms"].has(sala["id"])
 		txt += ("[color=#cfe8d0]■[/color] %s\n" % sala["nome"]) if vista else ("[color=#555]□ %s[/color]\n" % sala["nome"])

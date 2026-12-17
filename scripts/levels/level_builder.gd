@@ -1,5 +1,5 @@
 extends Node2D
-## Constroi uma area a partir do seu layout (hoje data/raizes_layout.json).
+## Constroi uma area a partir do seu layout (data/areas.json diz qual; game.gd escolhe).
 ## Sala sem cena pintada: blocos desenhados (texturas) + objetos.
 ## Sala com cena pintada (docs/06-cenas-pintadas.md): a pintura da sala ja traz chao,
 ## paredes e plataformas; os blocos e "solidos" viram so fisica invisivel por cima dela.
@@ -398,7 +398,7 @@ func _construir_objetos() -> void:
 	for porta in layout.get("portas", []):
 		_inst("res://scenes/objects/door.tscn", Vector2(porta["x"], porta["y"]),
 			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "..."),
-			"quebravel": porta.get("quebravel", false)})
+			"quebravel": porta.get("quebravel", false), "area": porta.get("area", "")})
 	for d in layout.get("dicas", []):
 		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
 			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})

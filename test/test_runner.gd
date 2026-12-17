@@ -202,7 +202,7 @@ func _physics_process(_delta: float) -> void:
 			elif frames == 270:
 				ok(GameState.data["segredos"].has("raizes_canto"), "tres bicadas abriram as raizes do canto da sala 4")
 				var tipos := {}
-				for n in game.get_node("Raizes").get_children():
+				for n in game.nivel.get_children():
 					var sc = n.get_script()
 					if sc != null and sc.resource_path.contains("/enemies/"):
 						var t: String = sc.resource_path.get_file().get_basename()
@@ -458,7 +458,7 @@ func _physics_process(_delta: float) -> void:
 			var hud = get_tree().get_first_node_in_group("hud")
 			hud._final.visible = false
 			get_tree().paused = false
-			var nivel = game.get_node("Raizes")
+			var nivel = game.nivel
 			var licao: Node = null
 			for n in nivel.get_children():
 				if n.get("licao") == true:
@@ -549,7 +549,7 @@ func _physics_process(_delta: float) -> void:
 			var hud = get_tree().get_first_node_in_group("hud")
 			hud._final.visible = false
 			get_tree().paused = false
-			var nivel = game.get_node("Raizes")
+			var nivel = game.nivel
 			ok(nivel.has_node("Cena_r4") or nivel.get_children().any(func(n): return n is Sprite2D and n.texture != null and n.texture.resource_path.contains("sala4_alta")), "sala 4 tem fundo (pintura da cena ou parede rachada)")
 			GameState.data["echoes"].erase("eco_ave")
 			var eco = load("res://scenes/objects/echo.tscn").instantiate()
@@ -567,7 +567,7 @@ func _physics_process(_delta: float) -> void:
 				step = 99
 		62:
 			# descida da sala 7: geometria (degraus ate 130 px, bem abaixo do pulo de 144)
-			var nivel = game.get_node("Raizes")
+			var nivel = game.nivel
 			var topos: Array = [980.0]
 			for b in nivel.layout["blocos"]:
 				if b.get("tipo", "") == "plataforma" and b["x"] >= 28320 and b["x"] < 29320 and b["y"] > 1000:
@@ -592,7 +592,7 @@ func _physics_process(_delta: float) -> void:
 			step = 63; frames = 0
 		63:
 			if frames == 20:
-				var nivel = game.get_node("Raizes")
+				var nivel = game.nivel
 				# a descida e a mesma sala da superficie: a camera so acompanha, sem trocar de enquadramento
 				ok(nivel._sala_atual == "r7", "descida fica na mesma sala da superficie (%s)" % nivel._sala_atual)
 				ok(nivel.camera.limit_top == 0 and nivel.camera.limit_bottom >= 1800,
@@ -636,7 +636,7 @@ func _physics_process(_delta: float) -> void:
 				Input.action_press("move_right")
 			elif frames == 300:
 				Input.action_release("move_right")
-				var nivel = game.get_node("Raizes")
+				var nivel = game.nivel
 				ok(nivel._sala_atual == "r8" and player.global_position.x > 29820.0, "o tunel do fundo leva a Camara da Fenda (sala %s, x=%d)" % [nivel._sala_atual, player.global_position.x])
 				ok(player.global_position.y > 1500.0, "a camara fica no subsolo (y=%d)" % player.global_position.y)
 				step = 66; frames = 0
@@ -752,7 +752,7 @@ func _ok_celular() -> void:
 	barra.value = antes
 	ok(game.get_node("Musica").bus == "Musica", "musica no canal de musica")
 	hud._pausa_continuar()
-	var nivel = game.get_node("Raizes")
+	var nivel = game.nivel
 	var base: int = nivel.camera.limit_bottom
 	hud._mostrar_toque(true)
 	ok(nivel.camera.limit_bottom == base + int(nivel.FOLGA_TOQUE), "com toque a camera mostra mais chao")
@@ -784,7 +784,7 @@ func _ok_caminho(nome: String, degraus: Array) -> void:
 	ok(pior == "", "caminho %s cabe no pulo%s" % [nome, pior])
 
 func _degraus(x0: float, x1: float, y0: float, y1: float, decrescente := true) -> Array:
-	var nivel = game.get_node("Raizes")
+	var nivel = game.nivel
 	var r := []
 	for b in nivel.layout["blocos"]:
 		if b["x"] >= x0 and b["x"] < x1 and b["y"] >= y0 and b["y"] <= y1 and b.get("tipo", "") != "parede":
@@ -795,7 +795,7 @@ func _degraus(x0: float, x1: float, y0: float, y1: float, decrescente := true) -
 	return r
 
 func _ok_caminhos() -> void:
-	var nivel = game.get_node("Raizes")
+	var nivel = game.nivel
 	var dorm: Array = []
 	for d in nivel.layout["plataformas_dormentes"]:
 		dorm.append(Rect2(d["x"], d["y"], d["w"], 24))
@@ -839,7 +839,7 @@ func _ok_caminhos() -> void:
 ## que a Lume (capsula 32 x 52), a Lume para na quina sem estar no chao (inclinacao acima de 45
 ## graus): nao pula nem cai. Devolve as frestas achadas ("" se nenhuma).
 func _frestas_que_entalam() -> String:
-	var nivel = game.get_node("Raizes")
+	var nivel = game.nivel
 	var rs: Array = []
 	for b in nivel.layout["blocos"]:
 		rs.append(Rect2(b["x"], b["y"], b["w"], b["h"]))
@@ -864,7 +864,7 @@ func _entala(topo_quina: float, face_cima: float, face_baixo: float, vao: float)
 
 ## Salas altas: a camera cobre a altura inteira (o poco e a sala 4 vao de -1080 a 1080).
 func _ok_camera_alta() -> void:
-	var nivel = game.get_node("Raizes")
+	var nivel = game.nivel
 	player.global_position = Vector2(10000, 940)
 	nivel._process(0.0)
 	ok(nivel._sala_atual == "r3" and nivel.camera.limit_top == -1080 and nivel.camera.limit_bottom >= 1080,
@@ -909,7 +909,7 @@ func _fechar_video(hud, nome: String) -> bool:
 	return true
 
 func _ok_camera(esq: int, dir: int, sala: String, topo := 0, base := 1080) -> void:
-	var cam: Camera2D = game.get_node("Raizes").camera
+	var cam: Camera2D = game.nivel.camera
 	ok(cam.limit_left == esq and cam.limit_right == dir and cam.limit_top == topo and cam.limit_bottom == base,
 		"camera presa na %s (%d..%d, base %d)" % [sala, cam.limit_left, cam.limit_right, cam.limit_bottom])
 
@@ -917,7 +917,7 @@ func _ok_camera(esq: int, dir: int, sala: String, topo := 0, base := 1080) -> vo
 func _ok_icones() -> void:
 	var hud = get_tree().get_first_node_in_group("hud")
 	var antes: String = hud._msg.text
-	for sala in game.get_node("Raizes").layout["salas"]:
+	for sala in game.nivel.layout["salas"]:
 		var m: String = sala.get("mensagem", "")
 		if m.contains("{"):
 			hud.mostrar_mensagem(m)

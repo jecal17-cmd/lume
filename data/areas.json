@@ -1,0 +1,7 @@
+{
+  "raizes": {
+    "nome": "Raízes",
+    "layout": "res://data/raizes_layout.json",
+    "musica": "res://assets/audio/musica_raizes_placeholder.ogg"
+  }
+}

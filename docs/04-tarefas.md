@@ -98,4 +98,4 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [ ] Fase 1 pintada: 33 painéis + 14 objetos; ligar `"cena"` sala por sala
 - [ ] Poses `_caido` dos 5 bichos que levam bicada (de costas)
 - [ ] Compressão de textura das peças pintadas no celular
-- [ ] Troca de área (porta para outro layout, área no save, mapa por área)
+- [x] Troca de área (porta para outro layout, área no save, mapa por área; `test_areas`)
