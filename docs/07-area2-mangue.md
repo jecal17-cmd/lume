@@ -161,3 +161,13 @@ jogando.
   vídeo `flashback_gancho` (lição da ave de luz), vídeo `flashback_guaras` (eco de M8), ilustração final,
   ícone do botão do gancho (`btn_gancho_placeholder.png`).
 - Testes: `test_areas`, `test_gancho`, `test_bichos_mangue`, `test_mangue` (estrutura e travessia), `test_soco`.
+
+## Arte do Mangue no Gemini (2026-12-17)
+- Estilo da área: gerado no Gemini (Nano Banana 3) a partir do fundo das Raízes; cópia em
+  `/mnt/project-files/fase2/gemini/estilo_mangue_placeholder.png` (fora do repositório).
+- **M1 (Boca da Fenda) pintada:** 6 painéis em `docs/arte/cenas/m1/pintado_*.jpg`, cena em `assets/art/cenas/m1/`,
+  sala ligada com `"cena": "m1"`. A física foi acertada à pintura (regra 9): chão de 2060 para 2025 e as 5 raízes
+  mais baixas da escada subiram de 5 a 24 px. Daqui em diante o `mangue_layout.json` manda; o gerador de rascunho
+  não deve ser rodado de novo por cima.
+- Imagem do Gemini volta para o container por captura de tela da imagem em tamanho 1:1 (topo e base, depois
+  costuradas); o Gemini entrega 1152x864 por painel.
