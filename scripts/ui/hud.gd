@@ -119,7 +119,8 @@ func atualizar_luz(valor: int, maximo: int) -> void:
 # ---------- progresso da luta da Fenda ----------
 ## Ele nao tem vida: a luta e cansar (3 bicadas) e depois afinar (3 respostas).
 ## fase 0 esconde; 1 = penas das bicadas; 2 = penas douradas das afinacoes.
-func luta_progresso(fase: int, feitos: int) -> void:
+## legenda: texto da fase (a Fenda usa o padrao; o soco-boi passa o dele).
+func luta_progresso(fase: int, feitos: int, legenda := "") -> void:
 	if _luta == null:
 		_montar_luta()
 	_luta.visible = fase > 0
@@ -128,7 +129,7 @@ func luta_progresso(fase: int, feitos: int) -> void:
 		return
 	if fase != _luta_fase:
 		_luta_fase = fase
-		_luta_legenda.text = "Bique quando ele cansar" if fase == 1 else "Responda o canto no ritmo"
+		_luta_legenda.text = legenda if legenda != "" else ("Bique quando ele cansar" if fase == 1 else "Responda o canto no ritmo")
 		var tex: Texture2D = PENA if fase == 1 else PENA_DOURADA
 		for m in _luta_marcas:
 			m.texture = tex

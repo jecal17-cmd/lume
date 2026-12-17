@@ -436,6 +436,19 @@ func _construir_objetos() -> void:
 	if layout.has("final"):
 		var fn: Dictionary = layout["final"]
 		_inst("res://scenes/objects/end_trigger.tscn", Vector2(fn["x"], fn["y"]))
+	if layout.has("soco"):
+		var sc: Dictionary = layout["soco"]
+		var luta_s := Node2D.new()
+		luta_s.name = "SocoLuta"
+		luta_s.set_script(preload("res://scripts/objects/soco_luta.gd"))
+		luta_s.arena_esq = sc["arena"][0]
+		luta_s.arena_dir = sc["arena"][1]
+		luta_s.piso_y = sc["piso"]
+		luta_s.soco_pos = Vector2(sc["soco"][0], sc["soco"][1])
+		luta_s.ninho = Vector2(sc["ninho"][0], sc["ninho"][1])
+		luta_s.mare_y = sc["mare"]
+		luta_s.refugio = Vector2(sc["refugio"][0], sc["refugio"][1])
+		add_child(luta_s)
 	if layout.has("fenda"):
 		var fd: Dictionary = layout["fenda"]
 		var luta := Node2D.new()

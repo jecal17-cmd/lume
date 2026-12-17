@@ -53,6 +53,7 @@ var _in_vine := false
 var _last_safe := Vector2.ZERO
 var kill_y := KILL_Y
 var _safe_t := 0.0
+var na_agua := 0                 # dentro de agua funda: o chao de baixo nao vale como volta
 var _vida_id := 0                # muda a cada morte/recarga: cancela luz que ia voltar
 var _protegida := {}             # bicho -> ate quando (s) o contato dele nao fere
 var _acertados := {}             # bichos ja bicados nesta bicada (nao bica duas vezes)
@@ -192,7 +193,7 @@ func _timers(delta: float) -> void:
 	_whistle_cd = maxf(0.0, _whistle_cd - delta)
 	_invuln = maxf(0.0, _invuln - delta)
 	_safe_t += delta
-	if is_on_floor() and _safe_t > 0.4 and not _chao_inseguro():
+	if is_on_floor() and _safe_t > 0.4 and na_agua == 0 and not _chao_inseguro():
 		_safe_t = 0.0
 		_last_safe = global_position
 
@@ -418,9 +419,11 @@ func quicar(vel: float) -> void:
 	_tocar("pulo")
 
 ## Agua funda (area 2): o mesmo que cair num vao, volta ao ultimo chao seguro e apaga 1 de luz.
-func cair_na_agua() -> void:
+func cair_na_agua(volta := Vector2.INF) -> void:
 	if cena:
 		return
+	if volta != Vector2.INF:
+		_last_safe = volta
 	_caiu_no_vao()
 
 func _caiu_no_vao() -> void:

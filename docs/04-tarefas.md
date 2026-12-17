@@ -53,7 +53,7 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 ## Ficou de fora (precisa de decisão ou arte)
 - [ ] Sala 3 vertical, com 2 telas de altura (muda o layout e o teste de travessia)
 - [ ] Cipó/escalar: o toque não tem botão de cima/baixo
-- [ ] Plataforma alta na sala 2 (o Planar não sobe). Decidido em 2026-12-16: um nó do Raiz-gancho leva a ela, e ali fica a pena 6 da área 2 (docs/07)
+- [x] Plataforma alta na sala 2 (o Planar não sobe): nós do Raiz-gancho levam a ela, e ali fica a pena 6 da área 2 (docs/07)
 - [ ] Sinal do Boitatá, ou nada
 - [ ] Música/sons com tom no resto do jogo
 
@@ -99,3 +99,10 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [ ] Poses `_caido` dos 5 bichos que levam bicada (de costas)
 - [ ] Compressão de textura das peças pintadas no celular
 - [x] Troca de área (porta para outro layout, área no save, mapa por área; `test_areas`)
+- [x] Mangue Calado em blocos crus: 12 salas, entrada pela Fenda, atalho das escoras (`test_mangue`)
+- [x] Raiz-gancho, Raiz-mestra, água funda (`test_gancho`)
+- [x] Chama-maré, baiacu, maruim (`test_bichos_mangue`)
+- [x] Socó-boi: bote, maré, final e "Quem calou o mangue?" (`test_soco`)
+- [x] Volta às Raízes: nós nas salas 2 e 8, pena 6
+- [ ] Arte da área 2 no Gemini (pinturas, bichos, socó, vídeos) e ligar `"cena"` nas salas do mangue
+- [ ] Afinar gancho, maré e socó jogando no PC e no celular; controles de toque do gancho

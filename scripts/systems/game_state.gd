@@ -28,6 +28,7 @@ var data := {
 	"rooms": [],
 	"started": false,
 	"fenda_curada": false,
+	"mangue_curado": false,          # luta do soco-boi vencida (area 2)
 	"licao_assobio": false,
 	"atalho_aberto": false,
 	"segredos": [],                  # passagens secretas abertas
@@ -49,6 +50,7 @@ func new_game() -> void:
 	data["rooms"] = []
 	data["started"] = true
 	data["fenda_curada"] = false
+	data["mangue_curado"] = false
 	data["licao_assobio"] = false
 	data["atalho_aberto"] = false
 	data["segredos"] = []

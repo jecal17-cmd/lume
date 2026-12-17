@@ -7,6 +7,8 @@ const AFUNDA := 24.0     # px abaixo da superficie em que a agua pega (pe molhad
 
 var tamanho := Vector2(400, 200)
 var desenhar := true
+## Para onde a agua devolve a Lume (a mare do soco-boi: a raiz alta). INF: o ultimo chao seguro.
+var volta := Vector2.INF
 var _t := 0.0
 
 func _ready() -> void:
@@ -20,6 +22,7 @@ func _ready() -> void:
 	forma.position = Vector2(tamanho.x / 2.0, AFUNDA + (tamanho.y - AFUNDA) / 2.0)
 	add_child(forma)
 	body_entered.connect(_entrou)
+	body_exited.connect(_saiu)
 	z_index = 2
 
 ## y da superficie no mundo (o chefe socó-boi sobe a mare mudando o retangulo).
@@ -28,8 +31,13 @@ func superficie() -> float:
 
 func _entrou(body: Node) -> void:
 	if body.is_in_group("player") and body.has_method("cair_na_agua"):
+		body.na_agua += 1
 		Impacto.faiscas(get_parent(), body.global_position, Color(0.7, 0.85, 0.9, 0.8), 8, 180.0)
-		body.cair_na_agua()
+		body.cair_na_agua(volta)
+
+func _saiu(body: Node) -> void:
+	if body.is_in_group("player") and "na_agua" in body:
+		body.na_agua = maxi(0, body.na_agua - 1)
 
 func _process(delta: float) -> void:
 	if desenhar:
