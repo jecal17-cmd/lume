@@ -191,3 +191,7 @@ jogando.
   51 em 20905 w410 y1780, novas em 21565 w255 y1900 e 21860 w380 y1780, 54 em 22730 w370 y1900 e 55 em 23105 w370 y1780.
   Na linha de cima, pedir só a parte alta da floresta (troncos, galhos, copas) sem colar a faixa de baixo: com ela o
   Gemini repete o chão no alto.
+- **M5 (Primeiros nós) pintada:** 7 painéis (7x1) em `docs/arte/cenas/m5/pintado_*.jpg`. Física acertada à pintura:
+  margens 24960 w983 (y2060), 27465 w1030 (y2040), 29583 w1697 (y2060) e 32660 w1900 (y2035); plataforma da pena
+  29800 w317 y1600; águas em y2090 nos vãos entre as margens. Os chama-marés sobem para ficar acima das margens novas.
+  O primeiro painel saiu com o chão 24 px baixo e foi deslocado para cima (`deslocar.py`).
