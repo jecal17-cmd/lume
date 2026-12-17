@@ -44,7 +44,10 @@
 ## Poderes (cantos)
 - Assobio: pulso de som em círculo. Acorda plataformas dormentes, revela ecos, atordoa bichos pequenos. Na luta da Fenda vira contracanto (ritmo).
 - Planar: segurar o pulo no ar abre as asas, queda lenta.
-- Raiz-gancho, Mergulho, Brasa: DEPOIS (não entram no protótipo).
+- Raiz-gancho (fase 2, docs/07): lança uma raiz até um nó brilhante, é puxada e fica pendurada; o pulo solta com
+  impulso. O Assobio revela nós escondidos. Valores em docs/07, "Implementado".
+- Mergulho, Brasa: DEPOIS.
+- Água funda (área 2): devolve ao último chão seguro e apaga 1 de luz.
 
 ## Sistemas
 - Luz da lamparina = vida (5 pontos). A lamparina enfraquece visualmente conforme perde pontos.

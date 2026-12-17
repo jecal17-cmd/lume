@@ -1,0 +1,17 @@
+{
+  "a": {
+    "nome": "Área A",
+    "layout": "res://test/areas/layout_a.json",
+    "musica": "res://assets/audio/musica_raizes_placeholder.ogg"
+  },
+  "b": {
+    "nome": "Área B",
+    "layout": "res://test/areas/layout_b.json",
+    "musica": ""
+  },
+  "gancho": {
+    "nome": "Gancho",
+    "layout": "res://test/areas/layout_gancho.json",
+    "musica": ""
+  }
+}

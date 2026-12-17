@@ -1,0 +1,7 @@
+{
+  "spawn": [200, 800],
+  "salas": [{"id": "a1", "nome": "Sala A1", "rect": [0, 0, 1920, 1080]}],
+  "blocos": [{"x": 0, "y": 900, "w": 1920, "h": 180, "tipo": "chao"}],
+  "pousos": [{"id": "pouso_a", "x": 400, "y": 900}],
+  "portas": [{"x": 1500, "y": 900, "area": "b", "alvo": [300, 800], "mensagem": "Para a área B."}]
+}

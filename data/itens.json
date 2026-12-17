@@ -4,5 +4,12 @@
   "pena_despertar": {"nome": "Pena do alto da raiz", "texto": "Uma pena presa no alto da raiz, onde só se chega planando.", "pena": true},
   "pena_poco": {"nome": "Pena atrás da parede", "texto": "Uma pena guardada atrás da parede rachada do poço.", "pena": true},
   "pena_raiz": {"nome": "Pena entre as raízes", "texto": "Uma pena que as raízes guardaram, ainda morna.", "pena": true},
-  "pena_vao": {"nome": "Pena do vão", "texto": "Uma pena perdida no meio do vão, no caminho de quem plana.", "pena": true}
+  "pena_vao": {"nome": "Pena do vão", "texto": "Uma pena perdida no meio do vão, no caminho de quem plana.", "pena": true},
+  "pena_ponte": {"nome": "Pena da raiz alta", "texto": "Uma pena cinzenta presa numa raiz do mangue, longe da água.", "pena": true},
+  "pena_nos": {"nome": "Pena atrás do nó", "texto": "Uma pena guardada atrás de um nó que só o canto mostrou.", "pena": true},
+  "pena_copa": {"nome": "Pena da copa", "texto": "Uma pena no alto da copa, perto da lua.", "pena": true},
+  "pena_toca": {"nome": "Pena da toca", "texto": "Uma pena chamuscada no fundo da toca dos caranguejos.", "pena": true},
+  "pena_queimada": {"nome": "Pena sobre a água", "texto": "Uma pena que flutuava sobre a água, perto da árvore queimada.", "pena": true},
+  "pena_alta": {"nome": "Pena da laje alta", "texto": "Uma pena no alto da laje das Raízes, trazida pelo vento salgado.", "pena": true},
+  "raiz_mestra": {"nome": "Raiz-mestra", "texto": "Uma raiz viva que se estica até os nós brilhantes."}
 }

@@ -4,6 +4,9 @@ extends Node
 
 # o teste automatico (test/test_runner.gd) troca por um arquivo proprio
 var save_path := "user://lume_save.json"
+## Areas do jogo (nome, layout, musica). O teste de areas troca por um arquivo proprio.
+var areas_path := "res://data/areas.json"
+const AREA_INICIAL := "raizes"
 
 ## Penas reacendem a lamparina (definido pelo Jean em 2026-12-12): a cada PENAS_POR_CHAMA penas,
 ## +1 de luz maxima, de LUZ_INICIAL ate LUZ_FINAL (o jogo todo leva a Lume a 10 chamas).
@@ -16,12 +19,16 @@ var data := {
 	"has_save": false,
 	"checkpoint_pos": [0, 0],
 	"checkpoint_id": "",
+	"checkpoint_area": "raizes",
+	"area": "raizes",                # area em que a Lume esta (fase 2: raizes, mangue)
 	"planar": false,
+	"gancho": false,                 # Raiz-gancho (Raiz-mestra, sala M4)
 	"items": [],
 	"echoes": [],
 	"rooms": [],
 	"started": false,
 	"fenda_curada": false,
+	"mangue_curado": false,          # luta do soco-boi vencida (area 2)
 	"licao_assobio": false,
 	"atalho_aberto": false,
 	"segredos": [],                  # passagens secretas abertas
@@ -34,12 +41,16 @@ func new_game() -> void:
 	data["has_save"] = true
 	data["checkpoint_pos"] = [0, 0]
 	data["checkpoint_id"] = ""
+	data["checkpoint_area"] = AREA_INICIAL
+	data["area"] = AREA_INICIAL
 	data["planar"] = false
+	data["gancho"] = false
 	data["items"] = []
 	data["echoes"] = []
 	data["rooms"] = []
 	data["started"] = true
 	data["fenda_curada"] = false
+	data["mangue_curado"] = false
 	data["licao_assobio"] = false
 	data["atalho_aberto"] = false
 	data["segredos"] = []
@@ -51,6 +62,19 @@ func continue_game() -> bool:
 func set_checkpoint(id: String, pos: Vector2) -> void:
 	data["checkpoint_id"] = id
 	data["checkpoint_pos"] = [pos.x, pos.y]
+	data["checkpoint_area"] = area()
+	save_game()
+
+## Area atual e os dados dela (data/areas.json): {"nome", "layout", "musica"}.
+func area() -> String:
+	return data.get("area", AREA_INICIAL)
+
+func info_area(id := "") -> Dictionary:
+	var todas := Dados.carregar(areas_path)
+	return todas.get(id if id != "" else area(), {})
+
+func set_area(id: String) -> void:
+	data["area"] = id
 	save_game()
 
 func get_checkpoint_pos() -> Vector2:

@@ -1,5 +1,5 @@
 extends Node2D
-## Constroi uma area a partir do seu layout (hoje data/raizes_layout.json).
+## Constroi uma area a partir do seu layout (data/areas.json diz qual; game.gd escolhe).
 ## Sala sem cena pintada: blocos desenhados (texturas) + objetos.
 ## Sala com cena pintada (docs/06-cenas-pintadas.md): a pintura da sala ja traz chao,
 ## paredes e plataformas; os blocos e "solidos" viram so fisica invisivel por cima dela.
@@ -398,18 +398,57 @@ func _construir_objetos() -> void:
 	for porta in layout.get("portas", []):
 		_inst("res://scenes/objects/door.tscn", Vector2(porta["x"], porta["y"]),
 			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "..."),
-			"quebravel": porta.get("quebravel", false)})
+			"quebravel": porta.get("quebravel", false), "area": porta.get("area", ""),
+			"atalho": porta.get("atalho", "" if porta.has("area") else "atalho"),
+			"requer": porta.get("requer", ""), "arte": porta.get("arte", true)})
+	# fase 2 (docs/07): nos do Raiz-gancho, agua funda e a Raiz-mestra
+	for i in layout.get("nos", []).size():
+		var no: Dictionary = layout["nos"][i]
+		var nid: String = no.get("id", "no_%d" % i)
+		var n := Area2D.new()
+		n.set_script(preload("res://scripts/objects/no_raiz.gd"))
+		n.position = Vector2(no["x"], no["y"])
+		n.escondido = no.get("escondido", false)
+		n.no_id = nid
+		add_child(n)
+		_arte_da_cena(n, nid)
+	for a in layout.get("aguas", []):
+		var ag := Area2D.new()
+		ag.set_script(preload("res://scripts/objects/agua_funda.gd"))
+		ag.position = Vector2(a["x"], a["y"])
+		ag.tamanho = Vector2(a["w"], a["h"])
+		ag.desenhar = not tem_cena_em(ag.position + Vector2(a["w"], a["h"]) / 2.0)
+		add_child(ag)
+	if layout.has("raiz_mestra"):
+		var rm: Dictionary = layout["raiz_mestra"]
+		var raiz := Area2D.new()
+		raiz.set_script(preload("res://scripts/objects/raiz_mestra.gd"))
+		raiz.position = Vector2(rm["x"], rm["y"])
+		add_child(raiz)
 	for d in layout.get("dicas", []):
 		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
 			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})
 	for v in layout.get("cipos", []):
-		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]))
+		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]), {"altura": v.get("altura", 288.0)})
 	if layout.has("pena_dourada"):
 		var pd2: Dictionary = layout["pena_dourada"]
 		_inst("res://scenes/objects/feather_pickup.tscn", Vector2(pd2["x"], pd2["y"]))
 	if layout.has("final"):
 		var fn: Dictionary = layout["final"]
 		_inst("res://scenes/objects/end_trigger.tscn", Vector2(fn["x"], fn["y"]))
+	if layout.has("soco"):
+		var sc: Dictionary = layout["soco"]
+		var luta_s := Node2D.new()
+		luta_s.name = "SocoLuta"
+		luta_s.set_script(preload("res://scripts/objects/soco_luta.gd"))
+		luta_s.arena_esq = sc["arena"][0]
+		luta_s.arena_dir = sc["arena"][1]
+		luta_s.piso_y = sc["piso"]
+		luta_s.soco_pos = Vector2(sc["soco"][0], sc["soco"][1])
+		luta_s.ninho = Vector2(sc["ninho"][0], sc["ninho"][1])
+		luta_s.mare_y = sc["mare"]
+		luta_s.refugio = Vector2(sc["refugio"][0], sc["refugio"][1])
+		add_child(luta_s)
 	if layout.has("fenda"):
 		var fd: Dictionary = layout["fenda"]
 		var luta := Node2D.new()

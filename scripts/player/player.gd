@@ -16,6 +16,7 @@ const DODGE_SPEED := 400.0
 const DODGE_TIME := 0.22
 const DODGE_CD := 0.5
 const GLIDE_FALL := 70.0
+const EMBALO_PERDA := 260.0      # px/s2: o embalo do gancho no ar se perde devagar
 const CLIMB_SPEED := 150.0
 const KILL_Y := 1400.0       # padrao; o nivel ajusta por sala (kill_y)
 const WHISTLE_CD := 0.8
@@ -35,6 +36,8 @@ var max_light := 5
 var light := 5
 var facing := 1
 var can_planar := false
+var can_gancho := false          # Raiz-gancho (fase 2): ganho com a Raiz-mestra
+var gancho: Node2D               # scripts/player/gancho.gd
 
 var _state := "move"             # move | dodge | climb
 var _coyote := 0.0
@@ -50,6 +53,7 @@ var _in_vine := false
 var _last_safe := Vector2.ZERO
 var kill_y := KILL_Y
 var _safe_t := 0.0
+var na_agua := 0                 # dentro de agua funda: o chao de baixo nao vale como volta
 var _vida_id := 0                # muda a cada morte/recarga: cancela luz que ia voltar
 var _protegida := {}             # bicho -> ate quando (s) o contato dele nao fere
 var _acertados := {}             # bichos ja bicados nesta bicada (nao bica duas vezes)
@@ -123,6 +127,11 @@ func _ready() -> void:
 	sprite.position.y = ALTURA_SPRITE
 	if GameState.data.get("planar", false):
 		can_planar = true
+	can_gancho = GameState.data.get("gancho", false)
+	gancho = Node2D.new()
+	gancho.name = "Gancho"
+	gancho.set_script(preload("res://scripts/player/gancho.gd"))
+	add_child(gancho)
 	max_light = GameState.luz_maxima()
 	light = max_light
 	light_changed.emit(light, max_light)
@@ -148,6 +157,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if position.y > kill_y:
 		_caiu_no_vao()
+	gancho.atualizar_mira()
+	if gancho.ativo():
+		gancho.mover(delta)
+		move_and_slide()
+		_update_visual(delta)
+		return
 	match _state:
 		"move":
 			_move(delta)
@@ -178,9 +193,17 @@ func _timers(delta: float) -> void:
 	_whistle_cd = maxf(0.0, _whistle_cd - delta)
 	_invuln = maxf(0.0, _invuln - delta)
 	_safe_t += delta
-	if is_on_floor() and _safe_t > 0.4:
+	if is_on_floor() and _safe_t > 0.4 and na_agua == 0 and not _chao_inseguro():
 		_safe_t = 0.0
 		_last_safe = global_position
+
+## Chao que nao serve de volta depois de cair na agua (baiacu inchado, que murcha).
+func _chao_inseguro() -> bool:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i).get_collider()
+		if c is Node and (c as Node).is_in_group("chao_inseguro"):
+			return true
+	return false
 
 func _input_dir() -> float:
 	return Input.get_axis("move_left", "move_right")
@@ -189,7 +212,11 @@ func _move(delta: float) -> void:
 	var dir := _input_dir()
 	if dir != 0.0:
 		facing = signi(dir)
-		velocity.x = move_toward(velocity.x, dir * SPEED, ACCEL * delta)
+		if not is_on_floor() and absf(velocity.x) > SPEED and signf(velocity.x) == dir:
+			# embalo no ar (soltar do gancho): mantem a velocidade e perde aos poucos
+			velocity.x = move_toward(velocity.x, dir * SPEED, EMBALO_PERDA * delta)
+		else:
+			velocity.x = move_toward(velocity.x, dir * SPEED, ACCEL * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 
@@ -221,6 +248,9 @@ func _move(delta: float) -> void:
 		_atacar()
 	if Input.is_action_just_pressed("whistle") and _whistle_cd <= 0.0:
 		_assobiar()
+	if can_gancho and Input.is_action_just_pressed("gancho") and gancho.lancar():
+		_state = "move"
+		return
 
 	if _in_vine and (Input.is_action_pressed("move_up") or Input.is_action_pressed("move_down")):
 		_state = "climb"
@@ -381,6 +411,21 @@ func restaurar_luz() -> void:
 	light = max_light
 	light_changed.emit(light, max_light)
 
+## Baiacu inchado (area 2): pisar nele joga a Lume para cima.
+func quicar(vel: float) -> void:
+	velocity.y = -vel
+	_coyote = 0.0
+	sprite.scale = BASE_SCALE * Vector2(0.85, 1.18)
+	_tocar("pulo")
+
+## Agua funda (area 2): o mesmo que cair num vao, volta ao ultimo chao seguro e apaga 1 de luz.
+func cair_na_agua(volta := Vector2.INF) -> void:
+	if cena:
+		return
+	if volta != Vector2.INF:
+		_last_safe = volta
+	_caiu_no_vao()
+
 func _caiu_no_vao() -> void:
 	if _morta:
 		return
@@ -389,6 +434,8 @@ func _caiu_no_vao() -> void:
 	_tocar("dano")
 	# volta ao ultimo chao seguro mesmo morrendo: fora do vao, a queda nao se repete
 	# a cada quadro enquanto o jogo espera para renascer no Pouso
+	if gancho != null and gancho.ativo():
+		gancho.soltar(false)
 	global_position = _last_safe
 	velocity = Vector2.ZERO
 	if light <= 0:

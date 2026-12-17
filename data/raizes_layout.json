@@ -1310,6 +1310,12 @@
       "x": 26030,
       "y": 880,
       "mensagem": "Uma pena perdida no meio do vão."
+    },
+    {
+      "id": "pena_alta",
+      "x": 9350,
+      "y": 330,
+      "mensagem": "Uma pena no alto da laje, onde só a raiz alcança."
     }
   ],
   "pena_dourada": {
@@ -1355,6 +1361,18 @@
         690
       ],
       "mensagem": "Um atalho de volta ao começo."
+    },
+    {
+      "x": 31380,
+      "y": 1700,
+      "area": "mangue",
+      "alvo": [
+        250,
+        460
+      ],
+      "requer": "fenda_curada",
+      "arte": false,
+      "mensagem": "Um vento salgado passa pela rachada. Cima para entrar."
     }
   ],
   "cipos": [],
@@ -1385,5 +1403,22 @@
         1420
       ]
     }
-  }
+  },
+  "nos": [
+    {
+      "id": "no_r8_galho",
+      "x": 30350,
+      "y": 1200
+    },
+    {
+      "id": "no_r2_laje",
+      "x": 8250,
+      "y": 300
+    },
+    {
+      "id": "no_r2_laje_b",
+      "x": 8700,
+      "y": 260
+    }
+  ]
 }

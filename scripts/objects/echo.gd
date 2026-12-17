@@ -36,6 +36,8 @@ func revelar() -> void:
 	get_tree().call_group("hud", "mostrar_mensagem", "Um eco apareceu na parede. Veja no Registro (pausa).")
 	if eco_id == "eco_ave":
 		_lembrar()
+	elif eco_id == "eco_guaras":
+		_lembrar_guaras()
 
 ## A ave grande de luz mostra o Assobio antes das plataformas dormentes.
 func _ensinar(body: Node) -> void:
@@ -54,3 +56,18 @@ func _ensinar(body: Node) -> void:
 func _lembrar() -> void:
 	await get_tree().create_timer(1.2, false).timeout
 	get_tree().call_group("hud", "mostrar_lembranca", [], null, VIDEO_DUAS_AVES)
+
+## Mangue (M8): os guaras cantando no ninhal; um clarao quente passa fora do quadro, a agua chia
+## e eles se calam. Nao aparece quem foi (docs/07). Vira video quando houver.
+func _lembrar_guaras() -> void:
+	await get_tree().create_timer(1.2, false).timeout
+	var c := "res://assets/video/flashback_guaras_placeholder.ogv"
+	if ResourceLoader.exists(c):
+		get_tree().call_group("hud", "mostrar_lembranca", [], null, load(c))
+	else:
+		get_tree().call_group("hud", "mostrar_lembranca", [
+			"Os guarás cantam no ninhal, vermelhos.",
+			"Um clarão quente passa. A água chia.",
+			"",
+			"Eles se calam.",
+		])

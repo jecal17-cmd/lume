@@ -21,6 +21,8 @@ var _pausa: Control
 var _pausa_lista: RichTextLabel
 var _pausa_titulo: Label
 var _final: Control
+var _final_img: TextureRect
+var _final_pergunta: Label
 var _usando_toque := false
 var _na_porta := false
 var _no_cipo := false
@@ -117,7 +119,8 @@ func atualizar_luz(valor: int, maximo: int) -> void:
 # ---------- progresso da luta da Fenda ----------
 ## Ele nao tem vida: a luta e cansar (3 bicadas) e depois afinar (3 respostas).
 ## fase 0 esconde; 1 = penas das bicadas; 2 = penas douradas das afinacoes.
-func luta_progresso(fase: int, feitos: int) -> void:
+## legenda: texto da fase (a Fenda usa o padrao; o soco-boi passa o dele).
+func luta_progresso(fase: int, feitos: int, legenda := "") -> void:
 	if _luta == null:
 		_montar_luta()
 	_luta.visible = fase > 0
@@ -126,7 +129,7 @@ func luta_progresso(fase: int, feitos: int) -> void:
 		return
 	if fase != _luta_fase:
 		_luta_fase = fase
-		_luta_legenda.text = "Bique quando ele cansar" if fase == 1 else "Responda o canto no ritmo"
+		_luta_legenda.text = legenda if legenda != "" else ("Bique quando ele cansar" if fase == 1 else "Responda o canto no ritmo")
 		var tex: Texture2D = PENA if fase == 1 else PENA_DOURADA
 		for m in _luta_marcas:
 			m.texture = tex
@@ -217,10 +220,14 @@ func mostrar_sala(nome: String) -> void:
 	_banner_tween.tween_interval(2.0)
 	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
 
-## "{whistle}", "{attack}", "{dodge}" no texto viram o icone do botao: nada de nome de tecla.
+func _icone_botao(acao: String) -> String:
+	var c := "res://assets/art/btn_%s.png" % acao
+	return c if ResourceLoader.exists(c) else "res://assets/art/btn_%s_placeholder.png" % acao
+
+## "{whistle}", "{attack}", "{dodge}", "{gancho}" no texto viram o icone do botao: nada de nome de tecla.
 func mostrar_mensagem(texto: String) -> void:
-	for acao in ["whistle", "attack", "dodge"]:
-		texto = texto.replace("{%s}" % acao, "[img=center width=56]res://assets/art/btn_%s.png[/img]" % acao)
+	for acao in ["whistle", "attack", "dodge", "gancho"]:
+		texto = texto.replace("{%s}" % acao, "[img=center width=56]%s[/img]" % _icone_botao(acao))
 	_msg.text = "[center]%s[/center]" % texto
 	var t := create_tween()
 	_msg.modulate.a = 1.0
@@ -379,6 +386,8 @@ func _montar_toque() -> void:
 	_botao_toque("whistle", "dir:-400:-490", 160.0, "", "res://assets/art/btn_whistle.png")
 	_botao_toque("dodge", "dir:-186:-540", 150.0, "", "res://assets/art/btn_dodge.png")
 	_botao_toque("pause", "topdir:-170:30", 140.0, "||")
+	# Raiz-gancho: so aparece depois da Raiz-mestra (mostrar_gancho)
+	_botao_toque("gancho", "dir:-640:-330", 150.0, "", _icone_botao("gancho"))
 	# cima e baixo so aparecem quando servem (porta do atalho, cipo); a seta e a de andar, girada
 	_botao_toque("move_up", "esq:436:-320", 150.0, "", "res://assets/art/btn_left.png")
 	_botao_toque("move_down", "esq:436:-160", 150.0, "", "res://assets/art/btn_left.png")
@@ -386,6 +395,9 @@ func _montar_toque() -> void:
 	_botoes[-1]["icon"].rotation = -PI / 2.0
 	_atualizar_verticais()
 	_posicionar_toque()
+
+func mostrar_gancho(_sim := true) -> void:
+	_atualizar_verticais()
 
 func botao_porta(perto: bool) -> void:
 	_na_porta = perto
@@ -402,6 +414,10 @@ func _atualizar_verticais() -> void:
 			var mostrar := _no_cipo or (_na_porta and acao == "move_up")
 			d["node"].visible = mostrar
 			d["icon"].visible = mostrar
+		elif acao == "gancho":
+			var tem: bool = GameState.data.get("gancho", false)
+			d["node"].visible = tem
+			d["icon"].visible = tem
 
 func _posicionar_toque() -> void:
 	if _toque == null:
@@ -534,10 +550,10 @@ func _pausa_registro() -> void:
 
 func _pausa_mapa() -> void:
 	_pausa_titulo.text = "Mapa"
-	var f := FileAccess.open("res://data/raizes_layout.json", FileAccess.READ)
-	var lay: Dictionary = JSON.parse_string(f.get_as_text())
-	f.close()
-	var txt := "[b]Salas de Raízes[/b]\n\n"
+	# o mapa mostra as salas da area em que a Lume esta
+	var info := GameState.info_area()
+	var lay := Dados.carregar(info.get("layout", "res://data/raizes_layout.json"))
+	var txt := "[b]Salas de %s[/b]\n\n" % info.get("nome", "Raízes")
 	for sala in lay.get("salas", []):
 		var vista: bool = GameState.data["rooms"].has(sala["id"])
 		txt += ("[color=#cfe8d0]■[/color] %s\n" % sala["nome"]) if vista else ("[color=#555]□ %s[/color]\n" % sala["nome"])
@@ -560,34 +576,33 @@ func _montar_final() -> void:
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_final.add_child(fundo)
 	var painel := _painel_central(_final)
-	var img := TextureRect.new()
-	img.texture = preload("res://assets/art/pergunta_placeholder.png")
-	img.position = Vector2(928, 200)
-	img.scale = Vector2(1.0, 1.0)
-	painel.add_child(img)
-	var t := Label.new()
-	t.text = "O que houve com os cantos dos animais dessa floresta?"
-	t.position = Vector2(0, 320)
-	t.size = Vector2(1920, 80)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 52)
-	painel.add_child(t)
-	var t2 := Label.new()
-	t2.text = "Fim do protótipo v0.9.\nObrigado por jogar!"
-	t2.position = Vector2(0, 440)
-	t2.size = Vector2(1920, 120)
-	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t2.add_theme_font_size_override("font_size", 34)
-	painel.add_child(t2)
-	var b := Button.new()
-	b.text = "Voltar ao título"
-	b.position = Vector2(760, 660)
-	b.custom_minimum_size = Vector2(400, 130)
-	b.add_theme_font_size_override("font_size", 32)
-	b.pressed.connect(_pausa_sair)
-	painel.add_child(b)
+	_final_img = TextureRect.new()
+	_final_img.texture = preload("res://assets/art/pergunta_placeholder.png")
+	_final_img.position = Vector2(928, 200)
+	painel.add_child(_final_img)
+	_final_pergunta = Label.new()
+	_final_pergunta.position = Vector2(0, 320)
+	_final_pergunta.size = Vector2(1920, 80)
+	_final_pergunta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_final_pergunta.add_theme_font_size_override("font_size", 52)
+	painel.add_child(_final_pergunta)
+	# a historia continua: a pergunta fica, e a Lume segue (fase 2)
+	for par in [["Continuar", _final_continuar, 560.0], ["Voltar ao título", _pausa_sair, 980.0]]:
+		var b := Button.new()
+		b.text = par[0]
+		b.position = Vector2(par[2], 560)
+		b.custom_minimum_size = Vector2(380, 130)
+		b.add_theme_font_size_override("font_size", 32)
+		b.pressed.connect(par[1])
+		painel.add_child(b)
 
-func mostrar_final() -> void:
+## Pergunta do fim de cada area (a Fenda; "Quem calou o mangue?" no Mangue).
+func mostrar_final(pergunta := "O que houve com os cantos dos animais dessa floresta?") -> void:
+	_final_pergunta.text = pergunta
 	_final.visible = true
 	get_tree().paused = true
 	_final.find_children("*", "Button", true, false)[0].grab_focus.call_deferred()
+
+func _final_continuar() -> void:
+	_final.visible = false
+	get_tree().paused = false

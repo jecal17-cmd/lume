@@ -17,6 +17,19 @@
   arte da cena implementa `usar_arte_da_cena(tex, pos, escala)`.
 - `level_builder.caminho_layout` escolhe o arquivo (outra área, teste). Rodar com `-- --fisico` mostra a física.
 
+## Áreas (fase 2)
+- `data/areas.json`: `{id: {nome, layout, musica}}` (`musica: ""` = silêncio). `game.gd` monta o nível da área
+  salva (`GameState.area()`), no nó `Nivel`.
+- Porta de área: em `portas`, `"area": "<id>"` e `alvo` = posição na outra área. Cima leva; `game.trocar_area`
+  escurece, desmonta o nível, monta o da outra área e troca a música. Não depende do atalho das Raízes.
+- Save: `area` e `checkpoint_area`. Morrer volta ao Pouso mesmo que ele seja de outra área. `rooms` é um só para
+  todas as áreas (ids únicos: r1..r8, m1..m11). O mapa da pausa mostra as salas da área atual.
+- Teste: `test/test_areas.tscn` (layouts próprios em `test/areas/`).
+- Chaves do layout da fase 2: `nos` ({id, x, y, escondido}), `aguas` ({x, y, w, h}, y = superfície),
+  `raiz_mestra` ({x, y}), `soco` (arena, piso, soco, ninho, mare, refugio), `cipos` com `altura`, `portas` com
+  `atalho` (id do atalho com raízes), `requer` (flag do GameState) e `arte` (false = passagem já pintada).
+- Entrada: ação `gancho` (V, Y do controle, botão de toque depois da Raiz-mestra).
+
 ## Sistemas de combate
 - `Impacto` (scripts/systems/impacto.gd): faíscas, pausa curta (Engine.time_scale) e tremor da câmera.
   `Impacto.ligado = false` nos testes.

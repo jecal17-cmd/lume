@@ -125,3 +125,39 @@ A Fenda fica aberta nos dois sentidos, e M11 liga o fim do mangue de volta a M2.
 lugares da fase 1 que já estavam à vista:
 - **Galho alto da Câmara da Fenda (sala 8):** um nó brilhante leva ao eco que hoje está fora de alcance.
 - **Plataforma alta da sala 2:** um nó resolve o acesso (docs/04, "Ficou de fora"), e ali fica a pena 6.
+
+## Implementado em 2026-12-17 (estrutura e mecânica, arte provisória)
+Tudo em blocos crus e desenho provisório; a arte entra pelo processo de cena pintada (docs/06). Valores para afinar
+jogando.
+- **Layout:** `data/mangue_layout.json`, 12 salas (`m1` a `m11` e `m12` = Ninhal do socó), x de 0 a 72960.
+  Nível de cima com chão em y 2060 (M1 embaixo, M2 a M7, M11); nível de baixo em y 3140 (M8 embaixo, M9, M10,
+  ninhal). Gerado por um script de rascunho (cópia em `/mnt/project-files/fase2/gerar_mangue.py`); depois de
+  pintar, o JSON é a verdade e se ajusta à mão.
+- **Entrada:** a rachada da Câmara da Fenda (porta de área em x 31380 da sala 8, só depois da luta,
+  `requer: fenda_curada`) leva ao alto de M1; a porta no alto de M1 volta. A tela final da Fenda agora tem
+  "Continuar" (a pergunta fica, o jogo segue) e "Voltar ao título".
+- **Raiz-gancho** (`scripts/player/gancho.gd`, `scripts/objects/no_raiz.gd`): ação `gancho` (tecla V, botão Y do
+  controle, botão de toque que só aparece depois da Raiz-mestra). Mira o nó mais perto (até 520 px, caminho livre,
+  de preferência à frente e acima, com anel de mira), puxa a 1100 px/s e deixa a Lume pendurada logo abaixo.
+  Pendurada: pulo solta com impulso (380, -660) e dá para planar em seguida; gancho de novo vai ao próximo nó;
+  baixo solta sem impulso; o Assobio funciona (revela o nó escondido seguinte, até 280 px). No ar, o embalo do
+  impulso se perde devagar. Nó escondido revelado fica salvo (`segredos`).
+- **Água funda** (`scripts/objects/agua_funda.gd`, `aguas` no layout): pega 24 px abaixo da superfície; dentro
+  dela o chão não vale como volta segura.
+- **Bichos:** `chama_mare.gd` (escudo de frente, vira em 0,9 s; toca = degrau de 26 px), `baiacu.gd` (incha a
+  260 px, 3 s; quique de ~260 px; descansa 1,2 s), `maruim.gd` (segue a 70 px/s até 520 px de casa).
+- **Socó-boi** (`scripts/objects/soco_luta.gd`, `scripts/enemies/soco_boi.gd`): na fase 1 ele dá uns passos na
+  lama até 380 px da Lume e fica imóvel antes de cada bote (alcance 560 px; bote de 0,18 s). Maré sobe em 2,5 s
+  até y 2900; quem está no chão volta à raiz alta da esquerda. Final: depois de cansar no ninho, a Lume assobia
+  perto dele (uma mensagem pede isso) e a cena segue sozinha (cobre a chama, flores e guarás, o bico abre sem
+  som), `mangue_curado` salvo, ilustração `cena_final_mangue_placeholder.png` (quando houver) e a pergunta.
+- **Volta às Raízes:** sala 8, nó `no_r8_galho` (30350, 1200) leva ao galho do eco; sala 2, dois nós
+  (`no_r2_laje`, `no_r2_laje_b`) levam à laje alta, onde fica a pena 6 (`pena_alta`). Com um nó só o salto
+  não alcançava a laje.
+- **Atalho das escoras:** porta quebrável no fim de M11 (três bicadas, `atalho_mangue`) até o galho alto de M2,
+  aonde os nós apagados de M2 também levam depois do gancho.
+- **Esperando arte:** pinturas das 12 salas, nós (objeto da cena), Raiz-mestra, chama-maré, baiacu, maruim,
+  morcego-pescador e os outros reaproveitados em tom de mangue, socó-boi (poses), guarás, ovos, flores do ninhal,
+  vídeo `flashback_gancho` (lição da ave de luz), vídeo `flashback_guaras` (eco de M8), ilustração final,
+  ícone do botão do gancho (`btn_gancho_placeholder.png`).
+- Testes: `test_areas`, `test_gancho`, `test_bichos_mangue`, `test_mangue` (estrutura e travessia), `test_soco`.
