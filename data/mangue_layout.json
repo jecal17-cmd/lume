@@ -45,7 +45,8 @@
     0,
     5760,
     2160
-   ]
+   ],
+   "cena": "m4"
   },
   {
    "id": "m5",
@@ -606,9 +607,9 @@
    "galho_topo": true
   },
   {
-   "x": 20900,
+   "x": 20905,
    "y": 1780,
-   "w": 260,
+   "w": 410,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -617,9 +618,9 @@
    "galho_topo": true
   },
   {
-   "x": 22800,
+   "x": 21565,
    "y": 1900,
-   "w": 260,
+   "w": 255,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -628,9 +629,31 @@
    "galho_topo": true
   },
   {
-   "x": 23100,
+   "x": 21860,
    "y": 1780,
-   "w": 260,
+   "w": 380,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 22730,
+   "y": 1900,
+   "w": 370,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 23105,
+   "y": 1780,
+   "w": 370,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
