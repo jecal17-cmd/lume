@@ -217,10 +217,14 @@ func mostrar_sala(nome: String) -> void:
 	_banner_tween.tween_interval(2.0)
 	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
 
-## "{whistle}", "{attack}", "{dodge}" no texto viram o icone do botao: nada de nome de tecla.
+func _icone_botao(acao: String) -> String:
+	var c := "res://assets/art/btn_%s.png" % acao
+	return c if ResourceLoader.exists(c) else "res://assets/art/btn_%s_placeholder.png" % acao
+
+## "{whistle}", "{attack}", "{dodge}", "{gancho}" no texto viram o icone do botao: nada de nome de tecla.
 func mostrar_mensagem(texto: String) -> void:
-	for acao in ["whistle", "attack", "dodge"]:
-		texto = texto.replace("{%s}" % acao, "[img=center width=56]res://assets/art/btn_%s.png[/img]" % acao)
+	for acao in ["whistle", "attack", "dodge", "gancho"]:
+		texto = texto.replace("{%s}" % acao, "[img=center width=56]%s[/img]" % _icone_botao(acao))
 	_msg.text = "[center]%s[/center]" % texto
 	var t := create_tween()
 	_msg.modulate.a = 1.0
@@ -379,6 +383,8 @@ func _montar_toque() -> void:
 	_botao_toque("whistle", "dir:-400:-490", 160.0, "", "res://assets/art/btn_whistle.png")
 	_botao_toque("dodge", "dir:-186:-540", 150.0, "", "res://assets/art/btn_dodge.png")
 	_botao_toque("pause", "topdir:-170:30", 140.0, "||")
+	# Raiz-gancho: so aparece depois da Raiz-mestra (mostrar_gancho)
+	_botao_toque("gancho", "dir:-640:-330", 150.0, "", _icone_botao("gancho"))
 	# cima e baixo so aparecem quando servem (porta do atalho, cipo); a seta e a de andar, girada
 	_botao_toque("move_up", "esq:436:-320", 150.0, "", "res://assets/art/btn_left.png")
 	_botao_toque("move_down", "esq:436:-160", 150.0, "", "res://assets/art/btn_left.png")
@@ -386,6 +392,9 @@ func _montar_toque() -> void:
 	_botoes[-1]["icon"].rotation = -PI / 2.0
 	_atualizar_verticais()
 	_posicionar_toque()
+
+func mostrar_gancho(_sim := true) -> void:
+	_atualizar_verticais()
 
 func botao_porta(perto: bool) -> void:
 	_na_porta = perto
@@ -402,6 +411,10 @@ func _atualizar_verticais() -> void:
 			var mostrar := _no_cipo or (_na_porta and acao == "move_up")
 			d["node"].visible = mostrar
 			d["icon"].visible = mostrar
+		elif acao == "gancho":
+			var tem: bool = GameState.data.get("gancho", false)
+			d["node"].visible = tem
+			d["icon"].visible = tem
 
 func _posicionar_toque() -> void:
 	if _toque == null:

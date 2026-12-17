@@ -399,6 +399,30 @@ func _construir_objetos() -> void:
 		_inst("res://scenes/objects/door.tscn", Vector2(porta["x"], porta["y"]),
 			{"target": Vector2(porta["alvo"][0], porta["alvo"][1]), "mensagem": porta.get("mensagem", "..."),
 			"quebravel": porta.get("quebravel", false), "area": porta.get("area", "")})
+	# fase 2 (docs/07): nos do Raiz-gancho, agua funda e a Raiz-mestra
+	for i in layout.get("nos", []).size():
+		var no: Dictionary = layout["nos"][i]
+		var nid: String = no.get("id", "no_%d" % i)
+		var n := Area2D.new()
+		n.set_script(preload("res://scripts/objects/no_raiz.gd"))
+		n.position = Vector2(no["x"], no["y"])
+		n.escondido = no.get("escondido", false)
+		n.no_id = nid
+		add_child(n)
+		_arte_da_cena(n, nid)
+	for a in layout.get("aguas", []):
+		var ag := Area2D.new()
+		ag.set_script(preload("res://scripts/objects/agua_funda.gd"))
+		ag.position = Vector2(a["x"], a["y"])
+		ag.tamanho = Vector2(a["w"], a["h"])
+		ag.desenhar = not tem_cena_em(ag.position + Vector2(a["w"], a["h"]) / 2.0)
+		add_child(ag)
+	if layout.has("raiz_mestra"):
+		var rm: Dictionary = layout["raiz_mestra"]
+		var raiz := Area2D.new()
+		raiz.set_script(preload("res://scripts/objects/raiz_mestra.gd"))
+		raiz.position = Vector2(rm["x"], rm["y"])
+		add_child(raiz)
 	for d in layout.get("dicas", []):
 		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
 			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})

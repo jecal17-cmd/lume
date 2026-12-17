@@ -22,6 +22,7 @@ var data := {
 	"checkpoint_area": "raizes",
 	"area": "raizes",                # area em que a Lume esta (fase 2: raizes, mangue)
 	"planar": false,
+	"gancho": false,                 # Raiz-gancho (Raiz-mestra, sala M4)
 	"items": [],
 	"echoes": [],
 	"rooms": [],
@@ -42,6 +43,7 @@ func new_game() -> void:
 	data["checkpoint_area"] = AREA_INICIAL
 	data["area"] = AREA_INICIAL
 	data["planar"] = false
+	data["gancho"] = false
 	data["items"] = []
 	data["echoes"] = []
 	data["rooms"] = []

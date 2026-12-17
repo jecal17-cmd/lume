@@ -1,6 +1,6 @@
 extends Area2D
 ## Pulso do Assobio: um circulo de som que se expande.
-## Acorda plataformas dormentes, revela ecos e atordoa bichos pequenos.
+## Acorda plataformas dormentes, revela ecos e nos de raiz escondidos e atordoa bichos pequenos.
 
 const MAX_RADIUS := 280.0
 const DURATION := 0.45
@@ -43,4 +43,6 @@ func _atingiu(alvo: Node) -> void:
 	elif alvo.is_in_group("rachada") and alvo.has_method("abrir"):
 		alvo.abrir()
 	elif alvo.is_in_group("ecos") and alvo.has_method("revelar"):
+		alvo.revelar()
+	elif alvo.is_in_group("nos_raiz"):
 		alvo.revelar()
