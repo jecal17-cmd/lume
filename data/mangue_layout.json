@@ -34,7 +34,8 @@
     0,
     5760,
     2160
-   ]
+   ],
+   "cena": "m3"
   },
   {
    "id": "m4",
@@ -415,21 +416,88 @@
   },
   {
    "x": 13440,
-   "y": 2060,
-   "w": 560,
-   "h": 100,
+   "y": 2052,
+   "w": 540,
+   "h": 108,
    "tipo": "chao"
   },
   {
-   "x": 18600,
-   "y": 2060,
-   "w": 600,
-   "h": 100,
+   "x": 18590,
+   "y": 1978,
+   "w": 610,
+   "h": 182,
    "tipo": "chao"
   },
   {
-   "x": 14000,
-   "y": 1900,
+   "x": 13440,
+   "y": 1915,
+   "w": 790,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true,
+   "vazado": true
+  },
+  {
+   "x": 14295,
+   "y": 1786,
+   "w": 250,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 14555,
+   "y": 1667,
+   "w": 290,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 14298,
+   "y": 1552,
+   "w": 220,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 14558,
+   "y": 1432,
+   "w": 172,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 14282,
+   "y": 1302,
+   "w": 188,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 14548,
+   "y": 1182,
    "w": 200,
    "h": 40,
    "tipo": "raizes",
@@ -439,75 +507,17 @@
    "galho_topo": true
   },
   {
-   "x": 14300,
-   "y": 1780,
-   "w": 200,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 14600,
-   "y": 1660,
-   "w": 240,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 14300,
-   "y": 1540,
-   "w": 160,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
    "x": 14560,
-   "y": 1420,
-   "w": 160,
-   "h": 40,
+   "y": 1380,
+   "w": 140,
+   "h": 24,
    "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 14300,
-   "y": 1300,
-   "w": 160,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 14560,
-   "y": 1180,
-   "w": 160,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
+   "vazado": true
   },
   {
    "x": 15150,
-   "y": 1340,
-   "w": 220,
+   "y": 1348,
+   "w": 510,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -517,7 +527,7 @@
   },
   {
    "x": 15700,
-   "y": 1900,
+   "y": 1898,
    "w": 240,
    "h": 40,
    "tipo": "raizes",
@@ -527,9 +537,9 @@
    "galho_topo": true
   },
   {
-   "x": 16450,
-   "y": 1820,
-   "w": 200,
+   "x": 16440,
+   "y": 1818,
+   "w": 430,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -538,9 +548,9 @@
    "galho_topo": true
   },
   {
-   "x": 16800,
-   "y": 1700,
-   "w": 220,
+   "x": 16795,
+   "y": 1697,
+   "w": 350,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -549,9 +559,9 @@
    "galho_topo": true
   },
   {
-   "x": 17600,
-   "y": 1900,
-   "w": 200,
+   "x": 17580,
+   "y": 1893,
+   "w": 225,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -560,9 +570,9 @@
    "galho_topo": true
   },
   {
-   "x": 18200,
-   "y": 1950,
-   "w": 200,
+   "x": 18150,
+   "y": 1942,
+   "w": 285,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -1028,10 +1038,10 @@
    "h": 60
   },
   {
-   "x": 14000,
-   "y": 2060,
-   "w": 4600,
-   "h": 100
+   "x": 13980,
+   "y": 2052,
+   "w": 4610,
+   "h": 108
   },
   {
    "x": 25800,
