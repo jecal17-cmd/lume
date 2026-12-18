@@ -14,6 +14,10 @@ signal resposta_terminou(acertou: bool)
 const QUADROS_FPS := 12.0
 const TEX_PRESO := preload("res://assets/art/rouxinol_preso_placeholder.png")
 const TEX_SOLTO := preload("res://assets/art/rouxinol_preso_solto_placeholder.png")
+# a ponta da asa da presa solta e uma peca a parte (tools/rouxinol_asa.py): gira no ombro para bater de verdade
+const TEX_ASA := preload("res://assets/art/rouxinol_preso_solto_asa_placeholder.png")
+const ASA_OMBRO := Vector2(5.0, -64.0)      # ombro, em px da arte, a partir dos pes
+const ASA_PIVO := Vector2(-4.0, -19.0)      # o mesmo ponto dentro da peca da asa
 const TEX_NOTA := preload("res://assets/art/nota_canto_placeholder.png")
 const TEX_RAIZES := preload("res://assets/art/raizes_penduradas_placeholder.png")
 const BARREIRA_LARGURA := 48.0
@@ -68,6 +72,9 @@ var _gen := 0            # cada (re)inicio invalida as esperas antigas
 var _player: Node2D
 var _chefe: StaticBody2D
 var _presa: Sprite2D
+var _asa_presa: Sprite2D
+var _bate_asa := false
+var _fase_asa := 0.0
 var _presa_presa := true      # enquanto presa nas raizes, anima os quadros de "preso"
 var _quadros_preso: Array[Texture2D] = []
 var _quadros_dormindo: Array[Texture2D] = []
@@ -100,6 +107,13 @@ func _ready() -> void:
 	_quadros_dormindo = _carregar_quadros("dormindo", null)
 	_textura_pes(_presa, _quadros_preso[0])
 	_presa.scale = Vector2.ONE * ESCALA_PRESA
+	_asa_presa = Sprite2D.new()
+	_asa_presa.texture = TEX_ASA
+	_asa_presa.centered = false
+	_asa_presa.offset = ASA_PIVO
+	_asa_presa.position = ASA_OMBRO
+	_asa_presa.visible = false
+	_presa.add_child(_asa_presa)
 	_alvo_presa = PRESA_SCRIPT.new()
 	_alvo_presa.position = presa_pos
 	add_child(_alvo_presa)
@@ -468,15 +482,10 @@ func _final(g: int) -> void:
 	_chefe.saltar(poleiros["chao"], "ouvindo")
 	if not await _esperar(1.0, g):
 		return
-	# a presa corre para o semelhante, aos pulinhos
+	# a presa agacha, decola das raizes, voa em arco ate o semelhante e pousa com dois saltinhos
 	_chefe.olhar_para(presa_pos.x)
-	var corre := create_tween()
-	var passos := 3
-	for i in range(passos):
-		var x: float = lerpf(presa_pos.x, chao + 170.0, float(i + 1) / passos)
-		corre.tween_property(_presa, "position", Vector2(x - (presa_pos.x - chao - 170.0) / passos / 2.0, piso_y - 40.0), 0.15)
-		corre.tween_property(_presa, "position", Vector2(x, piso_y), 0.15)
-	if not await _esperar(1.4, g):
+	_voar_presa(presa_pos, Vector2(chao + 170.0, piso_y))
+	if not await _esperar(2.1, g):
 		return
 	# gesto 1: a Lume ergue a lamparina
 	_chefe.olhar_para(_player.global_position.x)
@@ -504,7 +513,8 @@ func _final(g: int) -> void:
 	_chefe.inclinar()
 	if not await _esperar(0.6, g):
 		return
-	_chefe.pose("cansado")
+	# ele fica esperando o canto voltar: atento, nao esgotado (docs: o semelhante FICA)
+	_chefe.pose("ouvindo")
 	if not await _esperar(1.8, g):
 		return
 	_player.restaurar_luz()
@@ -536,6 +546,38 @@ func _mostrar_curado() -> void:
 	_dormindo.position = Vector2(arena_dir - 10.0, poleiros["galho"].y + 12.0)
 	add_child(_dormindo)
 	_quadro_dormindo(_quadros_dormindo[0])
+
+## Voo da presa solta: agacha, bate as asas, sobe e desce num arco (nariz acompanha a trajetoria),
+## cada batida balanca o corpo, e pousa freando e dois saltinhos de passaro.
+func _voar_presa(de: Vector2, para: Vector2) -> void:
+	var lado := signf(de.x - para.x)          # +1: voa para a esquerda (a arte olha para la)
+	_asa_presa.visible = true
+	var t := create_tween()
+	# agacha
+	t.tween_property(_presa, "scale", Vector2(1.08, 0.86) * ESCALA_PRESA, 0.16)
+	t.tween_callback(func(): _bate_asa = true)
+	# decolagem e voo
+	t.tween_method(_quadro_voo_presa.bind(de, para, lado), 0.0, 1.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# freia com as asas abertas, o corpo endireita
+	t.tween_property(_presa, "rotation", deg_to_rad(-14.0) * lado, 0.12)
+	t.tween_property(_presa, "scale", Vector2(0.92, 1.1) * ESCALA_PRESA, 0.08)
+	t.tween_callback(func(): _bate_asa = false)
+	t.tween_property(_presa, "rotation", 0.0, 0.1)
+	t.tween_property(_presa, "scale", Vector2(1.1, 0.84) * ESCALA_PRESA, 0.07)
+	t.tween_property(_presa, "scale", Vector2.ONE * ESCALA_PRESA, 0.1)
+	# dois saltinhos curtos
+	for _i in 2:
+		t.tween_property(_presa, "position:y", para.y - 16.0, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_property(_presa, "position:y", para.y, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_interval(0.12)
+
+func _quadro_voo_presa(k: float, de: Vector2, para: Vector2, lado: float) -> void:
+	var p := de.lerp(para, k)
+	p.y -= sin(k * PI) * 120.0 + sin(k * PI * 9.0) * 5.0 * sin(k * PI)    # arco + sobe e desce a cada batida
+	_presa.position = p
+	_presa.rotation = deg_to_rad(26.0 * cos(k * PI)) * lado               # nariz sobe, depois desce
+	var esticar := 1.0 + 0.05 * sin(k * PI * 9.0)
+	_presa.scale = Vector2(1.0 / esticar, esticar) * ESCALA_PRESA
 
 # ---------- utilitarios ----------
 ## A pedra onde a presa esta e solida: a Lume para nela em vez de passar por tras.
@@ -607,6 +649,13 @@ func _process(delta: float) -> void:
 	var q := int(_t_anim * QUADROS_FPS)
 	if _presa_presa and _presa.visible:
 		_textura_pes(_presa, _quadros_preso[q % _quadros_preso.size()])
+	if _asa_presa.visible:
+		# batida: sobe rapido, desce um pouco mais devagar; parada, a asa repousa fechada
+		if _bate_asa:
+			_fase_asa += delta * 52.0
+			_asa_presa.rotation = deg_to_rad(-12.0 - 38.0 * sin(_fase_asa) + 12.0 * sin(_fase_asa * 2.0))
+		else:
+			_asa_presa.rotation = lerp_angle(_asa_presa.rotation, 0.0, minf(delta * 14.0, 1.0))
 	if _dormindo != null:
 		_quadro_dormindo(_quadros_dormindo[q % _quadros_dormindo.size()])
 
