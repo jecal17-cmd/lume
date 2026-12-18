@@ -195,3 +195,9 @@ jogando.
   margens 24960 w983 (y2060), 27465 w1030 (y2040), 29583 w1697 (y2060) e 32660 w1900 (y2035); plataforma da pena
   29800 w317 y1600; águas em y2090 nos vãos entre as margens. Os chama-marés sobem para ficar acima das margens novas.
   O primeiro painel saiu com o chão 24 px baixo e foi deslocado para cima (`deslocar.py`).
+- **M6 (Copa do mangue) pintada:** 9 painéis (3x3) em `docs/arte/cenas/m6/pintado_*.jpg`, com a lua entre as folhas no alto.
+  O Gemini empilhou as árvores de cima sobre as copas de baixo; na junção das linhas uma faixa de folhagem esconde as
+  bases (`folhas`, espelho do topo do painel de baixo). Física ajustada à pintura: chão y2070; galhos 64 (34830,1482),
+  65 (35565,1188), 66 (35520,585), 67 (36050,142), 68 (36740,330), 69 (37640,5), galho extra 71b (36740,-638) e 70
+  (37420,-714). Nós novos: no_m6_2b (36700,250) liga 66 a 68 e no_m6_4 (38080,-660) leva do topo do cipó (x38000) ao galho
+  70. A pena da copa fica em (37700,-770). Testado no jogo: gancho, nó, nó, planar até o galho do alto.
