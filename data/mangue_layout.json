@@ -790,9 +790,20 @@
    "galho_topo": true
   },
   {
-   "x": 37400,
-   "y": -720,
-   "w": 560,
+   "x": 37420,
+   "y": -714,
+   "w": 540,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 36740,
+   "y": -638,
+   "w": 640,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -1201,6 +1212,11 @@
    "y": 60
   },
   {
+   "id": "no_m6_4",
+   "x": 38080,
+   "y": -660
+  },
+  {
    "id": "no_m7_a0",
    "x": 39750,
    "y": 1720
@@ -1483,7 +1499,7 @@
   },
   {
    "id": "pena_copa",
-   "x": 37600,
+   "x": 37700,
    "y": -770,
    "mensagem": "Uma pena no alto da copa, perto da lua."
   },
