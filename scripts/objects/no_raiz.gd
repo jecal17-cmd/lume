@@ -5,6 +5,8 @@ extends Area2D
 
 @export var escondido := false
 @export var no_id := ""
+## Laco pintado na cena (docs/06): o Godot nao desenha o bolo de raiz, so o brilho e a mira.
+@export var pintado := false
 
 const RAIO := 22.0
 var _revelado := false
@@ -72,7 +74,7 @@ func _draw() -> void:
 		return
 	var aceso: bool = GameState.data.get("gancho", false)
 	var pulso := 0.5 + 0.5 * sin(_t * 3.0)
-	if _arte == null:
+	if _arte == null and not pintado:
 		# no de raiz: um bolo de raiz marrom com um brilho verde-agua no meio
 		draw_circle(Vector2.ZERO, RAIO, Color(0.32, 0.22, 0.14))
 		draw_arc(Vector2.ZERO, RAIO, 0.0, TAU, 24, Color(0.18, 0.12, 0.08), 4.0)

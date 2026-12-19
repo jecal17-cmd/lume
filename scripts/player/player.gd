@@ -319,8 +319,8 @@ func _climb(delta: float) -> void:
 	if _vine != null:
 		global_position.x = move_toward(global_position.x, _vine.global_position.x, 900.0 * delta)
 		var topo: float = _vine.global_position.y - float(_vine.get("altura")) / 2.0
-		# as maos chegaram ao alto do cipo
-		if global_position.y - 20.0 <= topo and vdir < 0.0:
+		# as maos chegaram ao alto do cipo, ou a cabeca encostou no galho de onde ele pende
+		if vdir < 0.0 and (global_position.y - 20.0 <= topo or is_on_ceiling()):
 			if _subir_na_plataforma(topo):
 				return
 			velocity.y = 0.0   # cipo sem plataforma em cima: para no alto
