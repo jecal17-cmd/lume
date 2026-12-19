@@ -1,0 +1,386 @@
+#!/usr/bin/env python3
+"""Teste de alcance: joga a fisica da Lume (pulo, planar, gancho, cipo, portas) sobre o layout
+de uma area e diz se cada trecho, item e saida e alcancavel na ordem das habilidades, e onde a
+Lume pode ficar presa (um lugar que se alcanca mas de onde nao se volta ao caminho).
+
+Uso: python3 tools/alcance.py [raizes|mangue] [--com planar,gancho] [--detalhe]
+Saida: 0 se tudo o que o jogo pede e alcancavel e nao ha armadilha; 1 se nao.
+
+Os numeros vem de scripts/player/player.gd e scripts/player/gancho.gd (manter iguais).
+"""
+import json, sys, math, os
+from collections import defaultdict, deque
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# player.gd
+SPEED = 220.0
+GRAVITY = 1800.0
+JUMP_VEL = 720.0
+GLIDE_FALL = 70.0
+CLIMB_SPEED = 150.0
+# gancho.gd
+G_ALCANCE = 520.0
+G_PENDURADA = 46.0
+G_IMPULSO = (380.0, -660.0)
+# corpo (capsula 32x52): pes em y
+MEIA_L = 16.0
+ALTURA = 52.0
+DT = 1.0 / 60.0
+PASSO = 64.0          # amostra de pontos ao longo de cada superficie
+
+
+class Mundo:
+    def __init__(self, lay):
+        self.lay = lay
+        self.salas = lay["salas"]
+        self.solidos = []    # (x0,y0,x1,y1)
+        self.vazados = []    # (x0,y,x1)  pisa por cima
+        for b in lay["blocos"]:
+            r = (b["x"], b["y"], b["x"] + b["w"], b["y"] + b["h"])
+            if b.get("vazado"):
+                self.vazados.append((r[0], r[1], r[2]))
+            else:
+                self.solidos.append(r)
+        for so in lay.get("solidos", []):
+            # poligono: fatias de 8 px (rampa vira degraus baixos; o pe sobe ate 8 px sozinho)
+            pts = so["pontos"]
+            xs = [p[0] for p in pts]
+            for x in range(int(min(xs)), int(max(xs)), 8):
+                top = self._topo_poligono(pts, x + 4)
+                if top is None:
+                    continue
+                if so.get("vazado"):
+                    self.vazados.append((x, top, x + 8))
+                else:
+                    self.solidos.append((x, top, x + 8, max(p[1] for p in pts)))
+        for p in lay.get("plataformas_dormentes", []):   # acordam com o Assobio (desde o comeco)
+            self.vazados.append((p["x"], p["y"], p["x"] + p["w"]))
+        # passagens: abertas (bico ou Assobio, a Lume tem os dois desde o comeco)
+        self.aguas = [(a["x"], a["y"], a["x"] + a["w"], a["y"] + a["h"]) for a in lay.get("aguas", [])]
+        self._grade = defaultdict(list)
+        for i, r in enumerate(self.solidos):
+            for cx in range(int(r[0]) // 256, int(r[2]) // 256 + 1):
+                for cy in range(int(r[1]) // 256, int(r[3]) // 256 + 1):
+                    self._grade[(cx, cy)].append(i)
+        self._gv = defaultdict(list)
+        for i, v in enumerate(self.vazados):
+            for cx in range(int(v[0]) // 256, int(v[2]) // 256 + 1):
+                self._gv[(cx, int(v[1]) // 256)].append(i)
+
+    @staticmethod
+    def _topo_poligono(pts, x):
+        ys = []
+        n = len(pts)
+        for i in range(n):
+            a, b = pts[i], pts[(i + 1) % n]
+            if a[0] == b[0]:
+                continue
+            if min(a[0], b[0]) <= x <= max(a[0], b[0]):
+                t = (x - a[0]) / (b[0] - a[0])
+                ys.append(a[1] + t * (b[1] - a[1]))
+        return min(ys) if ys else None
+
+    def sala_de(self, x, y):
+        for s in self.salas:
+            r = s["rect"] if "rect" in s else None
+            if r and r[0] <= x < r[0] + r[2] and r[1] <= y < r[1] + r[3]:
+                return s
+        return None
+
+    def bate(self, x, y):
+        """corpo com pes em (x,y) encosta em algum solido?"""
+        x0, x1, y0, y1 = x - MEIA_L, x + MEIA_L, y - ALTURA, y - 0.5
+        for cx in range(int(x0) // 256, int(x1) // 256 + 1):
+            for cy in range(int(y0) // 256, int(y1) // 256 + 1):
+                for i in self._grade.get((cx, cy), ()):
+                    r = self.solidos[i]
+                    if x0 < r[2] and x1 > r[0] and y0 < r[3] and y1 > r[1]:
+                        return True
+        return False
+
+    def chao_entre(self, x, ya, yb):
+        """topo de solido ou vazado cruzado pelos pes de ya para yb (descendo)"""
+        melhor = None
+        for cx in range(int(x - MEIA_L) // 256, int(x + MEIA_L) // 256 + 1):
+            for cy in range(int(ya) // 256 - 1, int(yb) // 256 + 1):
+                for i in self._grade.get((cx, cy), ()):
+                    r = self.solidos[i]
+                    if x - MEIA_L < r[2] and x + MEIA_L > r[0] and ya <= r[1] + 0.01 <= yb + 0.01:
+                        if melhor is None or r[1] < melhor:
+                            melhor = r[1]
+                for i in self._gv.get((cx, cy), ()):
+                    v = self.vazados[i]
+                    if v[0] <= x + MEIA_L - 4 and x - MEIA_L + 4 <= v[2] and ya <= v[1] <= yb:
+                        if melhor is None or v[1] < melhor:
+                            melhor = v[1]
+        return melhor
+
+    def na_agua(self, x, y):
+        return any(a[0] <= x <= a[2] and y > a[1] + 4 for a in self.aguas)
+
+
+def superficies(m):
+    """topos onde a Lume fica em pe: (id, x0, x1, y)"""
+    sup = []
+    for r in m.solidos:
+        sup.append((r[0], r[2], r[1]))
+    for v in m.vazados:
+        sup.append((v[0], v[2], v[1]))
+    # junta fatias vizinhas no mesmo nivel (rampas)
+    out = []
+    for x0, x1, y in sorted(sup, key=lambda s: (round(s[2]), s[0])):
+        if x1 - x0 < 2:
+            continue
+        out.append([x0, x1, y])
+    return out
+
+
+def simular(m, x, y, vx_subida, vx_descida, planar, vy0=-JUMP_VEL, max_t=12.0, rastro=None):
+    """pulo (ou queda, vy0=0) com direcao antes e depois do topo; devolve (x,y) do pouso ou None.
+    rastro (lista): recebe os pontos do caminho no ar (para lancar o gancho no meio do pulo)"""
+    vy = vy0
+    t = 0.0
+    while t < max_t:
+        if rastro is not None and int(t / DT) % 6 == 0:
+            rastro.append((x, y - 26))
+        vx = vx_subida if vy < 0 else vx_descida
+        nx = x + vx * DT
+        if m.bate(nx, y):
+            nx = x
+        x = nx
+        vy += GRAVITY * DT
+        if planar and vy > GLIDE_FALL:
+            vy = GLIDE_FALL
+        ny = y + vy * DT
+        if vy > 0:
+            c = m.chao_entre(x, y, ny)
+            if c is not None and not m.bate(x, c - 0.5):
+                return (x, c)
+            if m.na_agua(x, ny):
+                return None
+        else:
+            if m.bate(x, ny):
+                vy = 0.0
+                ny = y
+        y = ny
+        if m.sala_de(x, y) is None and m.sala_de(x, y - 200) is None:
+            return None   # caiu fora do mapa: volta ao ultimo chao seguro
+        t += DT
+    return None
+
+
+class Grafo:
+    def __init__(self, m, habilidades):
+        self.m = m
+        self.hab = set(habilidades)
+        self.sup = superficies(m)
+        self.no_de = {}
+        self.nos = []
+        for si, (x0, x1, y) in enumerate(self.sup):
+            n = max(1, int((x1 - x0) // PASSO))
+            for k in range(n + 1):
+                x = x0 + MEIA_L + (x1 - x0 - 2 * MEIA_L) * k / max(1, n) if x1 - x0 > 2 * MEIA_L else (x0 + x1) / 2
+                if m.bate(x, y - 0.5):
+                    continue
+                self.no_de[(si, k)] = len(self.nos)
+                self.nos.append((si, x, y))
+        # pendurada nos nos do gancho: um ponto de apoio a mais por no
+        self.no_gancho = {}
+        if "gancho" in self.hab:
+            for no in m.lay.get("nos", []):
+                self.no_gancho[len(self.nos)] = no
+                self.nos.append((-1, no["x"], no["y"] + G_PENDURADA + 26))
+        self.voos = []   # pontos dos pulos e planeios simulados (itens no ar)
+        self._idx = defaultdict(list)
+        for i, (si, x, y) in enumerate(self.nos):
+            self._idx[(int(x) // 128, int(y) // 128)].append(i)
+
+    def no_perto(self, x, y, raio=80):
+        melhor, dm = None, raio
+        for cx in range(int(x) // 128 - 1, int(x) // 128 + 2):
+            for cy in range(int(y) // 128 - 1, int(y) // 128 + 2):
+                for i in self._idx.get((cx, cy), ()):
+                    sj, nx, ny = self.nos[i]
+                    if sj == -1:
+                        continue
+                    d = math.hypot(nx - x, (ny - y) * 2)
+                    if d < dm:
+                        melhor, dm = i, d
+        return melhor
+
+    def vizinhos(self, i):
+        si, x, y = self.nos[i]
+        m = self.m
+        out = set()
+        planares = [False, True] if "planar" in self.hab else [False]
+        if si == -1:
+            # pendurada: lanca para outro no ou solta com o pulo
+            for j, no in self.no_gancho.items():
+                if j != i and math.hypot(no["x"] - x, no["y"] - (y - G_PENDURADA - 26)) <= G_ALCANCE:
+                    out.add(j)
+            rastro = []
+            # soltar pendurada, ou no fim de um puxao para cima (gancho.gd: sobra EMBALO 0,35 da
+            # velocidade do puxao; um puxao inclinado ~20 graus da ~-135 px/s a mais)
+            for d in (-1, 1):
+              for vy0 in (G_IMPULSO[1], G_IMPULSO[1] - 135.0):
+                for pl in planares:
+                    for b in (-SPEED, 0.0, SPEED):
+                        p = simular(m, x, y, d * G_IMPULSO[0] * 0.6, b, pl, vy0=vy0, rastro=rastro)
+                        if p:
+                            j = self.no_perto(*p)
+                            if j is not None:
+                                out.add(j)
+            self.voos.extend(rastro)
+            for j, no in self.no_gancho.items():
+                if j != i and any(math.hypot(no["x"] - px, no["y"] - py) <= G_ALCANCE for px, py in rastro):
+                    out.add(j)
+            return out
+        # anda pela mesma superficie
+        x0, x1, _ = self.sup[si]
+        for (sk, k), j in ((key, v) for key, v in self.no_de.items() if key[0] == si):
+            if j != i:
+                out.add(j)
+        rastro = []
+        for pl in planares:
+            for a in (-SPEED, 0.0, SPEED):
+                for b in (-SPEED, 0.0, SPEED):
+                    p = simular(m, x, y, a, b, pl, rastro=rastro)
+                    if p:
+                        j = self.no_perto(*p)
+                        if j is not None:
+                            out.add(j)
+            # sair andando da borda
+            for lado, bx in ((-1, x0 - MEIA_L - 1), (1, x1 + MEIA_L + 1)):
+                if abs(bx - x) < PASSO * 1.5:
+                    p = simular(m, bx, y, lado * SPEED, lado * SPEED, pl, vy0=0.0)
+                    if p:
+                        j = self.no_perto(*p)
+                        if j is not None:
+                            out.add(j)
+        self.voos.extend(rastro)
+        for j, no in self.no_gancho.items():
+            # do chao, ou de qualquer ponto de um pulo ou planeio
+            if math.hypot(no["x"] - x, no["y"] - (y - 26)) <= G_ALCANCE or \
+                    any(math.hypot(no["x"] - px, no["y"] - py) <= G_ALCANCE for px, py in rastro):
+                out.add(j)
+        for c in m.lay.get("cipos", []):
+            topo, base = c["y"] - c["altura"] / 2.0, c["y"] + c["altura"] / 2.0   # y e o centro (vine.gd)
+            perto = abs(c["x"] - x) < 60 and topo - 40 <= y <= base + 60
+            # agarra o cipo no meio de um pulo
+            perto = perto or any(abs(c["x"] - px) < 30 and topo <= py <= base for px, py in rastro)
+            if perto:
+                for yy in range(int(topo), int(base) + 1, 60):
+                    for pl in planares:
+                        for b in (-SPEED, SPEED):
+                            p = simular(m, c["x"], yy, b, b, pl)
+                            if p:
+                                j = self.no_perto(*p)
+                                if j is not None:
+                                    out.add(j)
+        for pt in m.lay.get("portas", []):
+            if pt.get("area"):
+                continue
+            if abs(pt["x"] - x) < 80 and abs(pt["y"] - y) < 80:
+                j = self.no_perto(pt["alvo"][0], pt["alvo"][1] + 26, 140)
+                if j is not None:
+                    out.add(j)
+        return out
+
+
+def alcancaveis(g, inicio):
+    vistos = {inicio}
+    fila = deque([inicio])
+    viz = {}
+    while fila:
+        i = fila.popleft()
+        viz[i] = g.vizinhos(i)
+        for j in viz[i]:
+            if j not in vistos:
+                vistos.add(j)
+                fila.append(j)
+    return vistos, viz
+
+
+def main():
+    area = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "raizes"
+    lay = json.load(open(os.path.join(RAIZ, "data", area + "_layout.json")))
+    hab0 = []
+    if "--com" in sys.argv:
+        hab0 = sys.argv[sys.argv.index("--com") + 1].split(",")
+    m = Mundo(lay)
+    sx, sy = lay["spawn"]
+    falhas = []
+    hab = list(hab0)
+    # etapas: sem nada -> pega o planar (pena dourada) -> pega o gancho (Raiz-mestra)
+    while True:
+        g = Grafo(m, hab)
+        ini = g.no_perto(sx, sy + 30, 200)
+        vistos, viz = alcancaveis(g, ini)
+        ganhou = False
+        alvo_planar = lay.get("pena_dourada")
+        if alvo_planar and "planar" not in hab and any(math.hypot(g.nos[i][1] - alvo_planar["x"], g.nos[i][2] - alvo_planar["y"]) < 120 for i in vistos):
+            hab.append("planar"); ganhou = True
+        rm = lay.get("raiz_mestra")
+        if rm and "gancho" not in hab and any(math.hypot(g.nos[i][1] - rm["x"], g.nos[i][2] - rm["y"]) < 160 for i in vistos):
+            hab.append("gancho"); ganhou = True
+        if not ganhou:
+            break
+    print(f"area {area}: habilidades alcancadas {hab or 'nenhuma'}; {len(vistos)} de {len(g.nos)} pontos de apoio")
+    def perto(x, y, r=110):
+        return any(math.hypot(g.nos[i][1] - x, (g.nos[i][2] - y)) < r for i in vistos)
+    def no_voo(x, y, r=50):
+        return any(abs(px - x) < r and abs(py - y) < r for px, py in g.voos)
+    for it in lay.get("itens", []):
+        if not perto(it["x"], it["y"] + 40, 140) and not no_voo(it["x"], it["y"]):
+            falhas.append(f"item {it['id']} ({it['x']},{it['y']}) fora de alcance")
+    for e in lay.get("ecos", []):
+        # o eco responde ao Assobio (raio 280 em whistle_pulse)
+        if not perto(e["x"], e["y"], 280):
+            falhas.append(f"eco {e['id']} fora de alcance")
+    for pt in lay.get("portas", []):
+        if not perto(pt["x"], pt["y"], 160):
+            falhas.append(f"porta ({pt['x']},{pt['y']}) fora de alcance")
+    for s in lay["salas"]:
+        r = s["rect"]
+        if not any(r[0] <= g.nos[i][1] < r[0] + r[2] and r[1] <= g.nos[i][2] <= r[1] + r[3] for i in vistos):
+            falhas.append(f"sala {s['id']} ({s['nome']}) nao se alcanca")
+    # armadilhas: lugar alcancavel de onde nao se volta ao comeco (sem morrer)
+    reverso = defaultdict(set)
+    for i, js in viz.items():
+        for j in js:
+            reverso[j].add(i)
+    # quem nao volta ao comeco nem segue ate a ultima sala alcancada ficou preso
+    ordem = {s["id"]: k for k, s in enumerate(lay["salas"])}
+    def ordem_de(i):
+        s = m.sala_de(g.nos[i][1], g.nos[i][2] - 10)
+        return ordem.get(s["id"], -1) if s else -1
+    ultima = max(ordem_de(i) for i in vistos)
+    volta = {ini} | {i for i in vistos if ordem_de(i) == ultima}
+    fila = deque(volta)
+    while fila:
+        j = fila.popleft()
+        for i in reverso[j]:
+            if i not in volta:
+                volta.add(i); fila.append(i)
+    presos = sorted((i for i in set(vistos) - volta if g.nos[i][0] != -1), key=lambda i: g.nos[i][1])
+    grupos = []
+    for i in presos:
+        _, x, y = g.nos[i]
+        if grupos and abs(grupos[-1][1] - x) < 300 and abs(grupos[-1][2] - y) < 200:
+            grupos[-1][1] = x
+            continue
+        grupos.append([x, x, y])
+    for x0, x1, y in grupos:
+        s = m.sala_de(x0, y - 10)
+        falhas.append(f"armadilha em {s['id'] if s else '?'} ({s['nome'] if s else ''}): x {int(x0)}-{int(x1)}, y {int(y)}: chega mas nao volta")
+    for f in falhas:
+        print("FALHA:", f)
+    if "--detalhe" in sys.argv:
+        print("nao alcancados:", [(int(g.nos[i][1]), int(g.nos[i][2])) for i in range(len(g.nos)) if i not in vistos][:80])
+    print("OK" if not falhas else f"{len(falhas)} problema(s)")
+    return 1 if falhas else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

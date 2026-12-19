@@ -1,7 +1,7 @@
 extends Area2D
 ## Nota do canto estrangeiro: anda em linha reta e apaga 1 de luz da Lume por 4 s.
-## Passa por cima (pular a nota baixa), por baixo (ficar no chao na nota alta)
-## ou atravessa com a esquiva.
+## Nota baixa: pular por cima. Nota alta: vem na altura da cabeca (esquivar ou pular na hora).
+## A esquiva atravessa as duas.
 
 # grave: grande e rente ao chao; aguda: pequena e no alto
 const TEX_BAIXA := preload("res://assets/art/nota_baixa_placeholder.png")

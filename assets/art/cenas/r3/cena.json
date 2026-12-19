@@ -31,7 +31,13 @@
    "y": 2048
   }
  ],
- "frente": [],
+ "frente": [
+  {
+   "arquivo": "frente_entrada_placeholder.png",
+   "x": 0,
+   "y": 1940
+  }
+ ],
  "objetos": {
   "dormente_0": {
    "arquivo": "obj_dormente_0_placeholder.png",

@@ -4,6 +4,8 @@ extends "res://scripts/enemies/bicho.gd"
 ## e da para passar por cima.
 
 const VEL := 28.0
+# anda como mede-palmo: encolhe (arco) e estica (reta); so avanca enquanto estica
+const PASSO_T := 0.55            # s de cada metade do passo
 
 @export var patrol_left := -120.0
 @export var patrol_right := 120.0
@@ -11,6 +13,7 @@ const VEL := 28.0
 var _x0 := 0.0
 var _dir := 1.0
 var _enrolada := 0.0
+var _passo := 0.0
 
 func _init() -> void:
 	nome = "taturana"
@@ -34,9 +37,11 @@ func _mover(delta: float) -> void:
 			_forma_hit.scale = Vector2.ONE
 			_forma_hit.position.y = 0.0
 	else:
-		pose = "andando"
+		_passo += delta
+		var esticando := fmod(_passo, PASSO_T * 2.0) >= PASSO_T
+		pose = "esticada" if esticando else "andando"
 		if _recuo <= 0.0:
-			velocity.x = _dir * VEL
+			velocity.x = _dir * VEL * (2.0 if esticando else 0.0)
 		var x := global_position.x - _x0
 		if x < patrol_left:
 			_dir = 1.0

@@ -73,6 +73,9 @@ func _process(_delta: float) -> void:
 		var r: Array = sala["rect"]
 		var rect := Rect2(r[0], r[1], r[2], r[3])
 		if rect.has_point(_player.global_position):
+			# a cada quadro: depois de um teleporte (Player.colocar_em) a queda volta a contar
+			if "kill_y" in _player:
+				_player.kill_y = rect.end.y + 320.0
 			if _sala_atual != sala["id"]:
 				_sala_atual = sala["id"]
 				_limitar_camera(rect)

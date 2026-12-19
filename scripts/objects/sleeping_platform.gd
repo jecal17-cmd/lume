@@ -31,6 +31,8 @@ func usar_arte_da_cena(tex: Texture2D, pos_mundo: Vector2, escala: float) -> voi
 	sp.scale = Vector2(escala / scale.x, escala)
 	sp.position = (pos_mundo - position) / Vector2(scale.x, 1.0)
 	sp.modulate = Color(0.7, 0.75, 1.0, 0.45) if not _acordada else Color.WHITE
+	# atras do brilho da lamparina (z -1 na Lume): a luz cai igual na pintura e na plataforma
+	sp.z_index = -2
 	add_child(sp)
 	_arte = sp
 

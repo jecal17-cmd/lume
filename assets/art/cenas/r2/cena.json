@@ -26,6 +26,12 @@
    "y": 0
   }
  ],
- "frente": [],
+ "frente": [
+  {
+   "arquivo": "frente_saida_placeholder.png",
+   "x": 5600,
+   "y": 860
+  }
+ ],
  "objetos": {}
 }

@@ -51,7 +51,7 @@ var whistle_recarga := WHISTLE_CD   # a luta encurta no contracanto
 var _invuln := 0.0
 var _in_vine := false
 var _last_safe := Vector2.ZERO
-var kill_y := KILL_Y
+var kill_y := INF   # a sala atual ajusta (level_builder); ate la, nada conta como queda
 var _safe_t := 0.0
 var na_agua := 0                 # dentro de agua funda: o chao de baixo nao vale como volta
 var _vida_id := 0                # muda a cada morte/recarga: cancela luz que ia voltar
@@ -95,6 +95,10 @@ const TEX_JUMP: Texture2D = preload("res://assets/art/lume_jump.png")
 const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
 const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
 const TEX_PECK: Texture2D = preload("res://assets/art/lume_peck.png")
+const TEX_ESCALAR: Texture2D = preload("res://assets/art/lume_escalar_placeholder.png")
+# ondas do Assobio (recortadas da pose de assobio): aparecem em qualquer pose em movimento
+const TEX_ONDAS: Texture2D = preload("res://assets/art/lume_ondas_placeholder.png")
+const ESCALAR_PASSOS := 5.0      # puxadas por segundo subindo ou descendo o cipo
 const BASE_SCALE := Vector2(1.3, 1.3)
 const ALTURA_SPRITE := -23.0    # pes 3 px dentro da superficie (Pes.AFUNDA); antes eram 9 px, parecia afundar
 const SHADER_PARADA: Shader = preload("res://assets/art/lume_parada_placeholder.gdshader")
@@ -117,6 +121,8 @@ var cena := false
 var cena_x := 0.0
 var cena_textura: Texture2D = null
 var _attack_anim_t := 0.0
+var _escalar_t := 0.0
+var _ondas: Sprite2D
 
 func _ready() -> void:
 	add_to_group("player")
@@ -135,6 +141,11 @@ func _ready() -> void:
 	max_light = GameState.luz_maxima()
 	light = max_light
 	light_changed.emit(light, max_light)
+	_ondas = Sprite2D.new()
+	_ondas.name = "Ondas"
+	_ondas.texture = TEX_ONDAS
+	_ondas.visible = false
+	sprite.add_child(_ondas)
 	_mat_parada = ShaderMaterial.new()
 	_mat_parada.shader = SHADER_PARADA
 	for nome in ["pulo", "assobio", "dano"]:
@@ -255,6 +266,15 @@ func _move(delta: float) -> void:
 	if _in_vine and (Input.is_action_pressed("move_up") or Input.is_action_pressed("move_down")):
 		_state = "climb"
 		velocity = Vector2.ZERO
+
+## Poe a Lume num lugar (continuar o jogo, porta, renascer): ali vira o chao seguro, e a queda
+## so volta a contar quando a sala nova ajustar kill_y. Sem isso, ao continuar num Pouso abaixo
+## de y 1400 (Boca da Fenda) ela "caia" no mesmo quadro e voltava ao canto (0, 0) do mapa.
+func colocar_em(pos: Vector2) -> void:
+	global_position = pos
+	velocity = Vector2.ZERO
+	_last_safe = pos
+	kill_y = INF
 
 func _pular() -> void:
 	_buffer = 0.0
@@ -474,8 +494,10 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = cena_textura
 	elif _dano_anim_t > 0.0:
 		sprite.texture = TEX_DANO
-	elif _assobio_anim_t > 0.0:
-		sprite.texture = TEX_ASSOBIO
+	elif _state == "climb":
+		sprite.texture = TEX_ESCALAR
+	elif _assobio_anim_t > 0.0 and is_on_floor() and absf(velocity.x) <= 20.0:
+		sprite.texture = TEX_ASSOBIO   # parada: a pose de assobio inteira
 	elif _state == "dodge":
 		var prog := 1.0 - (_dodge_t / DODGE_TIME)
 		sprite.texture = TEX_DODGE[clampi(int(prog * TEX_DODGE.size()), 0, TEX_DODGE.size() - 1)]
@@ -500,6 +522,26 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = TEX_JUMP
 	else:
 		sprite.texture = TEX_FALL
+	# no cipo: cada puxada sobe o corpo e inclina um pouco, de um lado e do outro
+	sprite.rotation = 0.0
+	sprite.position = Vector2(0.0, ALTURA_SPRITE)
+	if _state == "climb":
+		if absf(velocity.y) > 1.0 or absf(velocity.x) > 1.0:
+			_escalar_t += delta * ESCALAR_PASSOS
+		var fase := fmod(_escalar_t, 1.0)
+		# o raminho que ela segura na arte fica em cima do cipo
+		sprite.position.x = -36.0 * (-1.0 if sprite.flip_h else 1.0)
+		sprite.position.y += -6.0 * sin(fase * PI)
+		sprite.rotation = deg_to_rad(5.0) * (1.0 if int(_escalar_t) % 2 == 0 else -1.0) * sin(fase * PI)
+	# cantando em movimento (andando, no ar, planando, no cipo): a pose do movimento continua
+	# e as ondas saem do bico
+	var cantando_movendo := _assobio_anim_t > 0.0 and sprite.texture != TEX_ASSOBIO
+	_ondas.visible = cantando_movendo
+	if cantando_movendo:
+		_ondas.flip_h = sprite.flip_h
+		var k := 1.0 - _assobio_anim_t / 0.35
+		_ondas.position.x = facing * 10.0 * k
+		_ondas.modulate.a = 1.0 - k * 0.6
 	# a lamparina enfraquece: o brilho acompanha a luz
 	var frac := float(light) / float(max_light)
 	glow.scale = glow.scale.move_toward(Vector2.ONE * lerpf(0.25, 1.8, frac), delta * 3.0)
