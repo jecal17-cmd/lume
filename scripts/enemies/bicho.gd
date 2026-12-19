@@ -10,6 +10,7 @@ const GRAVIDADE := 1800.0
 @export var hp := 2
 
 var nome := "bicho"
+var variante := ""                 # arte de outra area (ex.: "mangue": aranha_mangue_<pose>_placeholder.png)
 var tamanho := Vector2(40, 28)       # corpo (a Hitbox e 6 px maior)
 var cor := Color(0.5, 0.4, 0.3)
 var fere_sempre := false             # espinhos: fere mesmo bicado
@@ -146,9 +147,22 @@ func _ao_morrer() -> void:
 
 func _textura(p: String) -> Texture2D:
 	if not _texturas.has(p):
-		var caminho := "res://assets/art/bichos/%s_%s_placeholder.png" % [nome, p]
-		_texturas[p] = load(caminho) if ResourceLoader.exists(caminho) else null
+		var tex: Texture2D = null
+		if variante != "":
+			tex = _carregar("res://assets/art/bichos_%s/%s_%s_%s_placeholder.png" % [variante, nome, variante, p])
+			if tex == null and not p.contains("_"):
+				tex = _carregar("res://assets/art/bichos_%s/%s_%s_%s_1_placeholder.png" % [variante, nome, variante, p])
+		if tex == null:
+			tex = _carregar("res://assets/art/bichos/%s_%s_placeholder.png" % [nome, p])
+		_texturas[p] = tex
 	return _texturas[p]
+
+func _carregar(caminho: String) -> Texture2D:
+	return load(caminho) if ResourceLoader.exists(caminho) else null
+
+## Numero do quadro de um ciclo de n quadros a fps quadros por segundo (comeca em 1).
+func _quadro(t: float, n: int, fps: float) -> int:
+	return 1 + int(t * fps) % n
 
 ## Mostra a pose; sem arte, cai no desenho simples (_draw).
 func _mostrar(p: String) -> void:

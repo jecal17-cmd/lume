@@ -22,6 +22,9 @@ miolo = ndi.binary_erosion(al > 0.9, iterations=1)
 idx = ndi.distance_transform_edt(~miolo, return_distances=False, return_indices=True)
 fg = fg[idx[0], idx[1]] * (~miolo)[..., None] + fg * miolo[..., None]
 fg = np.where((al > 0.97)[..., None] & ~miolo[..., None], fg, fg)
+# bordas finas (patas) misturadas com magenta ficam rosadas: puxa o azul para o verde onde ha dominante magenta
+cast = (fg[..., 2] > fg[..., 1] + 30) & (fg[..., 0] > fg[..., 1] + 30)
+fg[..., 2] = np.where(cast, fg[..., 1] + (fg[..., 2] - fg[..., 1]) * 0.25, fg[..., 2])
 rgba = np.dstack([fg, al * 255]).astype(np.uint8)
 H = im.height; cw, ch = w // cols, H // rows
 caixas = []

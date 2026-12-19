@@ -51,13 +51,26 @@ var _raiz: Line2D
 var _recuo := 0.0
 
 @export var hp := 2
+@export var variante := ""      # "mangue": morcego-pescador (assets/art/bichos_mangue/morcego_pescador_*)
+
+var _fly: Array[Texture2D] = TEX_FLY
+var _t_pendurado: Texture2D = TEX_PENDURADO
+var _t_solta: Texture2D = TEX_SOLTA
+var _t_aviso: Texture2D = TEX_AVISO
+var _t_mergulho: Texture2D = TEX_MERGULHO
+var _t_atordoado: Texture2D = TEX_ATORDOADO
+var _t_chao: Texture2D = TEX_CHAO
+var _t_hit: Texture2D = TEX_HIT
+var _t_morte: Texture2D = TEX_DEATH_1
+var _escala := BASE_SCALE
 
 @onready var sprite: Sprite2D = $Sprite2D
 
 func _ready() -> void:
 	add_to_group("inimigos")
-	sprite.scale = BASE_SCALE
-	sprite.texture = TEX_PENDURADO
+	_arte_da_area()
+	sprite.scale = _escala
+	sprite.texture = _t_pendurado
 	_casa = global_position
 	# raiz que desce do teto, para ele ter onde se pendurar
 	_raiz = Line2D.new()
@@ -144,24 +157,24 @@ func _desenhar(delta: float) -> void:
 		sprite.flip_h = _player.global_position.x < global_position.x
 	match estado:
 		"pendurado":
-			sprite.texture = TEX_PENDURADO
+			sprite.texture = _t_pendurado
 		"solta":
-			sprite.texture = TEX_SOLTA
+			sprite.texture = _t_solta
 		"aviso":
-			sprite.texture = TEX_AVISO
+			sprite.texture = _t_aviso
 		"mergulho":
-			sprite.texture = TEX_MERGULHO
+			sprite.texture = _t_mergulho
 		"atordoado":
-			sprite.texture = TEX_CHAO if is_on_floor() else TEX_ATORDOADO
+			sprite.texture = _t_chao if is_on_floor() else _t_atordoado
 		_:
-			sprite.texture = TEX_FLY[int(_asa) % TEX_FLY.size()]
+			sprite.texture = _fly[int(_asa) % _fly.size()]
 	# caido: deitado sobre o chao, com a base da arte na base do corpo (nao afunda)
-	if sprite.texture == TEX_CHAO:
-		sprite.offset.y = BASE_CORPO / sprite.scale.y - TEX_CHAO.get_height() / 2.0 + 3.0
+	if sprite.texture == _t_chao:
+		sprite.offset.y = BASE_CORPO / sprite.scale.y - _t_chao.get_height() / 2.0 + 3.0
 	else:
 		sprite.offset.y = 0.0
 	if _hit_t > 0.0:
-		sprite.texture = TEX_HIT
+		sprite.texture = _t_hit
 	if _hit_t > 0.16:
 		sprite.modulate = Color(2.2, 2.2, 2.2)
 	else:
@@ -188,7 +201,7 @@ func _morrer(de: Vector2) -> void:
 	_dying = true
 	$Hitbox.set_deferred("monitoring", false)
 	sprite.flip_v = false
-	Desfecho.comecar(self, sprite, BASE_CORPO, de, TEX_CHAO, TEX_DEATH_1)
+	Desfecho.comecar(self, sprite, BASE_CORPO, de, _t_chao, _t_morte)
 
 func atordoar(segundos: float) -> void:
 	if _dying:
@@ -210,3 +223,28 @@ func _tocou(body: Node) -> void:
 		return
 	if body.is_in_group("player") and body.has_method("levar_dano"):
 		body.levar_dano(1, global_position, self)
+
+## Arte de outra area (morcego-pescador do Mangue); sem o arquivo, fica a arte das Raizes.
+func _arte_da_area() -> void:
+	if variante == "":
+		return
+	var base := "res://assets/art/bichos_%s/morcego_pescador_" % variante
+	var voo: Array[Texture2D] = []
+	for i in range(1, 9):
+		var t := _ler(base + "voo_%d_placeholder.png" % i)
+		if t != null:
+			voo.append(t)
+	if voo.size() == 8:
+		_fly = voo
+	_t_pendurado = _ler(base + "pendurado_placeholder.png", _t_pendurado)
+	_t_solta = _ler(base + "solta_1_placeholder.png", _t_solta)
+	_t_aviso = _ler(base + "aviso_placeholder.png", _t_aviso)
+	_t_mergulho = _ler(base + "mergulho_2_placeholder.png", _t_mergulho)
+	_t_atordoado = _ler(base + "dano_placeholder.png", _t_atordoado)
+	_t_chao = _ler(base + "chao_placeholder.png", _t_chao)
+	_t_hit = _ler(base + "dano_placeholder.png", _t_hit)
+	_t_morte = _ler(base + "caido_placeholder.png", _t_morte)
+	_escala = Vector2(1.7, 1.7)
+
+func _ler(caminho: String, padrao: Texture2D = null) -> Texture2D:
+	return load(caminho) if ResourceLoader.exists(caminho) else padrao

@@ -205,7 +205,7 @@ func lado() -> String:
 
 func _mover(delta: float) -> void:
 	_t += delta
-	pose = "andando_%d" % (1 + int(_t * 6.0) % 2)
+	pose = "andando_%d" % (_quadro(_t, 8, 11.0) if variante != "" else _quadro(_t, 2, 6.0))
 	_mostrar_fatias(_estado == "contorno")
 	match _estado:
 		"contorno":
