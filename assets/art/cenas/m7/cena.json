@@ -1,0 +1,46 @@
+{
+ "versao": 1,
+ "origem": [
+  0,
+  0
+ ],
+ "tamanho": [
+  11520,
+  1230
+ ],
+ "escala": 1.0,
+ "fundo": [
+  {
+   "arquivo": "fundo_0_0_placeholder.jpg",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "arquivo": "fundo_1_0_placeholder.jpg",
+   "x": 2048,
+   "y": 0
+  },
+  {
+   "arquivo": "fundo_2_0_placeholder.jpg",
+   "x": 4096,
+   "y": 0
+  },
+  {
+   "arquivo": "fundo_3_0_placeholder.jpg",
+   "x": 6144,
+   "y": 0
+  },
+  {
+   "arquivo": "fundo_4_0_placeholder.jpg",
+   "x": 8192,
+   "y": 0
+  },
+  {
+   "arquivo": "fundo_5_0_placeholder.jpg",
+   "x": 10240,
+   "y": 0
+  }
+ ],
+ "frente": [],
+ "objetos": {}
+}
