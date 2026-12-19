@@ -370,7 +370,8 @@ func _construir_objetos() -> void:
 		_inst("res://scenes/enemies/beetle.tscn", Vector2(b["x"], b["y"]),
 			{"patrol_left": b.get("esq", 0.0), "patrol_right": b.get("dir", 200.0), "hp": b.get("hp", 2)})
 	for m in layout.get("morcegos", []):
-		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]), {"hp": m.get("hp", 2)})
+		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]),
+			{"hp": m.get("hp", 2), "variante": layout.get("variante", "")})
 	for ps in layout.get("passagens", []):
 		var n: StaticBody2D = preload("res://scripts/objects/passagem.gd").new()
 		n.position = Vector2(ps["x"], ps["y"])
@@ -479,6 +480,8 @@ func _bicho(b: Dictionary) -> Node2D:
 		if k == "bloco":
 			v = Rect2(v[0], v[1], v[2], v[3])
 		n.set(k, v)
+	if layout.has("variante") and not b.has("variante"):
+		n.set("variante", layout["variante"])   # arte da area (ex.: bichos do mangue)
 	add_child(n)
 	return n
 

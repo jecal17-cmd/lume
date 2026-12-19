@@ -136,3 +136,10 @@ Gerados no Gemini (folhas 4x3, fundo magenta, uma folha por grupo de movimentos)
   mergulho, picando, susto, exausto.
 O código troca de quadro por tempo e estado (andar a 9 quadros/s, garra em 2 passos, virar em 3, baiacu engole, incha em 2
 passos, boia em 4 quadros e esvazia em 2). Sem `_desenho_provisorio`: se faltar o arquivo, cai no desenho simples.
+
+### Arte do Mangue para bichos das Raízes (2026-12-19)
+Quadros em `assets/art/bichos_mangue/`: `morcego_pescador_*` (voo 1-8, pendurado, aviso, mergulho 1-3, pesca, subida, solta, dano,
+chao, caido), `aranha_mangue_*` (descendo 1-4, pendurada 1-2, bote, encolhida, subindo 1-2, dano, caido), `taturana_mangue_*`
+(andando 1-8, enrolando, enrolada, dano, caido), `lacraia_mangue_*` (andando 1-8, alerta, dano, costas, caido).
+O layout do Mangue tem `"variante": "mangue"`: `bicho.gd` procura `bichos_<variante>/<nome>_<variante>_<pose>` e cai na arte das
+Raízes se faltar; `bat.gd` troca as texturas pelas do morcego-pescador. Raízes não muda (sem variante).

@@ -46,16 +46,22 @@ func _mover(delta: float) -> void:
 				_mudar("desce")
 		"desce":
 			pose = "pendurada"
+			if variante != "":
+				pose = "descendo_%d" % _quadro(_t, 4, 10.0)     # as patas ondulam na descida
 			global_position.y = minf(global_position.y + DESCE * delta, _ninho.y + fio)
 			if global_position.y >= _ninho.y + fio:
 				_mudar("parada")
 		"parada":
 			pose = "pendurada"
+			if variante != "":
+				pose = "pendurada_%d" % _quadro(_t, 2, 3.0)
 			global_position.x = _ninho.x + sin(_t * 6.0) * 10.0
 			if _t >= PARADA:
 				_mudar("sobe")
 		"sobe", "escondida":
 			pose = "encolhida"
+			if variante != "" and _estado == "sobe":
+				pose = "subindo_%d" % _quadro(_t, 2, 6.0)
 			global_position.x = move_toward(global_position.x, _ninho.x, 60.0 * delta)
 			var vel := SOBE * (3.0 if _estado == "escondida" else 1.0)
 			global_position.y = maxf(global_position.y - vel * delta, _ninho.y)

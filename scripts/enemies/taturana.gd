@@ -40,6 +40,8 @@ func _mover(delta: float) -> void:
 		_passo += delta
 		var esticando := fmod(_passo, PASSO_T * 2.0) >= PASSO_T
 		pose = "esticada" if esticando else "andando"
+		if variante != "":     # 8 quadros: a onda de contracao da cauda a cabeca
+			pose = "andando_%d" % (1 + int(fmod(_passo, PASSO_T * 2.0) / (PASSO_T * 2.0) * 8.0) % 8)
 		if _recuo <= 0.0:
 			velocity.x = _dir * VEL * (2.0 if esticando else 0.0)
 		var x := global_position.x - _x0
