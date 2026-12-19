@@ -19,9 +19,16 @@ var _frente := -1.0          # para onde a garra aponta
 var _virando := 0.0
 var _toca := 0.0
 var _escudo := false
+var _t := 0.0                # relogio da animacao
+var _fase := 0.0             # fase do passo (6 quadros)
+var _esc_t := 0.0            # ha quanto tempo a garra esta erguida
+var _desce := 0.0            # garra baixando (quadro "descer")
+var _lado_vira := 1.0        # para onde ele esta virando
 
 func _init() -> void:
 	nome = "chama_mare"
+	pose_ref = "andando_1"
+	largura_arte = 84.0
 	tamanho = Vector2(52, 30)
 	cor = Color(0.55, 0.5, 0.42)
 	hp = 2
@@ -30,11 +37,20 @@ func _iniciar() -> void:
 	_x0 = global_position.x
 
 func _mover(delta: float) -> void:
+	_t += delta
 	velocity.y += GRAVIDADE * delta
 	if _toca > 0.0:
 		_toca -= delta
 		velocity.x = 0.0
-		pose = "toca"
+		var dentro := TOCA - _toca       # entra afundando na lama e sai espiando
+		if dentro < 0.12:
+			pose = "entrar_1"
+		elif dentro < 0.28:
+			pose = "entrar_2"
+		elif _toca < 0.3:
+			pose = "sair"
+		else:
+			pose = "toca"
 		if _toca <= 0.0:
 			_sair_da_toca()
 		move_and_slide()
@@ -49,13 +65,14 @@ func _mover(delta: float) -> void:
 			_virando = 0.0
 		else:
 			# a Lume passou para tras: ele vira, mas devagar
+			_lado_vira = lado
 			_virando += delta
 			if _virando >= VIRAR:
 				_frente = lado
 				_virando = 0.0
 	else:
 		_virando = 0.0
-	pose = "escudo" if _escudo else "andando"
+	_escolher_pose(delta)
 	if _recuo <= 0.0:
 		velocity.x = 0.0 if _escudo else _anda * VEL
 	var x := global_position.x - _x0
@@ -65,6 +82,38 @@ func _mover(delta: float) -> void:
 		_anda = -1.0
 	move_and_slide()
 	sprite.flip_h = _frente < 0.0
+	if _virando > VIRAR * 0.66:
+		sprite.flip_h = _lado_vira < 0.0      # a ultima parte da volta ja olha para o lado novo
+
+## Quadro da vez: anda de lado em 6 quadros; ergue a garra em 2 passos e a segura tremendo de leve;
+## baixa a garra; vira em 3 quadros; leva o golpe (dano).
+func _escolher_pose(delta: float) -> void:
+	if _escudo:
+		_esc_t += delta
+		_desce = 0.0
+		if _esc_t < 0.08:
+			pose = "subir_1"
+		elif _esc_t < 0.17:
+			pose = "subir_2"
+		else:
+			pose = "escudo_1" if int(_esc_t * 6.0) % 2 == 0 else "escudo_2"
+		return
+	if _esc_t > 0.0:
+		_esc_t = 0.0
+		_desce = 0.16
+	if _desce > 0.0:
+		_desce -= delta
+		pose = "descer"
+	elif _virando > 0.0:
+		var f := _virando / VIRAR
+		pose = "virar_1" if f < 0.33 else ("virar_2" if f < 0.66 else "virar_3")
+	elif _hit_t > 0.0:
+		pose = "dano"
+	elif absf(velocity.x) < 1.0:
+		pose = "parado_%d" % (1 + int(_t * 1.6) % 2)
+	else:
+		_fase += delta * 9.0
+		pose = "andando_%d" % (1 + int(_fase) % 6)
 
 ## A Lume esta do lado da garra e na altura dela (de cima a garra nao cobre).
 func _lume_na_frente() -> bool:

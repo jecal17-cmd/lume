@@ -123,3 +123,16 @@ Arte de cenário passa a ser feita no modelo de docs/06-cenas-pintadas.md (pintu
 objetos recortados da própria pintura). Moldes e pedidos por sala em `docs/arte/cenas/<sala>/pedido.md`.
 Falta gerar, para o desfecho dos bichos: `bichos/<nome>_caido_placeholder.png` (sapo, taturana, tatu,
 lacraia, aranha; as formigas não levam bicada), o bicho de costas, patas para cima, mesma escala e luz das outras poses, fundo transparente.
+
+## Bichos do Mangue (2026-12-19)
+Gerados no Gemini (folhas 4x3, fundo magenta, uma folha por grupo de movimentos) e recortados com
+`tools/recortar_bichos.py` (mesma escala em todas as folhas do bicho; pés na base). Folhas originais em
+`/mnt/project-files/mangue-bichos/folhas/`. Arquivos `assets/art/bichos/<bicho>_<pose>_placeholder.png`, olhando para a direita.
+- chama_mare (garra grande à direita; o código espelha): parado_1..2, andando_1..6 (andar de lado), subir_1..2, escudo_1..2,
+  descer, virar_1..3, dano, caido, atordoado, agachado, entrar_1..2, toca, sair.
+- baiacu: nadando_1..8, parado_1..2, alerta, engolindo, inchando_1..2, inchado_1..4, inchado_susto, inchado_calmo,
+  esvaziando_1..2, pisado, quique.
+- maruim (um mosquito; o código desenha a nuvem com vários, cada um na sua fase de asa): voo_1..6, voo_cima, voo_baixo,
+  mergulho, picando, susto, exausto.
+O código troca de quadro por tempo e estado (andar a 9 quadros/s, garra em 2 passos, virar em 3, baiacu engole, incha em 2
+passos, boia em 4 quadros e esvazia em 2). Sem `_desenho_provisorio`: se faltar o arquivo, cai no desenho simples.
