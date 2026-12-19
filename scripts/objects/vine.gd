@@ -17,5 +17,8 @@ func _ready() -> void:
 func _passou(b: Node, dentro: bool) -> void:
 	if not b.is_in_group("player"):
 		return
-	b.call("entrar_vine" if dentro else "sair_vine")
+	if dentro:
+		b.call("entrar_vine", self)
+	else:
+		b.call("sair_vine")
 	get_tree().call_group("hud", "botao_cipo", dentro)

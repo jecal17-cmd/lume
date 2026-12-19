@@ -50,6 +50,7 @@ var _whistle_cd := 0.0
 var whistle_recarga := WHISTLE_CD   # a luta encurta no contracanto
 var _invuln := 0.0
 var _in_vine := false
+var _vine: Node2D = null          # o cipo em que esta (eixo e alto do cipo)
 var _last_safe := Vector2.ZERO
 var kill_y := INF   # a sala atual ajusta (level_builder); ate la, nada conta como queda
 var _safe_t := 0.0
@@ -289,18 +290,57 @@ func _dodge(delta: float) -> void:
 	if _dodge_t <= 0.0:
 		_state = "move"
 
-func _climb(_delta: float) -> void:
+## No cipo (pedido do Jean, 19/12): presa ao eixo do cipo, sem andar para os lados (esquerda e
+## direita so viram o corpo); no alto, sobe sozinha para a plataforma de cima, sem pular.
+func _climb(delta: float) -> void:
 	if not _in_vine:
 		_state = "move"
 		return
 	var dir := _input_dir()
 	var vdir := Input.get_axis("move_up", "move_down")
-	velocity = Vector2(dir * CLIMB_SPEED * 0.6, vdir * CLIMB_SPEED)
 	if dir != 0.0:
 		facing = signi(dir)
+	velocity = Vector2(0.0, vdir * CLIMB_SPEED)
+	if _vine != null and absf(global_position.x - _vine.global_position.x) > 80.0:
+		_vine = null   # foi levada para longe do cipo (porta, volta ao pouso): solta
+	if _vine != null:
+		global_position.x = move_toward(global_position.x, _vine.global_position.x, 900.0 * delta)
+		var topo: float = _vine.global_position.y - float(_vine.get("altura")) / 2.0
+		# as maos chegaram ao alto do cipo
+		if global_position.y - 20.0 <= topo and vdir < 0.0:
+			if _subir_na_plataforma(topo):
+				return
+			velocity.y = 0.0   # cipo sem plataforma em cima: para no alto
 	if Input.is_action_just_pressed("jump"):
 		_state = "move"
 		_pular()
+
+## Procura o chao logo acima ou na altura do alto do cipo e poe a Lume em pe nele.
+func _subir_na_plataforma(topo: float) -> bool:
+	# primeiro bem em cima do cipo, depois para o lado em que ela olha, depois o outro
+	for dx in [0.0, 70.0, 140.0, 210.0, -70.0, -140.0, -210.0]:
+		var x: float = global_position.x + dx * facing
+		var q := PhysicsRayQueryParameters2D.create(Vector2(x, topo - 120.0), Vector2(x, topo + 40.0), 1)
+		q.exclude = [get_rid()]
+		var r := get_world_2d().direct_space_state.intersect_ray(q)
+		if r.is_empty() or (r["normal"] as Vector2).y > -0.5:
+			continue
+		_pisar_do_cipo(Vector2(x, (r["position"] as Vector2).y - 27.0))
+		return true
+	return false
+
+## Do alto do cipo para a plataforma: um impulso curto em arco (0,25 s), sem pular.
+func _pisar_do_cipo(pos: Vector2) -> void:
+	velocity = Vector2.ZERO
+	_state = "subindo"
+	var de := global_position
+	var t := create_tween()
+	t.tween_method(func(k: float):
+		global_position = de.lerp(pos, k) + Vector2(0.0, -28.0 * sin(k * PI)), 0.0, 1.0, 0.25)
+	t.tween_callback(func():
+		_state = "move"
+		_safe_t = 0.0
+		_last_safe = global_position)
 
 func is_planando() -> bool:
 	return can_planar and not is_on_floor() and Input.is_action_pressed("jump") and velocity.y >= GLIDE_FALL * 0.5
@@ -471,11 +511,14 @@ func _morrer() -> void:
 	_vida_id += 1
 	morreu.emit()
 
-func entrar_vine() -> void:
+func entrar_vine(v: Node2D = null) -> void:
 	_in_vine = true
+	if v != null:
+		_vine = v
 
 func sair_vine() -> void:
 	_in_vine = false
+	_vine = null
 	if _state == "climb":
 		_state = "move"
 
@@ -494,7 +537,7 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = cena_textura
 	elif _dano_anim_t > 0.0:
 		sprite.texture = TEX_DANO
-	elif _state == "climb":
+	elif _state == "climb" or _state == "subindo":
 		sprite.texture = TEX_ESCALAR
 	elif _assobio_anim_t > 0.0 and is_on_floor() and absf(velocity.x) <= 20.0:
 		sprite.texture = TEX_ASSOBIO   # parada: a pose de assobio inteira
