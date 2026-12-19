@@ -32,5 +32,11 @@
   }
  ],
  "frente": [],
- "objetos": {}
+ "objetos": {
+  "raizes_canto": {
+   "arquivo": "obj_raizes_canto_placeholder.png",
+   "x": 287,
+   "y": 1886
+  }
+ }
 }
