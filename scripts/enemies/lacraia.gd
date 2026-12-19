@@ -12,6 +12,11 @@ const RAIO := 28.0               # curva do contorno (a quina e arredondada, o c
 ## true: nao da a volta completa (o bloco e a ponta de uma laje, o resto e parede). Ela vai pelo
 ## topo, contorna a ponta, volta por baixo e retorna pelo mesmo caminho.
 @export var aberto := false
+## Contorno pintado (pontos do mundo, na superficie, em sentido horario: topo, ponta, baixo). Quando ha,
+## ela anda colada no desenho em vez do retangulo do bloco (docs/06: a fisica segue a pintura).
+@export var trilho: Array = []
+var _trilho_pts := PackedVector2Array()
+var _trilho_acum := PackedFloat32Array()
 
 var _s := 0.0                    # distancia andada no contorno
 var _estado := "contorno"        # contorno | caindo | atordoada | chao
@@ -59,6 +64,15 @@ func _meio_corpo() -> float:
 
 ## Trilho do centro do corpo: o retangulo do bloco afastado meia altura, com quinas arredondadas.
 func _preparar_trilho() -> void:
+	if not trilho.is_empty():
+		_trilho_pts = PackedVector2Array()
+		for p in trilho:
+			_trilho_pts.append(Vector2(p[0], p[1]))
+		_trilho_acum = PackedFloat32Array([0.0])
+		for i in range(1, _trilho_pts.size()):
+			_trilho_acum.append(_trilho_acum[i - 1] + _trilho_pts[i].distance_to(_trilho_pts[i - 1]))
+		_total = _trilho_acum[_trilho_acum.size() - 1]
+		return
 	var a := tamanho.y / 2.0
 	_x0t = bloco.position.x - a
 	_y0t = bloco.position.y - a
@@ -75,7 +89,27 @@ func _preparar_trilho() -> void:
 		_total -= _comp[5] + _comp[6] + _comp[7]
 
 ## Ponto (_pp) e angulo (_pa) do trilho em s. Angulo: topo 0, direita PI/2, base PI, esquerda -PI/2.
+func _ponto_trilho(s: float) -> Vector2:
+	s = clampf(s, 0.0, _total)
+	var i := 1
+	while i < _trilho_acum.size() - 1 and _trilho_acum[i] < s:
+		i += 1
+	var seg := maxf(_trilho_acum[i] - _trilho_acum[i - 1], 0.001)
+	return _trilho_pts[i - 1].lerp(_trilho_pts[i], (s - _trilho_acum[i - 1]) / seg)
+
+## No contorno pintado: ponto na superficie afastado meia altura para fora; o angulo e a media
+## de um trecho de 30 px, para o corpo dobrar suave nas quinas (sem crescer nem descolar).
+func _pose_trilho(s: float) -> void:
+	var a := _ponto_trilho(s - 15.0)
+	var b := _ponto_trilho(s + 15.0)
+	var t := (b - a).normalized() if a.distance_to(b) > 0.01 else Vector2.RIGHT
+	_pa = t.angle()
+	_pp = _ponto_trilho(s) + Vector2(t.y, -t.x) * (tamanho.y / 2.0)
+
 func _pose_em(s: float) -> void:
+	if not _trilho_pts.is_empty():
+		_pose_trilho(s)
+		return
 	if not aberto:
 		s = fposmod(s, _total)
 	else:
@@ -162,6 +196,9 @@ func _posicionar_fatias() -> void:
 		f.position = (_pp - global_position).rotated(-rotation)
 		f.rotation = wrapf(_pa - rotation, -PI, PI)
 		Pes.alinhar(f, tamanho.y / 2.0)
+		# Pes.alinhar desconta a posicao do sprite (feito para o sprite unico, no centro); a fatia ja
+		# esta no trilho, entao o pe fica so meia altura abaixo dela, no proprio giro da fatia
+		f.offset.y += f.position.y / absf(f.scale.y)
 
 func lado() -> String:
 	return _no_contorno(_s)[1] if _estado == "contorno" else "chao"

@@ -67,6 +67,43 @@ def montar_laje(laje, largura, meio_x0, espelho, ligada=False):
     return img
 
 
+def montar_ligada(laje, x_mundo, largura):
+    """Pedaco que continua a laje fixa: espelha a propria laje na emenda (mesma luz e mesma espessura,
+    sem encolher) e fecha a ponta de fora com a ponta pintada da laje. x_mundo: canto esquerdo."""
+    L0 = SALA_X + ILHA[0]                # mundo do x=0 do recorte
+    emenda = 11310                       # onde a laje pintada comeca a ficar inteira
+    src = np.asarray(laje, np.float32)
+    h = src.shape[0]
+    out = np.zeros((h, largura, 4), np.float32)
+    for c in range(largura):
+        w = x_mundo + c
+        sx = (w - L0) if w >= emenda else (emenda - L0) + (emenda - w)
+        out[:, c] = src[:, int(min(max(sx, 0), src.shape[1] - 1))]
+    # o trecho que cai sobre a pintura some aos poucos (a pintura ja tem a laje ali)
+    for c in range(largura):
+        w = x_mundo + c
+        if w >= emenda:
+            out[:, c, 3] *= max(0.0, 1.0 - (w - emenda) / 12.0)
+    # ponta de fora: a ponta pintada da laje, virada para a esquerda
+    tip = 470
+    n = CAP
+    for j in range(n):
+        k = 1.0 if j < n - 30 else (n - j) / 30.0
+        col = src[:, tip - j]
+        a = col[:, 3:4] / 255.0 * k
+        out[:, j, :3] = out[:, j, :3] * (1 - a) + col[:, :3] * a
+        out[:, j, 3] = np.maximum(out[:, j, 3] * (1 - k), col[:, 3]) if j < n - 30 else np.maximum(out[:, j, 3], col[:, 3] * k)
+    # sem caixa: o fundo do recorte (acima da grama e abaixo das raizes) some aos poucos
+    v = np.ones(h, np.float32)
+    v[:10] = np.linspace(0, 1, 10)
+    v[90:] = np.linspace(1, 0, h - 90) ** 1.5
+    out[:, :, 3] *= v[:, None]
+    lado = np.clip(np.arange(largura, dtype=np.float32) / 40.0, 0, 1)
+    baixo = np.clip((np.arange(h, dtype=np.float32) - 55) / 30.0, 0, 1)
+    out[:, :, 3] *= 1 - baixo[:, None] * (1 - lado[None, :])
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+
+
 def parede_rachada(pintura, x_pilar, y0, h):
     """Preenche o vao do pilar com a propria rocha pintada e risca a rachadura."""
     larg = 72
@@ -104,10 +141,15 @@ def main():
     laje = recortar_laje(pintura)
     for i, pd in enumerate(layout["plataformas_dormentes"]):
         w = int(pd.get("w", 96))
-        img = montar_laje(laje, w, 190 + (i * 37) % 90, i % 2 == 1, pd.get("ligada", False))
         nome = "obj_dormente_%d_placeholder.png" % i
+        if pd.get("ligada", False):
+            img = montar_ligada(laje, pd["x"], w)
+            topo = 60 - 36                 # sem encolher: a superficie fica na mesma linha da laje fixa
+        else:
+            img = montar_laje(laje, w, 190 + (i * 37) % 90, i % 2 == 1)
+            topo = TOPO_REF
         img.save(os.path.join(PASTA, nome))
-        objetos["dormente_%d" % i] = {"arquivo": nome, "x": pd["x"] - SALA_X, "y": pd["y"] - SALA_Y - TOPO_REF}
+        objetos["dormente_%d" % i] = {"arquivo": nome, "x": pd["x"] - SALA_X, "y": pd["y"] - SALA_Y - topo}
     for ps in layout["passagens"]:
         if ps["id"] != "rachada_poco":
             continue
