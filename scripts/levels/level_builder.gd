@@ -413,6 +413,7 @@ func _construir_objetos() -> void:
 		n.set_script(preload("res://scripts/objects/no_raiz.gd"))
 		n.position = Vector2(no["x"], no["y"])
 		n.escondido = no.get("escondido", false)
+		n.pintado = no.get("pintado", false)
 		n.no_id = nid
 		add_child(n)
 		_arte_da_cena(n, nid)

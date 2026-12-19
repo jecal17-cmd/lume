@@ -50,6 +50,7 @@ var _whistle_cd := 0.0
 var whistle_recarga := WHISTLE_CD   # a luta encurta no contracanto
 var _invuln := 0.0
 var _in_vine := false
+var _vine: Node2D = null          # o cipo em que esta (eixo e alto do cipo)
 var _last_safe := Vector2.ZERO
 var kill_y := INF   # a sala atual ajusta (level_builder); ate la, nada conta como queda
 var _safe_t := 0.0
@@ -96,6 +97,18 @@ const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
 const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
 const TEX_PECK: Texture2D = preload("res://assets/art/lume_peck.png")
 const TEX_ESCALAR: Texture2D = preload("res://assets/art/lume_escalar_placeholder.png")
+## subida no cipo (Gemini, 19/12): 4 quadros sem cipo desenhado, um pe de cada vez
+const TEX_ESCALAR_Q: Array[Texture2D] = [
+	preload("res://assets/art/lume_escalar_01_placeholder.png"),
+	preload("res://assets/art/lume_escalar_02_placeholder.png"),
+	preload("res://assets/art/lume_escalar_03_placeholder.png"),
+	preload("res://assets/art/lume_escalar_04_placeholder.png")]
+## gancho (Gemini, 19/12): lancar, ser puxada e pendurada pelos pes (dois quadros de balanco)
+const TEX_GANCHO_LANCAR: Texture2D = preload("res://assets/art/lume_gancho_lancar_placeholder.png")
+const TEX_GANCHO_PUXADA: Texture2D = preload("res://assets/art/lume_gancho_puxada_placeholder.png")
+const TEX_GANCHO_PENDURADA: Array[Texture2D] = [
+	preload("res://assets/art/lume_gancho_pendurada_1_placeholder.png"),
+	preload("res://assets/art/lume_gancho_pendurada_2_placeholder.png")]
 # ondas do Assobio (recortadas da pose de assobio): aparecem em qualquer pose em movimento
 const TEX_ONDAS: Texture2D = preload("res://assets/art/lume_ondas_placeholder.png")
 const ESCALAR_PASSOS := 5.0      # puxadas por segundo subindo ou descendo o cipo
@@ -122,6 +135,7 @@ var cena_x := 0.0
 var cena_textura: Texture2D = null
 var _attack_anim_t := 0.0
 var _escalar_t := 0.0
+var _balanco_t := 0.0
 var _ondas: Sprite2D
 
 func _ready() -> void:
@@ -289,18 +303,57 @@ func _dodge(delta: float) -> void:
 	if _dodge_t <= 0.0:
 		_state = "move"
 
-func _climb(_delta: float) -> void:
+## No cipo (pedido do Jean, 19/12): presa ao eixo do cipo, sem andar para os lados (esquerda e
+## direita so viram o corpo); no alto, sobe sozinha para a plataforma de cima, sem pular.
+func _climb(delta: float) -> void:
 	if not _in_vine:
 		_state = "move"
 		return
 	var dir := _input_dir()
 	var vdir := Input.get_axis("move_up", "move_down")
-	velocity = Vector2(dir * CLIMB_SPEED * 0.6, vdir * CLIMB_SPEED)
 	if dir != 0.0:
 		facing = signi(dir)
+	velocity = Vector2(0.0, vdir * CLIMB_SPEED)
+	if _vine != null and absf(global_position.x - _vine.global_position.x) > 80.0:
+		_vine = null   # foi levada para longe do cipo (porta, volta ao pouso): solta
+	if _vine != null:
+		global_position.x = move_toward(global_position.x, _vine.global_position.x, 900.0 * delta)
+		var topo: float = _vine.global_position.y - float(_vine.get("altura")) / 2.0
+		# as maos chegaram ao alto do cipo, ou a cabeca encostou no galho de onde ele pende
+		if vdir < 0.0 and (global_position.y - 20.0 <= topo or is_on_ceiling()):
+			if _subir_na_plataforma(topo):
+				return
+			velocity.y = 0.0   # cipo sem plataforma em cima: para no alto
 	if Input.is_action_just_pressed("jump"):
 		_state = "move"
 		_pular()
+
+## Procura o chao logo acima ou na altura do alto do cipo e poe a Lume em pe nele.
+func _subir_na_plataforma(topo: float) -> bool:
+	# primeiro bem em cima do cipo, depois para o lado em que ela olha, depois o outro
+	for dx in [0.0, 70.0, 140.0, 210.0, -70.0, -140.0, -210.0]:
+		var x: float = global_position.x + dx * facing
+		var q := PhysicsRayQueryParameters2D.create(Vector2(x, topo - 120.0), Vector2(x, topo + 40.0), 1)
+		q.exclude = [get_rid()]
+		var r := get_world_2d().direct_space_state.intersect_ray(q)
+		if r.is_empty() or (r["normal"] as Vector2).y > -0.5:
+			continue
+		_pisar_do_cipo(Vector2(x, (r["position"] as Vector2).y - 27.0))
+		return true
+	return false
+
+## Do alto do cipo para a plataforma: um impulso curto em arco (0,25 s), sem pular.
+func _pisar_do_cipo(pos: Vector2) -> void:
+	velocity = Vector2.ZERO
+	_state = "subindo"
+	var de := global_position
+	var t := create_tween()
+	t.tween_method(func(k: float):
+		global_position = de.lerp(pos, k) + Vector2(0.0, -28.0 * sin(k * PI)), 0.0, 1.0, 0.25)
+	t.tween_callback(func():
+		_state = "move"
+		_safe_t = 0.0
+		_last_safe = global_position)
 
 func is_planando() -> bool:
 	return can_planar and not is_on_floor() and Input.is_action_pressed("jump") and velocity.y >= GLIDE_FALL * 0.5
@@ -471,11 +524,14 @@ func _morrer() -> void:
 	_vida_id += 1
 	morreu.emit()
 
-func entrar_vine() -> void:
+func entrar_vine(v: Node2D = null) -> void:
 	_in_vine = true
+	if v != null:
+		_vine = v
 
 func sair_vine() -> void:
 	_in_vine = false
+	_vine = null
 	if _state == "climb":
 		_state = "move"
 
@@ -494,8 +550,15 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = cena_textura
 	elif _dano_anim_t > 0.0:
 		sprite.texture = TEX_DANO
-	elif _state == "climb":
-		sprite.texture = TEX_ESCALAR
+	elif _state == "climb" or _state == "subindo":
+		sprite.texture = TEX_ESCALAR_Q[int(_escalar_t) % TEX_ESCALAR_Q.size()]
+	elif gancho != null and gancho.fase == "lancando":
+		sprite.texture = TEX_GANCHO_LANCAR
+	elif gancho != null and gancho.fase == "puxando":
+		sprite.texture = TEX_GANCHO_PUXADA
+	elif gancho != null and gancho.fase == "pendurada":
+		_balanco_t += delta
+		sprite.texture = TEX_GANCHO_PENDURADA[int(_balanco_t * 1.6) % 2]
 	elif _assobio_anim_t > 0.0 and is_on_floor() and absf(velocity.x) <= 20.0:
 		sprite.texture = TEX_ASSOBIO   # parada: a pose de assobio inteira
 	elif _state == "dodge":
@@ -529,10 +592,20 @@ func _update_visual(delta: float) -> void:
 		if absf(velocity.y) > 1.0 or absf(velocity.x) > 1.0:
 			_escalar_t += delta * ESCALAR_PASSOS
 		var fase := fmod(_escalar_t, 1.0)
-		# o raminho que ela segura na arte fica em cima do cipo
-		sprite.position.x = -36.0 * (-1.0 if sprite.flip_h else 1.0)
+		# o cipo passa rente a frente do corpo, onde ficam os pes e as asas
+		sprite.position.x = -18.0 * (-1.0 if sprite.flip_h else 1.0)
 		sprite.position.y += -6.0 * sin(fase * PI)
 		sprite.rotation = deg_to_rad(5.0) * (1.0 if int(_escalar_t) % 2 == 0 else -1.0) * sin(fase * PI)
+	elif gancho != null and gancho.fase == "puxando":
+		# o corpo aponta para onde a raiz puxa
+		var v := velocity
+		if absf(v.x) > 20.0:
+			sprite.flip_h = v.x < 0.0
+		sprite.rotation = clampf(atan2(v.y, absf(v.x) + 1.0), -1.05, 1.05) * (-1.0 if sprite.flip_h else 1.0)
+	elif gancho != null and gancho.fase == "pendurada":
+		# os pes no no (46 px acima do centro) e um balanco leve
+		sprite.position.y = 53.0
+		sprite.rotation = deg_to_rad(4.0) * sin(_balanco_t * 2.2)
 	# cantando em movimento (andando, no ar, planando, no cipo): a pose do movimento continua
 	# e as ondas saem do bico
 	var cantando_movendo := _assobio_anim_t > 0.0 and sprite.texture != TEX_ASSOBIO

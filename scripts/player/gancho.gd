@@ -1,7 +1,9 @@
 extends Node2D
 ## Raiz-gancho (docs/07): a Lume lanca uma raiz ate um no de raiz brilhante (grupo "nos_raiz"),
-## e puxada ate ele e fica pendurada; o pulo solta com impulso (da para planar em seguida).
-## Pendurada, o gancho de novo leva ao proximo no; baixo solta sem impulso.
+## e puxada ate ele. So fica pendurada enquanto o botao do gancho estiver seguro (pedido do Jean,
+## 19/12): soltou, ela termina a viagem ate o no e cai. Pendurada, o pulo solta com impulso (da para
+## planar em seguida) e baixo ou soltar o botao solta sem impulso; no ar, o gancho de novo leva ao
+## proximo no.
 ## Valores para afinar jogando, como na Fenda.
 
 const ALCANCE := 520.0            # distancia maxima ate o no
@@ -18,6 +20,8 @@ var _t := 0.0
 var _mirado: Area2D = null
 var _linha := Line2D.new()
 var _ultimo_puxao := Vector2.ZERO
+var _largado: Area2D = null       # no que acabou de soltar: o gancho seguinte vai ao proximo
+var _largado_t := 0.0
 
 @onready var lume: CharacterBody2D = get_parent()
 
@@ -39,7 +43,7 @@ func melhor_no() -> Area2D:
 	var nota := INF
 	var origem := lume.global_position
 	for n in get_tree().get_nodes_in_group("nos_raiz"):
-		if n == alvo or not n.usavel():
+		if n == alvo or (n == _largado and _largado_t > 0.0) or not n.usavel():
 			continue
 		var d: Vector2 = n.global_position - origem
 		if d.length() > ALCANCE:
@@ -63,6 +67,7 @@ func _caminho_livre(de: Vector2, ate: Vector2) -> bool:
 
 ## Mira (anel no no) enquanto o poder existe e nada esta acontecendo.
 func atualizar_mira() -> void:
+	_largado_t = maxf(0.0, _largado_t - get_physics_process_delta_time())
 	var m: Area2D = melhor_no() if lume.can_gancho and fase != "lancando" and fase != "puxando" else null
 	if m != _mirado:
 		if _mirado != null and is_instance_valid(_mirado):
@@ -92,6 +97,9 @@ func soltar(com_impulso: bool) -> void:
 		lume.facing = int(signf(dir))
 	else:
 		lume.velocity = Vector2.ZERO
+	if fase == "pendurada" or fase == "puxando":
+		_largado = alvo
+		_largado_t = 0.6
 	fase = ""
 	alvo = null
 	_linha.visible = false
@@ -117,6 +125,9 @@ func mover(delta: float) -> void:
 			if falta.length() <= VEL_PUXAO * delta + 4.0:
 				lume.global_position = destino
 				lume.velocity = Vector2.ZERO
+				if not Input.is_action_pressed("gancho"):
+					soltar(false)     # chegou com o botao solto: termina a viagem e cai
+					return
 				fase = "pendurada"
 			else:
 				_ultimo_puxao = falta.normalized() * VEL_PUXAO
@@ -132,7 +143,7 @@ func mover(delta: float) -> void:
 			var dir := Input.get_axis("move_left", "move_right")
 			if dir != 0.0:
 				lume.facing = int(signf(dir))
-			if Input.is_action_just_pressed("move_down"):
+			if Input.is_action_just_pressed("move_down") or not Input.is_action_pressed("gancho"):
 				soltar(false)
 				return
 			# pendurada da para assobiar: o canto revela o proximo no escondido
@@ -141,7 +152,3 @@ func mover(delta: float) -> void:
 	if fase != "lancando" and Input.is_action_just_pressed("jump"):
 		soltar(true)
 		return
-	if fase == "pendurada" and Input.is_action_just_pressed("gancho"):
-		var antigo := alvo
-		if not lancar():
-			alvo = antigo

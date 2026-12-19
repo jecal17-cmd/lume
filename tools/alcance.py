@@ -270,6 +270,13 @@ class Grafo:
             # agarra o cipo no meio de um pulo
             perto = perto or any(abs(c["x"] - px) < 30 and topo <= py <= base for px, py in rastro)
             if perto:
+                # no alto do cipo ela sobe sozinha para o chao logo acima (player._subir_na_plataforma)
+                for dx in (0, 70, 140, 210, -70, -140, -210):
+                    for (sj, nx, ny) in (self.nos[i] for i in range(len(self.nos))):
+                        if sj != -1 and abs(nx - (c["x"] + dx)) < 40 and topo - 120 <= ny <= topo + 40:
+                            j = self.no_perto(nx, ny)
+                            if j is not None:
+                                out.add(j)
                 for yy in range(int(topo), int(base) + 1, 60):
                     for pl in planares:
                         for b in (-SPEED, SPEED):

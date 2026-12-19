@@ -600,9 +600,9 @@
    "tipo": "chao"
   },
   {
-   "x": 20600,
+   "x": 20590,
    "y": 1900,
-   "w": 260,
+   "w": 280,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -611,9 +611,9 @@
    "galho_topo": true
   },
   {
-   "x": 20905,
-   "y": 1780,
-   "w": 410,
+   "x": 20900,
+   "y": 1774,
+   "w": 400,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -622,9 +622,9 @@
    "galho_topo": true
   },
   {
-   "x": 21565,
-   "y": 1900,
-   "w": 255,
+   "x": 21610,
+   "y": 1904,
+   "w": 280,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -633,9 +633,9 @@
    "galho_topo": true
   },
   {
-   "x": 21860,
-   "y": 1780,
-   "w": 380,
+   "x": 21915,
+   "y": 1784,
+   "w": 400,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -644,9 +644,9 @@
    "galho_topo": true
   },
   {
-   "x": 22730,
-   "y": 1900,
-   "w": 370,
+   "x": 22930,
+   "y": 1906,
+   "w": 390,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -655,9 +655,9 @@
    "galho_topo": true
   },
   {
-   "x": 23105,
-   "y": 1780,
-   "w": 370,
+   "x": 23270,
+   "y": 1788,
+   "w": 400,
    "h": 40,
    "tipo": "raizes",
    "irregular": [
@@ -724,94 +724,6 @@
    "w": 3840,
    "h": 100,
    "tipo": "chao"
-  },
-  {
-   "x": 34830,
-   "y": 1482,
-   "w": 310,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 35565,
-   "y": 1188,
-   "w": 600,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 35520,
-   "y": 585,
-   "w": 460,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 36050,
-   "y": 142,
-   "w": 400,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 36740,
-   "y": 330,
-   "w": 620,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 37640,
-   "y": 5,
-   "w": 410,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 37420,
-   "y": -714,
-   "w": 540,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 36740,
-   "y": -638,
-   "w": 640,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
   },
   {
    "x": 38400,
@@ -1065,6 +977,74 @@
     "base"
    ],
    "galho_topo": true
+  },
+  {
+   "x": 35870,
+   "y": 1118,
+   "w": 470,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 36640,
+   "y": 842,
+   "w": 490,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 35885,
+   "y": 547,
+   "w": 450,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 34560,
+   "y": 335,
+   "w": 1440,
+   "h": 24,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36560,
+   "y": 284,
+   "w": 470,
+   "h": 24,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 35905,
+   "y": -12,
+   "w": 500,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 36450,
+   "y": 335,
+   "w": 1950,
+   "h": 24,
+   "tipo": "plataforma",
+   "vazado": true
   }
  ],
  "aguas": [
@@ -1148,21 +1128,25 @@
   },
   {
    "id": "no_m5_1",
+   "pintado": true,
    "x": 26150,
    "y": 1720
   },
   {
    "id": "no_m5_2",
+   "pintado": true,
    "x": 26600,
    "y": 1700
   },
   {
    "id": "no_m5_3",
+   "pintado": true,
    "x": 27050,
    "y": 1720
   },
   {
    "id": "no_m5_4",
+   "pintado": true,
    "x": 28750,
    "y": 1700
   },
@@ -1203,31 +1187,6 @@
    "id": "no_m5_10",
    "x": 32700,
    "y": 1700
-  },
-  {
-   "id": "no_m6_1",
-   "x": 35400,
-   "y": 1200
-  },
-  {
-   "id": "no_m6_2",
-   "x": 36420,
-   "y": 380
-  },
-  {
-   "id": "no_m6_2b",
-   "x": 36700,
-   "y": 250
-  },
-  {
-   "id": "no_m6_3",
-   "x": 37500,
-   "y": 60
-  },
-  {
-   "id": "no_m6_4",
-   "x": 38080,
-   "y": -660
   },
   {
    "id": "no_m7_a0",
@@ -1316,18 +1275,24 @@
   },
   {
    "id": "no_arena_1",
-   "x": 71500,
-   "y": 2780
+   "x": 71550,
+   "y": 2480
   },
   {
    "id": "no_arena_2",
    "x": 71950,
-   "y": 2700
+   "y": 2440
   },
   {
    "id": "no_arena_3",
-   "x": 72380,
-   "y": 2780
+   "x": 72350,
+   "y": 2480
+  },
+  {
+   "id": "no_m6_1",
+   "pintado": true,
+   "x": 36620,
+   "y": 370
   }
  ],
  "bichos": [
@@ -1377,21 +1342,21 @@
   },
   {
    "tipo": "taturana",
-   "x": 35700,
-   "y": 1177,
+   "x": 36100,
+   "y": 1107,
    "patrol_left": -80,
    "patrol_right": 80
   },
   {
    "tipo": "aranha",
-   "x": 36330,
-   "y": 166,
-   "fio": 330
+   "x": 36050,
+   "y": 10,
+   "fio": 260
   },
   {
    "tipo": "taturana",
-   "x": 37800,
-   "y": -6,
+   "x": 36900,
+   "y": 831,
    "patrol_left": -80,
    "patrol_right": 80
   },
@@ -1512,8 +1477,8 @@
   },
   {
    "id": "pena_copa",
-   "x": 37700,
-   "y": -770,
+   "x": 35960,
+   "y": -60,
    "mensagem": "Uma pena no alto da copa, perto da lua."
   },
   {
@@ -1543,21 +1508,6 @@
    "altura": 500
   },
   {
-   "x": 34800,
-   "y": 1780.0,
-   "altura": 560
-  },
-  {
-   "x": 36120,
-   "y": 890.0,
-   "altura": 580
-  },
-  {
-   "x": 38000,
-   "y": -345.0,
-   "altura": 710
-  },
-  {
    "x": 53650,
    "y": 2330.0,
    "altura": 540
@@ -1571,6 +1521,21 @@
    "x": 59400,
    "y": 2590.0,
    "altura": 1100
+  },
+  {
+   "x": 36010,
+   "y": 1547.5,
+   "altura": 825
+  },
+  {
+   "x": 35945,
+   "y": 845.0,
+   "altura": 510
+  },
+  {
+   "x": 36290,
+   "y": 210.0,
+   "altura": 440
   }
  ],
  "portas": [
