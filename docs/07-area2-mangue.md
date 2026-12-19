@@ -156,7 +156,7 @@ jogando.
   não alcançava a laje.
 - **Atalho das escoras:** porta quebrável no fim de M11 (três bicadas, `atalho_mangue`) até o galho alto de M2,
   aonde os nós apagados de M2 também levam depois do gancho.
-- **Esperando arte:** pinturas das 12 salas, nós (objeto da cena), Raiz-mestra, chama-maré, baiacu, maruim,
+- **Esperando arte:** pinturas das 12 salas, nós (objeto da cena), Raiz-mestra, chama-maré, baiacu, maruim (arte pronta em 19/12, ver docs/arte/sincronizacao-arte.md),
   morcego-pescador e os outros reaproveitados em tom de mangue, socó-boi (poses), guarás, ovos, flores do ninhal,
   vídeo `flashback_gancho` (lição da ave de luz), vídeo `flashback_guaras` (eco de M8), ilustração final,
   ícone do botão do gancho (`btn_gancho_placeholder.png`).
