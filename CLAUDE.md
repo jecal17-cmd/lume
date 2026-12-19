@@ -13,4 +13,20 @@
    física invisível que corresponde a ela. Objetos de cenário (inclusive os que mexem ou somem) são desenhados pela IA
    com a sala como referência e na posição certa, nunca figuras coladas por cima. Processo em `docs/06-cenas-pintadas.md`.
 10. Contato: nada atravessa o chão; pés de 0 a 6 px dentro da superfície; bicho derrubado cai, fica de costas e se apaga
-   (`Desfecho`), nunca some de uma vez. Rode `test/test_contato.tscn` e `test/test_cenas.tscn` além do `test_runner`.
+   (`Desfecho`), nunca some de uma vez. Rode `test/test_contato.tscn` e `test/test_cenas.tscn` além do `test_runner`; mexeu no mangue, rode também
+   `test_mangue`, `test_gancho`, `test_bichos_mangue` e `test_soco`, e `python3 tools/alcance.py mangue --com planar,gancho`
+   e `python3 tools/alcance.py raizes` (roteiro completo em `docs/08-roteiro-de-teste.md`).
+11. Como o Jean quer as correções (pedidos dele em 19/12/2026):
+   - Antes de aplicar, mostre a proposta em imagem (folha de antes e depois, tirada do jogo ou da pintura) e espere
+     a escolha dele, item por item. Trabalhe num ramo novo; o main só recebe com o sim dele.
+   - Imagens novas (pinturas, sprites, objetos): gere no Gemini do Jean, pelo Chrome dele. Não gaste créditos da
+     ElevenLabs.
+12. A Lume é um pássaro: 2 asas e 2 patas, nenhum membro a mais (sem braços, sem terceira asa). Mantenha os sprites
+   originais dela, nas mesmas poses e com a mesma aparência; só tire o que sobrar. Não redesenhe a Lume.
+13. Mangue coerente (pedido do Jean): uma árvore por lugar, nada de árvore ou raiz em cima da copa de outra; mangues
+   baixos e com galhos, nunca árvores altas sem galhos; onde a Lume pisa tem de haver chão ou galho pintado; embaixo
+   de plataformas e barrancos só terra, lama e mangue (sem floresta sob paredão). Pontos do gancho pintados na cena.
+   Processo em `docs/06-cenas-pintadas.md`.
+14. Gancho (decisão do Jean, 19/12): a Lume só fica pendurada no nó enquanto o jogador segura o botão do gancho;
+   solto, ela termina a viagem e cai. Cipó (aplicado com o "Aplicar tudo" dele, 19/12): ela fica presa ao eixo do
+   cipó (esquerda e direita só viram) e, no alto, sobe sozinha ao galho. Ver `docs/07-area2-mangue.md`.

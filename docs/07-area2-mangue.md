@@ -138,9 +138,11 @@ jogando.
   "Continuar" (a pergunta fica, o jogo segue) e "Voltar ao título".
 - **Raiz-gancho** (`scripts/player/gancho.gd`, `scripts/objects/no_raiz.gd`): ação `gancho` (tecla V, botão Y do
   controle, botão de toque que só aparece depois da Raiz-mestra). Mira o nó mais perto (até 520 px, caminho livre,
-  de preferência à frente e acima, com anel de mira), puxa a 1100 px/s e deixa a Lume pendurada logo abaixo.
-  Pendurada: pulo solta com impulso (380, -660) e dá para planar em seguida; gancho de novo vai ao próximo nó;
-  baixo solta sem impulso; o Assobio funciona (revela o nó escondido seguinte, até 280 px). No ar, o embalo do
+  de preferência à frente e acima, com anel de mira) e puxa a 1100 px/s. **Só fica pendurada enquanto o botão
+  está seguro** (decisão do Jean, 19/12): chegou com o botão solto, ou soltou pendurada, ela cai; o nó que acabou de
+  largar fica 0,6 s fora da mira, para o gancho seguinte ir ao próximo. Pendurada de cabeça para baixo pelos pés
+  (`lume_gancho_pendurada_1/2`), com poses de lançar e de ser puxada. Pulo solta com impulso (380, -660) e dá para
+  planar em seguida; baixo solta sem impulso; o Assobio funciona (revela o nó escondido seguinte, até 280 px). No ar, o embalo do
   impulso se perde devagar. Nó escondido revelado fica salvo (`segredos`).
 - **Água funda** (`scripts/objects/agua_funda.gd`, `aguas` no layout): pega 24 px abaixo da superfície; dentro
   dela o chão não vale como volta segura.
@@ -156,7 +158,7 @@ jogando.
   não alcançava a laje.
 - **Atalho das escoras:** porta quebrável no fim de M11 (três bicadas, `atalho_mangue`) até o galho alto de M2,
   aonde os nós apagados de M2 também levam depois do gancho.
-- **Esperando arte:** pinturas das 12 salas, nós (objeto da cena), Raiz-mestra, chama-maré, baiacu, maruim (arte pronta em 19/12, ver docs/arte/sincronizacao-arte.md),
+- **Esperando arte:** pinturas de M8 a M12, nós pintados que faltam (ver abaixo), Raiz-mestra, chama-maré, baiacu, maruim (arte pronta em 19/12, ver docs/arte/sincronizacao-arte.md),
   morcego-pescador e os outros reaproveitados em tom de mangue, socó-boi (poses), guarás, ovos, flores do ninhal,
   vídeo `flashback_gancho` (lição da ave de luz), vídeo `flashback_guaras` (eco de M8), ilustração final,
   ícone do botão do gancho (`btn_gancho_placeholder.png`).
@@ -195,13 +197,30 @@ jogando.
   margens 24960 w983 (y2060), 27465 w1030 (y2040), 29583 w1697 (y2060) e 32660 w1900 (y2035); plataforma da pena
   29800 w317 y1600; águas em y2090 nos vãos entre as margens. Os chama-marés sobem para ficar acima das margens novas.
   O primeiro painel saiu com o chão 24 px baixo e foi deslocado para cima (`deslocar.py`).
-- **M6 (Copa do mangue) pintada:** 9 painéis (3x3) em `docs/arte/cenas/m6/pintado_*.jpg`, com a lua entre as folhas no alto.
-  O Gemini empilhou as árvores de cima sobre as copas de baixo; na junção das linhas uma faixa de folhagem esconde as
-  bases (`folhas`, espelho do topo do painel de baixo). Física ajustada à pintura: chão y2070; galhos 64 (34830,1482),
-  65 (35565,1188), 66 (35520,585), 67 (36050,142), 68 (36740,330), 69 (37640,5), galho extra 71b (36740,-638) e 70
-  (37420,-714). Nós novos: no_m6_2b (36700,250) liga 66 a 68 e no_m6_4 (38080,-660) leva do topo do cipó (x38000) ao galho
-  70. A pena da copa fica em (37700,-770). Testado no jogo: gancho, nó, nó, planar até o galho do alto.
+- **M6 (Copa do mangue):** pintura de 17/12 trocada em 19/12 (ver "Correções de 19/12" abaixo).
 - **M7 (Canal da maré) pintada:** 8 painéis (8x1) em `docs/arte/cenas/m7/pintado_*.jpg`. Margem pintada em ~y2045, água em
   y2120. Física ajustada: margens 38400 w1000 (y2045), ilhotas 42000 w600 (y1995) e 44300 w900 (y1995), margem final
   48800 w1120 (y2022); galho 43100 w380 y1775; águas 39400 w2600, 42600 w1700 e 45200 w3600. Os nós (cadeia do canal)
   não mudaram; o teste da cadeia parte agora de y1960 na ilhota.
+
+## Correções de 19/12 (pedidos do Jean, rodada 4, PR 28)
+O Jean pediu um mangue coerente: uma árvore por lugar, nada de raiz ou árvore em cima da copa de outra, mangues
+baixos e com galhos, chão ou galho pintado onde se pisa, só terra e mangue embaixo dos barrancos. Ele aprovou a
+descida da Boca da Fenda, o Ninhal calado e o movimento do gancho; Copa e Ponte foram refeitas até o "Aplicar tudo".
+- **M1 (Boca da Fenda):** repintada como descida em terraços com quedas d'água pequenas, sem floresta embaixo de
+  paredão. A física não mudou.
+- **M3 (Ponte de raízes):** sem segundo andar; lagoa rasa com mangues baixos e as raízes onde a Lume pisa. A física
+  da rodada 3 (rampa no toco 16100-16262) ficou.
+- **M4 (Ninhal calado):** uma fileira de árvores, sem árvore sobre copa. Os tocos da física desceram para bater com a
+  pintura: (20590,1900,w280), (20900,1774,w400), (21610,1904,w280), (21915,1784,w400), (22930,1906,w390), (23270,1788,w400).
+- **M6 (Copa do mangue):** dois níveis de chão. Embaixo, chão em 2070 com mangues pequenos dos lados; em cima, um
+  barranco com mangues pequenos (piso vazado y335 de 34560 a 36000 e de 36450 a 38400; o vão do meio deixa cair na
+  frente do tronco). Sobe-se pela árvore grande central: galhos sólidos B1 (35870,1118), B2 (36640,842), B3 (35885,547)
+  e B5 (35905,-12), galho vazado B4 (36560,284); cipós pintados em x 36010 (de 1135 a 1960), 35945 (de 590 a 1100) e
+  36290 (de -10 a 430); um nó, `no_m6_1` (36620,370), pintado como aro de cipó na base do galho da direita. Pena da
+  copa em (35960,-60). Caminho testado: chão, cipó, B1, cipó, B3, gancho até o nó, piso de cima, cipó, B5.
+- **Nós pintados:** `"pintado": true` no layout faz `no_raiz.gd` não desenhar a bola de raiz (o aro está na pintura);
+  o brilho e o anel de mira continuam. Pintados até agora: `no_m6_1` e `no_m5_1` a `no_m5_4`. Faltam 20 (M5 7 a 10,
+  os 14 de M7 e os 2 de M2), parados no limite diário do Gemini. Nós escondidos (só aparecem com o Assobio) ficam
+  sem pintura.
+- **Nós do chefe:** `no_arena_1..3` subiram para (71550,2480), (71950,2440) e (72350,2480), acima dos galhos.

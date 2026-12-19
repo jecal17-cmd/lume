@@ -93,3 +93,31 @@ Diferenças entre pintura e física, por sala (para ajustar ao ligar a cena):
   laje e voltar (r5, ponta da laje do meio), sem atravessar o sólido.
 - Presa solta (Fenda): asa recortada por `python3 tools/rouxinol_asa.py` e animada em código; voo em arco.
 - `test/captura.tscn`: foto da sala (`-- --x=.. --y=.. --out=.. [--parar] [--acordar] [--fisico]`).
+
+## Correções de 19/12 (prints do Jean, PRs 24, 26 e 28)
+Fase 1 (PR 24 e PR 26):
+- r2: a saída da sala tinha tronco e pedra pintados onde a física era livre; o trecho foi repintado no Gemini com o
+  calçamento seguindo e o oco escuro sob as raízes (a Lume entra no oco e sai na sala 3). Raiz da borda na frente da Lume.
+- r3: a última dormente (`"ligada": true`) espelha a própria laje na emenda, sem esticar a textura.
+- r4: chão em 1025 com rampa até a porta da r5; raízes do canto (`obj_raizes_canto`, 3 bicadas) pintadas no Gemini e
+  recortadas pela diferença com a pintura limpa; rampa de raízes do chão ao galho.
+- r5: formigas só de trás para a frente (o Assobio abre a fila); lacraia colada no galho nas curvas; galho da entrada
+  encosta na parede.
+- r6: o chão subiu para o topo pintado (opção A escolhida pelo Jean), com rampas nas pontas.
+- r8: degraus vazados nas pedras pintadas até o eco da Fenda. Rouxinol: nota alta na altura da cabeça (escolha do Jean).
+- A profundidade em camadas ficou de fora, a pedido do Jean.
+
+Mangue (PR 26 e PR 28): ver `docs/07-area2-mangue.md`, "Correções de 19/12".
+
+## Pintar dentro de uma pintura pronta (edição com máscara)
+Usado em 19/12 para cipós, nós do gancho, a saída da r2 e as raízes da r4, sem repintar a sala toda:
+1. Recortar o trecho da pintura (de preferência 4:3 ou 2:1, até ~1600 px) e marcar com magenta puro o lugar do
+   objeto: faixa para cipó, aro para nó, área para o que some.
+2. No Gemini, numa conversa nova: "Edit this image. Keep everything exactly the same (same size, framing, style and
+   colors). Only replace the magenta …" e dizer o que pintar ali. Para os nós do gancho: "a small round hoop woven
+   from twisted green-brown vines and roots, like a little wreath … in open air, the hoop hangs from a branch above
+   by two thin lianas that form a V. It is not a rope and not a noose".
+3. O Gemini devolve a imagem em outra escala (às vezes com zoom): redimensionar ao tamanho do recorte, alinhar se
+   preciso e colar de volta só onde mudou (diferença com o original, perto da marca, com borda suave).
+4. Conferir que não sobrou magenta, gravar as peças da sala e rodar `test_cenas`.
+O Gemini tem limite diário de imagens; quando acabar, o trabalho espera o limite voltar.
