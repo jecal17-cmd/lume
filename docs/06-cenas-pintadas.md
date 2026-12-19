@@ -84,3 +84,12 @@ Diferenças entre pintura e física, por sala (para ajustar ao ligar a cena):
 - r6: acertada em 16/12 (4 painéis novos sem repetir árvore nem cascata; chão, tábua e neblina medidos na pintura). O último vão ficou com 88 px, como pintado.
 - r7: acertada em 16/12 (tábuas pintadas nos degraus, tábua solta apagada; terra e tatu no chão pintado).
 - r8: bate.
+
+## Ajustes da fase 1 (2026-12-18)
+- r3: as 12 plataformas dormentes e a parede rachada agora têm arte recortada da própria pintura (laje fixa e pilar da
+  sala), gerada por `python3 tools/cena_fase1_objetos.py`; a última dormente (`"ligada": true`) continua a laje fixa.
+- r1: o chão passou a seguir a superfície pintada (antes a Lume flutuava ~25 px acima da pedra).
+- Lacraia: corpo em fatias que viram uma de cada vez; `"aberto": true` no layout faz ela contornar só a ponta de uma
+  laje e voltar (r5, ponta da laje do meio), sem atravessar o sólido.
+- Presa solta (Fenda): asa recortada por `python3 tools/rouxinol_asa.py` e animada em código; voo em arco.
+- `test/captura.tscn`: foto da sala (`-- --x=.. --y=.. --out=.. [--parar] [--acordar] [--fisico]`).

@@ -5,14 +5,33 @@ extends "res://scripts/enemies/bicho.gd"
 ## depois anda no chao onde caiu.
 
 const VEL := 80.0
+const FATIAS := 24               # o corpo e feito de fatias; cada uma vira no seu proprio momento
+const RAIO := 28.0               # curva do contorno (a quina e arredondada, o corpo dobra sem quebrar)
 
 @export var bloco := Rect2(0, 0, 400, 70)   # o retangulo que ela contorna
+## true: nao da a volta completa (o bloco e a ponta de uma laje, o resto e parede). Ela vai pelo
+## topo, contorna a ponta, volta por baixo e retorna pelo mesmo caminho.
+@export var aberto := false
 
 var _s := 0.0                    # distancia andada no contorno
 var _estado := "contorno"        # contorno | caindo | atordoada | chao
 var _t := 0.0
 var _dir := 1.0
 var _x0 := 0.0
+var _sentido := 1.0              # contorno: +1 anda no sentido do trilho, -1 volta (so no modo aberto)
+var _fatias: Array[Sprite2D] = []
+var _tex_fatias: Texture2D
+var _sentido_fatias := 0.0
+# trilho (calculado uma vez): quatro retas e quatro arcos, em ordem
+var _x0t := 0.0
+var _y0t := 0.0
+var _x1t := 0.0
+var _y1t := 0.0
+var _comp: PackedFloat32Array = PackedFloat32Array()   # comprimento de cada trecho
+var _total := 0.0
+# saida de _pose_em (sem alocar no quadro)
+var _pp := Vector2.ZERO
+var _pa := 0.0
 
 func _init() -> void:
 	nome = "lacraia"
@@ -23,29 +42,126 @@ func _init() -> void:
 	hp = 2
 
 func _iniciar() -> void:
-	_s = clampf(global_position.x - bloco.position.x, 0.0, bloco.size.x)
+	_preparar_trilho()
+	_s = RAIO + clampf(global_position.x - bloco.position.x, 0.0, maxf(bloco.size.x - 2.0 * RAIO, 0.0))
+	if aberto:
+		_s = clampf(_s, _meio_corpo(), _total - _meio_corpo())
 	pose = "andando_1"
+	for i in FATIAS:
+		var f := Sprite2D.new()
+		f.visible = false
+		f.region_enabled = true
+		add_child(f)
+		_fatias.append(f)
 
-func _perimetro() -> float:
-	return 2.0 * (bloco.size.x + bloco.size.y)
+func _meio_corpo() -> float:
+	return largura_arte / 2.0
 
-## Ponto e lado do contorno: topo (para a direita), dir (desce), base (para a esquerda), esq (sobe).
-func _no_contorno(s: float) -> Array:
-	var w := bloco.size.x
-	var h := bloco.size.y
+## Trilho do centro do corpo: o retangulo do bloco afastado meia altura, com quinas arredondadas.
+func _preparar_trilho() -> void:
 	var a := tamanho.y / 2.0
-	s = fposmod(s, _perimetro())
-	var o := bloco.position
-	if s < w:
-		return [o + Vector2(s, -a), "topo"]
-	s -= w
-	if s < h:
-		return [o + Vector2(w + a, s), "dir"]
-	s -= h
-	if s < w:
-		return [o + Vector2(w - s, h + a), "base"]
-	s -= w
-	return [o + Vector2(-a, h - s), "esq"]
+	_x0t = bloco.position.x - a
+	_y0t = bloco.position.y - a
+	_x1t = bloco.end.x + a
+	_y1t = bloco.end.y + a
+	var w := maxf(_x1t - _x0t - 2.0 * RAIO, 0.0)
+	var h := maxf(_y1t - _y0t - 2.0 * RAIO, 0.0)
+	var arco := PI * RAIO / 2.0
+	_comp = PackedFloat32Array([w, arco, h, arco, w, arco, h, arco])
+	_total = 0.0
+	for c in _comp:
+		_total += c
+	if aberto:       # termina no fim da reta de baixo: o resto do bloco e laje
+		_total -= _comp[5] + _comp[6] + _comp[7]
+
+## Ponto (_pp) e angulo (_pa) do trilho em s. Angulo: topo 0, direita PI/2, base PI, esquerda -PI/2.
+func _pose_em(s: float) -> void:
+	if not aberto:
+		s = fposmod(s, _total)
+	else:
+		s = clampf(s, 0.0, _total)
+	var k := 0
+	while k < 7 and s > _comp[k]:
+		s -= _comp[k]
+		k += 1
+	var f := s / maxf(_comp[k], 0.001)
+	match k:
+		0:
+			_pp = Vector2(_x0t + RAIO + s, _y0t)
+			_pa = 0.0
+		1:
+			_arco(Vector2(_x1t - RAIO, _y0t + RAIO), -PI / 2.0, f)
+		2:
+			_pp = Vector2(_x1t, _y0t + RAIO + s)
+			_pa = PI / 2.0
+		3:
+			_arco(Vector2(_x1t - RAIO, _y1t - RAIO), 0.0, f)
+		4:
+			_pp = Vector2(_x1t - RAIO - s, _y1t)
+			_pa = PI
+		5:
+			_arco(Vector2(_x0t + RAIO, _y1t - RAIO), PI / 2.0, f)
+		6:
+			_pp = Vector2(_x0t, _y1t - RAIO - s)
+			_pa = -PI / 2.0
+		_:
+			_arco(Vector2(_x0t + RAIO, _y0t + RAIO), PI, f)
+
+func _arco(c: Vector2, ang0: float, f: float) -> void:
+	var t := ang0 + f * PI / 2.0
+	_pp = c + Vector2(cos(t), sin(t)) * RAIO
+	_pa = t + PI / 2.0
+
+## Lado do trilho em s (topo, dir, base, esq), pelo angulo do corpo.
+static func _lado_do_angulo(a: float) -> String:
+	a = wrapf(a, -PI, PI)
+	if absf(a) < PI / 4.0:
+		return "topo"
+	if a >= PI / 4.0 and a < 3.0 * PI / 4.0:
+		return "dir"
+	if a <= -PI / 4.0 and a > -3.0 * PI / 4.0:
+		return "esq"
+	return "base"
+
+## Ponto e lado do contorno (usado por quem so quer saber onde ela esta).
+func _no_contorno(s: float) -> Array:
+	_pose_em(s)
+	return [_pp, _lado_do_angulo(_pa)]
+
+func _mostrar_fatias(sim: bool) -> void:
+	if _fatias.is_empty() or _fatias[0].visible == sim:
+		return
+	for f in _fatias:
+		f.visible = sim
+	sprite.visible = not sim
+
+## Cada fatia da arte anda no trilho a sua distancia do centro e gira com o trecho em que esta:
+## na quina, uma vira antes da outra e o bicho dobra sem se partir.
+func _posicionar_fatias() -> void:
+	var tex := _textura(pose)
+	if tex == null:
+		return
+	var sw := float(tex.get_width()) / FATIAS
+	var ov := sw * 0.35
+	var esc := _escala()
+	var passo := largura_arte / FATIAS
+	var inverso := _sentido < 0.0
+	var h := float(tex.get_height())
+	var cor_atual := sprite.modulate
+	for i in FATIAS:
+		var f := _fatias[i]
+		var idx := (FATIAS - 1 - i) if inverso else i
+		var x0 := maxf(idx * sw - ov, 0.0)
+		var x1 := minf((idx + 1) * sw + ov, float(tex.get_width()))
+		f.texture = tex
+		f.region_rect = Rect2(x0, 0.0, x1 - x0, h)
+		f.flip_h = inverso
+		f.scale = Vector2(esc, esc)
+		f.modulate = cor_atual
+		_pose_em(_s + (i - (FATIAS - 1) * 0.5) * passo)
+		f.position = (_pp - global_position).rotated(-rotation)
+		f.rotation = wrapf(_pa - rotation, -PI, PI)
+		Pes.alinhar(f, tamanho.y / 2.0)
 
 func lado() -> String:
 	return _no_contorno(_s)[1] if _estado == "contorno" else "chao"
@@ -53,12 +169,23 @@ func lado() -> String:
 func _mover(delta: float) -> void:
 	_t += delta
 	pose = "andando_%d" % (1 + int(_t * 6.0) % 2)
+	_mostrar_fatias(_estado == "contorno")
 	match _estado:
 		"contorno":
-			_s += VEL * delta
-			var r: Array = _no_contorno(_s)
-			global_position = r[0]
-			rotation = {"topo": 0.0, "dir": PI / 2.0, "base": PI, "esq": -PI / 2.0}[r[1]]
+			_s += _sentido * VEL * delta
+			if aberto:
+				var lo := _meio_corpo()
+				var hi := _total - _meio_corpo()
+				if _s >= hi:
+					_s = hi
+					_sentido = -1.0
+				elif _s <= lo:
+					_s = lo
+					_sentido = 1.0
+			_pose_em(_s)
+			global_position = _pp
+			rotation = _pa
+			_posicionar_fatias()
 		"caindo":
 			rotation = PI
 			velocity.y += GRAVIDADE * delta
@@ -107,6 +234,11 @@ func _ao_assobio(_s2: float) -> void:
 		_mudar("caindo")
 	elif _estado == "chao":
 		_mudar("atordoada")
+
+func _ao_morrer() -> void:
+	rotation = 0.0
+	for f in _fatias:
+		f.visible = false
 
 func _tinta() -> Color:
 	return Color(0.7, 0.9, 1.0) if _estado == "atordoada" else Color.WHITE

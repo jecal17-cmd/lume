@@ -25,6 +25,7 @@ func _iniciar() -> void:
 	(_forma_hit.shape as RectangleShape2D).size = tamanho + Vector2(0, 6)
 	_forma_hit.position.x = largura / 2.0
 	pose = "andando_1"
+	z_index = -1       # a Lume passa entre as formigas, nao por cima delas
 
 func _mover(delta: float) -> void:
 	_t += delta
@@ -54,12 +55,13 @@ func _draw() -> void:
 	for i in n:
 		var x := fmod(i * largura / n + _t * vel, largura)
 		if _aberta > 0.0:
-			# abrem do meio para as pontas
+			# a fila se abre do meio: o vao cresce ate cobrir tudo e as formigas se juntam nas pontas
 			var meio := largura / 2.0
-			var k := clampf(_aberta / ABRE * 3.0, 0.0, 1.0)
-			x = x - meio * k if x < meio else x + meio * k
-			if x < -40.0 or x > largura + 40.0:
-				continue
+			var k := minf(clampf(_aberta / ABRE * 3.0, 0.0, 1.0), clampf((ABRE - _aberta) * 4.0, 0.0, 1.0))
+			var g := k * (meio + 24.0)
+			var d := x - meio
+			if absf(d) < g:
+				x = meio + signf(d) * (g + (1.0 - absf(d) / g) * 28.0)
 		var pos := Vector2(x, 2.0)
 		if tex != null:
 			var esc := 16.0 / tex.get_height()
