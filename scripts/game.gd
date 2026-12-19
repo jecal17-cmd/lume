@@ -21,9 +21,9 @@ func _ready() -> void:
 	_montar_nivel()
 	var ck: String = GameState.data.get("checkpoint_id", "")
 	if ck != "" and GameState.continue_game() and GameState.data.get("checkpoint_area", "") == GameState.area():
-		player.global_position = GameState.get_checkpoint_pos()
+		player.colocar_em(GameState.get_checkpoint_pos())
 	else:
-		player.global_position = spawn_pos
+		player.colocar_em(spawn_pos)
 	player.morreu.connect(_ao_morrer)
 	var hud = HUD_SCENE.instantiate()
 	add_child(hud)
@@ -65,8 +65,7 @@ func trocar_area(area: String, pos: Vector2) -> void:
 	remove_child(nivel)
 	nivel.queue_free()
 	_montar_nivel()
-	player.global_position = pos
-	player.velocity = Vector2.ZERO
+	player.colocar_em(pos)
 	nivel.definir_alvo(player)
 	_tocar_musica()
 	var t2 := create_tween()
@@ -130,8 +129,7 @@ func _ao_morrer() -> void:
 	var area_ck: String = GameState.data.get("checkpoint_area", GameState.area())
 	if ck != "" and area_ck != GameState.area():
 		await trocar_area(area_ck, GameState.get_checkpoint_pos())
-	player.global_position = GameState.get_checkpoint_pos() if ck != "" else spawn_pos
-	player.velocity = Vector2.ZERO
+	player.colocar_em(GameState.get_checkpoint_pos() if ck != "" else spawn_pos)
 	player.restaurar_luz()
 	player._invuln = 1.5
 

@@ -51,7 +51,7 @@ var whistle_recarga := WHISTLE_CD   # a luta encurta no contracanto
 var _invuln := 0.0
 var _in_vine := false
 var _last_safe := Vector2.ZERO
-var kill_y := KILL_Y
+var kill_y := INF   # a sala atual ajusta (level_builder); ate la, nada conta como queda
 var _safe_t := 0.0
 var na_agua := 0                 # dentro de agua funda: o chao de baixo nao vale como volta
 var _vida_id := 0                # muda a cada morte/recarga: cancela luz que ia voltar
@@ -266,6 +266,15 @@ func _move(delta: float) -> void:
 	if _in_vine and (Input.is_action_pressed("move_up") or Input.is_action_pressed("move_down")):
 		_state = "climb"
 		velocity = Vector2.ZERO
+
+## Poe a Lume num lugar (continuar o jogo, porta, renascer): ali vira o chao seguro, e a queda
+## so volta a contar quando a sala nova ajustar kill_y. Sem isso, ao continuar num Pouso abaixo
+## de y 1400 (Boca da Fenda) ela "caia" no mesmo quadro e voltava ao canto (0, 0) do mapa.
+func colocar_em(pos: Vector2) -> void:
+	global_position = pos
+	velocity = Vector2.ZERO
+	_last_safe = pos
+	kill_y = INF
 
 func _pular() -> void:
 	_buffer = 0.0

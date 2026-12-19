@@ -69,8 +69,8 @@ Como funciona no jogo (scripts/objects/fenda_luta.gd, valores no topo do arquivo
   para outro, em arco de 0,6 s com sombra no pouso. Se a Lume vai até a presa, ele salta para bloquear.
   Bicar fora da hora: ele desvia com um pulinho.
 - Avisos: 0,4 s antes de cada nota. Peito baixo = nota grave, grande, rente ao chão (pule). Cabeça
-  erguida = nota aguda, pequena, no alto (fique no chão). Cada acerto encolhe o brilho da Lume.
-- Fase 1: ondas de 3 notas do canto. Nota baixa: pular. Nota alta: ficar no chão. A esquiva passa
+  erguida = nota aguda, pequena, na altura da cabeça (esquive ou pule na hora; decisão do Jean, 19/12). Cada acerto encolhe o brilho da Lume.
+- Fase 1: ondas de 3 notas do canto. Nota baixa: pular. Nota alta: na altura da cabeça, esquivar (ou pular na hora). A esquiva passa
   pelas duas. Cada nota que acerta apaga 1 de luz, que volta sozinha em 4 s (se a Lume não morrer antes). Depois de 3 ondas ele desce ao chão
   e cansa por 3 s; cada bicada o faz recuar para um poleiro. São necessárias 3 bicadas (3 ciclos).
 - Fase 2 (contracanto): no galho alto, ele canta 1, depois 2, depois 3 notas, 1 por segundo. Cada nota voa até a
