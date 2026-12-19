@@ -22,9 +22,12 @@ Sai com 0 se não achar problema e com 1 se achar. Os números de pulo, planar e
 `scripts/player/player.gd` e `scripts/player/gancho.gd`: se mudarem lá, mudar também no topo
 de `tools/alcance.py`.
 
-Limites do modelo: não sabe de inimigos (baiacu que quica, sapo), da luta da Fenda nem do socó;
-o eco da Fenda e as salas do mangue ainda sem pintura (M8 a M12) podem aparecer como
-problema e precisam ser conferidos no jogo.
+Limites do modelo: não sabe de inimigos (baiacu que quica, sapo), da luta da Fenda nem do socó.
+O CI roda os dois comandos acima a cada envio.
+
+Achados e corrigidos em 19/12: toco sem saída na Ponte de raízes (M3), eco da Fenda alto demais
+para o Assobio (degraus nas pedras pintadas da sala 8) e subida da Árvore queimada (M9, um degrau
+a mais).
 
 Quando rodar: depois de mudar `data/*_layout.json`, `solidos`, blocos ou a física da Lume, e
 antes de juntar no main.

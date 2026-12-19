@@ -191,6 +191,7 @@ class Grafo:
             for no in m.lay.get("nos", []):
                 self.no_gancho[len(self.nos)] = no
                 self.nos.append((-1, no["x"], no["y"] + G_PENDURADA + 26))
+        self.voos = []   # pontos dos pulos e planeios simulados (itens no ar)
         self._idx = defaultdict(list)
         for i, (si, x, y) in enumerate(self.nos):
             self._idx[(int(x) // 128, int(y) // 128)].append(i)
@@ -219,14 +220,18 @@ class Grafo:
                 if j != i and math.hypot(no["x"] - x, no["y"] - (y - G_PENDURADA - 26)) <= G_ALCANCE:
                     out.add(j)
             rastro = []
+            # soltar pendurada, ou no fim de um puxao para cima (gancho.gd: sobra EMBALO 0,35 da
+            # velocidade do puxao; um puxao inclinado ~20 graus da ~-135 px/s a mais)
             for d in (-1, 1):
+              for vy0 in (G_IMPULSO[1], G_IMPULSO[1] - 135.0):
                 for pl in planares:
                     for b in (-SPEED, 0.0, SPEED):
-                        p = simular(m, x, y, d * G_IMPULSO[0] * 0.6, b, pl, vy0=G_IMPULSO[1], rastro=rastro)
+                        p = simular(m, x, y, d * G_IMPULSO[0] * 0.6, b, pl, vy0=vy0, rastro=rastro)
                         if p:
                             j = self.no_perto(*p)
                             if j is not None:
                                 out.add(j)
+            self.voos.extend(rastro)
             for j, no in self.no_gancho.items():
                 if j != i and any(math.hypot(no["x"] - px, no["y"] - py) <= G_ALCANCE for px, py in rastro):
                     out.add(j)
@@ -253,13 +258,14 @@ class Grafo:
                         j = self.no_perto(*p)
                         if j is not None:
                             out.add(j)
+        self.voos.extend(rastro)
         for j, no in self.no_gancho.items():
             # do chao, ou de qualquer ponto de um pulo ou planeio
             if math.hypot(no["x"] - x, no["y"] - (y - 26)) <= G_ALCANCE or \
                     any(math.hypot(no["x"] - px, no["y"] - py) <= G_ALCANCE for px, py in rastro):
                 out.add(j)
         for c in m.lay.get("cipos", []):
-            topo, base = c["y"] - c["altura"], c["y"]
+            topo, base = c["y"] - c["altura"] / 2.0, c["y"] + c["altura"] / 2.0   # y e o centro (vine.gd)
             perto = abs(c["x"] - x) < 60 and topo - 40 <= y <= base + 60
             # agarra o cipo no meio de um pulo
             perto = perto or any(abs(c["x"] - px) < 30 and topo <= py <= base for px, py in rastro)
@@ -323,8 +329,10 @@ def main():
     print(f"area {area}: habilidades alcancadas {hab or 'nenhuma'}; {len(vistos)} de {len(g.nos)} pontos de apoio")
     def perto(x, y, r=110):
         return any(math.hypot(g.nos[i][1] - x, (g.nos[i][2] - y)) < r for i in vistos)
+    def no_voo(x, y, r=50):
+        return any(abs(px - x) < r and abs(py - y) < r for px, py in g.voos)
     for it in lay.get("itens", []):
-        if not perto(it["x"], it["y"] + 40, 140):
+        if not perto(it["x"], it["y"] + 40, 140) and not no_voo(it["x"], it["y"]):
             falhas.append(f"item {it['id']} ({it['x']},{it['y']}) fora de alcance")
     for e in lay.get("ecos", []):
         # o eco responde ao Assobio (raio 280 em whistle_pulse)
