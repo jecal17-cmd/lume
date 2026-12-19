@@ -97,6 +97,18 @@ const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
 const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
 const TEX_PECK: Texture2D = preload("res://assets/art/lume_peck.png")
 const TEX_ESCALAR: Texture2D = preload("res://assets/art/lume_escalar_placeholder.png")
+## subida no cipo (Gemini, 19/12): 4 quadros sem cipo desenhado, um pe de cada vez
+const TEX_ESCALAR_Q: Array[Texture2D] = [
+	preload("res://assets/art/lume_escalar_01_placeholder.png"),
+	preload("res://assets/art/lume_escalar_02_placeholder.png"),
+	preload("res://assets/art/lume_escalar_03_placeholder.png"),
+	preload("res://assets/art/lume_escalar_04_placeholder.png")]
+## gancho (Gemini, 19/12): lancar, ser puxada e pendurada pelos pes (dois quadros de balanco)
+const TEX_GANCHO_LANCAR: Texture2D = preload("res://assets/art/lume_gancho_lancar_placeholder.png")
+const TEX_GANCHO_PUXADA: Texture2D = preload("res://assets/art/lume_gancho_puxada_placeholder.png")
+const TEX_GANCHO_PENDURADA: Array[Texture2D] = [
+	preload("res://assets/art/lume_gancho_pendurada_1_placeholder.png"),
+	preload("res://assets/art/lume_gancho_pendurada_2_placeholder.png")]
 # ondas do Assobio (recortadas da pose de assobio): aparecem em qualquer pose em movimento
 const TEX_ONDAS: Texture2D = preload("res://assets/art/lume_ondas_placeholder.png")
 const ESCALAR_PASSOS := 5.0      # puxadas por segundo subindo ou descendo o cipo
@@ -123,6 +135,7 @@ var cena_x := 0.0
 var cena_textura: Texture2D = null
 var _attack_anim_t := 0.0
 var _escalar_t := 0.0
+var _balanco_t := 0.0
 var _ondas: Sprite2D
 
 func _ready() -> void:
@@ -538,7 +551,14 @@ func _update_visual(delta: float) -> void:
 	elif _dano_anim_t > 0.0:
 		sprite.texture = TEX_DANO
 	elif _state == "climb" or _state == "subindo":
-		sprite.texture = TEX_ESCALAR
+		sprite.texture = TEX_ESCALAR_Q[int(_escalar_t) % TEX_ESCALAR_Q.size()]
+	elif gancho != null and gancho.fase == "lancando":
+		sprite.texture = TEX_GANCHO_LANCAR
+	elif gancho != null and gancho.fase == "puxando":
+		sprite.texture = TEX_GANCHO_PUXADA
+	elif gancho != null and gancho.fase == "pendurada":
+		_balanco_t += delta
+		sprite.texture = TEX_GANCHO_PENDURADA[int(_balanco_t * 1.6) % 2]
 	elif _assobio_anim_t > 0.0 and is_on_floor() and absf(velocity.x) <= 20.0:
 		sprite.texture = TEX_ASSOBIO   # parada: a pose de assobio inteira
 	elif _state == "dodge":
@@ -572,10 +592,20 @@ func _update_visual(delta: float) -> void:
 		if absf(velocity.y) > 1.0 or absf(velocity.x) > 1.0:
 			_escalar_t += delta * ESCALAR_PASSOS
 		var fase := fmod(_escalar_t, 1.0)
-		# o raminho que ela segura na arte fica em cima do cipo
-		sprite.position.x = -36.0 * (-1.0 if sprite.flip_h else 1.0)
+		# o cipo passa rente a frente do corpo, onde ficam os pes e as asas
+		sprite.position.x = -18.0 * (-1.0 if sprite.flip_h else 1.0)
 		sprite.position.y += -6.0 * sin(fase * PI)
 		sprite.rotation = deg_to_rad(5.0) * (1.0 if int(_escalar_t) % 2 == 0 else -1.0) * sin(fase * PI)
+	elif gancho != null and gancho.fase == "puxando":
+		# o corpo aponta para onde a raiz puxa
+		var v := velocity
+		if absf(v.x) > 20.0:
+			sprite.flip_h = v.x < 0.0
+		sprite.rotation = clampf(atan2(v.y, absf(v.x) + 1.0), -1.05, 1.05) * (-1.0 if sprite.flip_h else 1.0)
+	elif gancho != null and gancho.fase == "pendurada":
+		# os pes no no (46 px acima do centro) e um balanco leve
+		sprite.position.y = 53.0
+		sprite.rotation = deg_to_rad(4.0) * sin(_balanco_t * 2.2)
 	# cantando em movimento (andando, no ar, planando, no cipo): a pose do movimento continua
 	# e as ondas saem do bico
 	var cantando_movendo := _assobio_anim_t > 0.0 and sprite.texture != TEX_ASSOBIO

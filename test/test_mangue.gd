@@ -47,7 +47,11 @@ func _corrente(ids: Array) -> int:
 	for id in ids:
 		var alvo = _no(id)
 		p.facing = signi(int(alvo.global_position.x - p.global_position.x)) if absf(alvo.global_position.x - p.global_position.x) > 1.0 else p.facing
-		await _apertar("gancho")
+		# segura o botao: solta o no anterior e ja lanca ao proximo no ar
+		Input.action_release("gancho")
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Input.action_press("gancho")
 		await _esperar(0.7)
 		if p.gancho.fase != "pendurada" or p.gancho.alvo != alvo:
 			print("  corrente parou em ", id, " fase=", p.gancho.fase, " alvo=", p.gancho.alvo.no_id if p.gancho.alvo else "nenhum", " pos=", p.global_position)
@@ -61,6 +65,7 @@ func _soltar_planando(dir := "move_right", segundos := 4.0) -> void:
 	Input.action_press("jump")
 	var t := 0.0
 	await _esperar(0.3)
+	Input.action_release("gancho")
 	while t < segundos and not p.is_on_floor():
 		await _esperar(0.1)
 		t += 0.1
