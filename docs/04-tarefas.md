@@ -106,3 +106,12 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [x] Volta às Raízes: nós nas salas 2 e 8, pena 6
 - [ ] Arte da área 2 no Gemini (pinturas, bichos, socó, vídeos) e ligar `"cena"` nas salas do mangue
 - [ ] Afinar gancho, maré e socó jogando no PC e no celular; controles de toque do gancho
+
+## Correções dos prints do Jean (2026-12-19)
+- [x] Rodada 1 (PR 24): saída da r2, emenda da r3, chão e raízes da r4, formigas e lacraia da r5, galho de entrada, chão da r6
+- [x] Rodada 3 (PR 26): Lume no Pouso ao continuar, pose no cipó, Boca da Fenda, rampas, taturana, nota alta do rouxinol, teste de alcance e roteiro (docs/08)
+- [x] Rodada 4 (PR 28): gancho só com o botão seguro, cipó no eixo e subida ao galho, sprites originais sem membros a mais, M1 e M4 repintadas, M3 sem segundo andar, M6 em dois níveis
+- [ ] Pintar os 20 nós do gancho que faltam (M5 7 a 10, M7, M2), quando o Gemini liberar e o Jean disser sim
+- [ ] Pintura de M8 a M12
+- [ ] Profundidade em camadas (fora por enquanto, a pedido do Jean)
+- [ ] Jogar o roteiro de docs/08 no celular

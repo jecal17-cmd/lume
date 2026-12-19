@@ -4,7 +4,8 @@
 - Correr: 220 px/s, aceleração curta. Digital no toque.
 - Pular: altura variável (segurar = mais alto), coyote time 0,10 s, jump buffer 0,12 s.
 - Esquivar: dash curto com i-frames, recarga 0,5 s.
-- Escalar: cipós e raízes (agarrar automático dentro da área).
+- Escalar: cipós e raízes (agarrar automático dentro da área). No cipó a Lume fica no eixo dele (esquerda e direita
+  só viram) e, ao chegar no alto, sobe sozinha ao galho de cima (desde 19/12).
 - 2,5D: jogo 2D com 3-4 camadas de parallax, névoa e luz.
 
 ## Combate
@@ -44,8 +45,9 @@
 ## Poderes (cantos)
 - Assobio: pulso de som em círculo. Acorda plataformas dormentes, revela ecos, atordoa bichos pequenos. Na luta da Fenda vira contracanto (ritmo).
 - Planar: segurar o pulo no ar abre as asas, queda lenta.
-- Raiz-gancho (fase 2, docs/07): lança uma raiz até um nó brilhante, é puxada e fica pendurada; o pulo solta com
-  impulso. O Assobio revela nós escondidos. Valores em docs/07, "Implementado".
+- Raiz-gancho (fase 2, docs/07): lança uma raiz até um nó brilhante e é puxada até ele. Só fica pendurada enquanto
+  o botão do gancho está seguro (decisão do Jean, 19/12); solto, ela termina a viagem e cai. Pendurada, o pulo solta
+  com impulso. O Assobio revela nós escondidos. Valores em docs/07, "Implementado".
 - Mergulho, Brasa: DEPOIS.
 - Água funda (área 2): devolve ao último chão seguro e apaga 1 de luz.
 

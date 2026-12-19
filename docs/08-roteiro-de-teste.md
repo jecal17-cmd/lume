@@ -16,6 +16,7 @@ celular, que alguém joga.
 ```
 python3 tools/alcance.py raizes
 python3 tools/alcance.py mangue --com planar
+python3 tools/alcance.py mangue --com planar,gancho
 ```
 
 Sai com 0 se não achar problema e com 1 se achar. Os números de pulo, planar e gancho vêm de
@@ -23,7 +24,8 @@ Sai com 0 se não achar problema e com 1 se achar. Os números de pulo, planar e
 de `tools/alcance.py`.
 
 Limites do modelo: não sabe de inimigos (baiacu que quica, sapo), da luta da Fenda nem do socó.
-O CI roda os dois comandos acima a cada envio.
+O CI roda `raizes` e `mangue --com planar` a cada envio; o `--com planar,gancho` roda-se à mão
+antes de juntar no main.
 
 Achados e corrigidos em 19/12: toco sem saída na Ponte de raízes (M3), eco da Fenda alto demais
 para o Assobio (degraus nas pedras pintadas da sala 8) e subida da Árvore queimada (M9, um degrau
@@ -72,12 +74,12 @@ não funcionou (um print ajuda).
 
 | Sala | O que fazer | Conferir |
 |---|---|---|
-| m1 Boca da Fenda | descer pelas plataformas de raiz | uma árvore por lugar, nada empilhado |
+| m1 Boca da Fenda | descer pelos terraços de raiz ao lado das quedas d'água | uma árvore por lugar, nada empilhado; nada de floresta embaixo de paredão |
 | m2 Lodo baixo | subir no cipó; passar pela água | animação de escalar; os nós ficam fechados até ter o gancho |
-| m3 Ponte de raízes | atravessar pelas raízes, planando | do toco no meio da água, a raiz arqueada leva à frente |
-| m4 Ninhal calado | pegar a Raiz-mestra (gancho) | Pouso m4 |
-| m5 Primeiros nós | atravessar pelos nós; assobiar pendurada | pena_nos |
-| m6 Copa do mangue | subir pela copa | pena_copa |
+| m3 Ponte de raízes | atravessar pelas raízes, planando | sem segundo andar; do toco no meio da água, a raiz arqueada leva à frente |
+| m4 Ninhal calado | pegar a Raiz-mestra (gancho); pular pelos tocos | Pouso m4; pés em cima dos tocos pintados |
+| m5 Primeiros nós | atravessar pelos nós segurando o gancho; soltar o botão; assobiar pendurada | só fica pendurada com o botão seguro; solto, termina a viagem e cai; pena_nos |
+| m6 Copa do mangue | subir pela árvore central: cipó, galho, cipó, gancho no aro, piso de cima, cipó | o cipó não vira a Lume de lado e no alto ela sobe ao galho; pena_copa |
 | m7 Canal da maré | sete nós seguidos | Pouso m7 |
 | m8 a m12 | ainda sem pintura | conferir só o caminho |
 
