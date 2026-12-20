@@ -430,6 +430,22 @@ func _construir_objetos() -> void:
 		raiz.set_script(preload("res://scripts/objects/raiz_mestra.gd"))
 		raiz.position = Vector2(rm["x"], rm["y"])
 		add_child(raiz)
+	# itens que dao poder: a Gota-mestra (Mergulho) e a Brasa-mestra (Brasa)
+	for pm in layout.get("poderes", []):
+		var pn := Area2D.new()
+		pn.set_script(preload("res://scripts/objects/poder_mestre.gd"))
+		pn.position = Vector2(pm["x"], pm["y"])
+		pn.poder = pm["id"]
+		add_child(pn)
+	for es in layout.get("espinhos", []):
+		var en := StaticBody2D.new()
+		en.set_script(preload("res://scripts/objects/espinheiro.gd"))
+		en.position = Vector2(es["x"], es["y"])
+		en.id = es["id"]
+		en.tipo = es.get("tipo", "espinhos")
+		en.tamanho = Vector2(es["w"], es["h"])
+		add_child(en)
+		_arte_da_cena(en, es["id"])
 	for d in layout.get("dicas", []):
 		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
 			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})

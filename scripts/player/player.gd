@@ -38,6 +38,10 @@ var facing := 1
 var can_planar := false
 var can_gancho := false          # Raiz-gancho (fase 2): ganho com a Raiz-mestra
 var gancho: Node2D               # scripts/player/gancho.gd
+var can_mergulho := false        # Mergulho (Manguezal das mares)
+var can_brasa := false           # Brasa (Sertao de Brasa)
+var nado: Node2D                 # scripts/player/nado.gd
+var brasa: Node2D                # scripts/player/brasa.gd
 
 var _state := "move"             # move | dodge | climb
 var _coyote := 0.0
@@ -92,6 +96,11 @@ const TEX_DODGE: Array[Texture2D] = [
 	preload("res://assets/art/lume_dodge_2.png"),
 	preload("res://assets/art/lume_dodge_3.png"),
 ]
+const TEX_NADO: Array[Texture2D] = [
+	preload("res://assets/art/lume_dodge_1.png"),
+	preload("res://assets/art/lume_dodge_2.png"),
+	preload("res://assets/art/lume_dodge_3.png"),
+	preload("res://assets/art/lume_dodge_2.png")]
 const TEX_JUMP: Texture2D = preload("res://assets/art/lume_jump.png")
 const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
 const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
@@ -136,6 +145,7 @@ var cena_textura: Texture2D = null
 var _attack_anim_t := 0.0
 var _escalar_t := 0.0
 var _balanco_t := 0.0
+var _nado_t := 0.0
 var _ondas: Sprite2D
 
 func _ready() -> void:
@@ -152,6 +162,16 @@ func _ready() -> void:
 	gancho.name = "Gancho"
 	gancho.set_script(preload("res://scripts/player/gancho.gd"))
 	add_child(gancho)
+	can_mergulho = GameState.data.get("mergulho", false)
+	can_brasa = GameState.data.get("brasa", false)
+	nado = Node2D.new()
+	nado.name = "Nado"
+	nado.set_script(preload("res://scripts/player/nado.gd"))
+	add_child(nado)
+	brasa = Node2D.new()
+	brasa.name = "Brasa"
+	brasa.set_script(preload("res://scripts/player/brasa.gd"))
+	add_child(brasa)
 	max_light = GameState.luz_maxima()
 	light = max_light
 	light_changed.emit(light, max_light)
@@ -182,9 +202,19 @@ func _physics_process(delta: float) -> void:
 		return
 	if position.y > kill_y:
 		_caiu_no_vao()
+	nado.atualizar_folego(delta)
+	brasa.atualizar(delta)
+	if can_brasa and Input.is_action_just_pressed("brasa"):
+		brasa.acender()
 	gancho.atualizar_mira()
 	if gancho.ativo():
 		gancho.mover(delta)
+		move_and_slide()
+		_update_visual(delta)
+		return
+	if nado.ativo():
+		_state = "move"
+		nado.mover(delta)
 		move_and_slide()
 		_update_visual(delta)
 		return
@@ -287,6 +317,8 @@ func _move(delta: float) -> void:
 func colocar_em(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
+	if nado != null:
+		nado.largar()
 	_last_safe = pos
 	kill_y = INF
 
@@ -516,6 +548,42 @@ func _caiu_no_vao() -> void:
 		return
 	_invuln = 1.0
 
+## Com o Mergulho a agua funda vira caminho. Devolve false sem o poder (vale a regra antiga).
+func entrar_na_agua(agua: Area2D) -> bool:
+	if not can_mergulho or cena:
+		return false
+	if gancho.ativo():
+		gancho.soltar(false)
+	nado.entrar(agua)
+	return true
+
+func sair_da_agua() -> void:
+	nado.largar_superficie()
+	sprite.scale = BASE_SCALE * Vector2(0.9, 1.12)
+	_tocar("pulo")
+
+## Acabou o ar debaixo da agua.
+func perder_folego() -> void:
+	nado.largar()
+	_caiu_no_vao()
+
+## A Brasa gasta a luz da lamparina por um tempo. Nunca apaga a ultima chama.
+func gastar_luz(qtd: int, segundos: float) -> bool:
+	if _morta or light <= qtd:
+		return false
+	light -= qtd
+	light_changed.emit(light, max_light)
+	_devolver_luz(qtd, segundos)
+	return true
+
+func _devolver_luz(qtd: int, segundos: float) -> void:
+	var id := _vida_id
+	await get_tree().create_timer(segundos, false).timeout
+	if id != _vida_id or not is_inside_tree():
+		return
+	light = mini(max_light, light + qtd)
+	light_changed.emit(light, max_light)
+
 ## Avisa a morte uma vez so; restaurar_luz() libera de novo.
 func _morrer() -> void:
 	if _morta:
@@ -566,6 +634,10 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = TEX_DODGE[clampi(int(prog * TEX_DODGE.size()), 0, TEX_DODGE.size() - 1)]
 	elif _attack_anim_t > 0.0:
 		sprite.texture = TEX_PECK
+	elif nado != null and nado.ativo():
+		# nadando: as batidas da esquiva, devagar (arte propria quando houver)
+		_nado_t += delta * (2.0 + velocity.length() / 60.0)
+		sprite.texture = TEX_NADO[int(_nado_t) % TEX_NADO.size()] if nado.submersa() else TEX_IDLE
 	elif is_on_floor():
 		if absf(velocity.x) > 20.0:
 			_andando_t += delta

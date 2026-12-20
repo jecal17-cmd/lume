@@ -33,11 +33,16 @@ func _entrou(body: Node) -> void:
 	if body.is_in_group("player") and body.has_method("cair_na_agua"):
 		body.na_agua += 1
 		Impacto.faiscas(get_parent(), body.global_position, Color(0.7, 0.85, 0.9, 0.8), 8, 180.0)
+		# a mare do soco-boi (volta definida) continua devolvendo; nas outras, o Mergulho nada
+		if volta == Vector2.INF and body.has_method("entrar_na_agua") and body.entrar_na_agua(self):
+			return
 		body.cair_na_agua(volta)
 
 func _saiu(body: Node) -> void:
 	if body.is_in_group("player") and "na_agua" in body:
 		body.na_agua = maxi(0, body.na_agua - 1)
+		if body.get("nado") != null:
+			body.nado.sair(self)
 
 func _process(delta: float) -> void:
 	if desenhar:

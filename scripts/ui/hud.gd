@@ -226,7 +226,7 @@ func _icone_botao(acao: String) -> String:
 
 ## "{whistle}", "{attack}", "{dodge}", "{gancho}" no texto viram o icone do botao: nada de nome de tecla.
 func mostrar_mensagem(texto: String) -> void:
-	for acao in ["whistle", "attack", "dodge", "gancho"]:
+	for acao in ["whistle", "attack", "dodge", "gancho", "mergulho", "brasa"]:
 		texto = texto.replace("{%s}" % acao, "[img=center width=56]%s[/img]" % _icone_botao(acao))
 	_msg.text = "[center]%s[/center]" % texto
 	var t := create_tween()
@@ -388,6 +388,8 @@ func _montar_toque() -> void:
 	_botao_toque("pause", "topdir:-170:30", 140.0, "||")
 	# Raiz-gancho: so aparece depois da Raiz-mestra (mostrar_gancho)
 	_botao_toque("gancho", "dir:-640:-330", 150.0, "", _icone_botao("gancho"))
+	_botao_toque("mergulho", "dir:-620:-500", 150.0, "", _icone_botao("mergulho"))
+	_botao_toque("brasa", "dir:-400:-660", 150.0, "", _icone_botao("brasa"))
 	# cima e baixo so aparecem quando servem (porta do atalho, cipo); a seta e a de andar, girada
 	_botao_toque("move_up", "esq:436:-320", 150.0, "", "res://assets/art/btn_left.png")
 	_botao_toque("move_down", "esq:436:-160", 150.0, "", "res://assets/art/btn_left.png")
@@ -414,8 +416,8 @@ func _atualizar_verticais() -> void:
 			var mostrar := _no_cipo or (_na_porta and acao == "move_up")
 			d["node"].visible = mostrar
 			d["icon"].visible = mostrar
-		elif acao == "gancho":
-			var tem: bool = GameState.data.get("gancho", false)
+		elif acao in ["gancho", "mergulho", "brasa"]:   # cada poder traz o seu botao
+			var tem: bool = GameState.data.get(acao, false)
 			d["node"].visible = tem
 			d["icon"].visible = tem
 
@@ -544,8 +546,13 @@ func _pausa_registro() -> void:
 	for id in GameState.data["echoes"]:
 		var ec: Dictionary = ecos.get(id, {})
 		txt += "- %s: %s\n" % [ec.get("nome", id), ec.get("texto", "")]
-	if GameState.data.get("planar", false):
-		txt += "\n[b]Poderes[/b]\n- Planar: segure o pulo no ar."
+	txt += "\n[b]Poderes[/b]\n- Assobio: o canto acorda o que dorme e mostra o que se esconde.\n"
+	for par in [["planar", "Planar: segure o pulo no ar."],
+			["gancho", "Raiz-gancho: segure o botão para ficar pendurada no nó."],
+			["mergulho", "Mergulho: nade até o fundo, enquanto houver ar."],
+			["brasa", "Brasa: queima espinhos e teias. A lamparina fica mais fraca por um tempo."]]:
+		if GameState.data.get(par[0], false):
+			txt += "- %s\n" % par[1]
 	_pausa_lista.text = txt
 
 func _pausa_mapa() -> void:

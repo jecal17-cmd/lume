@@ -99,6 +99,7 @@ jobs:
           timeout 600 ~/godot/godot --headless res://test/test_bichos_mangue.tscn
           timeout 600 ~/godot/godot --headless res://test/test_mangue.tscn
           timeout 600 ~/godot/godot --headless res://test/test_soco.tscn
+          timeout 600 ~/godot/godot --headless res://test/test_poderes.tscn
 
       # Alcance (docs/08): toda sala, item, eco e porta se alcanca, e a Lume nao fica presa.
       - name: Rodar o teste de alcance

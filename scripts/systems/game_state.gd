@@ -23,6 +23,8 @@ var data := {
 	"area": "raizes",                # area em que a Lume esta (fase 2: raizes, mangue)
 	"planar": false,
 	"gancho": false,                 # Raiz-gancho (Raiz-mestra, sala M4)
+	"mergulho": false,               # Manguezal das mares
+	"brasa": false,                  # Sertao de Brasa
 	"items": [],
 	"echoes": [],
 	"rooms": [],
@@ -45,6 +47,8 @@ func new_game() -> void:
 	data["area"] = AREA_INICIAL
 	data["planar"] = false
 	data["gancho"] = false
+	data["mergulho"] = false
+	data["brasa"] = false
 	data["items"] = []
 	data["echoes"] = []
 	data["rooms"] = []

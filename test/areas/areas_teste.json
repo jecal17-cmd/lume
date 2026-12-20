@@ -13,5 +13,10 @@
     "nome": "Gancho",
     "layout": "res://test/areas/layout_gancho.json",
     "musica": ""
+  },
+  "poderes": {
+    "nome": "Poderes",
+    "layout": "res://test/areas/layout_poderes.json",
+    "musica": ""
   }
 }
