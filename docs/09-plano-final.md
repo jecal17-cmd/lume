@@ -85,8 +85,22 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - 20/12, main: o Jean pediu para juntar na main tudo o que está pronto, com a escalada do PR 30. O trabalho que falta segue
   no ramo, e a main só recebe de novo quando ele pedir.
 
+- 20/12, socó: 2,2 vezes maior, do tamanho da pena, das pegadas e do ninho pintados. Na maré ele boia, com só as pernas
+  na água. A Lume sobe pelas duas raízes inclinadas da arena sem gancho, e anda na pintura, não em blocos retos.
+- 20/12, cipós: de pé no galho, para baixo agarra e desce; o `test_cipos` confere todos, nos dois sentidos.
+- 20/12, mais bichos: só espécies que já existiam, e as que apareciam uma vez agora se repetem em mais salas. No mangue,
+  só bichos do mangue (sapo, tatu e formigas continuam fora, docs/07). A M10 segue vazia: é o silêncio antes do chefe.
+  Formigas, tatu e taturana aparecem também no Sertão, e a traça no Coração. No alto da M11 não há caranguejo.
+- 20/12, Cururu: o detalhe que ele olha brilha, o Assobio perto dele leva a câmera até lá e volta, e na primeira vez uma
+  frase explica quem ele é. Na Grota ele olhava para uma rocha e nas Marés para a água vazia: agora olha para o último
+  nicho e para o mural.
+- 20/12, "2 imagens": são a M3 e a M6 no estilo úmido e enevoado da M1 e da M2, sem lua aberta nem árvore espelhada. A M11
+  será um galho comprido no alto, com o vazio atrás e a mata minúscula no horizonte. As três esperam a cota do Gemini.
+
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
+- [Socó do tamanho do ninho e raízes que se sobem](arte/revisao/2026-12-20/soco_grande_e_raizes.jpg)
+- [Cururu apontando a pena nas Raízes](arte/revisao/2026-12-20/cururu.jpg)
 - Menu novo: [mapa do mundo](arte/revisao/2026-12-20/menu_mapa_mundo.jpg), [mapa de perto](arte/revisao/2026-12-20/menu_mapa_perto.jpg),
   [registro](arte/revisao/2026-12-20/menu_registro.jpg). Fotos do jogo com tudo visitado.
 - [Grota, G1 a G5 e G7 no jogo](arte/revisao/2026-12-20/grota_g1_a_g7.jpg): fotos com a Lume no chão pintado. Faltam pintar os nós do

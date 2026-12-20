@@ -58,6 +58,7 @@ var _whistle_cd := 0.0
 var whistle_recarga := WHISTLE_CD   # a luta encurta no contracanto
 var _invuln := 0.0
 var _in_vine := false
+var _vines: Array = []        # os cipos em que ela encosta
 var _vine: Node2D = null          # o cipo em que esta (eixo e alto do cipo)
 var _last_safe := Vector2.ZERO
 var kill_y := INF   # a sala atual ajusta (level_builder); ate la, nada conta como queda
@@ -171,6 +172,7 @@ var _ondas: Sprite2D
 
 func _ready() -> void:
 	add_to_group("player")
+	floor_max_angle = deg_to_rad(52.0)   # anda nas raizes inclinadas do mangue
 	attack_box.body_entered.connect(_on_attack_hit)
 	attack_shape.disabled = true
 	_last_safe = global_position
@@ -342,7 +344,7 @@ func _move(delta: float) -> void:
 		_state = "move"
 		return
 
-	if _in_vine and (Input.is_action_pressed("move_up") or Input.is_action_pressed("move_down")):
+	if _in_vine and (Input.is_action_pressed("move_down") or (Input.is_action_pressed("move_up") and not _no_alto_do_cipo())):
 		_state = "climb"
 		velocity = Vector2.ZERO
 
@@ -370,6 +372,25 @@ func _dodge(delta: float) -> void:
 	if _dodge_t <= 0.0:
 		_state = "move"
 
+## De pe no galho de onde o cipo pende (subir nao faz nada; descer agarra o cipo).
+func _no_alto_do_cipo() -> bool:
+	return _vine != null and is_on_floor() \
+			and global_position.y - 20.0 <= _vine.global_position.y - float(_vine.get("altura")) / 2.0
+
+## Descendo do galho: a Lume atravessa o galho de onde o cipo pende (so ele, e so ate passar).
+func _descer_do_galho() -> void:
+	var fundo: float = _vine.global_position.y + float(_vine.get("altura")) / 2.0
+	if fundo < global_position.y + 120.0:
+		return   # o chao no pe do cipo
+	for i in get_slide_collision_count():
+		var corpo := get_slide_collision(i).get_collider() as PhysicsBody2D
+		if corpo == null or get_slide_collision(i).get_normal().y > -0.5:
+			continue
+		add_collision_exception_with(corpo)
+		get_tree().create_timer(0.7, false).timeout.connect(func():
+			if is_instance_valid(corpo):
+				remove_collision_exception_with(corpo))
+
 ## No cipo (pedido do Jean, 19/12): presa ao eixo do cipo, sem andar para os lados (esquerda e
 ## direita so viram o corpo); no alto, sobe sozinha para a plataforma de cima, sem pular.
 func _climb(delta: float) -> void:
@@ -386,6 +407,8 @@ func _climb(delta: float) -> void:
 	if _vine != null:
 		global_position.x = move_toward(global_position.x, _vine.global_position.x, 900.0 * delta)
 		var topo: float = _vine.global_position.y - float(_vine.get("altura")) / 2.0
+		if vdir > 0.0 and is_on_floor():
+			_descer_do_galho()
 		# as maos chegaram ao alto do cipo, ou a cabeca encostou no galho de onde ele pende
 		if vdir < 0.0 and (global_position.y - 20.0 <= topo or is_on_ceiling()):
 			if _subir_na_plataforma(topo):
@@ -631,8 +654,17 @@ func entrar_vine(v: Node2D = null) -> void:
 	_in_vine = true
 	if v != null:
 		_vine = v
+		if not _vines.has(v):
+			_vines.append(v)
 
-func sair_vine() -> void:
+## Dois cipos perto um do outro: sair de um nao solta o outro.
+func sair_vine(v: Node2D = null) -> void:
+	_vines.erase(v)
+	_vines = _vines.filter(func(c): return is_instance_valid(c))
+	if v != null and not _vines.is_empty():
+		_vine = _vines.back()
+		return
+	_vines.clear()
 	_in_vine = false
 	_vine = null
 	if _state == "climb":

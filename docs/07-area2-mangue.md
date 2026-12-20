@@ -36,17 +36,17 @@ pintado em cada tela. Uma tela = 1920x1080.
 
 | Sala | Telas | O que acontece | Bichos | Pena ou poder |
 |---|---|---|---|---|
-| M1 Boca da Fenda | 2x2 (4), descida | A rachadura onde a presa estava deixa passar vento salgado. A Lume desce por raízes molhadas até a lama. Marco: um fio de água que cai do alto. Ensina que água funda devolve ao último chão seguro. | 1 aranha | Pouso 1 |
-| M2 Lodo baixo | 5x1, corredor | Chão de lama, raízes-escora e o primeiro cipó para escalar. Guarás cinzentos dormem nos galhos. No alto, nós de raiz apagados que ainda não dá para usar. | 2 chama-marés | (nós visíveis, fechados) |
-| M3 Ponte de raízes | 3x2 | Canais entre raízes; o Planar atravessa os vãos. Baiacus que incham servem de degrau. | 2 morcegos, 2 baiacus | Pena 1 |
-| M4 Ninhal calado | 3x2 | Ninhos vazios dos guarás. O eco-lição mostra a ave de luz se lançando de raiz em raiz. Item: Raiz-mestra. | nenhum | Pouso 2, Raiz-gancho |
-| M5 Primeiros nós | 5x1, corredor | Aula do gancho: nós em fila sobre a água, depois nós que só o Assobio revela. | 2 chama-marés | Pena 2 |
-| M6 Copa do mangue | 2x3, alta | Sobe-se até a copa trocando gancho e cipó. Marco no topo: a lua entre as folhas. | 2 taturanas, 1 aranha | Pena 3 |
-| M7 Canal da maré | 6x1, corredor | O canal mais longo, com sequências de nós. Túneis debaixo da água ficam visíveis e fechados (Mergulho, depois). | nuvem de maruins, 2 baiacus, 1 morcego | Pouso 3 |
-| M8 Toca dos caranguejos | 3x2, subterrânea | Galerias na lama, raízes chamuscadas soltando vapor. Eco: os guarás cantando no ninhal; um clarão quente passa fora do quadro, a água chia e os guarás se calam. Não aparece quem foi. | 3 chama-marés, 1 lacraia | Pena 4 |
-| M9 Árvore queimada | 2x2 | A maior árvore do mangue, queimada (o jogo não diz por quem). Gancho e Planar juntos: soltar do nó com impulso e planar até a outra margem. | 1 taturana, 1 morcego | Pena 5 |
+| M1 Boca da Fenda | 2x2 (4), descida | A rachadura onde a presa estava deixa passar vento salgado. A Lume desce por raízes molhadas até a lama. Marco: um fio de água que cai do alto. Ensina que água funda devolve ao último chão seguro. | 1 aranha, 1 chama-maré | Pouso 1 |
+| M2 Lodo baixo | 5x1, corredor | Chão de lama, raízes-escora e o primeiro cipó para escalar. Guarás cinzentos dormem nos galhos. No alto, nós de raiz apagados que ainda não dá para usar. | 2 chama-marés, 1 lacraia, 1 taturana, 1 nuvem de maruins, 1 aranha | (nós visíveis, fechados) |
+| M3 Ponte de raízes | 3x2 | Canais entre raízes; o Planar atravessa os vãos. Baiacus que incham servem de degrau. | 2 baiacus, 1 taturana, 1 nuvem de maruins, 2 morcegos | Pena 1 |
+| M4 Ninhal calado | 3x2 | Ninhos vazios dos guarás. O eco-lição mostra a ave de luz se lançando de raiz em raiz. Item: Raiz-mestra. | 1 chama-maré, 1 nuvem de maruins | Pouso 2, Raiz-gancho |
+| M5 Primeiros nós | 5x1, corredor | Aula do gancho: nós em fila sobre a água, depois nós que só o Assobio revela. | 2 chama-marés, 2 taturanas, 1 nuvem de maruins | Pena 2 |
+| M6 Copa do mangue | 2x3, alta | Sobe-se até a copa trocando gancho e cipó. Marco no topo: a lua entre as folhas. | 2 taturanas, 1 aranha, 1 chama-maré, 1 lacraia, 1 nuvem de maruins | Pena 3 |
+| M7 Canal da maré | 6x1, corredor | O canal mais longo, com sequências de nós. Túneis debaixo da água ficam visíveis e fechados (Mergulho, depois). | 2 nuvens de maruins, 2 baiacus, 1 chama-maré, 1 taturana, 1 morcego | Pouso 3 |
+| M8 Toca dos caranguejos | 3x2, subterrânea | Galerias na lama, raízes chamuscadas soltando vapor. Eco: os guarás cantando no ninhal; um clarão quente passa fora do quadro, a água chia e os guarás se calam. Não aparece quem foi. | 3 chama-marés, 1 lacraia, 1 aranha, 1 taturana | Pena 4 |
+| M9 Árvore queimada | 2x2 | A maior árvore do mangue, queimada (o jogo não diz por quem). Gancho e Planar juntos: soltar do nó com impulso e planar até a outra margem. | 1 taturana, 1 chama-maré, 1 nuvem de maruins, 1 morcego | Pena 5 |
 | M10 Margem do socó | 4x1 | Penas de socó na lama e silêncio total. Antes do chefe. | nenhum | Pouso 4 |
-| M11 Atalho das escoras | 4x1 | Ligação de volta a M2, fechada por raízes que três bicadas abrem, como o atalho da sala 7. | 1 chama-maré | (atalho) |
+| M11 Atalho das escoras | 4x1 | Ligação de volta a M2, fechada por raízes que três bicadas abrem, como o atalho da sala 7. | 2 taturanas, 1 morcego | (atalho) |
 | Chefe: Ninhal do socó | 3x1, arena de 1 tela | Ninho no alto de uma árvore, com ovos de guará. | socó-boi | nenhuma |
 
 ## Bichos

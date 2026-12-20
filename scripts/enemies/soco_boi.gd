@@ -7,9 +7,11 @@ extends Node2D
 
 signal bicado
 
-const PESCOCO := 170.0          # altura do ombro (de onde sai o bote) acima dos pes
-const ALCANCE := 560.0          # o bote vai ate aqui
-const RAIO_CABECA := 22.0
+const TAM := 2.2                 # grande como as penas, as pegadas e o ninho pintados (pedido do Jean, 20/12)
+const DENS := 1.56              # os recortes tem 1,56 px por unidade das medidas abaixo
+const PESCOCO := 170.0 * TAM    # altura do ombro (de onde sai o bote) acima dos pes
+const ALCANCE := 780.0          # o bote vai ate aqui
+const RAIO_CABECA := 36.0
 
 const TEX := {
 	"parado": preload("res://assets/art/soco/soco_parado_placeholder.png"),
@@ -75,13 +77,13 @@ func ombro() -> Vector2:
 
 ## Cabeca na posicao de descanso (pescoco esticado, bico para a frente).
 func descansar_cabeca() -> void:
-	_cabeca_pos = ombro() + Vector2(46.0 * olhando, -50.0)
+	_cabeca_pos = ombro() + Vector2(46.0 * olhando, -50.0) * TAM
 	cabeca.position = _cabeca_pos
 
 ## Aviso de 0,4 s: o pescoco se recolhe.
 func recolher() -> void:
 	pose = "aviso"
-	_cabeca_pos = ombro() + Vector2(-20.0 * olhando, 10.0)
+	_cabeca_pos = ombro() + Vector2(-20.0 * olhando, 10.0) * TAM
 	cabeca.position = _cabeca_pos
 
 ## Ponto (global) ate onde o bote chega mirando em alvo.
@@ -125,7 +127,8 @@ func _montar_arte() -> void:
 	_corpo = Sprite2D.new()
 	_corpo.centered = false
 	_corpo.texture = TEX["corpo"]
-	_corpo.position = Vector2(-PES["corpo"], -_corpo.texture.get_height())
+	_corpo.scale = Vector2.ONE / DENS
+	_corpo.position = Vector2(-PES["corpo"], -_corpo.texture.get_height() / DENS)
 	_vis.add_child(_corpo)
 	_pescoco = Line2D.new()
 	_pescoco.texture = TEX["pescoco"]
@@ -144,11 +147,11 @@ func _montar_arte() -> void:
 	_vis.add_child(_pescoco)
 	_cab = Sprite2D.new()
 	_cab.centered = false
-	_cab.scale = Vector2(ESCALA_CABECA, ESCALA_CABECA)
+	_cab.scale = Vector2(ESCALA_CABECA, ESCALA_CABECA) / DENS
 	_vis.add_child(_cab)
 
 func _atualizar_arte(delta: float) -> void:
-	_vis.scale.x = -olhando
+	_vis.scale = Vector2(-olhando, 1.0) * TAM
 	var pecas := pose in ["aviso", "bote", "preso"]
 	_inteiro.visible = not pecas
 	_corpo.visible = pecas
@@ -158,11 +161,11 @@ func _atualizar_arte(delta: float) -> void:
 		var t: Texture2D = TEX[pose]
 		_inteiro.texture = t
 		var respira := 1.0 + 0.012 * sin(_t * (1.2 if pose == "dormindo" else 2.0))
-		_inteiro.scale = Vector2(1.0, respira)
-		_inteiro.position = Vector2(-PES[pose], -t.get_height() * respira)
+		_inteiro.scale = Vector2(1.0, respira) / DENS
+		_inteiro.position = Vector2(-PES[pose], -t.get_height() * respira / DENS)
 		_cab_vis = Vector2(-70.0, -215.0)
 		return
-	var alvo := Vector2(_cabeca_pos.x * -olhando, _cabeca_pos.y)   # espaco de quem olha para a esquerda
+	var alvo := Vector2(_cabeca_pos.x * -olhando, _cabeca_pos.y) / TAM   # espaco de quem olha para a esquerda
 	var dir := Vector2.LEFT
 	if pose == "aviso":
 		alvo = Vector2(-6.0, -236.0)      # recolhe para tras e para cima, como uma mola
@@ -182,7 +185,7 @@ func _atualizar_arte(delta: float) -> void:
 	_pescoco.points = pts
 	var aberta := pose == "bote"
 	_cab.texture = TEX["cabeca_aberta" if aberta else "cabeca"]
-	_cab.offset = -(CRANIO_ABERTA if aberta else CRANIO)
+	_cab.offset = -(CRANIO_ABERTA if aberta else CRANIO) * DENS
 	_cab.position = _cab_vis
 	_cab.rotation = wrapf(dir.angle() - PI, -PI, PI)
 	_cab.modulate = Color(1.25, 1.2, 1.0) if vulneravel else Color.WHITE

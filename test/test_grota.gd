@@ -193,6 +193,11 @@ func _jogo() -> void:
 	ok(not cu.apontando(), "o Cururu fica quieto com a Lume longe")
 	await _por(Vector2(15600, 950))
 	ok(cu.apontando(), "e aponta quando ela chega perto")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ok(GameState.data.get("viu_cururu", false), "na primeira vez uma frase explica quem ele e")
+	cu.ouvir_assobio()
+	ok(cu._onda == 0.0 and cu._pisca > 0.0, "o Assobio perto dele acende o detalhe")
 
 	await _curupira()
 

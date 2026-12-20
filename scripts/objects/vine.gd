@@ -1,6 +1,8 @@
 extends Area2D
 ## Cipo/raiz vertical: dentro dele, cima/baixo escala.
 
+const ACIMA := 60.0
+
 ## Altura do cipo em px (o .tscn tem 288); o centro fica em position.
 @export var altura := 288.0
 ## Cipo pintado na cena (docs/06): o Godot nao desenha outro por cima.
@@ -15,6 +17,11 @@ func _ready() -> void:
 		var r := RectangleShape2D.new()
 		r.size = Vector2(40, altura)
 		forma.shape = r
+	# a area passa um pouco do alto do cipo: de pe no galho, da para agarrar e descer
+	var alta := RectangleShape2D.new()
+	alta.size = Vector2(40, altura + ACIMA)
+	$CollisionShape2D.shape = alta
+	$CollisionShape2D.position.y = -ACIMA / 2.0
 	body_entered.connect(func(b): _passou(b, true))
 	body_exited.connect(func(b): _passou(b, false))
 
@@ -24,7 +31,7 @@ func _passou(b: Node, dentro: bool) -> void:
 	if dentro:
 		b.call("entrar_vine", self)
 	else:
-		b.call("sair_vine")
+		b.call("sair_vine", self)
 	get_tree().call_group("hud", "botao_cipo", dentro)
 
 ## Cipo com folhas, o desenho repetido na altura toda (nunca esticado).

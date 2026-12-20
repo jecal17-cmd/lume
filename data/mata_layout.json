@@ -1016,6 +1016,54 @@
    "x": 31900,
    "y": -330,
    "fio": 160.0
+  },
+  {
+   "tipo": "aranha",
+   "x": 5410,
+   "y": 40,
+   "fio": 500
+  },
+  {
+   "tipo": "taturana",
+   "x": 13440,
+   "y": 319,
+   "patrol_left": -60,
+   "patrol_right": 60
+  },
+  {
+   "tipo": "taturana",
+   "x": 22370,
+   "y": -581,
+   "patrol_left": -60,
+   "patrol_right": 60
+  },
+  {
+   "tipo": "aranha",
+   "x": 25880,
+   "y": -1390,
+   "fio": 300
+  },
+  {
+   "tipo": "louva",
+   "x": 27180,
+   "y": -566
+  },
+  {
+   "tipo": "louva",
+   "x": 37430,
+   "y": -16
+  },
+  {
+   "tipo": "cobra",
+   "x": 38440,
+   "y": 10
+  },
+  {
+   "tipo": "taturana",
+   "x": 38200,
+   "y": 969,
+   "patrol_left": -130,
+   "patrol_right": 130
   }
  ],
  "morcegos": [

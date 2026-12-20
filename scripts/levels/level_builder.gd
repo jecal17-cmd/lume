@@ -525,6 +525,9 @@ func _construir_objetos() -> void:
 		luta_s.ninho_pintado = sc.get("ninho_pintado", false)
 		luta_s.pos_guaras = sc.get("guaras", [])
 		luta_s.pos_flores = sc.get("flores", [])
+		luta_s.escala_guara = sc.get("escala_guara", 0.55)
+		if sc.has("ninho_frente"):
+			luta_s.ninho_frente = Vector2(sc["ninho_frente"][0], sc["ninho_frente"][1])
 		add_child(luta_s)
 	if layout.has("curupira"):
 		var cp: Dictionary = layout["curupira"]
@@ -604,7 +607,20 @@ func _olhar(delta: float) -> void:
 	else:
 		_olhar_t += delta
 	var alvo := signf(v) * OLHAR_DISTANCIA if _olhar_t > OLHAR_ESPERA else 0.0
-	camera.position.y = move_toward(camera.position.y, alvo, delta * 900.0)
+	if _espiada == null or not _espiada.is_valid():
+		camera.position.y = move_toward(camera.position.y, alvo, delta * 900.0)
+
+## O Cururu respondeu ao Assobio: a camera desliza ate o detalhe que ele aponta, para e volta.
+var _espiada: Tween
+
+func espiar(ponto: Vector2) -> void:
+	if camera == null or _player == null or (_espiada != null and _espiada.is_valid()):
+		return
+	var ate := (ponto - _player.global_position).limit_length(900.0)
+	_espiada = create_tween()
+	_espiada.tween_property(camera, "position", ate, 0.7).set_trans(Tween.TRANS_SINE)
+	_espiada.tween_interval(1.0)
+	_espiada.tween_property(camera, "position", Vector2.ZERO, 0.6).set_trans(Tween.TRANS_SINE)
 
 ## A camera nao mostra fora da sala atual (o retangulo da sala no layout).
 ## Entre salas vizinhas os limites deslizam; em teleporte (porta, renascer) corta direto.

@@ -23,9 +23,11 @@ const PAUSA_FASE1 := Vector2(1.1, 1.7)   # s parado como um galho entre um bote 
 const PAUSA_FASE2 := Vector2(0.9, 1.4)
 const ACERTOS := 3
 const MARE_SOBE := 2.5          # s
+const BOIA := 130.0             # quanto ele sobe com a mare
 const VEL_NA_AGUA := 140.0
 const VEL_NA_LAMA := 220.0
-const PERTO_BOTE := 380.0       # na fase 1 ele chega ate aqui da Lume antes do bote
+const PERTO_BOTE := 600.0       # na fase 1 ele chega ate aqui da Lume antes do bote
+const FOLGA_PAREDE := 260.0     # o corpo dele nao passa da beira da arena
 const PERTO_DO_NINHO := 260.0   # o Assobio do final vale ate aqui
 const BARREIRA := Vector2(48, 320)
 
@@ -35,8 +37,10 @@ var piso_y := 3140.0
 var soco_pos := Vector2(72100, 3140)
 var ninho := Vector2(72650, 2650)     # pes dele no ninho
 var mare_y := 2900.0
+var ninho_frente := Vector2.INF       # canto da beira da frente do ninho: passa na frente dele deitado
 var ninho_pintado := false            # o ninho e os ovos ja estao na pintura da sala
 var pos_guaras: Array = []            # layout "guaras": onde eles dormem (nas copas do fundo)
+var escala_guara := 0.55
 var pos_flores: Array = []            # layout "flores": os botoes pintados que reacendem
 var refugio := Vector2(71250, 2620)   # raiz alta: volta segura quando a mare sobe
 
@@ -52,6 +56,7 @@ var _flores: Array = []
 var _luz_final := 0.0
 var _halo := _fazer_halo()    # brilho macio das flores acesas
 var _assobiou_perto := false
+var _beira: Sprite2D            # beira da frente do ninho
 var _rearmar := 0.0            # depois de morrer, espera a Lume renascer no Pouso
 
 static func _fazer_halo() -> GradientTexture2D:
@@ -77,6 +82,13 @@ func _ready() -> void:
 	_agua.tamanho = Vector2(arena_dir - arena_esq, piso_y + 200.0 - mare_y)
 	_agua.position = Vector2(arena_esq, piso_y + 400.0)   # escondida abaixo do chao ate a mare
 	add_child(_agua)
+	if ninho_frente != Vector2.INF:
+		_beira = Sprite2D.new()
+		_beira.texture = preload("res://assets/art/soco/ninho_frente_placeholder.png")
+		_beira.centered = false
+		_beira.position = ninho_frente
+		_beira.visible = false
+		add_child(_beira)
 	for g in pos_guaras:
 		_guaras.append(Vector2(g[0], g[1]))
 	for fl in pos_flores:
@@ -184,7 +196,7 @@ func _fase1(g: int) -> void:
 			await get_tree().physics_frame
 			if not _agora_gen(g):
 				return
-			var alvo := clampf(_player.global_position.x, arena_esq + 120.0, arena_dir - 120.0)
+			var alvo := clampf(_player.global_position.x, arena_esq + FOLGA_PAREDE, arena_dir - FOLGA_PAREDE)
 			_soco.position.x = move_toward(_soco.position.x, alvo, VEL_NA_LAMA * get_physics_process_delta_time())
 			_soco.descansar_cabeca()
 			if absf(alvo - _soco.position.x) < 2.0:
@@ -275,7 +287,7 @@ func _fase2(g: int) -> void:
 				return
 			var d := get_physics_process_delta_time()
 			t += d
-			var x := clampf(_player.global_position.x - 220.0 * _soco.olhando, arena_esq + 120.0, arena_dir - 120.0)
+			var x := clampf(_player.global_position.x - 420.0 * _soco.olhando, arena_esq + FOLGA_PAREDE, arena_dir - FOLGA_PAREDE)
 			_soco.position.x = move_toward(_soco.position.x, x, VEL_NA_AGUA * d)
 			_soco.descansar_cabeca()
 		if not await _bote(g):
@@ -284,6 +296,7 @@ func _fase2(g: int) -> void:
 func _subir_mare() -> void:
 	_agua.position.y = piso_y + 20.0
 	create_tween().tween_property(_agua, "position:y", mare_y, MARE_SOBE).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property(_soco, "position:y", piso_y - BOIA, MARE_SOBE)   # boia: a agua so cobre as pernas
 
 func _baixar_mare(tempo: float) -> void:
 	var t := create_tween()
@@ -301,6 +314,7 @@ func _final(g: int) -> void:
 	_soco.pose = "cansado"
 	var voo := create_tween()
 	voo.tween_property(_soco, "position", ninho, 1.2).set_trans(Tween.TRANS_SINE)
+	voo.tween_callback(_no_ninho)
 	if not await _esperar(2.2, g):
 		return
 	_fechar(false)
@@ -361,6 +375,12 @@ func _mostrar_curado() -> void:
 	_luz_final = 1.0
 	_soco.position = ninho
 	_soco.pose = "dormindo"
+	_no_ninho()
+
+## Deitado, ele fica dentro do ninho: a beira da frente passa por cima dele.
+func _no_ninho() -> void:
+	if _beira != null:
+		_beira.visible = true
 
 func _draw() -> void:
 	# ninho e ovos, guaras e flores (provisorio, ate a pintura e a arte dos objetos)
@@ -373,7 +393,7 @@ func _draw() -> void:
 	for i in _guaras.size():
 		var k := clampf(_luz_final * (_guaras.size() + 1) - i, 0.0, 1.0)
 		var lado := 1.0 if i % 2 == 0 else -1.0
-		draw_set_transform(_guaras[i], 0.0, Vector2(0.55 * lado, 0.55))
+		draw_set_transform(_guaras[i], 0.0, Vector2(escala_guara * lado, escala_guara))
 		if k < 1.0:
 			draw_texture(TEX_GUARA_DORME, Vector2(-TEX_GUARA_DORME.get_width() / 2.0, -TEX_GUARA_DORME.get_height()), Color(nevoa, 1.0 - k))
 		if k > 0.0:

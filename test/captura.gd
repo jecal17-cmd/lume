@@ -59,5 +59,6 @@ func _posar(nivel: Node2D, player: Node2D) -> void:
 		luta._soco.mover_cabeca_para(luta._soco.ponta_do_bote(player.global_position))
 	if pose in ["dormindo", "cantando", "cansado"]:
 		luta._soco.position = luta.ninho
+		luta._no_ninho()
 	if _arg("escora", "") != "":
 		luta._fechar(true)

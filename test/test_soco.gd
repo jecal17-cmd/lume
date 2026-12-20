@@ -85,6 +85,9 @@ func _ready() -> void:
 	ok(p.global_position.distance_to(luta.refugio) < 60.0, "a Lume no chao volta a raiz alta (%s)" % p.global_position)
 	ok(p.light == p.max_light - 1, "a agua apaga 1 de luz")
 
+	ok(luta._soco.cabeca_global().y < luta.mare_y and luta._soco.position.y - 150.0 < luta.mare_y,
+		"com a mare alta o soco boia, com o corpo fora da agua (%s)" % luta._soco.position)
+
 	# fase 2: botes nos nos; tres acertos na cabeca presa
 	for i in 3:
 		await _ciclo("fase 2, ciclo %d" % (i + 1))

@@ -741,6 +741,39 @@
    "tipo": "calango",
    "x": 31300,
    "y": 960
+  },
+  {
+   "tipo": "taturana",
+   "x": 4310,
+   "y": 969,
+   "patrol_left": -130,
+   "patrol_right": 130
+  },
+  {
+   "tipo": "formigas",
+   "x": 10500,
+   "y": 973,
+   "largura": 200
+  },
+  {
+   "tipo": "tatu",
+   "x": 20580,
+   "y": -117,
+   "patrol_left": -200,
+   "patrol_right": 200
+  },
+  {
+   "tipo": "formigas",
+   "x": 27180,
+   "y": 973,
+   "largura": 200
+  },
+  {
+   "tipo": "tatu",
+   "x": 31990,
+   "y": 963,
+   "patrol_left": -200,
+   "patrol_right": 200
   }
  ],
  "morcegos": [],

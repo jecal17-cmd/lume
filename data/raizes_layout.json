@@ -201,7 +201,7 @@
     {
       "x": 1500,
       "y": 900,
-      "w": 140,
+      "w": 238,
       "h": 112,
       "tipo": "chao"
     },
@@ -322,9 +322,9 @@
       "tipo": "chao"
     },
     {
-      "x": 6900,
+      "x": 6885,
       "y": 760,
-      "w": 160,
+      "w": 235,
       "h": 24,
       "tipo": "plataforma"
     },
@@ -347,9 +347,9 @@
       "galho_topo": true
     },
     {
-      "x": 8800,
+      "x": 8885,
       "y": 380,
-      "w": 832,
+      "w": 747,
       "h": 40,
       "tipo": "raizes",
       "irregular": [
@@ -1339,6 +1339,89 @@
       "y": 1628,
       "patrol_left": -150,
       "patrol_right": 220
+    },
+    {
+      "tipo": "taturana",
+      "x": 2050,
+      "y": 991,
+      "patrol_left": -130,
+      "patrol_right": 130
+    },
+    {
+      "tipo": "sapo",
+      "x": 3350,
+      "y": 973
+    },
+    {
+      "tipo": "formigas",
+      "x": 7540,
+      "y": 973,
+      "largura": 200
+    },
+    {
+      "tipo": "tatu",
+      "x": 8840,
+      "y": 963,
+      "patrol_left": -150,
+      "patrol_right": 150
+    },
+    {
+      "tipo": "tatu",
+      "x": 10750,
+      "y": 963,
+      "patrol_left": -220,
+      "patrol_right": 220
+    },
+    {
+      "tipo": "formigas",
+      "x": 11700,
+      "y": 973,
+      "largura": 200
+    },
+    {
+      "tipo": "formigas",
+      "x": 14780,
+      "y": 1018,
+      "largura": 220
+    },
+    {
+      "tipo": "taturana",
+      "x": 13680,
+      "y": 1014,
+      "patrol_left": -130,
+      "patrol_right": 130
+    },
+    {
+      "tipo": "taturana",
+      "x": 19320,
+      "y": 529,
+      "patrol_left": -130,
+      "patrol_right": 130
+    },
+    {
+      "tipo": "tatu",
+      "x": 17820,
+      "y": 523,
+      "patrol_left": -220,
+      "patrol_right": 220
+    },
+    {
+      "tipo": "formigas",
+      "x": 25080,
+      "y": 921,
+      "largura": 200
+    },
+    {
+      "tipo": "sapo",
+      "x": 23580,
+      "y": 911
+    },
+    {
+      "tipo": "tatu",
+      "x": 25580,
+      "y": 911,
+      "patrol_left": -160,
+      "patrol_right": 160
     }
   ],
   "morcegos": [
@@ -1662,7 +1745,7 @@
       "y": 980,
       "olha": [
         4750,
-        900
+        795
       ]
     }
   ]

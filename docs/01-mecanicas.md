@@ -44,6 +44,12 @@
   mexendo) e se apaga em brasas âmbar em 0,7 s. Sem chão embaixo, some em 2,5 s. Pose `_caido` opcional.
 - Teste: `test/test_contato.tscn` (pés de cada pose e desfecho de cada bicho).
 
+## O Cururu
+Sapo velho e mudo, um por área. Não é inimigo: não fere, não leva bicada e não dá itens. Ele olha para um detalhe que
+conta a história ou guarda algo (uma pena, o nicho sem nome, a bromélia apagada, um mural). De perto, uma poeira de luz
+sai dos olhos dele e o detalhe brilha num anel. Com o Assobio, ele pisca e a câmera vai até o detalhe e volta. Só na
+primeira vez, uma frase explica quem ele é. Código em `scripts/objects/cururu.gd`, lugar e alvo em `cururus` no layout.
+
 ## Poderes (cantos)
 - Assobio: pulso de som em círculo. Acorda plataformas dormentes, revela ecos, atordoa bichos pequenos. Na luta da Fenda vira contracanto (ritmo).
 - Planar: segurar o pulo no ar abre as asas, queda lenta.

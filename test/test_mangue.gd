@@ -213,9 +213,12 @@ func _estrutura() -> void:
 	for m in lay["morcegos"]:
 		var k: String = _sala_de(salas, Vector2(m["x"], m["y"])) + ":morcego"
 		conta[k] = conta.get(k, 0) + 1
-	var esperado := {"m1:aranha": 1, "m2:chama_mare": 2, "m3:morcego": 2, "m3:baiacu": 2, "m5:chama_mare": 2,
-		"m6:taturana": 2, "m6:aranha": 1, "m7:maruim": 1, "m7:baiacu": 2, "m7:morcego": 1,
-		"m8:chama_mare": 3, "m8:lacraia": 1, "m9:taturana": 1, "m9:morcego": 1, "m11:chama_mare": 1,
+	var esperado := {"m1:aranha": 1, "m1:chama_mare": 1, "m2:aranha": 1, "m2:chama_mare": 2, "m2:lacraia": 1, "m2:maruim": 1,
+		"m2:taturana": 1, "m3:baiacu": 2, "m3:maruim": 1, "m3:morcego": 2, "m3:taturana": 1, "m4:chama_mare": 1,
+		"m4:maruim": 1, "m5:chama_mare": 2, "m5:maruim": 1, "m5:taturana": 2, "m6:aranha": 1, "m6:chama_mare": 1,
+		"m6:lacraia": 1, "m6:maruim": 1, "m6:taturana": 2, "m7:baiacu": 2, "m7:chama_mare": 1, "m7:maruim": 2,
+		"m7:morcego": 1, "m7:taturana": 1, "m8:aranha": 1, "m8:chama_mare": 3, "m8:lacraia": 1, "m8:taturana": 1,
+		"m9:chama_mare": 1, "m9:maruim": 1, "m9:morcego": 1, "m9:taturana": 1, "m11:morcego": 1, "m11:taturana": 2,
 		"m13:medusa": 1, "m13:ostra": 1}
 	ok(conta == esperado, "bichos por sala como no docs/07 (%s)" % conta)
 	# salas encostadas umas nas outras (nenhuma solta)
