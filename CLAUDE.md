@@ -30,7 +30,7 @@
 14. Gancho (decisão do Jean, 19/12): a Lume só fica pendurada no nó enquanto o jogador segura o botão do gancho;
    solto, ela termina a viagem e cai. Cipó (aplicado com o "Aplicar tudo" dele, 19/12): ela fica presa ao eixo do
    cipó (esquerda e direita só viram) e, no alto, sobe sozinha ao galho. Ver `docs/07-area2-mangue.md`.
-15. Autorização do Jean (20/12/2026, pelo prompt "terminar o Lume"): neste trabalho de conclusão não se pergunta nem se
+15. Autorização do Jean (19/12/2026, pelo prompt "terminar o Lume"): neste trabalho de conclusão não se pergunta nem se
    espera escolha dele (suspende o "PERGUNTE" da regra 3 e o "espere a escolha" da regra 11). O guia é
    `docs/roteiro-narrativo.md`; toda decisão fica em `docs/09-plano-final.md`, com as folhas de antes e depois em
    `docs/arte/revisao/`. A main continua só recebendo com o sim dele; as correções ele pede no fim.

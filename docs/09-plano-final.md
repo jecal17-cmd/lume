@@ -1,6 +1,6 @@
 # 09 - Plano final (painel de controle)
 
-Trabalho pedido pelo Jean em 20/12/2026: levar o Lume do título ao final. Ramo `claude/plano-final-20261219`; nada na
+Trabalho pedido pelo Jean em 19/12/2026: levar o Lume do título ao final. Ramo `claude/plano-final-20261219`; nada na
 main sem o sim dele. Marcar cada item só depois de testado no jogo.
 
 ## Linha de base (19/12, antes de mexer)
@@ -8,8 +8,8 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 
 ## O que falta
 ### A. Mangue Calado
-- [x] Pintura: M8
-- [ ] Pinturas: M9, M10, M11, M12
+- [x] Pintura: M8, M9
+- [ ] Pinturas: M10, M11, M12
 - [ ] Nós do gancho pintados (20): M5 7 a 10, 14 de M7, 2 de M2
 - [ ] Socó-boi (poses), ovos, guarás cinza e vermelhos, flores do ninhal, Raiz-mestra, ícone do gancho
 - [ ] Ilustração final; lembranças `flashback_gancho` e `flashback_guaras`; ambiente sonoro
@@ -39,3 +39,5 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [M8 Toca dos caranguejos](arte/revisao/2026-12-19/m8.jpg): oito painéis; a física seguiu a pintura (parede direita nas
   galerias de cima, laje do meio 100 px maior, cipós terminando onde o desenho termina).
+- [M9 Árvore queimada](arte/revisao/2026-12-19/m9.jpg): uma árvore só, pintada primeiro inteira e depois detalhada em
+  seis painéis. Os três nós fazem parte dela. O cogumelo orelha-de-pau no tronco é o pouso de quem vem do terceiro nó.

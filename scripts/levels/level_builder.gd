@@ -371,7 +371,7 @@ func _construir_objetos() -> void:
 			{"patrol_left": b.get("esq", 0.0), "patrol_right": b.get("dir", 200.0), "hp": b.get("hp", 2)})
 	for m in layout.get("morcegos", []):
 		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]),
-			{"hp": m.get("hp", 2), "variante": layout.get("variante", "")})
+			{"hp": m.get("hp", 2), "fio": m.get("fio", -1.0), "variante": layout.get("variante", "")})
 	for ps in layout.get("passagens", []):
 		var n: StaticBody2D = preload("res://scripts/objects/passagem.gd").new()
 		n.position = Vector2(ps["x"], ps["y"])
@@ -450,7 +450,7 @@ func _construir_objetos() -> void:
 		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
 			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})
 	for v in layout.get("cipos", []):
-		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]), {"altura": v.get("altura", 288.0)})
+		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]), {"altura": v.get("altura", 288.0), "pintado": v.get("pintado", false)})
 	if layout.has("pena_dourada"):
 		var pd2: Dictionary = layout["pena_dourada"]
 		_inst("res://scenes/objects/feather_pickup.tscn", Vector2(pd2["x"], pd2["y"]))
