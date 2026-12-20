@@ -164,7 +164,7 @@ func _bichos() -> void:
 func _mapinguari() -> void:
 	GameState.set_checkpoint("pouso_s8", Vector2(32200, 930))
 	var luta = game.nivel.get_node("MapinguariLuta")
-	await _por(Vector2(33300, 940))
+	await _por(Vector2(34620, 940))
 	ok(luta.estado == "fase1" and luta._muros.size() == 2, "a luta comeca ao entrar na clareira")
 	ok(await _soco(luta), "ele soca o chao e o punho prende")
 	ok(luta._ondas.size() == 2, "o soco solta duas ondas")
@@ -182,7 +182,7 @@ func _mapinguari() -> void:
 	var x0: float = p.global_position.x
 	await _quadros(30)
 	ok(p.global_position.x > x0 + 40.0, "a boca da barriga puxa (%d)" % (p.global_position.x - x0))
-	await _por(Vector2(33000, 940), 1)
+	await _por(Vector2(34420, 940), 1)
 	await _queimar(luta)
 	await _bicar(luta, 3)
 	ok(luta.coberto and luta.acertos == 3, "no terceiro acerto os espinhos voltam")
@@ -208,7 +208,7 @@ func _mapinguari() -> void:
 	await _quadros(3)
 	await _abrir_jogo()
 	luta = game.nivel.get_node("MapinguariLuta")
-	await _por(Vector2(33300, 940))
+	await _por(Vector2(34620, 940))
 	luta.coberto = false
 	p._morrer()
 	await _quadros(10)

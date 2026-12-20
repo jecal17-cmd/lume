@@ -9,6 +9,8 @@ extends "res://scripts/objects/luta_chefe.gd"
 ## 3. Final: a ultima bolha sai da boca dela e nao estoura. O canto esta inteiro la dentro.
 ## Valores para afinar jogando.
 
+const ALTO := 290.0              # sentada; mais de 3 vezes a Lume (docs/16)
+const NADA_CAIXA := Vector2(190, 90)
 const RESPOSTAS := 3
 const NOTAS := {"fase1": [2, 3, 3], "fase2": [3, 4, 4]}
 const BATIDA := 0.9
@@ -48,8 +50,10 @@ func _preparar() -> void:
 	_alta = dados["mare"][1]
 	_iara = preload("res://scripts/enemies/chefe_corpo.gd").new()
 	_iara.nome = "iara"
-	_iara.tam = Vector2(80, 120)
-	_iara.altura_arte = 170.0
+	_iara.tam = Vector2(150, 250)
+	_iara.altura_arte = ALTO
+	_iara.ritmo = {"parado": 1.2, "canta": 2.4, "nada": 9.0, "solta": 2.5, "calma": 0.8}
+	_iara.uma_vez = ["solta"]
 	_iara.cor = Color(0.25, 0.4, 0.42)
 	_iara.position = _pedra
 	add_child(_iara)
@@ -117,6 +121,7 @@ func _luta(g: int) -> void:
 		_final(g)
 
 func _mare(y: float, g: int) -> bool:
+	_iara.pose = "ergue"      # e ela quem chama a agua
 	Impacto.tremer(get_viewport(), 4.0, 0.4)
 	create_tween().tween_property(_agua, "position:y", y, MARE_T).set_trans(Tween.TRANS_SINE)
 	return await _esperar(MARE_T + 0.2, g)
@@ -128,8 +133,12 @@ func _atrair(g: int, fase: String) -> bool:
 	if fase == "fase1":
 		_puxa = true
 		for i in JATOS:
+			_iara.pose = "ergue"
 			_jatos.append({"x": _player.global_position.x, "t": 0.0})
-			if not await _esperar(0.95, g):
+			if not await _esperar(JATO_AVISO, g):
+				return false
+			_iara.pose = "manda"
+			if not await _esperar(0.25, g):
 				return false
 		_puxa = false
 		return await _esperar(0.7, g)
@@ -142,6 +151,7 @@ func _atrair(g: int, fase: String) -> bool:
 		if not await _esperar(0.65, g):      # bolhas no lugar de onde ela sai
 			return false
 		_iara.pose = "nada"
+		_iara.medir(NADA_CAIXA)
 		_iara.ferindo(true)
 		var ate := arena_esq + 110.0 if lado > 0.0 else arena_dir - 110.0
 		while absf(_iara.position.x - ate) > 2.0:
@@ -179,9 +189,9 @@ func _contracanto(g: int, fase: String) -> bool:
 			_vez = false
 	_player.afinar()
 	if _resp.size() >= n:
-		_iara.pose = "surpresa"
-		_bolhas.append({"pos": _iara.position + Vector2(0, -130), "t": 0.0})
-		Impacto.faiscas(get_parent(), _iara.global_position + Vector2(0, -120), Color(0.6, 1.0, 0.9), 14, 160.0)
+		_iara.pose = "surpresa"      # nao era para sair: uma bolha do canto escapa da garganta
+		_bolhas.append({"pos": _iara.position + _boca(), "t": 0.0})
+		Impacto.faiscas(get_parent(), _iara.global_position + _boca(), Color(0.6, 1.0, 0.9), 14, 160.0)
 		_contar(RESPOSTAS, 2)
 		_cantadas = 0
 		return await _esperar(1.0, g)
@@ -203,6 +213,10 @@ func _ao_assobiar() -> void:
 	else:
 		_player.afinar(TONS[_resp.size()])
 
+## A boca dela, de onde sai o canto (relativa aos pes).
+func _boca() -> Vector2:
+	return Vector2(_iara.olhando * 50.0, -ALTO * 0.74)
+
 func _nota(i: int, vol: float) -> void:
 	_som.pitch_scale = TONS[i % TONS.size()] * 0.8
 	_som.volume_db = linear_to_db(vol) - 5.0
@@ -217,10 +231,10 @@ func _final(g: int) -> void:
 		return
 	_iara.flutua = false
 	_iara.position = _pedra
-	_iara.pose = "surpresa"
+	_iara.pose = "solta"
 	# a ultima bolha nao estoura: o canto continua inteiro la dentro
-	_ultima = _pedra + Vector2(0, -140)
-	create_tween().tween_property(self, "_ultima", _pedra + Vector2(-230, -190), 2.0).set_trans(Tween.TRANS_SINE)
+	_ultima = _pedra + _boca() + Vector2(_iara.olhando * 40.0, -20)
+	create_tween().tween_property(self, "_ultima", _pedra + Vector2(-230, -ALTO - 40.0), 2.0).set_trans(Tween.TRANS_SINE)
 	if not await _esperar(2.1, g):
 		return
 	_player.afinar(0.8)
@@ -253,7 +267,7 @@ func _draw() -> void:
 			draw_rect(Rect2(x - 16, piso_y - 350.0, 32, 350.0), Color(0.9, 1.0, 1.0, 0.6 * k))
 	# as notas que ela cantou, por altura; acendem quando a Lume responde
 	for i in _cantadas:
-		var p := _iara.position + Vector2((i - (_alvo - 1) / 2.0) * 52.0, -215.0 - (TONS[i % TONS.size()] - 1.0) * 90.0)
+		var p := _iara.position + Vector2((i - (_alvo - 1) / 2.0) * 52.0, -ALTO - 45.0 - (TONS[i % TONS.size()] - 1.0) * 90.0)
 		var acesa := i < _resp.size()
 		draw_circle(p, 15.0, Color(0.55, 1.0, 0.85, 0.95) if acesa else Color(0.95, 0.75, 0.9, 0.8))
 		draw_arc(p, 20.0, 0, TAU, 20, Color(1, 1, 1, 0.35), 2.0)

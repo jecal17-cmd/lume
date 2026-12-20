@@ -153,7 +153,7 @@ func _jogo() -> void:
 
 	GameState.set_checkpoint("pouso_c8", Vector2(32300, -130))
 	var luta = game.nivel.get_node("SaciLuta")
-	await _por(Vector2(33100, -130))
+	await _por(Vector2(34760, -130))
 	ok(luta.estado == "fase1" and luta._muros.size() == 2, "a luta comeca ao entrar na arena")
 	Engine.time_scale = 4.0
 	for fase in ["fase1", "fase2"]:
@@ -199,7 +199,7 @@ func _jogo() -> void:
 	await _quadros(3)
 	await _abrir_jogo()
 	luta = game.nivel.get_node("SaciLuta")
-	await _por(Vector2(33100, -130))
+	await _por(Vector2(34760, -130))
 	luta.acertos = 2
 	p._morrer()
 	await _quadros(10)

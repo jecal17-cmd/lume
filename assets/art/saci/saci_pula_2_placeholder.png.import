@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dguwsfrl0ycdm"
-path="res://.godot/imported/curupira_tonto_placeholder.png-7fa074de88d365a86f6415c08b8fe835.ctex"
+uid="uid://pyem6jksvefo"
+path="res://.godot/imported/saci_pula_2_placeholder.png-b2142a9d272ccb287f443b0d30a0746f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/curupira/curupira_tonto_placeholder.png"
-dest_files=["res://.godot/imported/curupira_tonto_placeholder.png-7fa074de88d365a86f6415c08b8fe835.ctex"]
+source_file="res://assets/art/saci/saci_pula_2_placeholder.png"
+dest_files=["res://.godot/imported/saci_pula_2_placeholder.png-b2142a9d272ccb287f443b0d30a0746f.ctex"]
 
 [params]
 

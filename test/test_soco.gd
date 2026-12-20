@@ -29,6 +29,7 @@ func _ciclo(nome: String) -> void:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 	var antes: int = luta.acertos
+	p.light = p.max_light
 	p._invuln = 1.0          # a esquiva: o bote passa
 	await _esperar(0.7)
 	ok(luta._soco.pose == "preso" and luta._soco.vulneravel, "%s: errou e o bico ficou preso (%s, %s)" % [nome, luta._soco.pose, luta.estado])
@@ -39,6 +40,22 @@ func _ciclo(nome: String) -> void:
 	p._atacar()
 	await _esperar(0.3)
 	ok(luta.acertos == antes + 1 or (antes == 2 and luta.acertos == 0), "%s: a bicada na cabeca presa conta (%d -> %d)" % [nome, antes, luta.acertos])
+
+func _bote_perdido() -> void:
+	var t := 0.0
+	while luta._vaga == null and t < 14.0:
+		p._invuln = 1.0
+		p.light = p.max_light
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+
+func _passar_onda(pendurada: bool) -> void:
+	var no = get_tree().get_nodes_in_group("nos_raiz").filter(func(n): return n.no_id == "no_arena_1")[0]
+	while luta._vaga != null and is_instance_valid(luta._vaga):
+		if pendurada:
+			p.global_position = no.global_position + p.gancho.PENDURADA
+			p.velocity = Vector2.ZERO
+		await get_tree().physics_frame
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -87,6 +104,24 @@ func _ready() -> void:
 
 	ok(luta._soco.cabeca_global().y < luta.mare_y and luta._soco.position.y - 150.0 < luta.mare_y,
 		"com a mare alta o soco boia, com o corpo fora da agua (%s)" % luta._soco.position)
+
+	# a onda: na raiz ela leva 1 de luz; pendurada num no, nao
+	await _bote_perdido()
+	_por(luta.refugio)
+	p.light = p.max_light
+	await _passar_onda(false)
+	ok(p.light == p.max_light - 1, "a onda cobre a raiz alta e apaga 1 de luz (%d)" % p.light)
+	await _bote_perdido()
+	p.light = p.max_light
+	await _passar_onda(true)
+	ok(p.light == p.max_light, "pendurada no no, a onda passa por baixo (%d)" % p.light)
+	_por(luta.ninho + Vector2(-60, -30))
+	await _esperar(0.3)
+	var x0: float = p.global_position.x
+	luta._no_ninho_t = 5.0
+	luta._guardar_ninho(0.1)
+	await _esperar(0.25)
+	ok(p.global_position.x < x0 - 80.0, "durante a mare ele empurra a Lume para longe do ninho (%d -> %d)" % [x0, p.global_position.x])
 
 	# fase 2: botes nos nos; tres acertos na cabeca presa
 	for i in 3:

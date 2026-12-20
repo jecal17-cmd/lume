@@ -4,7 +4,8 @@ extends Node2D
 ## 1. O bote: aviso de 0,4 s e um bote reto ate a Lume; se erra, o bico fica preso 2 s (hora de bicar).
 ##    Tres bicadas, uma por ciclo.
 ## 2. A mare: ele bate as asas e o chao vira agua funda. So restam os nos e as raizes altas; ele anda
-##    na agua e da botes nos nos. Tres acertos na cabeca presa.
+##    na agua e da botes nos nos. Depois de cada bote ele bate as asas e uma onda cobre as raizes: so quem
+##    esta pendurada num no escapa. Perto do ninho ele empurra a Lume com o vento. Tres acertos na cabeca presa.
 ## 3. Final: cansado no ninho. A Lume assobia baixinho perto dele (cobrindo a chama); as flores do
 ##    ninhal reacendem, os guaras acordam vermelhos, ele tenta cantar e nada sai. "Quem calou o mangue?"
 ## Morrer na luta volta ao Pouso 4 e a luta recomeca do zero. Valores para afinar jogando.
@@ -25,6 +26,10 @@ const ACERTOS := 3
 const MARE_SOBE := 2.5          # s
 const BOIA := 130.0             # quanto ele sobe com a mare
 const VEL_NA_AGUA := 140.0
+const ONDA_AVISO := 1.3         # s: a agua recua e ele bate as asas
+const ONDA_VEL := 640.0
+const ONDA_TOPO := 2584.0 - 2900.0   # a crista acima da mare: cobre a raiz alta, passa rente aos nos
+const VENTO_ESPERA := 0.7       # s que ele deixa a Lume no ninho durante a mare
 const VEL_NA_LAMA := 220.0
 const PERTO_BOTE := 600.0       # na fase 1 ele chega ate aqui da Lume antes do bote
 const FOLGA_PAREDE := 260.0     # o corpo dele nao passa da beira da arena
@@ -57,6 +62,10 @@ var _luz_final := 0.0
 var _halo := _fazer_halo()    # brilho macio das flores acesas
 var _assobiou_perto := false
 var _beira: Sprite2D            # beira da frente do ninho
+var _vaga: Node2D               # a onda que esta passando
+var _avisou_onda := false
+var _avisou_ninho := false
+var _no_ninho_t := 0.0
 var _rearmar := 0.0            # depois de morrer, espera a Lume renascer no Pouso
 
 static func _fazer_halo() -> GradientTexture2D:
@@ -127,7 +136,7 @@ func _esperar(s: float, g: int) -> bool:
 func _progresso(fase: int, feitos: int) -> void:
 	var hud := get_tree().get_first_node_in_group("hud")
 	if hud != null and hud.has_method("luta_progresso"):
-		hud.luta_progresso(fase, feitos, "Bique o bico preso" if fase == 1 else "Do nó, solte por cima e bique a cabeça")
+		hud.luta_progresso(fase, feitos, "Bique o bico preso" if fase == 1 else "A onda cobre as raízes: fique num nó")
 
 # ---------- inicio e reinicio ----------
 func _iniciar() -> void:
@@ -150,6 +159,9 @@ func _ao_morrer() -> void:
 	_progresso(0, 0)
 	_fechar(false)
 	_baixar_mare(0.1)
+	if _vaga != null and is_instance_valid(_vaga):
+		_vaga.queue_free()
+	_vaga = null
 	_soco.vulneravel = false
 	_soco.ferindo(false)
 	_soco.pose = "parado"
@@ -271,7 +283,7 @@ func _ao_bicar() -> void:
 # ---------- fase 2: a mare ----------
 func _fase2(g: int) -> void:
 	# ele bate as asas e a mare sobe; quem ficar no chao volta a raiz alta
-	_soco.pose = "aviso"
+	_soco.pose = "asas"
 	_agua.volta = refugio
 	_subir_mare()
 	if not await _esperar(MARE_SOBE + 0.4, g):
@@ -290,8 +302,65 @@ func _fase2(g: int) -> void:
 			var x := clampf(_player.global_position.x - 420.0 * _soco.olhando, arena_esq + FOLGA_PAREDE, arena_dir - FOLGA_PAREDE)
 			_soco.position.x = move_toward(_soco.position.x, x, VEL_NA_AGUA * d)
 			_soco.descansar_cabeca()
+			_guardar_ninho(d)
 		if not await _bote(g):
 			return
+		if estado != "fase2" or not await _onda(g):
+			return
+
+## A mare e o perigo (pedido do Jean, 20/12): a agua recua, ele bate as asas e a onda varre as raizes.
+func _onda(g: int) -> bool:
+	_soco.pose = "asas"
+	var recua := create_tween()
+	recua.tween_property(_agua, "position:y", mare_y + 36.0, ONDA_AVISO * 0.7).set_trans(Tween.TRANS_SINE)
+	recua.tween_property(_agua, "position:y", mare_y, ONDA_AVISO * 0.5)
+	Impacto.tremer(get_viewport(), 3.0, ONDA_AVISO)
+	Sons.tocar(self, "gancho", -2.0)
+	if not _avisou_onda:
+		_avisou_onda = true
+		get_tree().call_group("hud", "mostrar_mensagem", "A onda vai cobrir as raízes! Segure {gancho} e fique num nó.")
+	var o := preload("res://scripts/objects/onda.gd").new()
+	o.altura = -ONDA_TOPO
+	o.fundo = piso_y - mare_y
+	o.position = Vector2(ninho.x - 420.0, mare_y)
+	o.z_index = 2
+	o.pegou.connect(func():
+		Impacto.faiscas(get_parent(), _player.global_position, Color(0.8, 0.92, 0.95, 0.9), 16, 260.0)
+		_player.cair_na_agua(refugio))
+	add_child(o)
+	_vaga = o
+	o.create_tween().tween_property(o, "k", 1.0, ONDA_AVISO).set_trans(Tween.TRANS_SINE)
+	if not await _esperar(ONDA_AVISO, g):
+		return false
+	while o.position.x > arena_esq - 320.0:
+		await get_tree().physics_frame
+		if not _agora_gen(g):
+			return false
+		o.position.x -= ONDA_VEL * get_physics_process_delta_time()
+		o.k = clampf((o.position.x - arena_esq + 320.0) / 260.0, 0.0, 1.0)
+		o.conferir(_player)
+	o.queue_free()
+	_vaga = null
+	_soco.pose = "parado"
+	_soco.descansar_cabeca()
+	return true
+
+## Durante a mare ele nao deixa a Lume ficar no ninho nem na raiz que leva a ele: o vento das asas a empurra.
+func _guardar_ninho(d: float) -> void:
+	if _player.is_on_floor() and _player.global_position.x > ninho.x - 560.0:
+		_no_ninho_t += d
+	else:
+		_no_ninho_t = 0.0
+	if _no_ninho_t < VENTO_ESPERA:
+		return
+	_no_ninho_t = 0.0
+	_soco.sopro = 0.7
+	_player.velocity = Vector2(-900.0, -420.0)
+	Impacto.faiscas(get_parent(), _player.global_position + Vector2(40, 0), Color(0.8, 0.88, 0.85, 0.7), 14, 320.0)
+	Impacto.tremer(get_viewport(), 3.0, 0.2)
+	if not _avisou_ninho:
+		_avisou_ninho = true
+		get_tree().call_group("hud", "mostrar_mensagem", "Ele não deixa ninguém perto dos ovos.")
 
 func _subir_mare() -> void:
 	_agua.position.y = piso_y + 20.0

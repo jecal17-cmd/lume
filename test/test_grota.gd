@@ -204,7 +204,7 @@ func _jogo() -> void:
 func _curupira() -> void:
 	GameState.set_checkpoint("pouso_g10", Vector2(42900, 3110))
 	var luta = game.nivel.get_node("CurupiraLuta")
-	await _por(Vector2(44100, 3110))
+	await _por(Vector2(45900, 3110))
 	ok(luta.estado == "fase1", "a luta comeca ao entrar na clareira")
 	Engine.time_scale = 4.0
 	var certo := true
@@ -253,7 +253,7 @@ func _curupira() -> void:
 	await _quadros(10)
 	p = game.player
 	luta = game.nivel.get_node("CurupiraLuta")
-	await _por(Vector2(44100, 3110))
+	await _por(Vector2(45900, 3110))
 	ok(luta.estado == "fase1", "nova luta")
 	luta.acertos = 2
 	p._morrer()

@@ -1,8 +1,8 @@
 extends Node2D
 ## Luta do Curupira, guardiao da Grota (docs/11). Ele some na poeira e deixa pegadas, e os pes dele sao
 ## virados para tras: quem segue os dedos olha para o lado errado. Ele vem do lado do calcanhar.
-## 1. Uma trilha: ler as pegadas, sair da corrida (esquiva, pulo ou no) e bicar enquanto ele esta tonto
-##    de bater na pedra. Tres bicadas, uma por ciclo.
+## 1. Uma trilha, e o vulto dele ainda se ve andando: aprende-se que os dedos apontam ao contrario. Sair da
+##    corrida (esquiva ou no) e bicar enquanto ele esta tonto de bater na pedra. Tres bicadas, uma por ciclo.
 ## 2. Duas trilhas, uma falsa: o Assobio acende a verdadeira. Ele corre ida e volta e pedras caem do teto.
 ## 3. Final: ele assobia, a Lume responde, e ele reconhece a voz. Limpa o ultimo nicho: o nome nao foi
 ##    apagado. Morrer na luta volta ao Pouso e ela recomeca do zero. Valores para afinar jogando.
@@ -13,12 +13,16 @@ const ACERTOS := 3
 const SOME := 0.5                # s da poeira
 const TRILHA := 0.95             # s para a trilha aparecer inteira
 const LER := 0.55                # s a mais para decidir
-const AVISO := 0.4
-const CORRE_1 := 600.0
+const AVISO := 0.75
+const VULTO := 0.38              # na fase 1 ele nao some de todo
+const FOLGA := 235.0             # longe do muro: ele nunca fica atras das pedras
+const CORRE_1 := 560.0
 const CORRE_2 := 700.0
-const TONTO := 2.0
+const TONTO := 3.0
+const BATE := 0.35
 const PEGADAS := 7
-const PASSO := 92.0
+const PASSO := 110.0
+const TAM_PEGADA := 2.1
 const PEDRAS := 3
 const PEDRA_AVISO := 0.7
 const ALTO_PEDRA := 620.0
@@ -84,7 +88,7 @@ func _esperar(s: float, g: int) -> bool:
 func _progresso(fase: int, feitos: int) -> void:
 	var hud := get_tree().get_first_node_in_group("hud")
 	if hud != null:
-		hud.luta_progresso(fase, feitos, "Bique enquanto ele está tonto" if fase == 1 else "O Assobio mostra a trilha verdadeira")
+		hud.luta_progresso(fase, feitos, "Saia da frente: ele bate na pedra e fica tonto" if fase == 1 else "O Assobio mostra a trilha verdadeira")
 
 # ---------- inicio e reinicio ----------
 func _iniciar() -> void:
@@ -139,6 +143,7 @@ func _muro(x: float) -> void:
 			p.color = Color(0.24, 0.27, 0.29).lightened(0.04 * (i % 3))
 			sb.add_child(p)
 	add_child(sb)
+	move_child(sb, 0)        # atras do Curupira
 	sb.set_meta("x", x)
 	_muros.append(sb)
 
@@ -168,17 +173,21 @@ func _ciclo(g: int) -> bool:
 	var fase := estado
 	_poeira(_cur.position)
 	_cur.ferindo(false)
-	_cur.create_tween().tween_property(_cur, "modulate:a", 0.0, SOME)
+	_cur.create_tween().tween_property(_cur, "modulate:a", VULTO if fase == "fase1" else 0.0, SOME)
 	if not await _esperar(SOME, g):
 		return false
 	lado = 1.0 if randf() < 0.5 else -1.0
 	_deixar_trilhas(fase)
+	var de := _borda(lado)
+	if fase == "fase1":       # o vulto anda ate a beira: da para ver de que lado ele vem
+		_cur.pose = "corre"
+		_cur.olhando = signf(de - _cur.position.x) if absf(de - _cur.position.x) > 4.0 else -lado
+		_cur.create_tween().tween_property(_cur, "position:x", de, TRILHA + LER * 0.6)
 	if not await _esperar(TRILHA + LER + (0.45 if fase == "fase2" else 0.0), g):
 		return false
-	var de := _borda(lado)
 	_cur.position = Vector2(de, piso_y)
 	_cur.olhando = -lado
-	_cur.pose = "parado"
+	_cur.pose = "aviso"       # abaixa o corpo: a hora de sair da frente
 	_cur.create_tween().tween_property(_cur, "modulate:a", 1.0, AVISO * 0.6)
 	_poeira(_cur.position)
 	if not await _esperar(AVISO, g):
@@ -197,7 +206,7 @@ func _ciclo(g: int) -> bool:
 			return false
 	trilhas.clear()
 	_cur.ferindo(false)
-	_cur.pose = "tonto"
+	_cur.pose = "bate"        # da de cara na pedra e cambaleia
 	_cur.vulneravel = true
 	Impacto.faiscas(get_parent(), _cur.global_position + Vector2(_cur.olhando * 30.0, -90), Color(0.8, 0.85, 0.8), 12, 220.0)
 	Impacto.tremer(get_viewport(), 5.0, 0.2)
@@ -210,6 +219,8 @@ func _ciclo(g: int) -> bool:
 		if not _agora_gen(g):
 			return false
 		t += get_physics_process_delta_time()
+		if t > BATE:
+			_cur.pose = "tonto"
 	_cur.vulneravel = false
 	_cur.pose = "parado"
 	if estado == "final":
@@ -218,7 +229,7 @@ func _ciclo(g: int) -> bool:
 	return true
 
 func _borda(l: float) -> float:
-	return arena_dir - 70.0 if l > 0.0 else arena_esq + 70.0
+	return arena_dir - FOLGA if l > 0.0 else arena_esq + FOLGA
 
 func _correr(dir: float, vel: float, g: int) -> bool:
 	var ate := _borda(dir)
@@ -234,7 +245,7 @@ func _deixar_trilhas(fase: String) -> void:
 	trilhas.clear()
 	_trilha_t = 0.0
 	_revelada = false
-	var meio: float = clampf(_player.global_position.x, arena_esq + 480.0, arena_dir - 480.0)
+	var meio: float = clampf(_player.global_position.x, arena_esq + 520.0, arena_dir - 520.0)
 	trilhas.append(_trilha(meio, -lado, true, 0.0))
 	if fase == "fase2":
 		trilhas.append(_trilha(meio, lado, false, 26.0))
@@ -378,7 +389,7 @@ func _draw() -> void:
 ## Pegada descalca vista de lado no chao: calcanhar redondo e cinco dedos para o lado "dedos".
 func _pegada(p: Vector2, dedos: float, cor: Color) -> void:
 	if _tex_pegada != null:
-		draw_set_transform(p, 0.0, Vector2(-dedos, 1.0))      # a arte aponta para a esquerda
+		draw_set_transform(p, 0.0, Vector2(-dedos, 1.0) * TAM_PEGADA)      # a arte aponta para a esquerda
 		draw_texture(_tex_pegada, -_tex_pegada.get_size() / 2.0, cor)
 		draw_set_transform(Vector2.ZERO)
 		return

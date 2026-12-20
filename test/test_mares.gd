@@ -142,7 +142,7 @@ func _mare() -> void:
 func _iara() -> void:
 	GameState.set_checkpoint("pouso_n8", Vector2(27500, 1570))
 	var luta = game.nivel.get_node("IaraLuta")
-	await _por(Vector2(28500, 1570))
+	await _por(Vector2(29900, 1570))
 	ok(luta.estado == "fase1" and luta._muros.size() == 2, "a luta comeca ao entrar na praia")
 	# errar nao conta
 	var n: int = await _vez(luta)
@@ -177,7 +177,7 @@ func _iara() -> void:
 	await _quadros(3)
 	await _abrir_jogo()
 	luta = game.nivel.get_node("IaraLuta")
-	await _por(Vector2(28500, 1570))
+	await _por(Vector2(29900, 1570))
 	luta.acertos = 2
 	p._morrer()
 	await _quadros(70)

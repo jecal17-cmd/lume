@@ -19,12 +19,26 @@ const TEX := {
 	"dormindo": preload("res://assets/art/soco/soco_dormindo_placeholder.png"),
 	"cantando": preload("res://assets/art/soco/soco_cantando_placeholder.png"),
 	"corpo": preload("res://assets/art/soco/soco_corpo_placeholder.png"),
+	"anda_1": preload("res://assets/art/soco/soco_anda_1_placeholder.png"),
+	"anda_2": preload("res://assets/art/soco/soco_anda_2_placeholder.png"),
+	"anda_3": preload("res://assets/art/soco/soco_anda_3_placeholder.png"),
+	"anda_4": preload("res://assets/art/soco/soco_anda_4_placeholder.png"),
+	"asas_1": preload("res://assets/art/soco/soco_asas_1_placeholder.png"),
+	"asas_2": preload("res://assets/art/soco/soco_asas_2_placeholder.png"),
+	"asas_3": preload("res://assets/art/soco/soco_asas_3_placeholder.png"),
+	"asas_4": preload("res://assets/art/soco/soco_asas_4_placeholder.png"),
 	"pescoco": preload("res://assets/art/soco/soco_pescoco_placeholder.png"),
 	"cabeca": preload("res://assets/art/soco/soco_cabeca_placeholder.png"),
 	"cabeca_aberta": preload("res://assets/art/soco/soco_cabeca_aberta_placeholder.png"),
 }
 # x dos pes em cada recorte (as figuras olham para a esquerda)
-const PES := {"parado": 115.0, "cansado": 141.0, "dormindo": 122.0, "cantando": 127.0, "corpo": 64.0}
+const PES := {"parado": 115.0, "cansado": 141.0, "dormindo": 122.0, "cantando": 127.0, "corpo": 64.0,
+	"anda_1": 126.8, "anda_2": 126.8, "anda_3": 126.8, "anda_4": 126.8,
+	"asas_1": 134.5, "asas_2": 120.3, "asas_3": 135.4, "asas_4": 133.8}
+const DENS_CICLO := 1.24         # as folhas de andar e de bater asas vieram menores
+const ASAS := [1, 2, 2, 3, 4]    # sobe, segura no alto, empurra o ar
+const FPS_ASAS := 7.0
+const PASSO := 46.0              # unidades (x TAM) que ele anda em cada quadro
 const GOLA := Vector2(-36.0, -180.0)      # de onde o pescoco sai do corpo
 const CRANIO := Vector2(172.0, 46.0)      # centro da cabeca no recorte dela (bico para a esquerda)
 const CRANIO_ABERTA := Vector2(160.0, 62.0)
@@ -32,13 +46,17 @@ const ESCALA_CABECA := 0.62               # as cabecas da folha de pecas vieram 
 const LUAR := Color(0.82, 0.9, 0.98)
 
 var olhando := -1.0
-var pose := "parado"            # parado | aviso | bote | preso | cansado | dormindo | cantando
+var pose := "parado"            # parado | asas | aviso | bote | preso | cansado | dormindo | cantando
 var vulneravel := false
 var acertou_lume := false       # o ultimo bote pegou a Lume
 var cabeca: StaticBody2D
 var _fere: Area2D
 var _cabeca_pos := Vector2.ZERO # relativa aos pes
 var _t := 0.0
+var _x_antes := INF
+var _andou := 0.0               # distancia andada: move o ciclo das pernas
+var sopro := 0.0                # s batendo as asas sem sair do lugar (o vento que guarda o ninho)
+var _parou := 1.0               # s desde o ultimo passo
 var _vis: Node2D                # tudo olha para a esquerda; espelha com olhando
 var _inteiro: Sprite2D
 var _corpo: Sprite2D
@@ -158,11 +176,13 @@ func _atualizar_arte(delta: float) -> void:
 	_pescoco.visible = pecas
 	_cab.visible = pecas
 	if not pecas:
-		var t: Texture2D = TEX[pose]
+		var qual := _quadro_inteiro(delta)
+		var dens := DENS_CICLO if qual.begins_with("a") else DENS
+		var t: Texture2D = TEX[qual]
 		_inteiro.texture = t
-		var respira := 1.0 + 0.012 * sin(_t * (1.2 if pose == "dormindo" else 2.0))
-		_inteiro.scale = Vector2(1.0, respira) / DENS
-		_inteiro.position = Vector2(-PES[pose], -t.get_height() * respira / DENS)
+		var respira := 1.0 + (0.012 * sin(_t * (1.2 if pose == "dormindo" else 2.0)) if dens == DENS else 0.0)
+		_inteiro.scale = Vector2(1.0, respira) / dens
+		_inteiro.position = Vector2(-PES[qual], -t.get_height() * respira / dens)
 		_cab_vis = Vector2(-70.0, -215.0)
 		return
 	var alvo := Vector2(_cabeca_pos.x * -olhando, _cabeca_pos.y) / TAM   # espaco de quem olha para a esquerda
@@ -189,6 +209,19 @@ func _atualizar_arte(delta: float) -> void:
 	_cab.position = _cab_vis
 	_cab.rotation = wrapf(dir.angle() - PI, -PI, PI)
 	_cab.modulate = Color(1.25, 1.2, 1.0) if vulneravel else Color.WHITE
+
+## Parado, ele vira passos quando a luta o leva de um lugar a outro; "asas" e o vento que chama a mare.
+func _quadro_inteiro(delta: float) -> String:
+	var dx := 0.0 if _x_antes == INF else position.x - _x_antes
+	_x_antes = position.x
+	_parou = 0.0 if absf(dx) > 0.2 else _parou + delta
+	sopro = maxf(0.0, sopro - delta)
+	if pose == "asas" or (sopro > 0.0 and pose == "parado"):
+		return "asas_%d" % ASAS[int(_t * FPS_ASAS) % ASAS.size()]
+	if pose == "parado" and _parou < 0.12:
+		_andou += dx * olhando       # andando de costas, as pernas voltam
+		return "anda_%d" % (1 + posmod(int(floor(_andou / (PASSO * TAM))), 4))
+	return pose
 
 func _draw() -> void:
 	if pose == "preso":

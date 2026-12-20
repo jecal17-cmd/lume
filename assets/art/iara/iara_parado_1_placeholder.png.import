@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbkybejed6vs3"
-path="res://.godot/imported/curupira_parado_placeholder.png-3a05c5ff7a22ae7a72132e04aa26f1f8.ctex"
+uid="uid://cnb4fjhcra4aj"
+path="res://.godot/imported/iara_parado_1_placeholder.png-59bcfd5370c62ad3a4505449e9fcd591.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/curupira/curupira_parado_placeholder.png"
-dest_files=["res://.godot/imported/curupira_parado_placeholder.png-3a05c5ff7a22ae7a72132e04aa26f1f8.ctex"]
+source_file="res://assets/art/iara/iara_parado_1_placeholder.png"
+dest_files=["res://.godot/imported/iara_parado_1_placeholder.png-59bcfd5370c62ad3a4505449e9fcd591.ctex"]
 
 [params]
 

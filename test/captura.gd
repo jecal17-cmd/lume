@@ -44,6 +44,24 @@ func _ready() -> void:
 func _posar(nivel: Node2D, player: Node2D) -> void:
 	var pose := _arg("pose", "")
 	var luta := nivel.get_node_or_null("SocoLuta")
+	if _arg("curupira", "") != "":      # --curupira=tonto:46400
+		var c := nivel.get_node("CurupiraLuta")
+		c.set_physics_process(false)
+		c._muro(c.arena_esq)
+		c._deixar_trilhas("fase1")
+		c._trilha_t = 9.0
+		c._cur.pose = _arg("curupira", "").get_slice(":", 0)
+		c._cur.position.x = float(_arg("curupira", "").get_slice(":", 1))
+		c._cur.vulneravel = c._cur.pose == "tonto"
+		nivel.travar_camera(c.arena_esq)
+	if _arg("onda", "") != "":          # --onda=71700
+		luta._agua.position.y = luta.mare_y
+		luta._soco.position.y = luta.piso_y - luta.BOIA
+		var o := preload("res://scripts/objects/onda.gd").new()
+		o.altura = -luta.ONDA_TOPO
+		o.k = 1.0
+		o.position = Vector2(float(_arg("onda", "0")), luta.mare_y)
+		luta.add_child(o)
 	if pose == "" or luta == null:
 		return
 	luta.set_physics_process(false)
