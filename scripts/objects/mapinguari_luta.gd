@@ -236,6 +236,14 @@ func _draw() -> void:
 			var k := fmod(_t * 0.5 + i * 0.125, 1.0)
 			draw_circle(Vector2(_x0 - 90 + i * 26, piso_y - k * 260.0), 5.0 + 8.0 * k, Color(0.65, 0.85, 1.0, 0.22 * (1.0 - k)))
 	var m: Vector2 = _map.position
+	if coberto and lutando():      # espinhos saindo do pelo, por tras do corpo: so a Brasa os tira
+		for i in 15:
+			var an := lerpf(-PI * 1.08, PI * 0.08, i / 14.0)
+			var d := Vector2(cos(an), sin(an))
+			var b := m + Vector2(0, -112) + d * Vector2(70, 92)
+			var p := d * (44.0 + 12.0 * sin(i * 2.3) + 3.0 * sin(_t * 2.0 + i))
+			draw_colored_polygon(PackedVector2Array([b - d.orthogonal() * 9.0, b + p, b + d.orthogonal() * 9.0]), Color(0.3, 0.2, 0.15))
+			draw_line(b, b + p * 0.92, Color(0.62, 0.45, 0.3), 2.0)
 	if _peito > 0.0:
 		draw_circle(m + Vector2(_map.olhando * 6.0, -130), 20.0 * _peito, Color(1.0, 0.5, 0.15, 0.35))
 		draw_circle(m + Vector2(_map.olhando * 6.0, -130), 9.0 * _peito, Color(1.0, 0.85, 0.45, 0.95))
