@@ -46,7 +46,7 @@ pintado em cada tela. Uma tela = 1920x1080.
 | M8 Toca dos caranguejos | 3x2, subterrânea | Galerias na lama, raízes chamuscadas soltando vapor. Eco: os guarás cantando no ninhal; um clarão quente passa fora do quadro, a água chia e os guarás se calam. Não aparece quem foi. | 3 chama-marés, 1 lacraia, 1 aranha, 1 taturana | Pena 4 |
 | M9 Árvore queimada | 2x2 | A maior árvore do mangue, queimada (o jogo não diz por quem). Gancho e Planar juntos: soltar do nó com impulso e planar até a outra margem. | 1 taturana, 1 chama-maré, 1 nuvem de maruins, 1 morcego | Pena 5 |
 | M10 Margem do socó | 4x1 | Penas de socó na lama e silêncio total. Antes do chefe. | nenhum | Pouso 4 |
-| M11 Atalho das escoras | 4x1 | Ligação de volta a M2, fechada por raízes que três bicadas abrem, como o atalho da sala 7. | 2 taturanas, 1 morcego | (atalho) |
+| M11 Atalho das escoras | 4x1 | Um galho comprido sobre o vazio, que nasce queimado da árvore da M9 e vai vivo até o tronco oco de escoras; a mata é minúscula lá embaixo. Ligação de volta a M2, fechada por raízes que três bicadas abrem, como o atalho da sala 7. | 2 taturanas, 1 morcego | (atalho) |
 | Chefe: Ninhal do socó | 3x1, arena de 1 tela | Ninho no alto de uma árvore, com ovos de guará. | socó-boi | nenhuma |
 
 ## Bichos
@@ -253,3 +253,8 @@ ajustar a altura.
   até a rampa L2 (36410-37260, de 1494 subindo a 1400); cipó do tronco em x 36480 até L3 (35650-36550, y 1080); gancho
   no `no_m6_2` (36820, 660) até L4 (36410-37280, y 760); cipó curto do tronco até a copa trançada (vazado, 35860-37120,
   y 440), onde está a pena. Do alto se vê a árvore queimada da M9 pequena no horizonte. Cipós e nós pintados.
+- **M11 (Atalho das escoras):** "voltar por cima". O chão é o próprio galho, um polígono sólido que segue a pintura:
+  2062 na saída da M9 (casca queimada), sobe a 1880 no meio, faz uma lombada a 1900 perto de x 65400 e desce a 2060
+  na boca do túnel do atalho (x 66900). Os dois obstáculos de raiz saíram: a sala é o respiro depois da árvore
+  queimada, andada de ponta a ponta sem pulo (teste em `test_mangue`). Taturanas no galho, o morcego num raminho.
+  Embaixo, o teto da M10 em 2140.

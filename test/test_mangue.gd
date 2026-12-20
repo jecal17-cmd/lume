@@ -170,6 +170,25 @@ func _ready() -> void:
 	await _soltar_planando()
 	ok(p.global_position.x > 58250 and p.global_position.y < 2060, "M9: chega ao galho alto (%s)" % p.global_position)
 
+	# M11 (docs/16): o galho comprido se anda de ponta a ponta, sem pulo e sem cair (bichos fora do caminho)
+	for b in get_tree().get_nodes_in_group("inimigos"):
+		var so_bicho: bool = b.get_script() != null and String(b.get_script().resource_path).contains("/enemies/")
+		if so_bicho and b is Node2D and (b as Node2D).global_position.x > 59520.0 and (b as Node2D).global_position.y < 2160.0:
+			b.queue_free()
+	await _por(Vector2(59600, 2030))
+	var anda := 0.0
+	var no_ar11 := 0.0
+	Input.action_press("move_right")
+	while p.global_position.x < 66700.0 and anda < 40.0:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		anda += dt
+		no_ar11 = 0.0 if p.is_on_floor() else no_ar11 + dt
+		if no_ar11 > 0.25:
+			break
+	Input.action_release("move_right")
+	ok(p.global_position.x >= 66700.0 and no_ar11 <= 0.25, "M11: anda o galho inteiro sem sair dele (%.1f s, %s)" % [anda, p.global_position])
+
 	# M11: tres bicadas abrem o atalho de volta ao Lodo baixo
 	await _por(Vector2(66880, 2030))
 	p.facing = 1
