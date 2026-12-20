@@ -12,6 +12,7 @@ var spawn_pos := Vector2.ZERO
 var _mat_fundo: ShaderMaterial
 var _musica_atual := ""
 var _trocando := false
+var _manha := false              # final feito: a floresta acordou
 
 func _ready() -> void:
 	add_to_group("jogo")
@@ -32,6 +33,46 @@ func _ready() -> void:
 	nivel.definir_alvo(player)
 	_tocar_musica()
 	_fade_entrada()
+	if GameState.data.get("final_feito", false):
+		amanhecer(0.0)
+	if GameState.data.get("bolha_canto", false) and not GameState.data.get("final_feito", false):
+		seguir_bolha(player.global_position)
+
+## Depois do final a floresta fica acesa: luz quente por cima de tudo e todas as flores em brasa.
+func amanhecer(dur: float) -> void:
+	if get_node_or_null("Manha") != null:
+		return
+	_manha = true
+	var camada := CanvasLayer.new()
+	camada.name = "Manha"
+	camada.layer = 2
+	add_child(camada)
+	var r := TextureRect.new()
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(1.0, 0.72, 0.4, 0.42), Color(1.0, 0.85, 0.55, 0.16)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0.5, 0.0)
+	gt.fill_to = Vector2(0.5, 1.0)
+	r.texture = gt
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	r.material = m
+	camada.add_child(r)
+	if dur > 0.0:
+		r.modulate.a = 0.0
+		create_tween().tween_property(r, "modulate:a", 1.0, dur)
+
+## A bolha que nao abre acompanha a Lume por todas as areas ate a Fenda (docs/15).
+func seguir_bolha(de: Vector2) -> void:
+	var b := Area2D.new()
+	b.set_script(preload("res://scripts/objects/bolha_canto.gd"))
+	b.seguindo = true
+	add_child.call_deferred(b)
+	b.position = de
 
 ## Monta o nivel da area atual (GameState.area()) a partir do layout dela (data/areas.json).
 func _montar_nivel() -> void:
@@ -79,7 +120,7 @@ func _process(_delta: float) -> void:
 		return
 	var tela := get_viewport_rect().size
 	_mat_fundo.set_shader_parameter("lampada", player.get_global_transform_with_canvas().origin / tela)
-	_mat_fundo.set_shader_parameter("raio", 0.1 + 0.22 * player.light / float(player.max_light))
+	_mat_fundo.set_shader_parameter("raio", 3.0 if _manha else 0.1 + 0.22 * player.light / float(player.max_light))
 	_mat_fundo.set_shader_parameter("aspecto", tela.x / tela.y)
 
 func _tocar_musica() -> void:

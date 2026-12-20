@@ -13,6 +13,7 @@ var altura_arte := 140.0          # altura da pose_ref na tela
 var pose_ref := "parado"
 var fps := 12.0
 var cor := Color(0.5, 0.4, 0.35)
+var passo_quadros := 1              # ciclos longos (<pose>_01..NN, tirados de video): usa 1 a cada N
 var flutua := false               # nao alinha os pes (agua, ar)
 
 var pose := "parado"
@@ -82,8 +83,15 @@ func _quadros_de(p: String) -> int:
 		var n := 0
 		while textura("%s_%d" % [p, n + 1]) != null:
 			n += 1
+		if n == 0:
+			while ResourceLoader.exists(_caminho_video(p, n)):
+				n += 1
+				_tex["%s_%d" % [p, n]] = load(_caminho_video(p, n - 1))
 		_ciclo[p] = n
 	return _ciclo[p]
+
+func _caminho_video(p: String, i: int) -> String:
+	return "res://assets/art/%s/%s_%02d_placeholder.png" % [pasta, p, 1 + i * passo_quadros]
 
 func _process(delta: float) -> void:
 	_t += delta

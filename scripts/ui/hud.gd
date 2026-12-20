@@ -8,6 +8,7 @@ const PENA_DOURADA := preload("res://assets/art/pena_dourada_placeholder.png")
 const APAGADA := Color(0.75, 0.75, 0.85, 0.45)   # pena que ainda falta: visivel, mas sem brilho
 
 signal lembranca_fechada
+signal creditos_fechados
 
 var _chamas: Array[TextureRect] = []
 var _msg: RichTextLabel
@@ -21,6 +22,8 @@ var _pausa: Control
 var _pausa_lista: RichTextLabel
 var _pausa_titulo: Label
 var _final: Control
+var _creditos: Control
+var _creditos_ms := 0
 var _final_img: TextureRect
 var _final_pergunta: Label
 var _usando_toque := false
@@ -53,6 +56,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_fechar_lembranca()
 			get_viewport().set_input_as_handled()
 			return
+	if _creditos != null:
+		if Time.get_ticks_msec() - _creditos_ms > 1000 and (event.is_action_pressed("jump") or event.is_action_pressed("attack") or event.is_action_pressed("pause")):
+			fechar_creditos()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch and event.pressed:
 		if not _usando_toque:
 			_mostrar_toque(true)
@@ -71,7 +79,9 @@ func _notification(what: int) -> void:
 		if _pausa != null and not get_tree().paused:
 			_alternar_pausa()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if _lembranca != null:
+		if _creditos != null:
+			fechar_creditos()
+		elif _lembranca != null:
 			_fechar_lembranca()
 		elif _final.visible:
 			_pausa_sair()
@@ -616,6 +626,65 @@ func mostrar_final(pergunta := "O que houve com os cantos dos animais dessa flor
 	_final.visible = true
 	get_tree().paused = true
 	_final.find_children("*", "Button", true, false)[0].grab_focus.call_deferred()
+
+const CREDITOS := """Lume: o Canto Perdido
+
+
+Criação e direção
+Jean
+
+Arte
+Imagens geradas com o Gemini e dirigidas por Jean
+
+Criaturas do folclore brasileiro
+Curupira, Saci, Iara, Mapinguari, Boitatá
+
+Feito com
+Godot Engine 4.3
+
+
+Para quem ainda canta baixinho.
+
+
+Obrigado por ouvir."""
+
+## Creditos depois do final (e pelo titulo). Sobem devagar; pular vale depois de 1 s.
+func mostrar_creditos() -> void:
+	if _creditos != null:
+		return
+	_creditos = Control.new()
+	_creditos.process_mode = Node.PROCESS_MODE_ALWAYS
+	_creditos.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_creditos)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.05, 0.04, 0.03, 0.96)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_creditos.add_child(fundo)
+	var t := Label.new()
+	t.text = CREDITOS
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 44)
+	t.add_theme_color_override("font_color", Color(1.0, 0.92, 0.76))
+	t.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	t.offset_top = get_viewport().get_visible_rect().size.y
+	_creditos.add_child(t)
+	_creditos.add_child(_dica_pular())
+	_creditos_ms = Time.get_ticks_msec()
+	fundo.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and Time.get_ticks_msec() - _creditos_ms > 1000:
+			fechar_creditos())
+	get_tree().paused = true
+	var anda := _creditos.create_tween()
+	anda.tween_property(t, "offset_top", -1450.0, 26.0)
+	anda.tween_callback(fechar_creditos)
+
+func fechar_creditos() -> void:
+	if _creditos == null:
+		return
+	_creditos.queue_free()
+	_creditos = null
+	get_tree().paused = _pausa.visible
+	creditos_fechados.emit()
 
 func _final_continuar() -> void:
 	_final.visible = false

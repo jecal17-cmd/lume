@@ -18,6 +18,7 @@ const LUTAS := {
 	"saci": preload("res://scripts/objects/saci_luta.gd"),
 	"iara": preload("res://scripts/objects/iara_luta.gd"),
 	"mapinguari": preload("res://scripts/objects/mapinguari_luta.gd"),
+	"boitata": preload("res://scripts/objects/boitata_luta.gd"),
 }
 
 const SHADER_ESCURECE := preload("res://assets/art/escurece_profundidade_placeholder.gdshader")
@@ -466,6 +467,20 @@ func _construir_objetos() -> void:
 		sn.tamanho = Vector2(so["w"], so["h"])
 		sn.forca = so.get("forca", -190.0)
 		add_child(sn)
+	var tom := 0
+	for bb in layout.get("banidas", []):     # cantos banidos (docs/15)
+		var bbn := Area2D.new()
+		bbn.set_script(preload("res://scripts/objects/bolha_banida.gd"))
+		bbn.position = Vector2(bb["x"], bb["y"])
+		bbn.raio = bb.get("raio", 46.0)
+		bbn.tom = tom
+		tom += 1
+		add_child(bbn)
+	if layout.has("bolha_canto"):
+		var bc := Area2D.new()
+		bc.set_script(preload("res://scripts/objects/bolha_canto.gd"))
+		bc.position = Vector2(layout["bolha_canto"][0], layout["bolha_canto"][1])
+		add_child(bc)
 	for d in layout.get("dicas", []):
 		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
 			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})

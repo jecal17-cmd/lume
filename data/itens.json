@@ -30,5 +30,8 @@
   "pena_tocha": {"nome": "Pena da casa das teias", "texto": "As aranhas a guardaram como quem guarda uma luz.", "pena": true},
   "pena_espinhos": {"nome": "Pena entre espinhos", "texto": "O fogo abriu o caminho. A pena não queimou.", "pena": true},
   "cinza_fria": {"nome": "Cinza fria", "texto": "Isto não queimou. Foi apagado."},
-  "apito_barro": {"nome": "Apito de barro", "texto": "Tem a forma de um pássaro. Alguém o fez para uma criança que ainda não sabia cantar."}
+  "apito_barro": {"nome": "Apito de barro", "texto": "Tem a forma de um pássaro. Alguém o fez para uma criança que ainda não sabia cantar."},
+  "escama_quente": {"nome": "Escama da última volta", "texto": "Está gasta do lado de dentro, de tanto se enrolar no mesmo lugar."},
+  "pavio_curto": {"nome": "Pavio curto", "texto": "Sobrou quase nada. Alguém o aparou todos os dias, com cuidado."},
+  "palavra_final": {"nome": "A última palavra", "texto": "A estrofe inteira, riscada na pedra. Termina com um nome curto: Lume."}
 }

@@ -36,6 +36,9 @@ var data := {
 	"mata_curada": false,            # o Saci parou de girar (area 4)
 	"mares_curada": false,           # a Iara largou o canto que nao era dela (area 5)
 	"sertao_curado": false,          # a brasa do peito do Mapinguari voltou (area 6)
+	"coracao_curado": false,         # o Boitata reconheceu a luz (area 7)
+	"bolha_canto": false,            # a bolha que nao abre segue a Lume ate a Fenda
+	"final_feito": false,            # o canto voltou: a floresta acordou
 	"licao_assobio": false,
 	"atalho_aberto": false,
 	"segredos": [],                  # passagens secretas abertas
@@ -65,6 +68,9 @@ func new_game() -> void:
 	data["mata_curada"] = false
 	data["mares_curada"] = false
 	data["sertao_curado"] = false
+	data["coracao_curado"] = false
+	data["bolha_canto"] = false
+	data["final_feito"] = false
 	data["licao_assobio"] = false
 	data["atalho_aberto"] = false
 	data["segredos"] = []
