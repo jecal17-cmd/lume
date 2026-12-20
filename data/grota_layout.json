@@ -1221,17 +1221,20 @@
   {
    "x": 48385,
    "y": 2595,
-   "altura": 550
+   "altura": 550,
+   "pintado": true
   },
   {
    "x": 47555,
    "y": 2130,
-   "altura": 430
+   "altura": 430,
+   "pintado": true
   },
   {
    "x": 48125,
    "y": 1600,
-   "altura": 330
+   "altura": 330,
+   "pintado": true
   }
  ],
  "portas": [
