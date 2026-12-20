@@ -696,13 +696,6 @@
    "y": 1550
   },
   {
-   "tipo": "chama_mare",
-   "x": 27530,
-   "y": 1605,
-   "patrol_left": -130,
-   "patrol_right": 130
-  },
-  {
    "tipo": "maruim",
    "x": 33600,
    "y": 1500

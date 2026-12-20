@@ -27,6 +27,7 @@ func _ready() -> void:
 		for e in lay.get("ecos", []):
 			ecos[e["id"]] = true
 		ok(lay.get("cururus", []).size() == 1, "%s: um Cururu" % a)
+		ok(_enterrados(lay).is_empty(), "%s: nenhum bicho nasce dentro do chao (%s)" % [a, _enterrados(lay)])
 	var sem_pena := itens.keys().filter(func(id): return not itens[id].get("pena", false))
 	ok(sem_pena.size() == 20, "20 itens (%d)" % sem_pena.size())
 	ok(itens.size() - sem_pena.size() == 20, "20 penas (%d)" % (itens.size() - sem_pena.size()))
@@ -147,3 +148,14 @@ func _ready() -> void:
 
 	print("colecao falhas=", fails)
 	get_tree().quit(1 if fails > 0 else 0)
+
+## Bichos que o layout poe dentro de um bloco cheio (o bicho que vive no teto ou na toca fica de fora).
+func _enterrados(lay: Dictionary) -> Array:
+	var r := []
+	for b in lay["bichos"]:
+		if b["tipo"] in ["aranha", "moreia"]:
+			continue
+		for c in lay["blocos"]:
+			if not c.get("vazado", false) and Rect2(c["x"], c["y"], c["w"], c["h"]).grow(-4).has_point(Vector2(b["x"], b["y"])):
+				r.append("%s %d" % [b["tipo"], b["x"]])
+	return r
