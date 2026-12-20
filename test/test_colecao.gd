@@ -109,6 +109,19 @@ func _ready() -> void:
 	ok(cam.offset == Vector2.ZERO, "sem tremor, a camera fica parada")
 	Opcoes.definir_tremor(antes, false)
 
+	# som e nevoa de cada area
+	var ar = preload("res://scripts/systems/ambiente.gd").new()
+	add_child(ar)
+	for a in AREAS:
+		GameState.data["area"] = a
+		ar.entrar_area()
+		ok(ar._som.playing and ar._ret.visible, "%s tem som de fundo e nevoa" % a)
+	for nome in ["bicada", "queda", "gancho", "item", "chama", "eco", "agua", "brasa", "raizes"]:
+		var som := Sons.tocar(p, nome)
+		ok(som != null and som.playing, "som %s" % nome)
+		if som != null:
+			som.free()
+
 	# a trilha ganha um instrumento a cada canto
 	var tr = preload("res://scripts/systems/trilha.gd").new()
 	add_child(tr)

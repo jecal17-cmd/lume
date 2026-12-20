@@ -36,6 +36,7 @@ func revelar() -> void:
 	if licao or GameState.data["echoes"].has(eco_id):
 		return
 	GameState.add_echo(eco_id)
+	Sons.tocar(self, "eco", -3.0)
 	var t := create_tween()
 	t.tween_property(sprite, "modulate:a", 0.9, 0.5)
 	get_tree().call_group("hud", "mostrar_mensagem", "Um eco apareceu na parede. Veja no Registro (pausa).")

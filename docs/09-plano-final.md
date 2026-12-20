@@ -14,8 +14,9 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - [ ] Ícone do gancho
 - [ ] Ilustração final; lembranças `flashback_gancho` e `flashback_guaras`; ambiente sonoro
 ### B. Raízes
-- [ ] Voo da presa solta, poses `_caido`, batidas reais, música com tom, névoa (câmera para cima e para baixo: feita)
-- [ ] Compressão de textura no celular; 60 fps no aparelho (só o Jean confere)
+- [ ] Voo da presa solta, poses `_caido`, batidas reais, (câmera para cima e para baixo, névoa e música: feitas)
+- [x] Compressão das pinturas
+- [ ] 60 fps no aparelho (só o Jean confere)
 ### C. Áreas novas (layout, alcance, pintura, física, bichos, chefe, pistas, Pousos, testes)
 - [ ] (jogável em blocos do título aos créditos, com testes; falta a arte das áreas abaixo)
 - [ ] Grota de Pedra, Curupira (G1 a G7 pintadas): layout, alcance, bichos, luta e testes prontos em blocos (docs/11); falta a arte
@@ -60,6 +61,10 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   recompensa de explorar). Valores em docs/01.
 - 20/12, trilha: sintetizada por nós (nenhum serviço), um instrumento por canto: berimbau (Mangue), violão (Grota), flauta
   (Mata), cuíca (marés), segunda voz do violão (Sertão) e da flauta (Coração). O Mangue segue calado até ser curado.
+- 20/12, sons e ambiente: feitos por `tools/gerar_sons.py` (bicada, queda, gancho, item, chama, eco, água, brasa, raízes) e
+  um som de fundo por área; a névoa passa na frente da sala, com cor e força em `data/areas.json`.
+- 20/12, tamanho do APK: as pinturas entram com compressão WebP (`tools/compactar.py`); as 106 imagens das salas foram
+  de 118 MB para 15 MB. A pasta docs ficou fora da importação do Godot.
 - 20/12, volta ao Mangue: o Mergulho abre o Canal fundo (M13), embaixo do Canal da maré, com a gota em barro e uma ligação
   com o Manguezal das marés. A Brasa abre um canto do Tronco oco (Mata), com a semente alada.
 
@@ -69,6 +74,7 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
   [registro](arte/revisao/2026-12-20/menu_registro.jpg). Fotos do jogo com tudo visitado.
 - [Grota, G1 a G5 e G7 no jogo](arte/revisao/2026-12-20/grota_g1_a_g7.jpg): fotos com a Lume no chão pintado. Faltam pintar os nós do
   gancho de G1, G3, G4 e G7 (os discos marrons são provisórios).
+- [Névoa](arte/revisao/2026-12-20/nevoa.jpg): à esquerda antes, à direita depois (Grota e Mangue).
 - [M8 Toca dos caranguejos](arte/revisao/2026-12-19/m8.jpg): oito painéis; a física seguiu a pintura (parede direita nas
   galerias de cima, laje do meio 100 px maior, cipós terminando onde o desenho termina).
 - [M9 Árvore queimada](arte/revisao/2026-12-19/m9.jpg): uma árvore só, pintada primeiro inteira e depois detalhada em

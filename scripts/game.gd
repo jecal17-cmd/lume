@@ -139,6 +139,12 @@ func _tocar_musica() -> void:
 		tr.name = "Trilha"
 		add_child(tr)
 	tr.entrar_area()
+	var ar := get_node_or_null("Ambiente")
+	if ar == null:
+		ar = preload("res://scripts/systems/ambiente.gd").new()
+		ar.name = "Ambiente"
+		add_child(ar)
+	ar.entrar_area()
 	if caminho == _musica_atual and m.playing:
 		return
 	_musica_atual = caminho

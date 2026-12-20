@@ -24,6 +24,7 @@ static func bicada(alvo: Node2D, de: Vector2, derrubou: bool) -> void:
 	if alvo == null or not alvo.is_inside_tree():
 		return
 	var ponto := alvo.global_position.lerp(de, 0.35)
+	Sons.tocar(alvo, "queda" if derrubou else "bicada", -4.0)
 	faiscas(alvo.get_parent(), ponto, COR_BICADA, 10 if derrubou else 6, 260.0)
 	pausa(alvo.get_tree(), PAUSA_MORTE if derrubou else PAUSA_BICADA)
 	tremer(alvo.get_viewport(), 7.0 if derrubou else 3.0, 0.18)

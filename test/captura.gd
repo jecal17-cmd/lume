@@ -18,6 +18,12 @@ func _ready() -> void:
 	player.position = Vector2(float(_arg("x", "200")), float(_arg("y", "900")))
 	add_child(player)
 	nivel.definir_alvo(player)
+	if OS.get_cmdline_user_args().has("--ar"):      # com a nevoa da area
+		GameState.save_path = "user://captura.json"
+		GameState.data["area"] = area if area != "" else "raizes"
+		var ar = preload("res://scripts/systems/ambiente.gd").new()
+		add_child(ar)
+		ar.entrar_area()
 	if OS.get_cmdline_user_args().has("--parar"):
 		player.set_physics_process(false)
 	for i in 40:

@@ -7,6 +7,10 @@
       "x": 0,
       "y": 0,
       "cor": "7fc98a"
+    },
+    "nevoa": {
+      "cor": "9fb8a8",
+      "forca": 0.1
     }
   },
   "mangue": {
@@ -18,7 +22,11 @@
       "y": 1200,
       "cor": "8fa3d8"
     },
-    "trilha": "mangue_curado"
+    "trilha": "mangue_curado",
+    "nevoa": {
+      "cor": "a8bccb",
+      "forca": 0.16
+    }
   },
   "grota": {
     "nome": "Grota de Pedra",
@@ -30,7 +38,11 @@
       "cor": "a9a4b8",
       "nome_embaixo": true
     },
-    "trilha": "sempre"
+    "trilha": "sempre",
+    "nevoa": {
+      "cor": "a9c0cf",
+      "forca": 0.15
+    }
   },
   "mata": {
     "nome": "Mata das Copas",
@@ -41,7 +53,11 @@
       "y": -4200,
       "cor": "b5c95a"
     },
-    "trilha": "sempre"
+    "trilha": "sempre",
+    "nevoa": {
+      "cor": "b4c79a",
+      "forca": 0.1
+    }
   },
   "mares": {
     "nome": "Manguezal das marés",
@@ -53,7 +69,11 @@
       "cor": "4fc4b8",
       "nome_embaixo": true
     },
-    "trilha": "sempre"
+    "trilha": "sempre",
+    "nevoa": {
+      "cor": "9ccfd0",
+      "forca": 0.13
+    }
   },
   "sertao": {
     "nome": "Sertão de Brasa",
@@ -64,7 +84,11 @@
       "y": 11000,
       "cor": "d98f4e"
     },
-    "trilha": "sempre"
+    "trilha": "sempre",
+    "nevoa": {
+      "cor": "c9b49a",
+      "forca": 0.08
+    }
   },
   "coracao": {
     "nome": "Coração do Eco Profundo",
@@ -75,6 +99,10 @@
       "y": 6800,
       "cor": "d0607a"
     },
-    "trilha": "sempre"
+    "trilha": "sempre",
+    "nevoa": {
+      "cor": "b0777f",
+      "forca": 0.1
+    }
   }
 }

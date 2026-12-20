@@ -56,6 +56,7 @@ func _fechar() -> void:
 	add_child(_raizes)
 
 func _ceder() -> void:
+	Sons.tocar(self, "raizes", -3.0)
 	if atalho == "atalho":
 		GameState.data["atalho_aberto"] = true
 		GameState.save_game()

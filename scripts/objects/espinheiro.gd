@@ -57,6 +57,7 @@ func queimar() -> void:
 	if _queimando:
 		return
 	_queimando = true
+	Sons.tocar(self, "raizes", -5.0)
 	if id != "":
 		GameState.add_segredo(id)
 	for i in 3:

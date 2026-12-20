@@ -23,6 +23,7 @@ func acender() -> bool:
 	if acesa() or not lume.gastar_luz(CUSTO, VOLTA):
 		return false
 	_t = DURA
+	Sons.tocar(lume, "brasa", -3.0)
 	Impacto.faiscas(lume.get_parent(), lume.global_position, Color(1.0, 0.6, 0.2), 14, 220.0)
 	return true
 

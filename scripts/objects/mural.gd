@@ -36,6 +36,7 @@ func _process(delta: float) -> void:
 
 func abrir() -> void:
 	GameState.add_mural(mural_id)
+	Sons.tocar(self, "eco", -8.0)
 	var dados: Dictionary = Dados.carregar("res://data/murais.json").get(mural_id, {})
 	var tex: Texture2D = null
 	var c := "res://assets/art/murais/%s_placeholder.jpg" % mural_id

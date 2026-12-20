@@ -32,6 +32,8 @@ func ativo() -> bool:
 	return not _aguas.is_empty()
 
 func entrar(agua: Area2D) -> void:
+	if _aguas.is_empty():
+		Sons.tocar(agua.get_tree().get_first_node_in_group("player"), "agua", -6.0)
 	if not _aguas.has(agua):
 		_aguas.append(agua)
 
