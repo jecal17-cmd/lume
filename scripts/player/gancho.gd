@@ -9,7 +9,12 @@ extends Node2D
 const ALCANCE := 520.0            # distancia maxima ate o no
 const LANCAR_T := 0.10            # s da raiz voando ate o no
 const VEL_PUXAO := 1100.0         # px/s do puxao
-const PENDURADA := Vector2(0, 46) # a Lume fica pendurada logo abaixo do no
+const PENDURADA := Vector2(0, 58) # a Lume agarra a raiz logo abaixo do no
+const BALANCO_FORCA := 30.0       # rad/s2 por rad: o pendulo volta ao meio (periodo ~1,1 s)
+const BALANCO_PERDA := 0.9        # o embalo se perde devagar
+const BALANCO_PUXA := 11.0        # esquerda e direita dao embalo
+const BALANCO_MAX := 0.95
+const BALANCO_SOLTA := 0.7        # quanto do embalo vai para o pulo (um pouco mais longe, nao o dobro)
 const IMPULSO := Vector2(380.0, -660.0)   # soltar com o pulo (~120 px de altura, mais o embalo do puxao)
 const EMBALO := 0.35              # parte da velocidade do puxao que sobra ao soltar no meio dele
 const PUXAO_MAX := 1.2            # s: travou numa parede no caminho, solta
@@ -19,6 +24,8 @@ var alvo: Area2D = null
 var _t := 0.0
 var _mirado: Area2D = null
 var _linha := Line2D.new()
+var angulo := 0.0                 # balanco: > 0 para a direita
+var giro := 0.0
 var _ultimo_puxao := Vector2.ZERO
 var _largado: Area2D = null       # no que acabou de soltar: o gancho seguinte vai ao proximo
 var _largado_t := 0.0
@@ -28,8 +35,13 @@ var _largado_t := 0.0
 func _ready() -> void:
 	top_level = true                # a raiz desenha em coordenadas do mundo
 	z_index = -1
-	_linha.width = 7.0
-	_linha.default_color = Color(0.55, 0.38, 0.22)
+	_linha.width = 8.0
+	_linha.default_color = Color(0.36, 0.27, 0.18)
+	var afina := Curve.new()      # raiz: grossa no no, fina na ponta
+	afina.add_point(Vector2(0.0, 0.55))
+	afina.add_point(Vector2(1.0, 1.0))
+	_linha.width_curve = afina
+	_linha.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	_linha.joint_mode = Line2D.LINE_JOINT_ROUND
 	_linha.visible = false
 	add_child(_linha)
@@ -96,8 +108,11 @@ func soltar(com_impulso: bool) -> void:
 			dir = float(lume.facing)
 		lume.velocity = Vector2(dir * IMPULSO.x, IMPULSO.y) + _ultimo_puxao * EMBALO * (1.0 if fase == "puxando" else 0.0)
 		lume.facing = int(signf(dir))
+		var embalo := giro * PENDURADA.y * BALANCO_SOLTA if fase == "pendurada" else 0.0
+		if signf(embalo) == signf(dir):      # soltar no ponto certo do balanco leva mais longe
+			lume.velocity.x += embalo
 	else:
-		lume.velocity = Vector2.ZERO
+		lume.velocity = Vector2(giro * PENDURADA.y, 0.0) if fase == "pendurada" else Vector2.ZERO
 	if fase == "pendurada" or fase == "puxando":
 		_largado = alvo
 		_largado_t = 0.6
@@ -116,7 +131,7 @@ func mover(delta: float) -> void:
 	match fase:
 		"lancando":
 			lume.velocity = lume.velocity.move_toward(Vector2.ZERO, 3000.0 * delta)
-			_linha.points = [corpo, corpo.lerp(ponta, clampf(_t / LANCAR_T, 0.0, 1.0))]
+			_raiz(corpo + _garra(), corpo.lerp(ponta, clampf(_t / LANCAR_T, 0.0, 1.0)), 16.0)
 			if _t >= LANCAR_T:
 				fase = "puxando"
 				_t = 0.0
@@ -130,18 +145,31 @@ func mover(delta: float) -> void:
 					soltar(false)     # chegou com o botao solto: termina a viagem e cai
 					return
 				fase = "pendurada"
+				angulo = 0.0
+				giro = clampf(_ultimo_puxao.x / 360.0, -2.4, 2.4)   # chega com o embalo do puxao
 			else:
 				_ultimo_puxao = falta.normalized() * VEL_PUXAO
 				lume.velocity = _ultimo_puxao
 				if _t > PUXAO_MAX:
 					soltar(false)
 					return
-			_linha.points = [corpo, ponta]
+			_raiz(corpo + _garra(), ponta, 10.0 * maxf(0.0, 1.0 - _t * 4.0))
 		"pendurada":
-			lume.global_position = ponta + PENDURADA
-			lume.velocity = Vector2.ZERO
-			_linha.points = [corpo, ponta]
 			var dir := Input.get_axis("move_left", "move_right")
+			giro += (-BALANCO_FORCA * sin(angulo) + BALANCO_PUXA * dir * (1.0 if giro * dir >= 0.0 or absf(giro) < 0.4 else 0.25)) * delta
+			giro *= 1.0 - BALANCO_PERDA * delta
+			angulo += giro * delta
+			if absf(angulo) > BALANCO_MAX:
+				angulo = clampf(angulo, -BALANCO_MAX, BALANCO_MAX)
+				giro = 0.0
+			var lugar := ponta + PENDURADA.rotated(-angulo)
+			if lume.test_move(Transform2D(0.0, corpo), lugar - corpo):
+				giro *= -0.4          # bateu numa parede: volta
+				angulo = move_toward(angulo, 0.0, 2.0 * delta)
+			else:
+				lume.global_position = lugar
+			lume.velocity = Vector2.ZERO
+			_raiz(lume.global_position + Vector2(0, 34).rotated(-angulo), ponta, 0.0)
 			if dir != 0.0:
 				lume.facing = int(signf(dir))
 			if Input.is_action_just_pressed("move_down") or not Input.is_action_pressed("gancho"):
@@ -153,3 +181,16 @@ func mover(delta: float) -> void:
 	if fase != "lancando" and Input.is_action_just_pressed("jump"):
 		soltar(true)
 		return
+
+## Onde as garras seguram a raiz (no eixo do corpo, um pouco abaixo do centro).
+func _garra() -> Vector2:
+	return Vector2(0.0, 8.0)
+
+## A raiz da Lume (primeiro ponto) ate o no, com uma ondulacao que some quando ela estica.
+func _raiz(de: Vector2, ate: Vector2, onda: float) -> void:
+	var pts := PackedVector2Array()
+	var lado := (ate - de).normalized().orthogonal()
+	for i in 13:
+		var k := i / 12.0
+		pts.append(de.lerp(ate, k) + lado * sin(k * PI * 3.0 + _t * 30.0) * onda * sin(k * PI))
+	_linha.points = pts

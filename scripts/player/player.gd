@@ -19,6 +19,7 @@ const DODGE_TIME := 0.22
 const DODGE_CD := 0.5
 const DODGE_FOLGA := 0.12       # s sem levar dano depois da esquiva (generosa de proposito)
 const GLIDE_FALL := 70.0
+const DEGRAU := 46.0               # px: degrau que se sobe e desce andando (pedido do Jean, 20/12)
 const EMBALO_PERDA := 260.0      # px/s2: o embalo do gancho no ar se perde devagar
 const CLIMB_SPEED := 150.0
 const KILL_Y := 1400.0       # padrao; o nivel ajusta por sala (kill_y)
@@ -58,6 +59,7 @@ var _whistle_cd := 0.0
 var whistle_recarga := WHISTLE_CD   # a luta encurta no contracanto
 var _invuln := 0.0
 var _in_vine := false
+var _degrau := 0.0               # o desenho alcanca o corpo depois de um degrau
 var _vines: Array = []        # os cipos em que ela encosta
 var _vine: Node2D = null          # o cipo em que esta (eixo e alto do cipo)
 var _last_safe := Vector2.ZERO
@@ -172,7 +174,8 @@ var _ondas: Sprite2D
 
 func _ready() -> void:
 	add_to_group("player")
-	floor_max_angle = deg_to_rad(52.0)   # anda nas raizes inclinadas do mangue
+	floor_max_angle = deg_to_rad(57.0)   # anda nas raizes inclinadas do mangue
+	floor_constant_speed = true           # subida e descida na mesma velocidade do chao plano
 	attack_box.body_entered.connect(_on_attack_hit)
 	attack_shape.disabled = true
 	_last_safe = global_position
@@ -250,8 +253,38 @@ func _physics_process(delta: float) -> void:
 			_dodge(delta)
 		"climb":
 			_climb(delta)
+	var y_antes := global_position.y
+	var no_chao := is_on_floor()
+	var plano := no_chao and get_floor_normal().y < -0.97
+	if _state == "move" and plano and velocity.y >= 0.0:
+		_subir_degrau(delta)
 	move_and_slide()
+	# degrau baixo para baixo: desce andando, e o corpo acompanha sem tranco
+	if _state == "move" and plano and not is_on_floor() and velocity.y >= 0.0 and na_agua == 0:
+		var antes := floor_snap_length
+		floor_snap_length = DEGRAU
+		apply_floor_snap()
+		floor_snap_length = antes
+		if is_on_floor() and global_position.y - y_antes > 8.0:
+			_degrau -= global_position.y - y_antes
 	_update_visual(delta)
+
+## Degrau baixo no caminho (emenda de sala, pedra, raiz): a Lume sobe andando, sem pular.
+func _subir_degrau(delta: float) -> void:
+	if absf(velocity.x) < 20.0:
+		return
+	var passo := Vector2(signf(velocity.x) * 3.0 + velocity.x * delta, 0.0)
+	var bate := move_and_collide(passo, true)
+	if bate == null or not bate.get_collider() is StaticBody2D or absf(bate.get_normal().x) < 0.92:
+		return
+	for h in range(6, int(DEGRAU) + 1, 4):
+		var sobe := Vector2(0.0, -float(h))
+		if test_move(global_transform, sobe):
+			return
+		if not test_move(global_transform.translated(sobe), passo):
+			global_position += sobe
+			_degrau += float(h)
+			return
 
 func _andar_em_cena(delta: float) -> void:
 	velocity.x = clampf((cena_x - global_position.x) * 6.0, -SPEED, SPEED)
@@ -689,12 +722,14 @@ func _update_visual(delta: float) -> void:
 		var quadros: Array[Texture2D] = TEX_DESCER if velocity.y > 1.0 else TEX_SUBIR
 		sprite.texture = quadros[int(_escalar_t) % quadros.size()]
 	elif gancho != null and gancho.fase == "lancando":
-		sprite.texture = TEX_GANCHO_LANCAR
+		sprite.texture = TEX_JUMP
 	elif gancho != null and gancho.fase == "puxando":
-		sprite.texture = TEX_GANCHO_PUXADA
+		_balanco_t += delta      # puxada: duas batidas de asa, com o corpo na direcao do no
+		sprite.texture = TEX_FALL if int(_balanco_t * 9.0) % 2 == 0 else TEX_GLIDE
 	elif gancho != null and gancho.fase == "pendurada":
 		_balanco_t += delta
-		sprite.texture = TEX_GANCHO_PENDURADA[int(_balanco_t * 1.6) % 2]
+		# agarrada na raiz como no cipo; com embalo, as patas trocam de lugar no vaivem
+		sprite.texture = TEX_SUBIR[0 if absf(gancho.giro) < 1.2 else (1 if gancho.giro > 0.0 else 5)]
 	elif _assobio_anim_t > 0.0 and is_on_floor() and absf(velocity.x) <= 20.0:
 		sprite.texture = TEX_ASSOBIO   # parada: a pose de assobio inteira
 	elif _state == "dodge":
@@ -727,7 +762,8 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = TEX_FALL
 	# no cipo: cada puxada sobe o corpo e inclina um pouco, de um lado e do outro
 	sprite.rotation = 0.0
-	sprite.position = Vector2(0.0, ALTURA_SPRITE)
+	_degrau = move_toward(_degrau, 0.0, delta * maxf(180.0, absf(_degrau) * 12.0))
+	sprite.position = Vector2(0.0, ALTURA_SPRITE + _degrau)
 	if _state == "climb":
 		if absf(velocity.y) > 1.0 or absf(velocity.x) > 1.0:
 			_escalar_t += delta * ESCALAR_PASSOS
@@ -740,9 +776,8 @@ func _update_visual(delta: float) -> void:
 			sprite.flip_h = v.x < 0.0
 		sprite.rotation = clampf(atan2(v.y, absf(v.x) + 1.0), -1.05, 1.05) * (-1.0 if sprite.flip_h else 1.0)
 	elif gancho != null and gancho.fase == "pendurada":
-		# os pes no no (46 px acima do centro) e um balanco leve
-		sprite.position.y = 53.0
-		sprite.rotation = deg_to_rad(4.0) * sin(_balanco_t * 2.2)
+		# o corpo acompanha a raiz no balanco
+		sprite.rotation = -gancho.angulo * 1.15
 	# cantando em movimento (andando, no ar, planando, no cipo): a pose do movimento continua
 	# e as ondas saem do bico
 	var cantando_movendo := _assobio_anim_t > 0.0 and sprite.texture != TEX_ASSOBIO

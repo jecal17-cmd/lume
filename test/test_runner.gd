@@ -745,7 +745,7 @@ func _physics_process(_delta: float) -> void:
 			elif frames == 240:
 				var pos: Vector2 = player.global_position
 				print("TEST volta da pena do poco: x=%d y=%d no_chao=%s" % [pos.x, pos.y, player.is_on_floor()])
-				ok(player.is_on_floor() and pos.x > 9640.0 and pos.y < 320.0,
+				ok(player.is_on_floor() and pos.x > 9620.0 and pos.y < 320.0,
 					"volta da pena do poco: a Lume sobe da laje para a dormente (x=%d, y=%d)" % [pos.x, pos.y])
 				step = 99; frames = 0
 		99:

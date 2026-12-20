@@ -77,7 +77,7 @@ func _ready() -> void:
 	Input.action_press("gancho")
 	await _esperar(0.6)
 	ok(p.gancho.fase == "pendurada", "pendurada no no (%s)" % p.gancho.fase)
-	ok(p.global_position.distance_to(nos[0].global_position + p.gancho.PENDURADA) < 4.0, "logo abaixo do no")
+	ok(absf(p.global_position.distance_to(nos[0].global_position) - p.gancho.PENDURADA.y) < 4.0 and p.global_position.y > nos[0].global_position.y, "presa na raiz, abaixo do no")
 	await _esperar(0.5)
 	ok(p.gancho.fase == "pendurada" and p.light == luz_antes - 1, "fica pendurada sobre a agua sem cair")
 
