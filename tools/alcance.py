@@ -33,7 +33,7 @@ PASSO = 64.0          # amostra de pontos ao longo de cada superficie
 
 
 class Mundo:
-    def __init__(self, lay):
+    def __init__(self, lay, hab=()):
         self.lay = lay
         self.salas = lay["salas"]
         self.solidos = []    # (x0,y0,x1,y1)
@@ -56,6 +56,10 @@ class Mundo:
                     self.vazados.append((x, top, x + 8))
                 else:
                     self.solidos.append((x, top, x + 8, max(p[1] for p in pts)))
+        self.livres = len(self.solidos)      # dai em diante: espinhos e teias, que fecham mas nao servem de apoio
+        if "brasa" not in hab:
+            for e in lay.get("espinhos", []):
+                self.solidos.append((e["x"], e["y"], e["x"] + e["w"], e["y"] + e["h"]))
         for p in lay.get("plataformas_dormentes", []):   # acordam com o Assobio (desde o comeco)
             self.vazados.append((p["x"], p["y"], p["x"] + p["w"]))
         # passagens: abertas (bico ou Assobio, a Lume tem os dois desde o comeco)
@@ -128,7 +132,7 @@ class Mundo:
 def superficies(m):
     """topos onde a Lume fica em pe: (id, x0, x1, y)"""
     sup = []
-    for r in m.solidos:
+    for r in m.solidos[:m.livres]:
         sup.append((r[0], r[2], r[1]))
     for v in m.vazados:
         sup.append((v[0], v[2], v[1]))
@@ -388,7 +392,7 @@ _G = None
 
 def _iniciar(lay, hab):
     global _G
-    _G = Grafo(Mundo(lay), hab)
+    _G = Grafo(Mundo(lay, hab), hab)
 
 
 def _expandir(i):
@@ -428,6 +432,7 @@ def main():
     hab = list(hab0)
     # etapas: sem nada -> pega o planar (pena dourada) -> pega o gancho (Raiz-mestra)
     while True:
+        m = Mundo(lay, hab)
         g = Grafo(m, hab)
         ini = g.no_perto(sx, sy + 30, 200)
         vistos, viz = alcancaveis(g, ini)

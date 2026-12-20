@@ -130,12 +130,13 @@ func _mare() -> void:
 	ok(ag != null, "o salao tem mare")
 	var menor := INF
 	var maior := -INF
-	Engine.time_scale = 1.0
+	Engine.time_scale = 3.0
 	for i in 60 * 29:
 		await _quadros(1)
 		menor = minf(menor, ag.position.y)
 		maior = maxf(maior, ag.position.y)
 	ok(absf(menor - ag.mare[0]) < 2.0 and absf(maior - ag.mare[1]) < 2.0, "a mare vai de %d a %d" % [menor, maior])
+	Engine.time_scale = 1.0
 	ok(absf(ag.position.y + ag.tamanho.y - ag.base_fixa) < 2.0, "o fundo da agua nao sai do lugar")
 
 func _iara() -> void:

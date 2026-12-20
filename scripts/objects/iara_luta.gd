@@ -86,7 +86,7 @@ func _quadro_luta(delta: float) -> void:
 	if estado != "final" and estado != "curado":
 		_iara.olhando = signf(_player.global_position.x - _iara.position.x)
 	if _puxa:      # o canto chama: ela anda sozinha para perto da Iara se ninguem segurar
-		_player.global_position.x += signf(_iara.position.x - _player.global_position.x) * PUXAO * delta
+		_player.move_and_collide(Vector2(signf(_iara.position.x - _player.global_position.x) * PUXAO * delta, 0))
 	for j in _jatos.duplicate():
 		j["t"] += delta
 		if j["t"] > JATO_AVISO and j["t"] < JATO_AVISO + 0.45 and absf(_player.global_position.x - j["x"]) < 44.0 \

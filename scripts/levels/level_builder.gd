@@ -17,6 +17,7 @@ const TEXTURAS := {
 const LUTAS := {
 	"saci": preload("res://scripts/objects/saci_luta.gd"),
 	"iara": preload("res://scripts/objects/iara_luta.gd"),
+	"mapinguari": preload("res://scripts/objects/mapinguari_luta.gd"),
 }
 
 const SHADER_ESCURECE := preload("res://assets/art/escurece_profundidade_placeholder.gdshader")
@@ -458,6 +459,13 @@ func _construir_objetos() -> void:
 		en.tamanho = Vector2(es["w"], es["h"])
 		add_child(en)
 		_arte_da_cena(en, es["id"])
+	for so in layout.get("sopros", []):      # rajadas de vento quente (docs/14)
+		var sn := Area2D.new()
+		sn.set_script(preload("res://scripts/objects/sopro.gd"))
+		sn.position = Vector2(so["x"], so["y"])
+		sn.tamanho = Vector2(so["w"], so["h"])
+		sn.forca = so.get("forca", -190.0)
+		add_child(sn)
 	for d in layout.get("dicas", []):
 		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
 			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})

@@ -15,5 +15,6 @@
     "musica": ""
   },
   "mata": {"nome": "Mata das Copas", "layout": "res://data/mata_layout.json", "musica": ""},
-  "mares": {"nome": "Manguezal das marés", "layout": "res://data/mares_layout.json", "musica": ""}
+  "mares": {"nome": "Manguezal das marés", "layout": "res://data/mares_layout.json", "musica": ""},
+  "sertao": {"nome": "Sertão de Brasa", "layout": "res://data/sertao_layout.json", "musica": ""}
 }

@@ -26,5 +26,9 @@
   "pena_concha": {"nome": "Pena entre as conchas", "texto": "Uma pena que a água guardou sem molhar.", "pena": true},
   "pena_jardim": {"nome": "Pena do jardim afogado", "texto": "Uma pena presa entre plantas que já foram de terra.", "pena": true},
   "concha_muda": {"nome": "Concha muda", "texto": "Quem a escuta de perto ouve só o próprio coração."},
-  "escama_morna": {"nome": "Escama morna", "texto": "Grande demais para um peixe. Continua quente, mesmo dentro da água."}
+  "escama_morna": {"nome": "Escama morna", "texto": "Grande demais para um peixe. Continua quente, mesmo dentro da água."},
+  "pena_tocha": {"nome": "Pena da casa das teias", "texto": "As aranhas a guardaram como quem guarda uma luz.", "pena": true},
+  "pena_espinhos": {"nome": "Pena entre espinhos", "texto": "O fogo abriu o caminho. A pena não queimou.", "pena": true},
+  "cinza_fria": {"nome": "Cinza fria", "texto": "Isto não queimou. Foi apagado."},
+  "apito_barro": {"nome": "Apito de barro", "texto": "Tem a forma de um pássaro. Alguém o fez para uma criança que ainda não sabia cantar."}
 }

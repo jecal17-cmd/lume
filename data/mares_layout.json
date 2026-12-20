@@ -829,6 +829,18 @@
    ],
    "arte": true,
    "mensagem": "As folhas ficam para cima."
+  },
+  {
+   "x": 34250,
+   "y": 1590,
+   "area": "sertao",
+   "alvo": [
+    260,
+    930
+   ],
+   "requer": "mares_curada",
+   "arte": true,
+   "mensagem": "A água acaba aqui. O ar vem quente."
   }
  ],
  "dicas": [],
