@@ -67,6 +67,8 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - Menu novo: [mapa do mundo](arte/revisao/2026-12-20/menu_mapa_mundo.jpg), [mapa de perto](arte/revisao/2026-12-20/menu_mapa_perto.jpg),
   [registro](arte/revisao/2026-12-20/menu_registro.jpg). Fotos do jogo com tudo visitado.
+- [Grota, G1 a G5 e G7 no jogo](arte/revisao/2026-12-20/grota_g1_a_g7.jpg): fotos com a Lume no chão pintado. Faltam pintar os nós do
+  gancho de G1, G3, G4 e G7 (os discos marrons são provisórios).
 - [M8 Toca dos caranguejos](arte/revisao/2026-12-19/m8.jpg): oito painéis; a física seguiu a pintura (parede direita nas
   galerias de cima, laje do meio 100 px maior, cipós terminando onde o desenho termina).
 - [M9 Árvore queimada](arte/revisao/2026-12-19/m9.jpg): uma árvore só, pintada primeiro inteira e depois detalhada em
