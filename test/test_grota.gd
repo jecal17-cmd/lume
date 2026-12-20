@@ -167,20 +167,20 @@ func _jogo() -> void:
 	ok(p.is_on_floor() and p.global_position.x < 900, "chega na Garganta de pedra (%s)" % p.global_position)
 
 	# as tres bocas: duas enganam, uma leva para baixo
-	await _por(Vector2(23300, 950))
+	await _por(Vector2(23388, 950))
 	await _cima()
 	await _quadros(10)
 	ok(p.global_position.x < 22900 and p.global_position.y < 1000, "a boca errada devolve ao comeco")
 	await _quadros(100)
-	await _por(Vector2(24300, 950))
+	await _por(Vector2(24328, 950))
 	await _cima()
 	await _quadros(10)
 	ok(p.global_position.y > 1900, "a boca certa leva para baixo")
 
 	# mural e Registro
-	await _por(Vector2(14600, 950))
+	await _por(Vector2(14380, 950))
 	ok(p.pista._meta > 0.0, "a lamparina sente a pista perto")
-	await _por(Vector2(14900, 950))
+	await _por(Vector2(14640, 950))
 	await _quadros(60)
 	await _cima()
 	ok(GameState.data["murais"].has("mural_salao"), "o mural entra no Registro")

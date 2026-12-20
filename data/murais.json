@@ -1,3 +1,4 @@
 {
-  "mural_salao": {"nome": "Mural do Salão dos Cantos", "texto": "Muitos pássaros cantam diante de muitas serpentes de fogo. No fim da pedra, só resta uma.", "flag": "coracao_curado", "depois": "Eles cantavam para as chamas, e as chamas iluminavam tudo. A última não os calou por maldade: ficou com medo de apagar."}
+  "mural_salao": {"nome": "Mural do Salão dos Cantos", "texto": "Muitos pássaros cantam diante de muitas serpentes de fogo. No fim da pedra, só resta uma.", "flag": "coracao_curado", "depois": "Eles cantavam para as chamas, e as chamas iluminavam tudo. A última não os calou por maldade: ficou com medo de apagar."},
+  "mural_tronco": {"nome": "Mural do tronco oco", "texto": "Ninhos em todos os galhos. Em cada ninho, uma ave e uma luz. No galho mais alto, a luz é maior que a ave.", "flag": "coracao_curado", "depois": "Ninhos em todos os galhos. No mais alto, uma mãe e a filha. A luz maior que a ave ainda não tinha dona."}
 }

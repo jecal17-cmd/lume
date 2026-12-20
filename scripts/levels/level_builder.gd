@@ -14,6 +14,10 @@ const TEXTURAS := {
 	"teto": preload("res://assets/art/tile_parede.png"),
 }
 
+const LUTAS := {
+	"saci": preload("res://scripts/objects/saci_luta.gd"),
+}
+
 const SHADER_ESCURECE := preload("res://assets/art/escurece_profundidade_placeholder.gdshader")
 const SHADER_EMENDA := preload("res://assets/art/fundo_emenda.gdshader")
 const EMENDA := 0.3   # parte da pintura em que uma copia do fundo se mistura com a seguinte
@@ -497,6 +501,18 @@ func _construir_objetos() -> void:
 		luta_c.piso_y = cp["piso"]
 		luta_c.nicho = Vector2(cp["nicho"][0], cp["nicho"][1])
 		add_child(luta_c)
+	# lutas das areas 4 em diante (docs/12): o bloco do layout tem o nome do chefe
+	for nome_l in LUTAS:
+		if layout.has(nome_l):
+			var ld: Dictionary = layout[nome_l]
+			var ln := Node2D.new()
+			ln.name = str(nome_l).capitalize() + "Luta"
+			ln.set_script(LUTAS[nome_l])
+			ln.arena_esq = ld["arena"][0]
+			ln.arena_dir = ld["arena"][1]
+			ln.piso_y = ld["piso"]
+			ln.dados = ld
+			add_child(ln)
 	if layout.has("fenda"):
 		var fd: Dictionary = layout["fenda"]
 		var luta := Node2D.new()

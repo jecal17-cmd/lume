@@ -13,5 +13,6 @@
     "nome": "Grota de Pedra",
     "layout": "res://data/grota_layout.json",
     "musica": ""
-  }
+  },
+  "mata": {"nome": "Mata das Copas", "layout": "res://data/mata_layout.json", "musica": ""}
 }

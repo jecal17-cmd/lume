@@ -104,3 +104,4 @@ jobs:
           python3 tools/alcance.py raizes
           python3 tools/alcance.py mangue --com planar
           python3 tools/alcance.py grota --com planar,gancho --volta
+          python3 tools/alcance.py mata --com planar,gancho --volta

@@ -41,3 +41,9 @@ Reler antes de cada cena nova. Fontes: `narrativa-bastidores.md`, `roteiro-narra
 | `eco_candeia` | G9 | a lamparina era da ave grande | que a lamparina é a mãe |
 | nicho do Curupira | G11 | um nome não foi apagado: LUME | que é o da própria Lume |
 | `cururu_grota` | G4 | aponta o último nicho | |
+| `eco_pouso` | C3 | a ave grande dormia ao lado da pequena, com a lamparina | quem era a pequena |
+| `mural_tronco` | C4 | em cada ninho, uma ave e uma luz | de quem era a luz maior |
+| `casca_costurada` | C6 | alguém remendou um ovo com carinho | quem |
+| `cururu_mata` | C3 | aponta a bromélia de brasa apagada | o que apaga chamas |
+| ninho do Saci | C9 | um ninho menor, com marca de lamparina | quem dormia ali |
+| `eco_voo` | C10 | a grande ensinou a pequena a planar | onde ela está |

@@ -13,7 +13,8 @@
     0,
     3360,
     2160
-   ]
+   ],
+   "cena": "g1"
   },
   {
    "id": "g2",
@@ -33,7 +34,8 @@
     0,
     3360,
     2160
-   ]
+   ],
+   "cena": "g3"
   },
   {
    "id": "g4",
@@ -43,7 +45,8 @@
     -1080,
     3360,
     2160
-   ]
+   ],
+   "cena": "g4"
   },
   {
    "id": "g5",
@@ -922,8 +925,8 @@
   },
   {
    "id": "no_g12_3",
-   "x": 47800,
-   "y": 1600
+   "x": 47900,
+   "y": 1460
   }
  ],
  "bichos": [
@@ -1110,7 +1113,7 @@
  "murais": [
   {
    "id": "mural_salao",
-   "x": 14900,
+   "x": 14640,
    "y": 980
   }
  ],
@@ -1145,7 +1148,7 @@
    "mensagem": "O ar do mangue chega até aqui."
   },
   {
-   "x": 23300,
+   "x": 23388,
    "y": 950,
    "alvo": [
     22760,
@@ -1156,10 +1159,10 @@
    "mensagem": "A trilha volta ao mesmo lugar."
   },
   {
-   "x": 24300,
+   "x": 24328,
    "y": 950,
    "alvo": [
-    22900,
+    23200,
     2010
    ],
    "atalho": "",
@@ -1167,7 +1170,7 @@
    "mensagem": "Os dedos apontavam para fora. Ele entrou aqui."
   },
   {
-   "x": 25300,
+   "x": 25331,
    "y": 950,
    "alvo": [
     24850,
@@ -1178,7 +1181,7 @@
    "mensagem": "Um lugar alto, com marcas de barro."
   },
   {
-   "x": 22780,
+   "x": 23079,
    "y": 2030,
    "alvo": [
     24300,
@@ -1208,6 +1211,18 @@
    ],
    "atalho": "atalho_grota",
    "mensagem": "O atalho leva à Cisterna."
+  },
+  {
+   "x": 48780,
+   "y": 1390,
+   "area": "mata",
+   "alvo": [
+    260,
+    2010
+   ],
+   "requer": "grota_curada",
+   "arte": true,
+   "mensagem": "A luz das copas desce até aqui."
   }
  ],
  "dicas": [],

@@ -18,5 +18,9 @@
   "pena_fenda_vento": {"nome": "Pena do vento frio", "texto": "Uma pena que o vento da pedra nunca deixou cair.", "pena": true},
   "verso_incompleto": {"nome": "Verso incompleto", "texto": "\"Quem canta acende a casa, quem cala guarda o nome, e quando a luz faltar, quem volta é...\" A última palavra foi gasta pela água."},
   "pegada_barro": {"nome": "Pegada de barro", "texto": "Uma pegada seca. O calcanhar aponta para onde alguém foi."},
-  "apito_quebrado": {"nome": "Apito de pedra", "texto": "Tem a forma de um bico. Quem o fez não tinha lábios para soprar, e mesmo assim fez."}
+  "apito_quebrado": {"nome": "Apito de pedra", "texto": "Tem a forma de um bico. Quem o fez não tinha lábios para soprar, e mesmo assim fez."},
+  "pena_copa_alta": {"nome": "Pena dos ninhos", "texto": "Uma pena deixada no ninho mais alto, dobrada com cuidado.", "pena": true},
+  "pena_bromelia": {"nome": "Pena da bromélia", "texto": "Uma pena que a bromélia guardou fechada.", "pena": true},
+  "casca_costurada": {"nome": "Casca de ovo costurada", "texto": "Alguém a remendou com carinho."},
+  "semente_alada": {"nome": "Semente com asas", "texto": "Caiu longe de casa. Ainda gira quando o vento passa."}
 }
