@@ -47,10 +47,33 @@ func ok(cond: bool, nome: String) -> void:
 		fails += 1
 		print("FAIL: ", nome)
 
+## Sons curtos acabam antes do quadro da verificacao quando a maquina esta carregada (o audio anda no
+## relogio dele). Observa a cada quadro: quem comecou a tocar desde a ultima pergunta.
+var _sons_vistos := {}
+var _som_do_pouso: AudioStreamPlayer = null
+
+func _observar_sons() -> void:
+	for nome in ["Som_pulo", "Som_assobio", "Som_dano"]:
+		if player.get_node(nome).playing:
+			_sons_vistos[nome] = true
+	if _som_do_pouso == null or not is_instance_valid(_som_do_pouso):
+		for n in game.find_children("*", "Area2D", true, false):
+			if n.get("pouso_id") == "pouso_1":
+				_som_do_pouso = n.get("_som")
+	if _som_do_pouso != null and _som_do_pouso.playing:
+		_sons_vistos["pouso_1"] = true
+
+func _tocou(nome: String) -> bool:
+	_observar_sons()
+	var tocou: bool = _sons_vistos.has(nome)
+	_sons_vistos.erase(nome)
+	return tocou
+
 func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
 	frames += 1
+	_observar_sons()
 	match step:
 		0:
 			ok(player != null, "jogador existe")
@@ -69,7 +92,7 @@ func _physics_process(_delta: float) -> void:
 			step = 3; frames = 0
 		3:
 			if frames == 2:
-				ok(player.get_node("Som_pulo").playing, "som de pulo tocou")
+				ok(_tocou("Som_pulo"), "som de pulo tocou")
 				var mus: AudioStreamPlayer = game.get_node("Musica")
 				ok(mus.playing and mus.stream.loop, "musica ambiente tocando em loop")
 			if frames >= 14:
@@ -87,7 +110,7 @@ func _physics_process(_delta: float) -> void:
 				for n in get_tree().get_nodes_in_group("pulso"):
 					achou = true
 				ok(achou, "assobio criou o pulso")
-				ok(player.get_node("Som_assobio").playing, "som de assobio tocou")
+				ok(_tocou("Som_assobio"), "som de assobio tocou")
 				step = 6; frames = 0
 		6:
 			if frames >= 30:
@@ -98,12 +121,13 @@ func _physics_process(_delta: float) -> void:
 				Input.action_release("attack")
 				ok(not player.attack_shape.disabled, "ataque ativou a caixa de golpe")
 				var l0: int = player.light
+				_sons_vistos.erase("Som_dano")
 				player.levar_dano(1, player.global_position + Vector2(30, 0))
 				ok(player.light == l0 - 1, "dano tirou 1 de luz (luz=%d)" % player.light)
-				ok(player.get_node("Som_dano").playing, "som de dano tocou")
 				step = 8; frames = 0
 		8:
 			if frames >= 30:
+				ok(_tocou("Som_dano"), "som de dano tocou")
 				# planar: caindo rapido, segurar o pulo abre as asas e limita a queda
 				player.can_planar = true
 				player.global_position = Vector2(600, 300)
@@ -138,18 +162,13 @@ func _physics_process(_delta: float) -> void:
 				# pouso: encosta no pouso 1
 				player.global_position = Vector2(4120, 930)
 				player.velocity = Vector2.ZERO
+				_sons_vistos.erase("pouso_1")
 				step = 13; frames = 0
 		13:
 			if frames >= 20:
 				ok(GameState.data.get("checkpoint_id", "") == "pouso_1", "pouso salvou o checkpoint")
 				ok(player.light == player.max_light, "pouso recuperou a luz")
-				var som_pouso := false
-				for n in game.find_children("*", "Area2D", true, false):
-					if n.get("pouso_id") == "pouso_1":
-						for c in n.get_children():
-							if c is AudioStreamPlayer and c.playing:
-								som_pouso = true
-				ok(som_pouso, "som de pouso tocou")
+				ok(_tocou("pouso_1"), "som de pouso tocou")
 				# plataforma dormente: acordar DE VERDADE, via pulso do assobio
 				var plats := get_tree().get_nodes_in_group("dormindo")
 				ok(plats.size() == 12, "existem 12 plataformas dormentes no poco")

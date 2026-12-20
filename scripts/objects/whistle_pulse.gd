@@ -46,3 +46,5 @@ func _atingiu(alvo: Node) -> void:
 		alvo.revelar()
 	elif alvo.is_in_group("nos_raiz"):
 		alvo.revelar()
+	elif alvo.is_in_group("ouvintes") and alvo.has_method("ouvir_assobio"):
+		alvo.ouvir_assobio()

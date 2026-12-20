@@ -8,6 +8,7 @@ const PENA_DOURADA := preload("res://assets/art/pena_dourada_placeholder.png")
 const APAGADA := Color(0.75, 0.75, 0.85, 0.45)   # pena que ainda falta: visivel, mas sem brilho
 
 signal lembranca_fechada
+signal creditos_fechados
 
 var _chamas: Array[TextureRect] = []
 var _msg: RichTextLabel
@@ -20,13 +21,21 @@ var _toque: Control
 var _pausa: Control
 var _pausa_lista: RichTextLabel
 var _pausa_titulo: Label
+var _pausa_btn: Button
+var _mapa: Control
+var _so_mapa: Array = []          # controles que so aparecem com o mapa aberto
+var _so_registro: Array = []
 var _final: Control
+var _creditos: Control
+var _creditos_ms := 0
 var _final_img: TextureRect
 var _final_pergunta: Label
 var _usando_toque := false
 var _na_porta := false
 var _no_cipo := false
 var _caixa_luz: Control
+const QUADRO_S := 2.6             # s de cada quadro de uma lembranca em quadros
+var _pulso_chama: Tween
 var _luta: HBoxContainer = null
 var _luta_legenda: Label
 var _luta_marcas: Array[TextureRect] = []
@@ -53,6 +62,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_fechar_lembranca()
 			get_viewport().set_input_as_handled()
 			return
+	if _creditos != null:
+		if Time.get_ticks_msec() - _creditos_ms > 1000 and (event.is_action_pressed("jump") or event.is_action_pressed("attack") or event.is_action_pressed("pause")):
+			fechar_creditos()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch and event.pressed:
 		if not _usando_toque:
 			_mostrar_toque(true)
@@ -61,6 +75,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_mostrar_toque(false)
 	# com uma lembranca na tela a pausa nao abre: a lembranca fecha sozinha e
 	# despausaria o jogo com o menu ainda aberto
+	if event.is_action_pressed("mapa") and not _final.visible and _lembranca == null:
+		if _pausa.visible and not _mapa.visible:
+			_pausa_mapa()
+		else:
+			_alternar_pausa()
+			if _pausa.visible:
+				_pausa_mapa()
 	if event.is_action_pressed("pause") and not _final.visible and _lembranca == null:
 		_alternar_pausa()
 
@@ -71,7 +92,9 @@ func _notification(what: int) -> void:
 		if _pausa != null and not get_tree().paused:
 			_alternar_pausa()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if _lembranca != null:
+		if _creditos != null:
+			fechar_creditos()
+		elif _lembranca != null:
 			_fechar_lembranca()
 		elif _final.visible:
 			_pausa_sair()
@@ -115,6 +138,21 @@ func atualizar_luz(valor: int, maximo: int) -> void:
 		_chamas.append(tr)
 	for i in range(_chamas.size()):
 		_chamas[i].modulate = Color.WHITE if i < valor else Color(0.25, 0.25, 0.25, 0.5)
+	_ultima_chama(valor == 1 and maximo > 1)
+
+## Ultima chama: ela pulsa devagar, para o perigo se ver sem ler numero.
+func _ultima_chama(sim: bool) -> void:
+	if _pulso_chama != null:
+		_pulso_chama.kill()
+		_pulso_chama = null
+	if _chamas.is_empty():
+		return
+	_chamas[0].pivot_offset = Vector2(22, 22)
+	_chamas[0].scale = Vector2.ONE
+	if sim:
+		_pulso_chama = create_tween().set_loops()
+		_pulso_chama.tween_property(_chamas[0], "scale", Vector2.ONE * 1.3, 0.45).set_trans(Tween.TRANS_SINE)
+		_pulso_chama.tween_property(_chamas[0], "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_SINE)
 
 # ---------- progresso da luta da Fenda ----------
 ## Ele nao tem vida: a luta e cansar (3 bicadas) e depois afinar (3 respostas).
@@ -224,19 +262,23 @@ func _icone_botao(acao: String) -> String:
 	var c := "res://assets/art/btn_%s.png" % acao
 	return c if ResourceLoader.exists(c) else "res://assets/art/btn_%s_placeholder.png" % acao
 
+func _com_icones(texto: String) -> String:
+	for acao in ["whistle", "attack", "dodge", "gancho", "mergulho", "brasa"]:
+		texto = texto.replace("{%s}" % acao, "[img=center width=56]%s[/img]" % _icone_botao(acao))
+	return texto
+
 ## "{whistle}", "{attack}", "{dodge}", "{gancho}" no texto viram o icone do botao: nada de nome de tecla.
 func mostrar_mensagem(texto: String) -> void:
-	for acao in ["whistle", "attack", "dodge", "gancho"]:
-		texto = texto.replace("{%s}" % acao, "[img=center width=56]%s[/img]" % _icone_botao(acao))
-	_msg.text = "[center]%s[/center]" % texto
+	_msg.text = "[center]%s[/center]" % _com_icones(texto)
 	var t := create_tween()
 	_msg.modulate.a = 1.0
 	t.tween_interval(3.0)
 	t.tween_property(_msg, "modulate:a", 0.0, 0.8)
 
 # ---------- lembranca (fade estilo Nine Sols) ----------
-## Com video, ele toma o lugar da ilustracao e a lembranca fecha quando ele acaba.
-func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStream = null) -> void:
+## Com video, ele toma o lugar da ilustracao e a lembranca fecha quando ele acaba. Sem video, `nome` procura
+## os quadros assets/art/lembranca_<nome>_N_placeholder.jpg, que passam um dentro do outro. Sem arte, so o texto.
+func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStream = null, nome := "") -> void:
 	if _lembranca != null:
 		return
 	_lembranca = Control.new()
@@ -248,6 +290,7 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_lembranca.add_child(fundo)
 	var arte: Control
+	var tempo := 8.0
 	var tocador: VideoStreamPlayer = null
 	if video != null:
 		var moldura := AspectRatioContainer.new()   # sem esticar em tela larga de celular
@@ -263,29 +306,29 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 		moldura.add_child(tocador)
 		arte = moldura
 	else:
-		var imagem := TextureRect.new()
-		imagem.texture = textura if textura != null else preload("res://assets/art/memoria_planar.png")
-		imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		imagem.set_anchors_preset(Control.PRESET_CENTER)
-		imagem.offset_left = -600.0
-		imagem.offset_right = 600.0
-		imagem.offset_top = -410.0
-		imagem.offset_bottom = 265.0
-		arte = imagem
+		arte = Control.new()
+		arte.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var quadros: Array = quadros_da_lembranca(nome) if textura == null else [textura]
+		if quadros.size() > 1:
+			tempo = QUADRO_S * quadros.size() + 2.0
+		for i in quadros.size():
+			arte.add_child(_quadro_lembranca(quadros[i], i))
 	arte.modulate.a = 0.0
 	_lembranca.add_child(arte)
-	var texto := Label.new()
-	texto.text = "\n".join(linhas)
+	var texto := RichTextLabel.new()
+	texto.name = "Texto"
+	texto.bbcode_enabled = true
+	texto.scroll_active = false
+	texto.text = "[center]%s[/center]" % _com_icones("\n".join(linhas))
 	texto.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	texto.add_theme_constant_override("shadow_offset_x", 3)
 	texto.add_theme_constant_override("shadow_offset_y", 3)
 	texto.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	texto.offset_top = -260.0
 	texto.offset_bottom = -40.0
-	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texto.add_theme_font_size_override("font_size", 40)
-	texto.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
+	texto.add_theme_font_size_override("normal_font_size", 40)
+	texto.add_theme_color_override("default_color", Color(1.0, 0.9, 0.7))
 	texto.modulate.a = 0.0
 	_lembranca.add_child(texto)
 	arte.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -304,8 +347,38 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 	t.parallel().tween_property(arte, "modulate:a", 1.0, 1.4).set_delay(0.2)
 	t.parallel().tween_property(texto, "modulate:a", 1.0, 1.0).set_delay(0.6)
 	if tocador == null:
-		t.tween_interval(8.0)
+		t.tween_interval(tempo)
 		t.tween_callback(_fechar_lembranca)
+
+static func quadros_da_lembranca(nome: String) -> Array:
+	var r := []
+	while nome != "":
+		var c := "res://assets/art/lembranca_%s_%d_placeholder.jpg" % [nome, r.size() + 1]
+		if not ResourceLoader.exists(c):
+			break
+		r.append(load(c))
+	return r
+
+## Um quadro da lembranca: entra por cima do anterior e se aproxima devagar.
+func _quadro_lembranca(tex: Texture2D, i: int) -> TextureRect:
+	var imagem := TextureRect.new()
+	imagem.texture = tex
+	imagem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	imagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	imagem.set_anchors_preset(Control.PRESET_CENTER)
+	imagem.offset_left = -600.0
+	imagem.offset_right = 600.0
+	imagem.offset_top = -410.0
+	imagem.offset_bottom = 265.0
+	imagem.pivot_offset = Vector2(600.0, 337.0)
+	var t := create_tween().bind_node(imagem)
+	if i > 0:
+		imagem.modulate.a = 0.0
+		t.tween_interval(QUADRO_S * i)
+		t.tween_property(imagem, "modulate:a", 1.0, 0.9)
+	t.parallel().tween_property(imagem, "scale", Vector2.ONE * 1.05, QUADRO_S + 2.0)
+	return imagem
 
 ## Aviso discreto de que a lembranca pode ser pulada.
 func _dica_pular() -> RichTextLabel:
@@ -345,6 +418,9 @@ func _abaixar_musica(abaixar: bool) -> void:
 	var m := get_parent().get_node_or_null("Musica") as AudioStreamPlayer
 	if m != null:
 		m.volume_db = -30.0 if abaixar else -6.0
+	var tr := get_parent().get_node_or_null("Trilha") as AudioStreamPlayer
+	if tr != null:
+		tr.volume_db = -30.0 if abaixar else -2.0
 
 # ---------- toque ----------
 const TOQUE_ALPHA := 0.32
@@ -388,6 +464,8 @@ func _montar_toque() -> void:
 	_botao_toque("pause", "topdir:-170:30", 140.0, "||")
 	# Raiz-gancho: so aparece depois da Raiz-mestra (mostrar_gancho)
 	_botao_toque("gancho", "dir:-640:-330", 150.0, "", _icone_botao("gancho"))
+	_botao_toque("mergulho", "dir:-620:-500", 150.0, "", _icone_botao("mergulho"))
+	_botao_toque("brasa", "dir:-400:-660", 150.0, "", _icone_botao("brasa"))
 	# cima e baixo so aparecem quando servem (porta do atalho, cipo); a seta e a de andar, girada
 	_botao_toque("move_up", "esq:436:-320", 150.0, "", "res://assets/art/btn_left.png")
 	_botao_toque("move_down", "esq:436:-160", 150.0, "", "res://assets/art/btn_left.png")
@@ -414,8 +492,8 @@ func _atualizar_verticais() -> void:
 			var mostrar := _no_cipo or (_na_porta and acao == "move_up")
 			d["node"].visible = mostrar
 			d["icon"].visible = mostrar
-		elif acao == "gancho":
-			var tem: bool = GameState.data.get("gancho", false)
+		elif acao in ["gancho", "mergulho", "brasa"]:   # cada poder traz o seu botao
+			var tem: bool = GameState.data.get(acao, false)
 			d["node"].visible = tem
 			d["icon"].visible = tem
 
@@ -483,6 +561,54 @@ func _montar_pausa() -> void:
 	_pausa_lista.add_theme_font_size_override("normal_font_size", 30)
 	_pausa_lista.add_theme_font_size_override("bold_font_size", 36)
 	painel.add_child(_pausa_lista)
+	_mapa = preload("res://scripts/ui/mapa.gd").new()
+	_mapa.position = Vector2(60, 200)
+	_mapa.size = Vector2(1680, 560)
+	painel.add_child(_mapa)
+	_so_mapa = [_mapa]
+	var leg := Control.new()
+	leg.position = Vector2(60, 768)
+	leg.size = Vector2(1680, 36)
+	leg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leg.draw.connect(func(): _mapa.legenda(leg))
+	_so_mapa.append(leg)
+	var my := 200.0
+	for par in [["+", "Aproximar", func(): _mapa.aproximar(1)], ["-", "Afastar", func(): _mapa.aproximar(-1)], ["Ir à\nLume", "Centrar", func(): _mapa.centrar()]]:
+		var b := Button.new()
+		b.text = par[0]
+		b.tooltip_text = par[1]
+		b.position = Vector2(1756, my)
+		b.size = Vector2(130, 130)
+		b.add_theme_font_size_override("font_size", 56 if my < 450.0 else 30)
+		b.pressed.connect(par[2])
+		_so_mapa.append(b)
+		my += 146.0
+	var cx := 60.0
+	for par in [["Posição da Lume", Opcoes.mapa_posicao, func(sim: bool): Opcoes.definir_mapa(sim, Opcoes.mapa_icones)],
+			["Símbolos", Opcoes.mapa_icones, func(sim: bool): Opcoes.definir_mapa(Opcoes.mapa_posicao, sim)]]:
+		var cb := CheckButton.new()
+		cb.text = par[0]
+		cb.button_pressed = par[1]
+		cb.position = Vector2(cx, 105)
+		cb.custom_minimum_size = Vector2(0, 90)
+		cb.add_theme_font_size_override("font_size", 30)
+		cb.toggled.connect(par[2])
+		_so_mapa.append(cb)
+		cx += 370.0
+	for no in _so_mapa:
+		no.visible = false
+		if no.get_parent() == null:
+			painel.add_child(no)
+	var tr := CheckButton.new()
+	tr.name = "Tremor"
+	tr.text = "Tremor da câmera"
+	tr.button_pressed = Opcoes.tremor
+	tr.position = Vector2(1420, 110)
+	tr.custom_minimum_size = Vector2(400, 90)
+	tr.add_theme_font_size_override("font_size", 30)
+	tr.toggled.connect(func(sim: bool): Opcoes.definir_tremor(sim))
+	painel.add_child(tr)
+	_so_registro = [tr]
 	_controle_volume(painel, "Música", "Musica", 360.0)
 	_controle_volume(painel, "Efeitos", "Efeitos", 1000.0)
 	var bx := 700.0
@@ -494,6 +620,8 @@ func _montar_pausa() -> void:
 		b.add_theme_font_size_override("font_size", 30)
 		b.pressed.connect(par[1])
 		painel.add_child(b)
+		if _pausa_btn == null:
+			_pausa_btn = b          # "Continuar": o foco do teclado e do controle comeca aqui
 		bx += 280.0
 
 func _controle_volume(painel: Control, rotulo: String, canal: String, x: float) -> void:
@@ -502,6 +630,7 @@ func _controle_volume(painel: Control, rotulo: String, canal: String, x: float) 
 	l.position = Vector2(x, 735)
 	l.add_theme_font_size_override("font_size", 34)
 	painel.add_child(l)
+	_so_registro.append(l)
 	var barra := HSlider.new()
 	barra.name = "Volume" + canal
 	barra.min_value = 0.0
@@ -512,23 +641,40 @@ func _controle_volume(painel: Control, rotulo: String, canal: String, x: float) 
 	barra.size = Vector2(400, 130)   # area de toque alta
 	barra.value_changed.connect(func(v: float): Opcoes.definir(canal, v))
 	painel.add_child(barra)
+	_so_registro.append(barra)
 
 func _alternar_pausa() -> void:
 	_pausa.visible = not _pausa.visible
 	get_tree().paused = _pausa.visible
 	if _pausa.visible:
 		_pausa_registro()
-		_pausa.find_children("*", "Button", true, false)[0].grab_focus.call_deferred()
+		_pausa_btn.grab_focus.call_deferred()
 
 func _pausa_continuar() -> void:
 	_pausa.visible = false
 	get_tree().paused = false
 
+## O mapa toma a tela: volume e tremor ficam so no Registro, e a lista vira uma linha embaixo.
+func _modo_mapa(sim: bool) -> void:
+	for no in _so_mapa:
+		no.visible = sim
+	for no in _so_registro:
+		no.visible = not sim
+	_pausa_lista.scroll_active = not sim
+	_pausa_lista.position = Vector2(60, 812) if sim else Vector2(360, 240)
+	_pausa_lista.size = Vector2(1800, 48) if sim else Vector2(1200, 440)
+
+static func _quantos(feitos: Array, todos: Dictionary, conta: Callable) -> String:
+	return "%d de %d" % [feitos.filter(conta).size(), todos.keys().filter(conta).size()]
+
 func _pausa_registro() -> void:
+	_modo_mapa(false)
 	_pausa_titulo.text = "Registro"
 	var itens := Dados.carregar("res://data/itens.json")
 	var ecos := Dados.carregar("res://data/ecos.json")
-	var txt := "[b]Itens[/b]\n"
+	var sem_pena := func(id): return not itens.get(id, {}).get("pena", false)
+	var qualquer := func(_id): return true
+	var txt := "[b]Itens: %s[/b]\n" % _quantos(GameState.data["items"], itens, sem_pena)
 	if GameState.data["items"].is_empty():
 		txt += "Nenhum item ainda.\n"
 	for id in GameState.data["items"]:
@@ -536,28 +682,69 @@ func _pausa_registro() -> void:
 		txt += "- %s: %s\n" % [it.get("nome", id), it.get("texto", "")]
 	var faltam := GameState.penas_para_proxima()
 	txt += "\nPenas: %d" % GameState.penas()
+	txt += " de %d" % itens.keys().filter(func(id): return itens[id].get("pena", false)).size()
 	if faltam > 0:
-		txt += " (mais %d para a lamparina ganhar uma chama)" % faltam
-	txt += "\n\n[b]Ecos[/b]\n"
+		txt += " (mais %d para a lamparina ganhar uma chama e a Lume correr mais)" % faltam
+	txt += "\nCorrida: %d%% mais veloz que o passo (ande sem parar para ganhar embalo)" % roundi(GameState.corrida() * 100.0)
+	txt += "\n\n[b]Ecos: %s[/b]\n" % _quantos(GameState.data["echoes"], ecos, qualquer)
 	if GameState.data["echoes"].is_empty():
 		txt += "Nenhum eco revelado ainda.\n"
 	for id in GameState.data["echoes"]:
 		var ec: Dictionary = ecos.get(id, {})
 		txt += "- %s: %s\n" % [ec.get("nome", id), ec.get("texto", "")]
-	if GameState.data.get("planar", false):
-		txt += "\n[b]Poderes[/b]\n- Planar: segure o pulo no ar."
+	var murais := Dados.carregar("res://data/murais.json")
+	txt += "\n[b]Murais: %s[/b]\n" % _quantos(GameState.data["murais"], murais, qualquer)
+	if GameState.data["murais"].is_empty():
+		txt += "Nenhum mural visto ainda.\n"
+	for id in GameState.data["murais"]:
+		var mu: Dictionary = murais.get(id, {})
+		txt += "- %s: %s\n" % [mu.get("nome", id), preload("res://scripts/objects/mural.gd").texto(mu)]
+	txt += "\n[b]Poderes[/b]\n- Assobio: o canto acorda o que dorme e mostra o que se esconde.\n"
+	for par in [["planar", "Planar: segure o pulo no ar."],
+			["gancho", "Raiz-gancho: segure o botão para ficar pendurada no nó."],
+			["mergulho", "Mergulho: nade até o fundo, enquanto houver ar."],
+			["brasa", "Brasa: queima espinhos e teias. A lamparina fica mais fraca por um tempo."]]:
+		if GameState.data.get(par[0], false):
+			txt += "- %s\n" % par[1]
 	_pausa_lista.text = txt
 
 func _pausa_mapa() -> void:
+	_modo_mapa(true)
 	_pausa_titulo.text = "Mapa"
-	# o mapa mostra as salas da area em que a Lume esta
+	_mapa.abrir()
 	var info := GameState.info_area()
 	var lay := Dados.carregar(info.get("layout", "res://data/raizes_layout.json"))
-	var txt := "[b]Salas de %s[/b]\n\n" % info.get("nome", "Raízes")
-	for sala in lay.get("salas", []):
-		var vista: bool = GameState.data["rooms"].has(sala["id"])
-		txt += ("[color=#cfe8d0]■[/color] %s\n" % sala["nome"]) if vista else ("[color=#555]□ %s[/color]\n" % sala["nome"])
-	_pausa_lista.text = txt
+	var salas: Array = lay.get("salas", [])
+	var vistas := salas.filter(func(s): return GameState.data["rooms"].has(s["id"]))
+	var lume := get_tree().get_first_node_in_group("player") as Node2D
+	var aqui := ""
+	for s in salas:
+		var r: Array = s["rect"]
+		if lume != null and Rect2(r[0], r[1], r[2], r[3]).has_point(lume.global_position):
+			aqui = s["nome"]
+	var itens: Array = lay.get("itens", [])
+	var ecos: Array = lay.get("ecos", [])
+	_pausa_lista.text = "[b]%s[/b]   %s   Salas %d de %d   Itens e penas %d de %d   Ecos %d de %d   Jogo: %d%%" % [info.get("nome", "Raízes"), aqui,
+		vistas.size(), salas.size(),
+		itens.filter(func(it): return GameState.data["items"].has(it["id"])).size(), itens.size(),
+		ecos.filter(func(e): return GameState.data["echoes"].has(e["id"])).size(), ecos.size(), _quanto_do_jogo()]
+
+## Porcentagem do jogo: salas, itens, penas, ecos, murais, poderes e cancoes devolvidas.
+static func _quanto_do_jogo() -> int:
+	var feito := 0
+	var tudo := 0
+	for a in Dados.carregar(GameState.areas_path).values():
+		var salas: Array = Dados.carregar(a["layout"]).get("salas", [])
+		tudo += salas.size()
+		feito += salas.filter(func(s): return GameState.data["rooms"].has(s["id"])).size()
+	for par in [["items", "itens"], ["echoes", "ecos"], ["murais", "murais"]]:
+		tudo += Dados.carregar("res://data/%s.json" % par[1]).size()
+		feito += GameState.data[par[0]].size()
+	for flag in ["planar", "gancho", "mergulho", "brasa", "fenda_curada", "mangue_curado", "grota_curada", "mata_curada",
+			"mares_curada", "sertao_curado", "coracao_curado", "final_feito"]:
+		tudo += 1
+		feito += 1 if GameState.data[flag] else 0
+	return int(100.0 * feito / maxi(tudo, 1))
 
 func _pausa_sair() -> void:
 	GameState.save_game()
@@ -602,6 +789,72 @@ func mostrar_final(pergunta := "O que houve com os cantos dos animais dessa flor
 	_final.visible = true
 	get_tree().paused = true
 	_final.find_children("*", "Button", true, false)[0].grab_focus.call_deferred()
+
+const CREDITOS := """Lume: o Canto Perdido
+
+
+Criação e direção
+Jean
+
+Arte
+Imagens geradas com o Gemini e dirigidas por Jean
+
+Criaturas do folclore brasileiro
+Curupira, Saci, Iara, Mapinguari, Boitatá
+
+Feito com
+Godot Engine 4.3
+
+
+Para quem ainda canta baixinho.
+
+
+Obrigado por ouvir."""
+
+## Creditos depois do final (e pelo titulo). Sobem devagar; pular vale depois de 1 s.
+func mostrar_creditos() -> void:
+	if _creditos != null:
+		return
+	_creditos = Control.new()
+	_creditos.process_mode = Node.PROCESS_MODE_ALWAYS
+	_creditos.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_creditos)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.05, 0.04, 0.03, 0.96)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_creditos.add_child(fundo)
+	var t := Label.new()
+	t.text = CREDITOS
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 44)
+	t.add_theme_color_override("font_color", Color(1.0, 0.92, 0.76))
+	t.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	t.offset_top = get_viewport().get_visible_rect().size.y
+	_creditos.add_child(t)
+	_creditos.add_child(_dica_pular())
+	_creditos_ms = Time.get_ticks_msec()
+	fundo.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and Time.get_ticks_msec() - _creditos_ms > 1000:
+			fechar_creditos())
+	get_tree().paused = true
+	var anda := _creditos.create_tween()
+	anda.tween_property(t, "offset_top", -1450.0, 26.0)
+	anda.tween_callback(fechar_creditos)
+
+## No titulo: so os creditos, sem luz, dicas nem botoes de toque.
+func so_creditos() -> void:
+	for f in get_children():
+		if f is CanvasItem:
+			f.visible = false
+	mostrar_creditos()
+
+func fechar_creditos() -> void:
+	if _creditos == null:
+		return
+	_creditos.queue_free()
+	_creditos = null
+	get_tree().paused = _pausa.visible
+	creditos_fechados.emit()
 
 func _final_continuar() -> void:
 	_final.visible = false

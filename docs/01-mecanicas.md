@@ -3,9 +3,11 @@
 ## Movimento (valores iniciais, ajustar no celular)
 - Correr: 220 px/s, aceleração curta. Digital no toque.
 - Pular: altura variável (segurar = mais alto), coyote time 0,10 s, jump buffer 0,12 s.
-- Esquivar: dash curto com i-frames, recarga 0,5 s.
+- Esquivar: dash curto com i-frames, recarga 0,5 s. Ainda protege 0,12 s depois de acabar (20/12).
 - Escalar: cipós e raízes (agarrar automático dentro da área). No cipó a Lume fica no eixo dele (esquerda e direita
   só viram) e, ao chegar no alto, sobe sozinha ao galho de cima (desde 19/12).
+  Animação própria (20/12, na main a pedido do Jean): 6 quadros subindo e 6 descendo, com os pés
+  alternando no eixo do cipó (`lume_subir_*` e `lume_descer_*`).
 - 2,5D: jogo 2D com 3-4 camadas de parallax, névoa e luz.
 
 ## Combate
@@ -48,7 +50,8 @@
 - Raiz-gancho (fase 2, docs/07): lança uma raiz até um nó brilhante e é puxada até ele. Só fica pendurada enquanto
   o botão do gancho está seguro (decisão do Jean, 19/12); solto, ela termina a viagem e cai. Pendurada, o pulo solta
   com impulso. O Assobio revela nós escondidos. Valores em docs/07, "Implementado".
-- Mergulho, Brasa: DEPOIS.
+- Mergulho (Gota-mestra, docs/13): nada até o fundo enquanto houver ar (12 s); bolhas de ar devolvem o fôlego.
+- Brasa (Brasa-mestra, docs/14): queima espinhos e teias por 3 s; gasta 1 de luz, que volta em 10 s.
 - Água funda (área 2): devolve ao último chão seguro e apaga 1 de luz.
 
 ## Sistemas
@@ -57,6 +60,15 @@
   (a luz enche e a lamparina dá um clarão). Começa em 5 e chega a 10 no fim do jogo, para enfrentar o
   Boitatá: 20 penas no jogo todo. A fase 1 tem 6 (dá 1 chama; as 2 que sobram contam para a próxima).
   A pena dourada é outra coisa: libera o Planar e não conta. O Registro mostra quantas faltam.
+- Última chama: com 1 de luz, a chama do canto da tela pulsa (20/12).
 - Regra do canto: notas do canto estrangeiro apagam luz temporariamente (mecânica-assinatura, na luta da Fenda).
 - Pouso: lamparinas de pedra salvam e recuperam. Morte volta ao último Pouso mantendo itens/ecos.
-- Mapa simples: salas visitadas. Registro: ecos e itens.
+- Corrida (pedido do Jean, 20/12/2026): sem botão. Quem anda 0,6 s para o mesmo lado ganha velocidade, de 220 px/s até
+  20% a mais; cada chama que as penas devolvem soma 6%, até 50% (330 px/s) com as 20 penas. Parar, virar ou bater numa
+  parede recomeça; o pulo não. No ar o excesso se perde (260 px/s²): o salto cresce no máximo uns 25 px, para os vãos
+  que pedem Planar e gancho continuarem fechados.
+- Mapa (pedido do Jean, 20/12/2026; `scripts/ui/mapa.gd`): o mundo inteiro, uma cor por área, com a silhueta de cada sala
+  tirada do layout. Só aparece o que foi visitado; a sala vizinha fica em sombra. Arrastar, aproximar (4 níveis), "Ir à
+  Lume", posição da Lume e símbolos que ligam e desligam, marcas do jogador (toque no mapa, até 20), legenda e contagem
+  da área e do jogo. Abre na pausa ou direto com M (botão de seleção no controle). Lugar e cor: `mapa` em `data/areas.json`.
+- Registro: itens (20), penas (20), ecos (12) e murais (6), com o que falta. Opção de desligar o tremor da câmera.

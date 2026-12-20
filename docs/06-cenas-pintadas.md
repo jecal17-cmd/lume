@@ -109,6 +109,16 @@ Fase 1 (PR 24 e PR 26):
 
 Mangue (PR 26 e PR 28): ver `docs/07-area2-mangue.md`, "Correções de 19/12".
 
+## Uma composição para a sala inteira (19/12, usada de M9 em diante)
+Painel por painel, o Gemini repete árvores e não fecha uma forma que atravessa a sala. Por isso:
+1. Pedir uma imagem 4:3 da sala inteira (ou duas, a segunda com os 300 px finais da primeira colados à esquerda),
+   com posições em % e um guia de cores chapadas.
+2. `cena.py molde <sala>` e `composicao.py partir <sala> <composicao> x,y,w,h`: um recorte borrado por painel.
+3. Cada recorte volta ao Gemini com "repaint sharp, keep pixel-aligned, do not add or move anything", e
+   `composicao.py igualar` acerta a cor e o lugar pela composição.
+4. `cena.py montar` e `conferir`; a física segue a pintura.
+Nós do gancho numa sala pronta: `tools/nos.py recorte` e `colar`.
+
 ## Pintar dentro de uma pintura pronta (edição com máscara)
 Usado em 19/12 para cipós, nós do gancho, a saída da r2 e as raízes da r4, sem repintar a sala toda:
 1. Recortar o trecho da pintura (de preferência 4:3 ou 2:1, até ~1600 px) e marcar com magenta puro o lugar do
@@ -121,3 +131,28 @@ Usado em 19/12 para cipós, nós do gancho, a saída da r2 e as raízes da r4, s
    preciso e colar de volta só onde mudou (diferença com o original, perto da marca, com borda suave).
 4. Conferir que não sobrou magenta, gravar as peças da sala e rodar `test_cenas`.
 O Gemini tem limite diário de imagens; quando acabar, o trabalho espera o limite voltar.
+
+## Sprites com fundo magenta (pedido do Jean, 20/12)
+Todo sprite ou objeto gerado no Gemini sai sobre **fundo chapado magenta #FF00FF** (ou verde #00FF00 se o desenho
+tiver magenta), sem degradê, sombra, chão, brilho em volta nem borda clara. A versão antiga da escalada tinha uma
+borda clara e quase nada de movimento; foi o motivo do pedido.
+- Pedir folha em grade (3x2 ou 4x3), quadros grandes e separados por margem de magenta, um ciclo por folha.
+- Capturar a imagem do Gemini 1:1 (ver `docs/arte/sincronizacao-arte.md`) e recortar com
+  `python3 tools/recortar_escalada.py folha.png saida/ colunas linhas prefixo escala [--inverter]`: tira o magenta e o
+  resto de magenta das bordas, ancora cada quadro no eixo de agarrar e grava `<prefixo>_NN_placeholder.png`.
+- Folha de pose com a Lume: mandar de referência a folha oficial dela e a tira de caminhada (a Lume é um pássaro,
+  2 asas e 2 patas).
+
+### Escalada da Lume (20/12, na main a pedido do Jean)
+- `lume_subir_01..06` e `lume_descer_01..06`, cada um de uma folha 3x2 do Gemini (a descida tem as asas mais abertas
+  e as patas esticadas para baixo).
+- `player.gd`: `TEX_SUBIR` e `TEX_DESCER`, escolhidos pelo sinal de `velocity.y`; o eixo de agarrar fica no centro do
+  quadro, sem deslocamento nem balanço feitos por código. Os quadros antigos (`lume_escalar_0*`) seguem no repositório.
+- Folha original e comparação em `/mnt/project-files/lume-design/escalada/`.
+
+### Pendente (pedido do Jean, 20/12)
+Refazer as pinturas da M3 (Ponte de raízes) e da M6 (Copa do mangue): o céu aberto com lua, o verde vivo e a árvore
+espelhada não combinam com M1, M2 e as salas da fase 1 (floresta úmida, neblina, tons de verde-azulado e marrom).
+Propostas em imagem (sala inteira, 1 painel de baixa resolução, no Gemini com M2 de estilo e a pintura atual de
+layout) em `/mnt/project-files/fase2/propostas-estilo/`. Aguardam a escolha do Jean; só depois se refazem os painéis
+em resolução cheia (`tools/cena.py molde`, painel a painel) e se confere a física.

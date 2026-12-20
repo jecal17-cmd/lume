@@ -20,6 +20,7 @@ func _entrou(body: Node) -> void:
 		return
 	var antes := GameState.luz_maxima()
 	GameState.add_item(item_id)
+	Sons.tocar(self, "chama" if GameState.luz_maxima() > antes else "item", -4.0)
 	if GameState.luz_maxima() > antes and body.has_method("ganhar_chama"):
 		body.ganhar_chama()
 		get_tree().call_group("hud", "mostrar_mensagem", mensagem + " A lamparina ganhou uma chama.")

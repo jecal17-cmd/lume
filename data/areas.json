@@ -2,11 +2,107 @@
   "raizes": {
     "nome": "Raízes",
     "layout": "res://data/raizes_layout.json",
-    "musica": "res://assets/audio/musica_raizes_placeholder.ogg"
+    "musica": "res://assets/audio/musica_raizes_placeholder.ogg",
+    "mapa": {
+      "x": 0,
+      "y": 0,
+      "cor": "7fc98a"
+    },
+    "nevoa": {
+      "cor": "9fb8a8",
+      "forca": 0.1
+    }
   },
   "mangue": {
     "nome": "Mangue Calado",
     "layout": "res://data/mangue_layout.json",
-    "musica": ""
+    "musica": "",
+    "mapa": {
+      "x": 32000,
+      "y": 1200,
+      "cor": "8fa3d8"
+    },
+    "trilha": "mangue_curado",
+    "nevoa": {
+      "cor": "a8bccb",
+      "forca": 0.16
+    }
+  },
+  "grota": {
+    "nome": "Grota de Pedra",
+    "layout": "res://data/grota_layout.json",
+    "musica": "",
+    "mapa": {
+      "x": 52000,
+      "y": 10900,
+      "cor": "a9a4b8",
+      "nome_embaixo": true
+    },
+    "trilha": "sempre",
+    "nevoa": {
+      "cor": "a9c0cf",
+      "forca": 0.15
+    }
+  },
+  "mata": {
+    "nome": "Mata das Copas",
+    "layout": "res://data/mata_layout.json",
+    "musica": "",
+    "mapa": {
+      "x": 48000,
+      "y": -4200,
+      "cor": "b5c95a"
+    },
+    "trilha": "sempre",
+    "nevoa": {
+      "cor": "b4c79a",
+      "forca": 0.1
+    }
+  },
+  "mares": {
+    "nome": "Manguezal das marés",
+    "layout": "res://data/mares_layout.json",
+    "musica": "",
+    "mapa": {
+      "x": 67500,
+      "y": 5200,
+      "cor": "4fc4b8",
+      "nome_embaixo": true
+    },
+    "trilha": "sempre",
+    "nevoa": {
+      "cor": "9ccfd0",
+      "forca": 0.13
+    }
+  },
+  "sertao": {
+    "nome": "Sertão de Brasa",
+    "layout": "res://data/sertao_layout.json",
+    "musica": "",
+    "mapa": {
+      "x": 6000,
+      "y": 11000,
+      "cor": "d98f4e"
+    },
+    "trilha": "sempre",
+    "nevoa": {
+      "cor": "c9b49a",
+      "forca": 0.08
+    }
+  },
+  "coracao": {
+    "nome": "Coração do Eco Profundo",
+    "layout": "res://data/coracao_layout.json",
+    "musica": "",
+    "mapa": {
+      "x": 400,
+      "y": 6800,
+      "cor": "d0607a"
+    },
+    "trilha": "sempre",
+    "nevoa": {
+      "cor": "b0777f",
+      "forca": 0.1
+    }
   }
 }

@@ -6,6 +6,8 @@ class_name Player
 
 const SPEED := 220.0
 const ACCEL := 2000.0
+const CORRIDA_ESPERA := 0.6      # s andando sem parar ate comecar a ganhar velocidade
+const CORRIDA_ACEL := 120.0      # px/s2 ate a velocidade de corrida (GameState.corrida)
 const FRICTION := 2600.0
 const GRAVITY := 1800.0
 const JUMP_VEL := 720.0          # altura ~144 px
@@ -15,6 +17,7 @@ const BUFFER := 0.12
 const DODGE_SPEED := 400.0
 const DODGE_TIME := 0.22
 const DODGE_CD := 0.5
+const DODGE_FOLGA := 0.12       # s sem levar dano depois da esquiva (generosa de proposito)
 const GLIDE_FALL := 70.0
 const EMBALO_PERDA := 260.0      # px/s2: o embalo do gancho no ar se perde devagar
 const CLIMB_SPEED := 150.0
@@ -38,6 +41,11 @@ var facing := 1
 var can_planar := false
 var can_gancho := false          # Raiz-gancho (fase 2): ganho com a Raiz-mestra
 var gancho: Node2D               # scripts/player/gancho.gd
+var can_mergulho := false        # Mergulho (Manguezal das mares)
+var can_brasa := false           # Brasa (Sertao de Brasa)
+var nado: Node2D                 # scripts/player/nado.gd
+var brasa: Node2D                # scripts/player/brasa.gd
+var pista: Node                  # scripts/player/pista.gd: a lamparina pulsa perto de pistas
 
 var _state := "move"             # move | dodge | climb
 var _coyote := 0.0
@@ -92,6 +100,11 @@ const TEX_DODGE: Array[Texture2D] = [
 	preload("res://assets/art/lume_dodge_2.png"),
 	preload("res://assets/art/lume_dodge_3.png"),
 ]
+const TEX_NADO: Array[Texture2D] = [
+	preload("res://assets/art/lume_dodge_1.png"),
+	preload("res://assets/art/lume_dodge_2.png"),
+	preload("res://assets/art/lume_dodge_3.png"),
+	preload("res://assets/art/lume_dodge_2.png")]
 const TEX_JUMP: Texture2D = preload("res://assets/art/lume_jump.png")
 const TEX_FALL: Texture2D = preload("res://assets/art/lume_fall.png")
 const TEX_GLIDE: Texture2D = preload("res://assets/art/lume_glide.png")
@@ -103,6 +116,22 @@ const TEX_ESCALAR_Q: Array[Texture2D] = [
 	preload("res://assets/art/lume_escalar_02_placeholder.png"),
 	preload("res://assets/art/lume_escalar_03_placeholder.png"),
 	preload("res://assets/art/lume_escalar_04_placeholder.png")]
+## escalada refeita (Gemini, 20/12): 6 quadros subindo e 6 descendo, fundo magenta recortado por
+## tools/recortar_escalada.py; o eixo de agarrar (pontas dos pes) fica no centro de cada quadro
+const TEX_SUBIR: Array[Texture2D] = [
+	preload("res://assets/art/lume_subir_01_placeholder.png"),
+	preload("res://assets/art/lume_subir_02_placeholder.png"),
+	preload("res://assets/art/lume_subir_03_placeholder.png"),
+	preload("res://assets/art/lume_subir_04_placeholder.png"),
+	preload("res://assets/art/lume_subir_05_placeholder.png"),
+	preload("res://assets/art/lume_subir_06_placeholder.png")]
+const TEX_DESCER: Array[Texture2D] = [
+	preload("res://assets/art/lume_descer_01_placeholder.png"),
+	preload("res://assets/art/lume_descer_02_placeholder.png"),
+	preload("res://assets/art/lume_descer_03_placeholder.png"),
+	preload("res://assets/art/lume_descer_04_placeholder.png"),
+	preload("res://assets/art/lume_descer_05_placeholder.png"),
+	preload("res://assets/art/lume_descer_06_placeholder.png")]
 ## gancho (Gemini, 19/12): lancar, ser puxada e pendurada pelos pes (dois quadros de balanco)
 const TEX_GANCHO_LANCAR: Texture2D = preload("res://assets/art/lume_gancho_lancar_placeholder.png")
 const TEX_GANCHO_PUXADA: Texture2D = preload("res://assets/art/lume_gancho_puxada_placeholder.png")
@@ -123,6 +152,7 @@ const SOM_DANO: AudioStream = preload("res://assets/audio/dano_placeholder.wav")
 var _sons := {}
 
 var _walk_t := 0.0
+var _corrida_t := 0.0
 var _andando_t := 0.0
 var _no_ar := false
 var _mat_parada: ShaderMaterial
@@ -136,6 +166,7 @@ var cena_textura: Texture2D = null
 var _attack_anim_t := 0.0
 var _escalar_t := 0.0
 var _balanco_t := 0.0
+var _nado_t := 0.0
 var _ondas: Sprite2D
 
 func _ready() -> void:
@@ -152,6 +183,18 @@ func _ready() -> void:
 	gancho.name = "Gancho"
 	gancho.set_script(preload("res://scripts/player/gancho.gd"))
 	add_child(gancho)
+	can_mergulho = GameState.data.get("mergulho", false)
+	can_brasa = GameState.data.get("brasa", false)
+	nado = Node2D.new()
+	nado.name = "Nado"
+	nado.set_script(preload("res://scripts/player/nado.gd"))
+	add_child(nado)
+	brasa = Node2D.new()
+	brasa.name = "Brasa"
+	brasa.set_script(preload("res://scripts/player/brasa.gd"))
+	add_child(brasa)
+	pista = preload("res://scripts/player/pista.gd").new()
+	add_child(pista)
 	max_light = GameState.luz_maxima()
 	light = max_light
 	light_changed.emit(light, max_light)
@@ -182,9 +225,19 @@ func _physics_process(delta: float) -> void:
 		return
 	if position.y > kill_y:
 		_caiu_no_vao()
+	nado.atualizar_folego(delta)
+	brasa.atualizar(delta)
+	if can_brasa and Input.is_action_just_pressed("brasa"):
+		brasa.acender()
 	gancho.atualizar_mira()
 	if gancho.ativo():
 		gancho.mover(delta)
+		move_and_slide()
+		_update_visual(delta)
+		return
+	if nado.ativo():
+		_state = "move"
+		nado.mover(delta)
 		move_and_slide()
 		_update_visual(delta)
 		return
@@ -233,6 +286,15 @@ func _chao_inseguro() -> bool:
 func _input_dir() -> float:
 	return Input.get_axis("move_left", "move_right")
 
+## Corrida: quem anda sem parar para o mesmo lado ganha velocidade, sem botao. Virar, parar, bater numa
+## parede ou levar dano recomeca a conta; o pulo nao. No ar o que passa de SPEED se perde como no gancho,
+## entao os vaos continuam do mesmo tamanho (no maximo ~25 px a mais).
+func _corrida(dir: float, delta: float) -> bool:
+	if signf(velocity.x) != dir or absf(velocity.x) < SPEED * 0.9:
+		_corrida_t = 0.0
+	_corrida_t += delta
+	return _corrida_t > CORRIDA_ESPERA
+
 func _move(delta: float) -> void:
 	var dir := _input_dir()
 	if dir != 0.0:
@@ -240,9 +302,12 @@ func _move(delta: float) -> void:
 		if not is_on_floor() and absf(velocity.x) > SPEED and signf(velocity.x) == dir:
 			# embalo no ar (soltar do gancho): mantem a velocidade e perde aos poucos
 			velocity.x = move_toward(velocity.x, dir * SPEED, EMBALO_PERDA * delta)
+		elif is_on_floor() and _corrida(dir, delta):
+			velocity.x = move_toward(velocity.x, dir * SPEED * (1.0 + GameState.corrida()), CORRIDA_ACEL * delta)
 		else:
 			velocity.x = move_toward(velocity.x, dir * SPEED, ACCEL * delta)
 	else:
+		_corrida_t = 0.0
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 
 	if is_on_floor():
@@ -266,7 +331,7 @@ func _move(delta: float) -> void:
 		_state = "dodge"
 		_dodge_t = DODGE_TIME
 		_dodge_cd = DODGE_CD
-		_invuln = maxf(_invuln, DODGE_TIME + 0.05)
+		_invuln = maxf(_invuln, DODGE_TIME + DODGE_FOLGA)
 		velocity = Vector2(facing * DODGE_SPEED, 0.0)
 
 	if Input.is_action_just_pressed("attack") and _attack_cd <= 0.0:
@@ -287,6 +352,8 @@ func _move(delta: float) -> void:
 func colocar_em(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
+	if nado != null:
+		nado.largar()
 	_last_safe = pos
 	kill_y = INF
 
@@ -516,6 +583,42 @@ func _caiu_no_vao() -> void:
 		return
 	_invuln = 1.0
 
+## Com o Mergulho a agua funda vira caminho. Devolve false sem o poder (vale a regra antiga).
+func entrar_na_agua(agua: Area2D) -> bool:
+	if not can_mergulho or cena:
+		return false
+	if gancho.ativo():
+		gancho.soltar(false)
+	nado.entrar(agua)
+	return true
+
+func sair_da_agua() -> void:
+	nado.largar_superficie()
+	sprite.scale = BASE_SCALE * Vector2(0.9, 1.12)
+	_tocar("pulo")
+
+## Acabou o ar debaixo da agua.
+func perder_folego() -> void:
+	nado.largar()
+	_caiu_no_vao()
+
+## A Brasa gasta a luz da lamparina por um tempo. Nunca apaga a ultima chama.
+func gastar_luz(qtd: int, segundos: float) -> bool:
+	if _morta or light <= qtd:
+		return false
+	light -= qtd
+	light_changed.emit(light, max_light)
+	_devolver_luz(qtd, segundos)
+	return true
+
+func _devolver_luz(qtd: int, segundos: float) -> void:
+	var id := _vida_id
+	await get_tree().create_timer(segundos, false).timeout
+	if id != _vida_id or not is_inside_tree():
+		return
+	light = mini(max_light, light + qtd)
+	light_changed.emit(light, max_light)
+
 ## Avisa a morte uma vez so; restaurar_luz() libera de novo.
 func _morrer() -> void:
 	if _morta:
@@ -551,7 +654,8 @@ func _update_visual(delta: float) -> void:
 	elif _dano_anim_t > 0.0:
 		sprite.texture = TEX_DANO
 	elif _state == "climb" or _state == "subindo":
-		sprite.texture = TEX_ESCALAR_Q[int(_escalar_t) % TEX_ESCALAR_Q.size()]
+		var quadros: Array[Texture2D] = TEX_DESCER if velocity.y > 1.0 else TEX_SUBIR
+		sprite.texture = quadros[int(_escalar_t) % quadros.size()]
 	elif gancho != null and gancho.fase == "lancando":
 		sprite.texture = TEX_GANCHO_LANCAR
 	elif gancho != null and gancho.fase == "puxando":
@@ -566,6 +670,10 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = TEX_DODGE[clampi(int(prog * TEX_DODGE.size()), 0, TEX_DODGE.size() - 1)]
 	elif _attack_anim_t > 0.0:
 		sprite.texture = TEX_PECK
+	elif nado != null and nado.ativo():
+		# nadando: as batidas da esquiva, devagar (arte propria quando houver)
+		_nado_t += delta * (2.0 + velocity.length() / 60.0)
+		sprite.texture = TEX_NADO[int(_nado_t) % TEX_NADO.size()] if nado.submersa() else TEX_IDLE
 	elif is_on_floor():
 		if absf(velocity.x) > 20.0:
 			_andando_t += delta
@@ -573,7 +681,7 @@ func _update_visual(delta: float) -> void:
 				sprite.texture = TEX_ARRANQUE
 			else:
 				# o passo acompanha a velocidade, para o pe nao patinar
-				_walk_t += delta * QUADROS_POR_S * clampf(absf(velocity.x) / SPEED, 0.5, 1.0)
+				_walk_t += delta * QUADROS_POR_S * clampf(absf(velocity.x) / SPEED, 0.5, 1.5)
 				sprite.texture = TEX_WALK[int(_walk_t) % TEX_WALK.size()]
 		else:
 			_walk_t = 0.0
@@ -591,11 +699,8 @@ func _update_visual(delta: float) -> void:
 	if _state == "climb":
 		if absf(velocity.y) > 1.0 or absf(velocity.x) > 1.0:
 			_escalar_t += delta * ESCALAR_PASSOS
-		var fase := fmod(_escalar_t, 1.0)
-		# o cipo passa rente a frente do corpo, onde ficam os pes e as asas
-		sprite.position.x = -18.0 * (-1.0 if sprite.flip_h else 1.0)
-		sprite.position.y += -6.0 * sin(fase * PI)
-		sprite.rotation = deg_to_rad(5.0) * (1.0 if int(_escalar_t) % 2 == 0 else -1.0) * sin(fase * PI)
+		# o eixo de agarrar (pes) esta no centro do quadro: ele cai em cima do cipo, sem balanco de codigo
+		sprite.position.x = 0.0
 	elif gancho != null and gancho.fase == "puxando":
 		# o corpo aponta para onde a raiz puxa
 		var v := velocity
@@ -618,7 +723,7 @@ func _update_visual(delta: float) -> void:
 	# a lamparina enfraquece: o brilho acompanha a luz
 	var frac := float(light) / float(max_light)
 	glow.scale = glow.scale.move_toward(Vector2.ONE * lerpf(0.25, 1.8, frac), delta * 3.0)
-	glow.modulate.a = lerpf(0.08, 0.6, frac)
+	glow.modulate.a = lerpf(0.08, 0.6, frac) * pista.brilho()
 	# parada, ela respira e a chama tremula (o brilho em volta acompanha)
 	var parada := sprite.texture == TEX_IDLE
 	sprite.material = _mat_parada if parada else null

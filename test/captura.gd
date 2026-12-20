@@ -1,6 +1,6 @@
 extends Node2D
 ## Demonstracao (nao e teste): tira uma foto da sala. Uso:
-## godot --rendering-driver opengl3 res://test/captura.tscn -- --x=11000 --y=0 --out=/tmp/a.png [--acordar] [--fisico]
+## godot --rendering-driver opengl3 res://test/captura.tscn -- --x=11000 --y=0 --out=/tmp/a.png [--acordar] [--fisico] [--tecla=move_up]
 func _arg(n: String, d: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + n + "="):
@@ -10,20 +10,54 @@ func _arg(n: String, d: String) -> String:
 func _ready() -> void:
 	var nivel := Node2D.new()
 	nivel.set_script(preload("res://scripts/levels/level_builder.gd"))
+	var area := _arg("area", "")   # ex.: --area=mangue
+	if area != "":
+		nivel.caminho_layout = "res://data/%s_layout.json" % area
 	add_child(nivel)
 	var player = load("res://scenes/player/player.tscn").instantiate()
 	player.position = Vector2(float(_arg("x", "200")), float(_arg("y", "900")))
 	add_child(player)
 	nivel.definir_alvo(player)
+	if OS.get_cmdline_user_args().has("--ar"):      # com a nevoa da area
+		GameState.save_path = "user://captura.json"
+		GameState.data["area"] = area if area != "" else "raizes"
+		var ar = preload("res://scripts/systems/ambiente.gd").new()
+		add_child(ar)
+		ar.entrar_area()
 	if OS.get_cmdline_user_args().has("--parar"):
 		player.set_physics_process(false)
+	if _arg("tecla", "") != "":                     # foto em movimento (ex.: --tecla=move_up no cipo)
+		Input.action_press(_arg("tecla", ""))
 	for i in 40:
 		await get_tree().physics_frame
 	if OS.get_cmdline_user_args().has("--acordar"):
 		for p in get_tree().get_nodes_in_group("dormindo"):
 			p.acordar()
+	_posar(nivel, player)
 	for i in int(_arg("frames", "60")):
 		await get_tree().physics_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(_arg("out", "/tmp/cap/a.png"))
 	get_tree().quit()
+
+## Foto do soco-boi numa pose, com o bote mirado em --bote=x:y e o ninhal aceso (--luz=1).
+func _posar(nivel: Node2D, player: Node2D) -> void:
+	var pose := _arg("pose", "")
+	var luta := nivel.get_node_or_null("SocoLuta")
+	if pose == "" or luta == null:
+		return
+	luta.set_physics_process(false)
+	luta._gen += 1
+	luta._luz_final = float(_arg("luz", "0"))
+	luta.queue_redraw()
+	luta._soco.position.x = float(_arg("soco", str(luta._soco.position.x)))
+	luta._soco.olhando = signf(player.global_position.x - luta._soco.position.x)
+	luta._soco.descansar_cabeca()
+	luta._soco.pose = pose
+	if pose in ["bote", "preso"]:
+		luta._soco.vulneravel = pose == "preso"
+		luta._soco.mover_cabeca_para(luta._soco.ponta_do_bote(player.global_position))
+	if pose in ["dormindo", "cantando", "cansado"]:
+		luta._soco.position = luta.ninho
+	if _arg("escora", "") != "":
+		luta._fechar(true)

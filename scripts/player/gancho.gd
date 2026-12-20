@@ -86,6 +86,7 @@ func lancar() -> bool:
 	_linha.visible = true
 	lume.velocity *= 0.3
 	alvo.puxado()
+	Sons.tocar(lume, "gancho", -6.0)
 	return true
 
 func soltar(com_impulso: bool) -> void:

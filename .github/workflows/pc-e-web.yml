@@ -1,0 +1,58 @@
+# Gera as versoes de Windows, Linux e Web. Roda quando o export muda e sob demanda.
+name: PC e Web (teste)
+
+on:
+  push:
+    paths:
+      - "export_presets.cfg"
+      - "project.godot"
+      - ".github/workflows/pc-e-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.3"
+
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar Godot 4.3 e export templates
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot
+          curl -fsSL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q templates.tpz
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dest" && mv templates/* "$dest/"
+          rm -rf templates templates.tpz godot.zip
+
+      - name: Exportar
+        run: |
+          mkdir -p build/windows build/linux build/web
+          ~/godot/godot --headless --import || true
+          ~/godot/godot --headless --export-release "Windows" build/windows/lume.exe
+          ~/godot/godot --headless --export-release "Linux" build/linux/lume.x86_64
+          ~/godot/godot --headless --export-release "Web" build/web/index.html
+          ls -lh build/*
+          test -s build/windows/lume.exe && test -s build/linux/lume.x86_64 && test -s build/web/index.wasm
+
+      - name: O jogo exportado abre
+        run: |
+          chmod +x build/linux/lume.x86_64
+          timeout 60 build/linux/lume.x86_64 --headless --quit-after 600 > saida.txt 2>&1
+          cat saida.txt
+          ! grep -E "SCRIPT ERROR|Failed to load|Cannot open" saida.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lume-pc-e-web-${{ github.sha }}
+          path: build/
+          retention-days: 14

@@ -1,9 +1,9 @@
 extends Area2D
 ## Raiz-mestra (sala M4 do Mangue, docs/07): libera o Raiz-gancho, como a pena dourada libera o Planar.
 ## A lembranca da ave de luz se lancando de raiz em raiz vira video quando houver (flashback_gancho).
-## Desenho provisorio ate a arte.
 
 const Vivo = preload("res://scripts/objects/vivo.gd")
+const TEX := preload("res://assets/art/mangue_raiz_mestra_placeholder.png")
 const VIDEO := "res://assets/video/flashback_gancho_placeholder.ogv"
 
 var _t := 0.0
@@ -28,12 +28,11 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	# uma raiz enrolada que brilha por dentro
-	var y := -45.0 + sin(_t * 2.0) * 6.0
-	for i in range(3):
-		var a := _t * 1.5 + TAU * i / 3.0
-		draw_arc(Vector2(0, y), 18.0 + i * 6.0, a, a + PI * 1.3, 16, Color(0.42, 0.29, 0.17), 6.0)
-	draw_circle(Vector2(0, y), 9.0, Color(0.45, 1.0, 0.9, 0.8 + 0.2 * sin(_t * 4.0)))
+	# a raiz viva nasce do chao; so a luz do meio respira
+	draw_texture(TEX, Vector2(-TEX.get_width() / 2.0, -TEX.get_height() + 6.0))
+	var pulso := 0.5 + 0.5 * sin(_t * 2.5)
+	draw_circle(Vector2(-12, -78), 30.0 + 6.0 * pulso, Color(0.45, 1.0, 0.9, 0.08 + 0.08 * pulso))
+	draw_circle(Vector2(-12, -78), 14.0 + 3.0 * pulso, Color(0.6, 1.0, 0.95, 0.15 + 0.15 * pulso))
 
 func _entrou(body: Node) -> void:
 	if not body.is_in_group("player"):
@@ -49,5 +48,5 @@ func _entrou(body: Node) -> void:
 		"se lançando de raiz em raiz, sem tocar o chão.",
 		"",
 		"{gancho} lança a raiz até um nó brilhante. Pule para se soltar.",
-	], null, video)
+	], null, video, "gancho")
 	queue_free()

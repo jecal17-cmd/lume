@@ -28,6 +28,8 @@
 - Chaves do layout da fase 2: `nos` ({id, x, y, escondido}), `aguas` ({x, y, w, h}, y = superfície),
   `raiz_mestra` ({x, y}), `soco` (arena, piso, soco, ninho, mare, refugio), `cipos` com `altura`, `portas` com
   `atalho` (id do atalho com raízes), `requer` (flag do GameState) e `arte` (false = passagem já pintada).
+- Opcionais: `pintado` em `nos` e `cipos` (o desenho já está na cena), `fio` em `morcegos` (comprimento da raiz em que
+  ele pende; 0 = direto no galho pintado), `ninho_pintado`, `guaras` e `flores` em `soco`.
 - Entrada: ação `gancho` (V, Y do controle, botão de toque depois da Raiz-mestra).
 
 ## Sistemas de combate

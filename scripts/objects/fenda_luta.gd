@@ -540,12 +540,20 @@ func _mostrar_curado() -> void:
 	_alvo_presa.collision_layer = 0
 	_pedra.collision_layer = 0
 	_chefe.collision_layer = 0
+	if GameState.data.get("final_feito", false):   # foram para casa
+		return
 	# canto de baixo a direita fica fixo no galho; os quadros variam de tamanho por dentro
 	_dormindo = Sprite2D.new()
 	_dormindo.centered = false
 	_dormindo.position = Vector2(arena_dir - 10.0, poleiros["galho"].y + 12.0)
 	add_child(_dormindo)
 	_quadro_dormindo(_quadros_dormindo[0])
+	if GameState.data.get("bolha_canto", false):   # a Lume trouxe o canto de volta (docs/15)
+		var fim := Node2D.new()
+		fim.name = "FendaFinal"
+		fim.set_script(preload("res://scripts/objects/fenda_final.gd"))
+		fim.luta = self
+		add_child(fim)
 
 ## Voo da presa solta: agacha, bate as asas, sobe e desce num arco (nariz acompanha a trajetoria),
 ## cada batida balanca o corpo, e pousa freando e dois saltinhos de passaro.
