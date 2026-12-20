@@ -115,6 +115,10 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   caminho.
 - 20/12, G12 Chaminé: os três cipós da subida depois do Curupira agora estão na pintura (pendem da beira dos três
   patamares) e o Godot não os desenha mais (`pintado`).
+- 20/12, emendas entre salas: `tools/degraus.py` usa o passo da Lume (46 px, `DEGRAU` do player). Onde a sala seguinte
+  ficava 100 px acima (Marés n3, Sertão s4/s5, s6/s7, s9/s10, Coração k3/k4), entraram dois degraus baixos de chão
+  (`"degrau": true`), que se sobem andando; a pintura dessas áreas vai segui-los. Nas áreas pintadas (r6/r7, r7/r8,
+  g3/g4, g5/g6) o chão do caminho já é contínuo: o que a ferramenta acusa são bolsões mais baixos ao lado da emenda.
 - 20/12, `tools/alcance.py`: as fatias de 8 px de uma rampa em polígono contam como o mesmo chão (o pé sobe até 10 px).
 
 ## Folhas de revisão
@@ -146,3 +150,5 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
   queimada da M9 ao longe.
 - [Chefes em movimento](arte/revisao/2026-12-20/chefes_movimento.jpg): quadros novos do Curupira, Saci, Iara, Mapinguari,
   socó e da onda.
+- [Saci, Iara e Mapinguari no jogo](arte/revisao/2026-12-20/chefes_no_jogo.jpg): os quadros novos no tamanho do docs/16;
+  as arenas da Mata, Marés e Sertão ainda esperam a pintura.

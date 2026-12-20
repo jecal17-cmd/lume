@@ -574,6 +574,54 @@
    "h": 30,
    "tipo": "plataforma",
    "vazado": true
+  },
+  {
+   "x": 14810,
+   "y": -67,
+   "w": 70,
+   "h": 87,
+   "tipo": "chao",
+   "degrau": true
+  },
+  {
+   "x": 14740,
+   "y": -33,
+   "w": 70,
+   "h": 53,
+   "tipo": "chao",
+   "degrau": true
+  },
+  {
+   "x": 24480,
+   "y": -67,
+   "w": 70,
+   "h": 87,
+   "tipo": "chao",
+   "degrau": true
+  },
+  {
+   "x": 24550,
+   "y": -33,
+   "w": 70,
+   "h": 53,
+   "tipo": "chao",
+   "degrau": true
+  },
+  {
+   "x": 36000,
+   "y": 1013,
+   "w": 70,
+   "h": 87,
+   "tipo": "chao",
+   "degrau": true
+  },
+  {
+   "x": 36070,
+   "y": 1047,
+   "w": 70,
+   "h": 53,
+   "tipo": "chao",
+   "degrau": true
   }
  ],
  "nos": [

@@ -6,7 +6,7 @@ import os
 import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PASSO = 36
+PASSO = 46          # player.gd, DEGRAU: o pe sobe sozinho ate aqui
 
 
 def chaos(l):

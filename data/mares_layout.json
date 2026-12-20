@@ -446,6 +446,22 @@
    "w": 60,
    "h": 980,
    "tipo": "parede"
+  },
+  {
+   "x": 10080,
+   "y": 1013,
+   "w": 70,
+   "h": 87,
+   "tipo": "chao",
+   "degrau": true
+  },
+  {
+   "x": 10150,
+   "y": 1047,
+   "w": 70,
+   "h": 53,
+   "tipo": "chao",
+   "degrau": true
   }
  ],
  "aguas": [
