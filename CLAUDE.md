@@ -34,3 +34,7 @@
    espera escolha dele (suspende o "PERGUNTE" da regra 3 e o "espere a escolha" da regra 11). O guia é
    `docs/roteiro-narrativo.md`; toda decisão fica em `docs/09-plano-final.md`, com as folhas de antes e depois em
    `docs/arte/revisao/`. A main continua só recebendo com o sim dele; as correções ele pede no fim.
+16. Fundo para recorte (pedido do Jean, 20/12): sprite ou objeto gerado no Gemini sai sobre fundo chapado rosa
+   (magenta #FF00FF) ou verde (#00FF00), sem sombra, chão, brilho em volta nem borda clara. Movimentos (andar,
+   escalar, etc.) são ciclos de vários quadros, como o de caminhada, nunca um quadro só balançando por código.
+   Processo em `docs/06-cenas-pintadas.md`.

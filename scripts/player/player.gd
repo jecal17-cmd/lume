@@ -116,6 +116,22 @@ const TEX_ESCALAR_Q: Array[Texture2D] = [
 	preload("res://assets/art/lume_escalar_02_placeholder.png"),
 	preload("res://assets/art/lume_escalar_03_placeholder.png"),
 	preload("res://assets/art/lume_escalar_04_placeholder.png")]
+## escalada refeita (Gemini, 20/12): 6 quadros subindo e 6 descendo, fundo magenta recortado por
+## tools/recortar_escalada.py; o eixo de agarrar (pontas dos pes) fica no centro de cada quadro
+const TEX_SUBIR: Array[Texture2D] = [
+	preload("res://assets/art/lume_subir_01_placeholder.png"),
+	preload("res://assets/art/lume_subir_02_placeholder.png"),
+	preload("res://assets/art/lume_subir_03_placeholder.png"),
+	preload("res://assets/art/lume_subir_04_placeholder.png"),
+	preload("res://assets/art/lume_subir_05_placeholder.png"),
+	preload("res://assets/art/lume_subir_06_placeholder.png")]
+const TEX_DESCER: Array[Texture2D] = [
+	preload("res://assets/art/lume_descer_01_placeholder.png"),
+	preload("res://assets/art/lume_descer_02_placeholder.png"),
+	preload("res://assets/art/lume_descer_03_placeholder.png"),
+	preload("res://assets/art/lume_descer_04_placeholder.png"),
+	preload("res://assets/art/lume_descer_05_placeholder.png"),
+	preload("res://assets/art/lume_descer_06_placeholder.png")]
 ## gancho (Gemini, 19/12): lancar, ser puxada e pendurada pelos pes (dois quadros de balanco)
 const TEX_GANCHO_LANCAR: Texture2D = preload("res://assets/art/lume_gancho_lancar_placeholder.png")
 const TEX_GANCHO_PUXADA: Texture2D = preload("res://assets/art/lume_gancho_puxada_placeholder.png")
@@ -638,7 +654,8 @@ func _update_visual(delta: float) -> void:
 	elif _dano_anim_t > 0.0:
 		sprite.texture = TEX_DANO
 	elif _state == "climb" or _state == "subindo":
-		sprite.texture = TEX_ESCALAR_Q[int(_escalar_t) % TEX_ESCALAR_Q.size()]
+		var quadros: Array[Texture2D] = TEX_DESCER if velocity.y > 1.0 else TEX_SUBIR
+		sprite.texture = quadros[int(_escalar_t) % quadros.size()]
 	elif gancho != null and gancho.fase == "lancando":
 		sprite.texture = TEX_GANCHO_LANCAR
 	elif gancho != null and gancho.fase == "puxando":
@@ -682,11 +699,8 @@ func _update_visual(delta: float) -> void:
 	if _state == "climb":
 		if absf(velocity.y) > 1.0 or absf(velocity.x) > 1.0:
 			_escalar_t += delta * ESCALAR_PASSOS
-		var fase := fmod(_escalar_t, 1.0)
-		# o cipo passa rente a frente do corpo, onde ficam os pes e as asas
-		sprite.position.x = -18.0 * (-1.0 if sprite.flip_h else 1.0)
-		sprite.position.y += -6.0 * sin(fase * PI)
-		sprite.rotation = deg_to_rad(5.0) * (1.0 if int(_escalar_t) % 2 == 0 else -1.0) * sin(fase * PI)
+		# o eixo de agarrar (pes) esta no centro do quadro: ele cai em cima do cipo, sem balanco de codigo
+		sprite.position.x = 0.0
 	elif gancho != null and gancho.fase == "puxando":
 		# o corpo aponta para onde a raiz puxa
 		var v := velocity

@@ -6,6 +6,8 @@
 - Esquivar: dash curto com i-frames, recarga 0,5 s. Ainda protege 0,12 s depois de acabar (20/12).
 - Escalar: cipós e raízes (agarrar automático dentro da área). No cipó a Lume fica no eixo dele (esquerda e direita
   só viram) e, ao chegar no alto, sobe sozinha ao galho de cima (desde 19/12).
+  Animação própria (proposta de 20/12, ainda não aprovada para a main): 6 quadros subindo e 6 descendo, com os pés
+  alternando no eixo do cipó (`lume_subir_*` e `lume_descer_*`).
 - 2,5D: jogo 2D com 3-4 camadas de parallax, névoa e luz.
 
 ## Combate
