@@ -16,6 +16,7 @@ const TEXTURAS := {
 
 const LUTAS := {
 	"saci": preload("res://scripts/objects/saci_luta.gd"),
+	"iara": preload("res://scripts/objects/iara_luta.gd"),
 }
 
 const SHADER_ESCURECE := preload("res://assets/art/escurece_profundidade_placeholder.gdshader")
@@ -426,8 +427,15 @@ func _construir_objetos() -> void:
 		ag.set_script(preload("res://scripts/objects/agua_funda.gd"))
 		ag.position = Vector2(a["x"], a["y"])
 		ag.tamanho = Vector2(a["w"], a["h"])
-		ag.desenhar = not tem_cena_em(ag.position + Vector2(a["w"], a["h"]) / 2.0)
+		ag.mare = a.get("mare", [])
+		ag.desenhar = a.has("mare") or a.get("desenhar", false) or not tem_cena_em(ag.position + Vector2(a["w"], a["h"]) / 2.0)
 		add_child(ag)
+	for bo in layout.get("bolhas", []):      # bolsas de ar no teto dos tuneis (docs/13)
+		var bn := Area2D.new()
+		bn.set_script(preload("res://scripts/objects/bolha_ar.gd"))
+		bn.position = Vector2(bo["x"], bo["y"])
+		bn.fixa = true
+		add_child(bn)
 	if layout.has("raiz_mestra"):
 		var rm: Dictionary = layout["raiz_mestra"]
 		var raiz := Area2D.new()

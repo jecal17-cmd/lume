@@ -1140,6 +1140,18 @@
    ],
    "atalho": "atalho_mata",
    "mensagem": "O atalho leva à Copa do vento."
+  },
+  {
+   "x": 39150,
+   "y": 950,
+   "area": "mares",
+   "alvo": [
+    260,
+    930
+   ],
+   "requer": "mata_curada",
+   "arte": true,
+   "mensagem": "Cheiro de sal e de lama."
   }
  ],
  "dicas": [],

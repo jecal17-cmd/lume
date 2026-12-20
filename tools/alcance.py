@@ -28,6 +28,7 @@ G_IMPULSO = (380.0, -660.0)
 MEIA_L = 16.0
 ALTURA = 52.0
 DT = 1.0 / 60.0
+MALHA = 48            # malha do nado (Mergulho)
 PASSO = 64.0          # amostra de pontos ao longo de cada superficie
 
 
@@ -162,6 +163,8 @@ def simular(m, x, y, vx_subida, vx_descida, planar, vy0=-JUMP_VEL, max_t=12.0, r
             if c is not None and not m.bate(x, c - 0.5):
                 return (x, c)
             if m.na_agua(x, ny):
+                if rastro is not None:
+                    rastro.append((x, ny))     # caiu na agua: com o Mergulho ela nada dali
                 return None
         else:
             if m.bate(x, ny):
@@ -206,6 +209,19 @@ class Grafo:
             for no in m.lay.get("nos", []):
                 self.no_gancho[len(self.nos)] = no
                 self.nos.append((-1, no["x"], no["y"] + G_PENDURADA + 26))
+        # agua com o Mergulho: uma malha de pontos por dentro dela; da superficie sai o pulo (nado.gd)
+        self.nado = {}                    # (coluna, linha) -> no
+        self.nado_de = {}
+        if "mergulho" in self.hab:
+            for a in m.aguas:
+                for cx in range(int(a[0]) // MALHA, int(a[2]) // MALHA + 1):
+                    for cy in range(int(a[1]) // MALHA, int(a[3]) // MALHA + 1):
+                        x, y = cx * MALHA + MALHA / 2, max(cy * MALHA + MALHA / 2, a[1] + 34)
+                        if (cx, cy) in self.nado or not (a[0] <= x <= a[2] and y <= a[3]) or m.bate(x, y + 26):
+                            continue
+                        self.nado[(cx, cy)] = len(self.nos)
+                        self.nado_de[len(self.nos)] = (cx, cy)
+                        self.nos.append((-2, x, y + 26))
         self.voos = []   # pontos dos pulos e planeios simulados (itens no ar)
         self._idx = defaultdict(list)
         for i, (si, x, y) in enumerate(self.nos):
@@ -217,7 +233,7 @@ class Grafo:
             for cy in range(int(y) // 128 - 1, int(y) // 128 + 2):
                 for i in self._idx.get((cx, cy), ()):
                     sj, nx, ny = self.nos[i]
-                    if sj == -1:
+                    if sj < 0:
                         continue
                     d = math.hypot(nx - x, (ny - y) * 2)
                     if d < dm:
@@ -229,6 +245,8 @@ class Grafo:
         m = self.m
         out = set()
         planares = [False, True] if "planar" in self.hab else [False]
+        if si == -2:
+            return self._nadando(i, planares)
         if si == -1:
             # pendurada: lanca para outro no ou solta com o pulo
             for j, no in self.no_gancho.items():
@@ -247,6 +265,7 @@ class Grafo:
                             if j is not None:
                                 out.add(j)
             self.voos.extend(rastro)
+            out |= self._cai_na_agua(rastro)
             for j, no in self.no_gancho.items():
                 if j != i and passa_perto(no, rastro):
                     out.add(j)
@@ -274,6 +293,10 @@ class Grafo:
                         if j is not None:
                             out.add(j)
         self.voos.extend(rastro)
+        out |= self._cai_na_agua(rastro)
+        # do chao raso (dentro da agua) ou da beira dela
+        out |= self._cai_na_agua([(x, y), (x0 - MEIA_L - 8, y), (x1 + MEIA_L + 8, y)] if abs(x0 - x) < PASSO * 1.5 or
+                                 abs(x1 - x) < PASSO * 1.5 else [(x, y)])
         for j, no in self.no_gancho.items():
             # do chao, ou de qualquer ponto de um pulo ou planeio
             if math.hypot(no["x"] - x, no["y"] - (y - 26)) <= G_ALCANCE or \
@@ -295,6 +318,47 @@ class Grafo:
                     out.add(j)
         return out
 
+
+    def _cai_na_agua(self, pontos):
+        out = set()
+        for x, y in pontos if self.nado else ():
+            cx, cy = int(x) // MALHA, int(y) // MALHA
+            for d in ((0, 0), (0, 1)):
+                j = self.nado.get((cx + d[0], cy + d[1]))
+                if j is not None and self.m.na_agua(x, y + 30):
+                    out.add(j)
+        return out
+
+    def _nadando(self, i, planares):
+        """nada para as malhas vizinhas, pisa no chao de dentro e, na superficie, pula para fora"""
+        _, x, y = self.nos[i]
+        m = self.m
+        out = set()
+        cx, cy = self.nado_de[i]
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            j = self.nado.get((cx + dx, cy + dy))
+            if j is not None and not m.bate((x + self.nos[j][1]) / 2, (y + self.nos[j][2]) / 2):
+                out.add(j)
+        j = self.no_perto(x, y + 20, 60)
+        if j is not None:
+            out.add(j)
+        sup = min((a[1] for a in m.aguas if a[0] <= x <= a[2] and a[1] <= y <= a[3] + 60), default=None)
+        if sup is not None and y - 26 - sup < MALHA:       # na tona: SAIDA do nado.gd
+            rastro = []
+            for vx in (-SPEED, 0.0, SPEED):
+                for pl in planares:
+                    p = simular(m, x, sup + 8, vx, vx, pl, vy0=-700.0, rastro=rastro)
+                    if p:
+                        j = self.no_perto(*p)
+                        if j is not None:
+                            out.add(j)
+            out |= self._cai_na_agua(rastro)
+            self.voos.extend(rastro)
+            for j, no in self.no_gancho.items():
+                if passa_perto(no, rastro):
+                    out.add(j)
+        self.voos.append((x, y - 26))
+        return out
 
     def _do_cipo(self, ci, c, topo, base, planares):
         if ci in self._cipo_cache:
@@ -374,6 +438,9 @@ def main():
         rm = lay.get("raiz_mestra")
         if rm and "gancho" not in hab and any(math.hypot(g.nos[i][1] - rm["x"], g.nos[i][2] - rm["y"]) < 160 for i in vistos):
             hab.append("gancho"); ganhou = True
+        for pm in lay.get("poderes", []):     # Gota-mestra (mergulho), Brasa-mestra (brasa)
+            if pm["id"] not in hab and any(math.hypot(g.nos[i][1] - pm["x"], g.nos[i][2] - pm["y"]) < 160 for i in vistos):
+                hab.append(pm["id"]); ganhou = True
         if not ganhou:
             break
     print(f"area {area}: habilidades alcancadas {hab or 'nenhuma'}; {len(vistos)} de {len(g.nos)} pontos de apoio")
@@ -414,7 +481,7 @@ def main():
         for i in reverso[j]:
             if i not in volta:
                 volta.add(i); fila.append(i)
-    presos = sorted((i for i in set(vistos) - volta if g.nos[i][0] != -1), key=lambda i: g.nos[i][1])
+    presos = sorted((i for i in set(vistos) - volta if g.nos[i][0] >= 0), key=lambda i: g.nos[i][1])
     grupos = []
     for i in presos:
         _, x, y = g.nos[i]

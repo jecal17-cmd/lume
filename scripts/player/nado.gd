@@ -45,6 +45,10 @@ func largar_superficie() -> void:
 	_aguas.clear()
 	_mergulhada = false
 
+## Bolha de ar: enche o folego.
+func respirar() -> void:
+	folego = FOLEGO
+
 func largar() -> void:
 	_aguas.clear()
 	_mergulhada = false

@@ -34,6 +34,7 @@ var data := {
 	"mangue_curado": false,          # luta do soco-boi vencida (area 2)
 	"grota_curada": false,           # o Curupira entendeu (area 3)
 	"mata_curada": false,            # o Saci parou de girar (area 4)
+	"mares_curada": false,           # a Iara largou o canto que nao era dela (area 5)
 	"licao_assobio": false,
 	"atalho_aberto": false,
 	"segredos": [],                  # passagens secretas abertas
@@ -61,6 +62,7 @@ func new_game() -> void:
 	data["mangue_curado"] = false
 	data["grota_curada"] = false
 	data["mata_curada"] = false
+	data["mares_curada"] = false
 	data["licao_assobio"] = false
 	data["atalho_aberto"] = false
 	data["segredos"] = []

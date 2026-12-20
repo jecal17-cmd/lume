@@ -14,5 +14,6 @@
     "layout": "res://data/grota_layout.json",
     "musica": ""
   },
-  "mata": {"nome": "Mata das Copas", "layout": "res://data/mata_layout.json", "musica": ""}
+  "mata": {"nome": "Mata das Copas", "layout": "res://data/mata_layout.json", "musica": ""},
+  "mares": {"nome": "Manguezal das marés", "layout": "res://data/mares_layout.json", "musica": ""}
 }

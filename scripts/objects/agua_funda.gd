@@ -10,6 +10,27 @@ var desenhar := true
 ## Para onde a agua devolve a Lume (a mare do soco-boi: a raiz alta). INF: o ultimo chao seguro.
 var volta := Vector2.INF
 var _t := 0.0
+## Mare (Manguezal das mares, docs/13): [y da cheia, y da vazante]. Todas as aguas sobem e descem juntas.
+var mare := []
+## Com a mare (ou a Iara) mexendo na superficie, o fundo fica neste y.
+var base_fixa := INF
+var _forma: CollisionShape2D
+
+const MARE_CHEIA := 12.0
+const MARE_VAZIA := 9.0
+const MARE_VIRA := 3.5
+
+## 1 na cheia, 0 na vazante. Pelos quadros de fisica, para ser igual em todas as aguas.
+static func cheia() -> float:
+	var ciclo := MARE_CHEIA + MARE_VAZIA + MARE_VIRA * 2.0
+	var t := fmod(Engine.get_physics_frames() / float(Engine.physics_ticks_per_second), ciclo)
+	if t < MARE_CHEIA:
+		return 1.0
+	if t < MARE_CHEIA + MARE_VIRA:
+		return smoothstep(1.0, 0.0, (t - MARE_CHEIA) / MARE_VIRA)
+	if t < MARE_CHEIA + MARE_VIRA + MARE_VAZIA:
+		return 0.0
+	return smoothstep(0.0, 1.0, (t - MARE_CHEIA - MARE_VIRA - MARE_VAZIA) / MARE_VIRA)
 
 func _ready() -> void:
 	add_to_group("agua_funda")
@@ -21,6 +42,9 @@ func _ready() -> void:
 	forma.shape = r
 	forma.position = Vector2(tamanho.x / 2.0, AFUNDA + (tamanho.y - AFUNDA) / 2.0)
 	add_child(forma)
+	_forma = forma
+	if not mare.is_empty():
+		base_fixa = position.y + tamanho.y
 	body_entered.connect(_entrou)
 	body_exited.connect(_saiu)
 	z_index = 2
@@ -43,6 +67,15 @@ func _saiu(body: Node) -> void:
 		body.na_agua = maxi(0, body.na_agua - 1)
 		if body.get("nado") != null:
 			body.nado.sair(self)
+
+func _physics_process(_delta: float) -> void:
+	if base_fixa == INF:
+		return
+	if not mare.is_empty():
+		position.y = lerpf(mare[1], mare[0], cheia())
+	tamanho.y = maxf(base_fixa - position.y, AFUNDA + 2.0)
+	_forma.shape.size.y = tamanho.y - AFUNDA
+	_forma.position.y = AFUNDA + (tamanho.y - AFUNDA) / 2.0
 
 func _process(delta: float) -> void:
 	if desenhar:

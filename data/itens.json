@@ -22,5 +22,9 @@
   "pena_copa_alta": {"nome": "Pena dos ninhos", "texto": "Uma pena deixada no ninho mais alto, dobrada com cuidado.", "pena": true},
   "pena_bromelia": {"nome": "Pena da bromélia", "texto": "Uma pena que a bromélia guardou fechada.", "pena": true},
   "casca_costurada": {"nome": "Casca de ovo costurada", "texto": "Alguém a remendou com carinho."},
-  "semente_alada": {"nome": "Semente com asas", "texto": "Caiu longe de casa. Ainda gira quando o vento passa."}
+  "semente_alada": {"nome": "Semente com asas", "texto": "Caiu longe de casa. Ainda gira quando o vento passa."},
+  "pena_concha": {"nome": "Pena entre as conchas", "texto": "Uma pena que a água guardou sem molhar.", "pena": true},
+  "pena_jardim": {"nome": "Pena do jardim afogado", "texto": "Uma pena presa entre plantas que já foram de terra.", "pena": true},
+  "concha_muda": {"nome": "Concha muda", "texto": "Quem a escuta de perto ouve só o próprio coração."},
+  "escama_morna": {"nome": "Escama morna", "texto": "Grande demais para um peixe. Continua quente, mesmo dentro da água."}
 }
