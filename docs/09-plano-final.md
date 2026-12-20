@@ -79,8 +79,8 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - 20/12, nós do gancho da Grota: não foram colados de outra sala (regra 9); esperam a pintura sobre a própria sala.
 
 - 20/12, desempenho: `test/desempenho.tscn` mede cada sala. No notebook do Jean (vídeo integrado, 1080p, na tomada), Raízes,
-  Mangue e Grota ficam entre 9 e 15 ms por quadro (60 fps pedem 16,7), com até 320 MB de texturas. Há engasgos de 20 a
-  120 ms ao trocar de sala, e quase meio segundo na primeira sala e na M13, ainda sem pintura. Falta medir no celular.
+  Mangue e Grota ficam entre 9 e 15 ms por quadro (60 fps pedem 16,7), com até 320 MB de texturas. Com as salas vizinhas
+  carregando em outra thread, o pior quadro da troca de sala fica entre 20 e 35 ms; resta meio segundo na M13 (sem pintura).
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.

@@ -65,6 +65,8 @@ func _ready() -> void:
 	_construir_solidos()
 	_construir_objetos()
 
+var _chegando := {}              # Sprite2D -> caminho da peca que vem da outra thread
+
 func chamar_ponto_spawn() -> Vector2:
 	var s: Array = layout.get("spawn", [200, 900])
 	return Vector2(s[0], s[1])
@@ -77,6 +79,7 @@ func _process(delta: float) -> void:
 	if _player == null:
 		return
 	_olhar(delta)
+	_receber_pecas()
 	for sala in layout.get("salas", []):
 		var r: Array = sala["rect"]
 		var rect := Rect2(r[0], r[1], r[2], r[3])
@@ -742,10 +745,27 @@ func carregar_cenas_perto(rect: Rect2) -> void:
 		var usar: bool = perto.intersects(c["rect"])
 		for par in c["pecas"]:
 			var sp: Sprite2D = par[0]
-			if usar and sp.texture == null:
-				sp.texture = load(par[1])
-			elif not usar:
+			if not usar:
 				sp.texture = null
+				_chegando.erase(sp)
+			elif sp.texture == null:
+				if rect.intersects(c["rect"]):
+					sp.texture = load(par[1])   # a sala da Lume nao pode esperar
+					_chegando.erase(sp)
+				elif not _chegando.has(sp):
+					ResourceLoader.load_threaded_request(par[1])
+					_chegando[sp] = par[1]
+
+## As salas vizinhas carregam fora da thread principal: no maximo uma peca entra por quadro, sem engasgo.
+func _receber_pecas() -> void:
+	for sp in _chegando:
+		var estado := ResourceLoader.load_threaded_get_status(_chegando[sp])
+		if estado == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		sp.texture = ResourceLoader.load_threaded_get(_chegando[sp]) if estado == ResourceLoader.THREAD_LOAD_LOADED \
+				else load(_chegando[sp])
+		_chegando.erase(sp)
+		return
 
 ## Objeto que se mexe ou some (plataforma dormente, parede que quebra): desenhado pela IA
 ## dentro da pintura, recortado no lugar exato (tools/cena_recortar.py) e entregue ao objeto.
