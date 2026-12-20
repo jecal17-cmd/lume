@@ -25,8 +25,31 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--acordar"):
 		for p in get_tree().get_nodes_in_group("dormindo"):
 			p.acordar()
+	_posar(nivel, player)
 	for i in int(_arg("frames", "60")):
 		await get_tree().physics_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(_arg("out", "/tmp/cap/a.png"))
 	get_tree().quit()
+
+## Foto do soco-boi numa pose, com o bote mirado em --bote=x:y e o ninhal aceso (--luz=1).
+func _posar(nivel: Node2D, player: Node2D) -> void:
+	var pose := _arg("pose", "")
+	var luta := nivel.get_node_or_null("SocoLuta")
+	if pose == "" or luta == null:
+		return
+	luta.set_physics_process(false)
+	luta._gen += 1
+	luta._luz_final = float(_arg("luz", "0"))
+	luta.queue_redraw()
+	luta._soco.position.x = float(_arg("soco", str(luta._soco.position.x)))
+	luta._soco.olhando = signf(player.global_position.x - luta._soco.position.x)
+	luta._soco.descansar_cabeca()
+	luta._soco.pose = pose
+	if pose in ["bote", "preso"]:
+		luta._soco.vulneravel = pose == "preso"
+		luta._soco.mover_cabeca_para(luta._soco.ponta_do_bote(player.global_position))
+	if pose in ["dormindo", "cantando", "cansado"]:
+		luta._soco.position = luta.ninho
+	if _arg("escora", "") != "":
+		luta._fechar(true)

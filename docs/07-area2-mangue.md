@@ -158,9 +158,7 @@ jogando.
   não alcançava a laje.
 - **Atalho das escoras:** porta quebrável no fim de M11 (três bicadas, `atalho_mangue`) até o galho alto de M2,
   aonde os nós apagados de M2 também levam depois do gancho.
-- **Esperando arte:** pinturas de M8 a M12, nós pintados que faltam (ver abaixo), Raiz-mestra, chama-maré, baiacu, maruim (arte pronta em 19/12, ver docs/arte/sincronizacao-arte.md),
-  morcego-pescador e os outros reaproveitados em tom de mangue, socó-boi (poses), guarás, ovos, flores do ninhal,
-  vídeo `flashback_gancho` (lição da ave de luz), vídeo `flashback_guaras` (eco de M8), ilustração final,
+- **Esperando arte:** vídeo `flashback_gancho` (lição da ave de luz), vídeo `flashback_guaras` (eco de M8), ilustração final,
   ícone do botão do gancho (`btn_gancho_placeholder.png`).
 - Testes: `test_areas`, `test_gancho`, `test_bichos_mangue`, `test_mangue` (estrutura e travessia), `test_soco`.
 
@@ -224,3 +222,13 @@ descida da Boca da Fenda, o Ninhal calado e o movimento do gancho; Copa e Ponte 
   os 14 de M7 e os 2 de M2), parados no limite diário do Gemini. Nós escondidos (só aparecem com o Assobio) ficam
   sem pintura.
 - **Nós do chefe:** `no_arena_1..3` subiram para (71550,2480), (71950,2440) e (72350,2480), acima dos galhos.
+
+## M8 a M12 pintadas (19 e 20/12)
+Processo da composição única (docs/06). Folhas de antes e depois em `docs/09-plano-final.md`.
+- **M8 (Toca dos caranguejos):** toca fechada de terra; parede à esquerda embaixo e à direita nas galerias de cima.
+- **M9 (Árvore queimada):** uma árvore só; três nós são nódulos dela (`no_m9_1` a `no_m9_3`); orelha-de-pau no tronco.
+- **M10 (Margem do socó):** lama aberta, pegadas e penas do socó-boi.
+- **M11 (Atalho das escoras):** passarela de raízes em y2060; nó de raiz em (61930, 1950, w200) e arco em
+  (64380, 2010, w270) com o alto em (64440, 1974, w160); o túnel do atalho fica atrás da porta de x66900.
+- **M12 (Ninhal do socó):** raiz alta (71050, 2655, w315), apoio ao lado do ninho (72290, 2812, w600) e nós em espiral
+  `no_arena_1` a `no_arena_3`. Guarás em `soco.guaras` e flores em `soco.flores`, sobre a copa e os botões pintados.

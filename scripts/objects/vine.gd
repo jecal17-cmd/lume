@@ -7,13 +7,14 @@ extends Area2D
 @export var pintado := false
 
 func _ready() -> void:
-	$Sprite2D.visible = not pintado
+	$Sprite2D.visible = false
+	if not pintado:
+		_desenhar_cipo()
 	if altura != 288.0:
 		var forma: CollisionShape2D = $CollisionShape2D
 		var r := RectangleShape2D.new()
 		r.size = Vector2(40, altura)
 		forma.shape = r
-		$Sprite2D.scale.y = 3.0 * altura / 288.0
 	body_entered.connect(func(b): _passou(b, true))
 	body_exited.connect(func(b): _passou(b, false))
 
@@ -25,3 +26,14 @@ func _passou(b: Node, dentro: bool) -> void:
 	else:
 		b.call("sair_vine")
 	get_tree().call_group("hud", "botao_cipo", dentro)
+
+## Cipo com folhas, o desenho repetido na altura toda (nunca esticado).
+func _desenhar_cipo() -> void:
+	var tex: Texture2D = preload("res://assets/art/mangue_cipo_placeholder.png")
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.region_enabled = true
+	s.region_rect = Rect2(0, 0, tex.get_width(), altura)
+	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	s.modulate = Color(0.85, 0.95, 0.95)
+	add_child(s)

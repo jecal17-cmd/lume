@@ -469,6 +469,9 @@ func _construir_objetos() -> void:
 		luta_s.ninho = Vector2(sc["ninho"][0], sc["ninho"][1])
 		luta_s.mare_y = sc["mare"]
 		luta_s.refugio = Vector2(sc["refugio"][0], sc["refugio"][1])
+		luta_s.ninho_pintado = sc.get("ninho_pintado", false)
+		luta_s.pos_guaras = sc.get("guaras", [])
+		luta_s.pos_flores = sc.get("flores", [])
 		add_child(luta_s)
 	if layout.has("fenda"):
 		var fd: Dictionary = layout["fenda"]

@@ -2,13 +2,32 @@ extends Node2D
 ## Soco-boi (chefe do Mangue, docs/07): garca grande e listrada que perdeu o canto grave.
 ## So o corpo e o bico; quem decide o que ele faz e a luta (scripts/objects/soco_luta.gd).
 ## O bico (a cabeca) e um StaticBody2D no grupo "inimigos": fere quando da o bote e, preso,
-## leva a bicada da Lume. Desenho provisorio ate a arte (assets/art/soco_*_placeholder.png).
+## leva a bicada da Lume. Parado, cansado, dormindo e cantando sao poses inteiras (assets/art/soco); no aviso,
+## no bote e preso ele vira um boneco de pecas: corpo, pescoco (Line2D com as penas) e cabeca, que vai ate o bico.
 
 signal bicado
 
 const PESCOCO := 170.0          # altura do ombro (de onde sai o bote) acima dos pes
 const ALCANCE := 560.0          # o bote vai ate aqui
 const RAIO_CABECA := 22.0
+
+const TEX := {
+	"parado": preload("res://assets/art/soco/soco_parado_placeholder.png"),
+	"cansado": preload("res://assets/art/soco/soco_cansado_placeholder.png"),
+	"dormindo": preload("res://assets/art/soco/soco_dormindo_placeholder.png"),
+	"cantando": preload("res://assets/art/soco/soco_cantando_placeholder.png"),
+	"corpo": preload("res://assets/art/soco/soco_corpo_placeholder.png"),
+	"pescoco": preload("res://assets/art/soco/soco_pescoco_placeholder.png"),
+	"cabeca": preload("res://assets/art/soco/soco_cabeca_placeholder.png"),
+	"cabeca_aberta": preload("res://assets/art/soco/soco_cabeca_aberta_placeholder.png"),
+}
+# x dos pes em cada recorte (as figuras olham para a esquerda)
+const PES := {"parado": 115.0, "cansado": 141.0, "dormindo": 122.0, "cantando": 127.0, "corpo": 64.0}
+const GOLA := Vector2(-36.0, -180.0)      # de onde o pescoco sai do corpo
+const CRANIO := Vector2(172.0, 46.0)      # centro da cabeca no recorte dela (bico para a esquerda)
+const CRANIO_ABERTA := Vector2(160.0, 62.0)
+const ESCALA_CABECA := 0.62               # as cabecas da folha de pecas vieram maiores que a das poses
+const LUAR := Color(0.82, 0.9, 0.98)
 
 var olhando := -1.0
 var pose := "parado"            # parado | aviso | bote | preso | cansado | dormindo | cantando
@@ -18,8 +37,15 @@ var cabeca: StaticBody2D
 var _fere: Area2D
 var _cabeca_pos := Vector2.ZERO # relativa aos pes
 var _t := 0.0
+var _vis: Node2D                # tudo olha para a esquerda; espelha com olhando
+var _inteiro: Sprite2D
+var _corpo: Sprite2D
+var _pescoco: Line2D
+var _cab: Sprite2D
+var _cab_vis := Vector2.ZERO    # cabeca desenhada (segue a de verdade com um pouco de atraso)
 
 func _ready() -> void:
+	_montar_arte()
 	cabeca = StaticBody2D.new()
 	cabeca.collision_layer = 4
 	cabeca.collision_mask = 0
@@ -86,33 +112,83 @@ func olhar_para(x: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_atualizar_arte(delta)
 	queue_redraw()
 
+func _montar_arte() -> void:
+	_vis = Node2D.new()
+	_vis.modulate = LUAR
+	add_child(_vis)
+	_inteiro = Sprite2D.new()
+	_inteiro.centered = false
+	_vis.add_child(_inteiro)
+	_corpo = Sprite2D.new()
+	_corpo.centered = false
+	_corpo.texture = TEX["corpo"]
+	_corpo.position = Vector2(-PES["corpo"], -_corpo.texture.get_height())
+	_vis.add_child(_corpo)
+	_pescoco = Line2D.new()
+	_pescoco.texture = TEX["pescoco"]
+	_pescoco.texture_mode = Line2D.LINE_TEXTURE_TILE    # as penas se repetem; esticado, nao vira borracha
+	_pescoco.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_pescoco.joint_mode = Line2D.LINE_JOINT_ROUND
+	_pescoco.width = 50.0
+	var grosso := Curve.new()      # fino perto da cabeca, mais largo na gola
+	grosso.add_point(Vector2(0, 0.8))
+	grosso.add_point(Vector2(1, 1.0))
+	_pescoco.width_curve = grosso
+	var some := Gradient.new()      # a base se perde nas penas do peito
+	some.offsets = PackedFloat32Array([0.0, 0.86, 1.0])
+	some.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+	_pescoco.gradient = some
+	_vis.add_child(_pescoco)
+	_cab = Sprite2D.new()
+	_cab.centered = false
+	_cab.scale = Vector2(ESCALA_CABECA, ESCALA_CABECA)
+	_vis.add_child(_cab)
+
+func _atualizar_arte(delta: float) -> void:
+	_vis.scale.x = -olhando
+	var pecas := pose in ["aviso", "bote", "preso"]
+	_inteiro.visible = not pecas
+	_corpo.visible = pecas
+	_pescoco.visible = pecas
+	_cab.visible = pecas
+	if not pecas:
+		var t: Texture2D = TEX[pose]
+		_inteiro.texture = t
+		var respira := 1.0 + 0.012 * sin(_t * (1.2 if pose == "dormindo" else 2.0))
+		_inteiro.scale = Vector2(1.0, respira)
+		_inteiro.position = Vector2(-PES[pose], -t.get_height() * respira)
+		_cab_vis = Vector2(-70.0, -215.0)
+		return
+	var alvo := Vector2(_cabeca_pos.x * -olhando, _cabeca_pos.y)   # espaco de quem olha para a esquerda
+	var dir := Vector2.LEFT
+	if pose == "aviso":
+		alvo = Vector2(-6.0, -236.0)      # recolhe para tras e para cima, como uma mola
+		_cab_vis = _cab_vis.lerp(alvo, 1.0 - exp(-14.0 * delta))
+	else:
+		_cab_vis = alvo
+		dir = (alvo - GOLA).normalized()
+		if pose == "preso":
+			_cab_vis += Vector2(sin(_t * 38.0) * 2.5, 0).rotated(dir.angle() + PI / 2.0)
+	# pescoco em S: quanto mais longe a cabeca, mais reto
+	var longe := clampf(GOLA.distance_to(_cab_vis) / 260.0, 0.0, 1.0)
+	var c1 := _cab_vis - dir * 60.0 * (1.0 - longe * 0.5)
+	var c2 := GOLA + Vector2(-34.0, -44.0) * (1.0 - longe)
+	var pts := PackedVector2Array()
+	for i in 15:
+		pts.append(_cab_vis.bezier_interpolate(c1, c2, GOLA + Vector2(18, 34), i / 14.0))
+	_pescoco.points = pts
+	var aberta := pose == "bote"
+	_cab.texture = TEX["cabeca_aberta" if aberta else "cabeca"]
+	_cab.offset = -(CRANIO_ABERTA if aberta else CRANIO)
+	_cab.position = _cab_vis
+	_cab.rotation = wrapf(dir.angle() - PI, -PI, PI)
+	_cab.modulate = Color(1.25, 1.2, 1.0) if vulneravel else Color.WHITE
+
 func _draw() -> void:
-	var corpo := Color(0.42, 0.36, 0.26)
-	var listra := Color(0.22, 0.18, 0.12)
-	var o := ombro()
-	# pernas finas
-	draw_line(Vector2(-10, 0), Vector2(-6, -70), Color(0.5, 0.45, 0.25), 4.0)
-	draw_line(Vector2(10, 0), Vector2(6, -70), Color(0.5, 0.45, 0.25), 4.0)
-	# corpo listrado
-	var baixo := 18.0 if pose in ["cansado", "dormindo"] else 0.0
-	var corpo_c := Vector2(-18.0 * olhando, -110.0 + baixo)
-	draw_set_transform(corpo_c, -0.35 * olhando, Vector2(1.0, 0.62))
-	draw_circle(Vector2.ZERO, 56.0, corpo)
-	draw_set_transform(Vector2.ZERO)
-	for i in 4:
-		draw_line(corpo_c + Vector2(-30 + i * 18, -22), corpo_c + Vector2(-26 + i * 18, 22), listra, 4.0)
-	# pescoco ate a cabeca
-	var cab := _cabeca_pos if pose != "dormindo" else corpo_c + Vector2(30.0 * olhando, -20.0)
-	draw_line(o + Vector2(0, 30 + baixo), cab, corpo, 14.0)
-	draw_circle(cab, RAIO_CABECA, corpo)
-	# bico longo amarelado, na direcao do pescoco
-	var dir := (cab - o).normalized() if pose in ["bote", "preso"] else Vector2(olhando, 0.15)
-	var bico_cor := Color(0.95, 0.8, 0.35) if vulneravel else Color(0.85, 0.75, 0.4)
-	draw_line(cab, cab + dir * 52.0, bico_cor, 6.0)
-	draw_circle(cab + Vector2(6.0 * olhando, -6), 4.0, Color(1.0, 0.85, 0.2))
 	if pose == "preso":
 		# o bico preso balanca: a hora de bicar
 		var s := sin(_t * 30.0) * 3.0
-		draw_arc(cab, RAIO_CABECA + 10.0 + s, 0.0, TAU, 20, Color(1, 1, 0.7, 0.6), 3.0)
+		draw_arc(_cabeca_pos, RAIO_CABECA + 12.0 + s, 0.0, TAU, 24, Color(1, 1, 0.7, 0.6), 3.0)

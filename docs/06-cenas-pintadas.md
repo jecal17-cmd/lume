@@ -109,6 +109,16 @@ Fase 1 (PR 24 e PR 26):
 
 Mangue (PR 26 e PR 28): ver `docs/07-area2-mangue.md`, "Correções de 19/12".
 
+## Uma composição para a sala inteira (19/12, usada de M9 em diante)
+Painel por painel, o Gemini repete árvores e não fecha uma forma que atravessa a sala. Por isso:
+1. Pedir uma imagem 4:3 da sala inteira (ou duas, a segunda com os 300 px finais da primeira colados à esquerda),
+   com posições em % e um guia de cores chapadas.
+2. `cena.py molde <sala>` e `composicao.py partir <sala> <composicao> x,y,w,h`: um recorte borrado por painel.
+3. Cada recorte volta ao Gemini com "repaint sharp, keep pixel-aligned, do not add or move anything", e
+   `composicao.py igualar` acerta a cor e o lugar pela composição.
+4. `cena.py montar` e `conferir`; a física segue a pintura.
+Nós do gancho numa sala pronta: `tools/nos.py recorte` e `colar`.
+
 ## Pintar dentro de uma pintura pronta (edição com máscara)
 Usado em 19/12 para cipós, nós do gancho, a saída da r2 e as raízes da r4, sem repintar a sala toda:
 1. Recortar o trecho da pintura (de preferência 4:3 ou 2:1, até ~1600 px) e marcar com magenta puro o lugar do

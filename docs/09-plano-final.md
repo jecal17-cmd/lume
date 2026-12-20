@@ -8,10 +8,10 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 
 ## O que falta
 ### A. Mangue Calado
-- [x] Pintura: M8, M9
-- [ ] Pinturas: M10, M11, M12
+- [x] Pintura: M8, M9, M10, M11, M12 (o mangue inteiro tem cena pintada)
 - [ ] Nós do gancho pintados (20): M5 7 a 10, 14 de M7, 2 de M2
-- [ ] Socó-boi (poses), ovos, guarás cinza e vermelhos, flores do ninhal, Raiz-mestra, ícone do gancho
+- [x] Socó-boi (poses), ovos, guarás cinza e vermelhos, flores do ninhal, Raiz-mestra, cipó, escora da arena
+- [ ] Ícone do gancho
 - [ ] Ilustração final; lembranças `flashback_gancho` e `flashback_guaras`; ambiente sonoro
 ### B. Raízes
 - [ ] Voo da presa solta, poses `_caido`, batidas reais, música com tom, câmera para cima e para baixo, névoa
@@ -19,8 +19,8 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 ### C. Áreas novas (layout, alcance, pintura, física, bichos, chefe, pistas, Pousos, testes)
 - [ ] Grota de Pedra, Curupira
 - [ ] Mata das Copas, Saci-redemoinho
-- [ ] Manguezal das marés, Mergulho, Iara
-- [ ] Sertão de Brasa, Brasa, Mapinguari
+- [ ] Manguezal das marés, Iara (o código do Mergulho já existe, `test_poderes`)
+- [ ] Sertão de Brasa, Mapinguari (o código da Brasa já existe, `test_poderes`)
 - [ ] Coração do Eco Profundo, Guardião de Brasa, volta à Fenda, final e final dos 12 ecos, créditos
 ### D. Narrativa
 - [ ] 12 ecos, 20 itens, 6 murais, Cururu, reação da lamparina, trilha que cresce
@@ -34,6 +34,15 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - 19/12: `alcance.py` lê UTF-8 (quebrava no Windows) e usa vários processos; grafo comparado com o antigo, sem diferença.
 - 19/12, M8: o teto vira terra maciça até o alto da sala (é uma toca, não há floresta lá) e a galeria de baixo ganha
   parede à esquerda; antes a Lume podia sair andando do mapa.
+- 19/12, luz: o amanhecer é do final (a Canção do Amanhecer). Nenhuma área antes dele tem luz de alvorada: o mangue é
+  noite, lua prateada e verde de lama. A M10 e a M12, pintadas primeiro com alvorada, foram para o luar. Os guarás
+  acordados são a única cor quente do mangue.
+- 19/12, M12: o ninho e os ovos estão na pintura e a Lume não sobe neles; o socó-boi descansa na raiz ao lado.
+- 19/12, socó-boi: poses inteiras para parado, cansado, dormindo e cantando; no bote, corpo, pescoço e cabeça são peças,
+  com o pescoço repetindo as penas (esticar a textura parecia borracha). As colisões não mudaram.
+- 19/12, M11: os dois obstáculos seguem o nó de raiz e o arco pintados (o arco em dois degraus).
+- 20/12, nós do gancho: os que faltavam seguem a argola trançada aprovada na M5, agora com raízes e folhas, para não
+  parecer corda. Os três nós escondidos (Assobio) continuam desenhados pelo jogo, porque aparecem e somem.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -41,3 +50,8 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
   galerias de cima, laje do meio 100 px maior, cipós terminando onde o desenho termina).
 - [M9 Árvore queimada](arte/revisao/2026-12-19/m9.jpg): uma árvore só, pintada primeiro inteira e depois detalhada em
   seis painéis. Os três nós fazem parte dela. O cogumelo orelha-de-pau no tronco é o pouso de quem vem do terceiro nó.
+- [M10 Margem do socó](arte/revisao/2026-12-19/m10.jpg): pegadas e penas grandes contam quem mora adiante; luar.
+- [M11 Atalho das escoras](arte/revisao/2026-12-20/m11.jpg): passarela de raízes com uma fileira de mangues baixos atrás
+  e o túnel do atalho na parede de escoras.
+- [M12 Ninhal do socó](arte/revisao/2026-12-20/m12.jpg): raiz alta, três nós em espiral, ninho com ovos e flores apagadas.
+- [Socó-boi](arte/revisao/2026-12-20/soco.jpg): poses da luta e a cena da cura.
