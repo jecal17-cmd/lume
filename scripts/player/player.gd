@@ -6,6 +6,8 @@ class_name Player
 
 const SPEED := 220.0
 const ACCEL := 2000.0
+const CORRIDA_ESPERA := 0.6      # s andando sem parar ate comecar a ganhar velocidade
+const CORRIDA_ACEL := 120.0      # px/s2 ate a velocidade de corrida (GameState.corrida)
 const FRICTION := 2600.0
 const GRAVITY := 1800.0
 const JUMP_VEL := 720.0          # altura ~144 px
@@ -133,6 +135,7 @@ const SOM_DANO: AudioStream = preload("res://assets/audio/dano_placeholder.wav")
 var _sons := {}
 
 var _walk_t := 0.0
+var _corrida_t := 0.0
 var _andando_t := 0.0
 var _no_ar := false
 var _mat_parada: ShaderMaterial
@@ -266,6 +269,15 @@ func _chao_inseguro() -> bool:
 func _input_dir() -> float:
 	return Input.get_axis("move_left", "move_right")
 
+## Corrida: quem anda sem parar para o mesmo lado ganha velocidade, sem botao. Virar, parar, bater numa
+## parede ou levar dano recomeca a conta; o pulo nao. No ar o que passa de SPEED se perde como no gancho,
+## entao os vaos continuam do mesmo tamanho (no maximo ~25 px a mais).
+func _corrida(dir: float, delta: float) -> bool:
+	if signf(velocity.x) != dir or absf(velocity.x) < SPEED * 0.9:
+		_corrida_t = 0.0
+	_corrida_t += delta
+	return _corrida_t > CORRIDA_ESPERA
+
 func _move(delta: float) -> void:
 	var dir := _input_dir()
 	if dir != 0.0:
@@ -273,9 +285,12 @@ func _move(delta: float) -> void:
 		if not is_on_floor() and absf(velocity.x) > SPEED and signf(velocity.x) == dir:
 			# embalo no ar (soltar do gancho): mantem a velocidade e perde aos poucos
 			velocity.x = move_toward(velocity.x, dir * SPEED, EMBALO_PERDA * delta)
+		elif is_on_floor() and _corrida(dir, delta):
+			velocity.x = move_toward(velocity.x, dir * SPEED * (1.0 + GameState.corrida()), CORRIDA_ACEL * delta)
 		else:
 			velocity.x = move_toward(velocity.x, dir * SPEED, ACCEL * delta)
 	else:
+		_corrida_t = 0.0
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 
 	if is_on_floor():
@@ -648,7 +663,7 @@ func _update_visual(delta: float) -> void:
 				sprite.texture = TEX_ARRANQUE
 			else:
 				# o passo acompanha a velocidade, para o pe nao patinar
-				_walk_t += delta * QUADROS_POR_S * clampf(absf(velocity.x) / SPEED, 0.5, 1.0)
+				_walk_t += delta * QUADROS_POR_S * clampf(absf(velocity.x) / SPEED, 0.5, 1.5)
 				sprite.texture = TEX_WALK[int(_walk_t) % TEX_WALK.size()]
 		else:
 			_walk_t = 0.0

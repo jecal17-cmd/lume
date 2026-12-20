@@ -136,6 +136,17 @@
     1080
    ],
    "cena": "m12"
+  },
+  {
+   "id": "m13",
+   "nome": "Canal fundo",
+   "rect": [
+    44000,
+    2160,
+    4800,
+    1080
+   ],
+   "poder": "mergulho"
   }
  ],
  "blocos": [
@@ -1080,6 +1091,41 @@
    "h": 24,
    "tipo": "plataforma",
    "vazado": true
+  },
+  {
+   "x": 43940,
+   "y": 2160,
+   "w": 60,
+   "h": 980,
+   "tipo": "parede"
+  },
+  {
+   "x": 44000,
+   "y": 2110,
+   "w": 1200,
+   "h": 170,
+   "tipo": "parede"
+  },
+  {
+   "x": 48800,
+   "y": 2137,
+   "w": 60,
+   "h": 1003,
+   "tipo": "parede"
+  },
+  {
+   "x": 44000,
+   "y": 3140,
+   "w": 4860,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 46700,
+   "y": 2700,
+   "w": 140,
+   "h": 440,
+   "tipo": "parede"
   }
  ],
  "aguas": [
@@ -1141,13 +1187,19 @@
    "x": 45200,
    "y": 2120,
    "w": 3600,
-   "h": 60
+   "h": 1060
   },
   {
    "x": 56810,
    "y": 3140,
    "w": 1790,
    "h": 100
+  },
+  {
+   "x": 44000,
+   "y": 2280,
+   "w": 1240,
+   "h": 900
   }
  ],
  "nos": [
@@ -1481,6 +1533,17 @@
    "y": 2045,
    "patrol_left": -140,
    "patrol_right": 140
+  },
+  {
+   "tipo": "medusa",
+   "x": 46200,
+   "y": 2700,
+   "sobe": 160.0
+  },
+  {
+   "tipo": "ostra",
+   "x": 47300,
+   "y": 3118
   }
  ],
  "morcegos": [
@@ -1554,6 +1617,19 @@
    "x": 58100,
    "y": 2700,
    "mensagem": "Uma pena no ar, sobre a água, no caminho de quem plana."
+  },
+  {
+   "id": "pena_cinza",
+   "x": 22000,
+   "y": 2010,
+   "mensagem": "Uma pena de guará, sem cor."
+  },
+  {
+   "id": "gota_vidrada",
+   "x": 48300,
+   "y": 3080,
+   "mensagem": "Uma gota de luz presa em barro.",
+   "poder": "mergulho"
   }
  ],
  "ecos": [
@@ -1648,6 +1724,19 @@
    ],
    "requer": "mangue_curado",
    "mensagem": "Um ar frio de pedra sai do chão."
+  },
+  {
+   "x": 44200,
+   "y": 3110,
+   "area": "mares",
+   "alvo": [
+    8560,
+    930
+   ],
+   "requer": "mergulho",
+   "poder": "mergulho",
+   "arte": true,
+   "mensagem": "O canal continua. A água aqui tem maré."
   }
  ],
  "dicas": [],
@@ -1761,6 +1850,27 @@
     ]
    ],
    "vazado": true
+  }
+ ],
+ "bolhas": [
+  {
+   "x": 45900,
+   "y": 2760
+  },
+  {
+   "x": 47500,
+   "y": 2760
+  }
+ ],
+ "cururus": [
+  {
+   "id": "cururu_mangue",
+   "x": 51000,
+   "y": 2060,
+   "olha": [
+    50400,
+    1900
+   ]
   }
  ]
 }

@@ -41,6 +41,7 @@ var data := {
 	"final_feito": false,            # o canto voltou: a floresta acordou
 	"licao_assobio": false,
 	"atalho_aberto": false,
+	"marcas": [],                    # marcas do jogador no mapa (x, y do mundo)
 	"segredos": [],                  # passagens secretas abertas
 }
 
@@ -74,6 +75,7 @@ func new_game() -> void:
 	data["licao_assobio"] = false
 	data["atalho_aberto"] = false
 	data["segredos"] = []
+	data["marcas"] = []
 	save_game()
 
 func continue_game() -> bool:
@@ -143,6 +145,14 @@ func penas_para_proxima() -> int:
 	if luz_maxima() >= LUZ_FINAL:
 		return 0
 	return PENAS_POR_CHAMA - penas() % PENAS_POR_CHAMA
+
+## Corrida: cada chama que as penas devolvem tambem deixa a Lume mais veloz no chao
+## (quanto a mais que o passo normal, de CORRIDA_INICIAL ate CORRIDA_INICIAL + 5 passos).
+const CORRIDA_INICIAL := 0.2
+const CORRIDA_POR_CHAMA := 0.06
+
+func corrida() -> float:
+	return CORRIDA_INICIAL + CORRIDA_POR_CHAMA * (luz_maxima() - LUZ_INICIAL)
 
 func set_planar(value: bool) -> void:
 	data["planar"] = value

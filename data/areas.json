@@ -2,20 +2,73 @@
   "raizes": {
     "nome": "Raízes",
     "layout": "res://data/raizes_layout.json",
-    "musica": "res://assets/audio/musica_raizes_placeholder.ogg"
+    "musica": "res://assets/audio/musica_raizes_placeholder.ogg",
+    "mapa": {
+      "x": 0,
+      "y": 0,
+      "cor": "7fc98a"
+    }
   },
   "mangue": {
     "nome": "Mangue Calado",
     "layout": "res://data/mangue_layout.json",
-    "musica": ""
+    "musica": "",
+    "mapa": {
+      "x": 32000,
+      "y": 1200,
+      "cor": "8fa3d8"
+    }
   },
   "grota": {
     "nome": "Grota de Pedra",
     "layout": "res://data/grota_layout.json",
-    "musica": ""
+    "musica": "",
+    "mapa": {
+      "x": 52000,
+      "y": 10900,
+      "cor": "a9a4b8",
+      "nome_embaixo": true
+    }
   },
-  "mata": {"nome": "Mata das Copas", "layout": "res://data/mata_layout.json", "musica": ""},
-  "mares": {"nome": "Manguezal das marés", "layout": "res://data/mares_layout.json", "musica": ""},
-  "sertao": {"nome": "Sertão de Brasa", "layout": "res://data/sertao_layout.json", "musica": ""},
-  "coracao": {"nome": "Coração do Eco Profundo", "layout": "res://data/coracao_layout.json", "musica": ""}
+  "mata": {
+    "nome": "Mata das Copas",
+    "layout": "res://data/mata_layout.json",
+    "musica": "",
+    "mapa": {
+      "x": 48000,
+      "y": -4200,
+      "cor": "b5c95a"
+    }
+  },
+  "mares": {
+    "nome": "Manguezal das marés",
+    "layout": "res://data/mares_layout.json",
+    "musica": "",
+    "mapa": {
+      "x": 67500,
+      "y": 5200,
+      "cor": "4fc4b8",
+      "nome_embaixo": true
+    }
+  },
+  "sertao": {
+    "nome": "Sertão de Brasa",
+    "layout": "res://data/sertao_layout.json",
+    "musica": "",
+    "mapa": {
+      "x": 6000,
+      "y": 11000,
+      "cor": "d98f4e"
+    }
+  },
+  "coracao": {
+    "nome": "Coração do Eco Profundo",
+    "layout": "res://data/coracao_layout.json",
+    "musica": "",
+    "mapa": {
+      "x": 400,
+      "y": 6800,
+      "cor": "d0607a"
+    }
+  }
 }

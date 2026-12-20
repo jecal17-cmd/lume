@@ -194,7 +194,7 @@ func _ready() -> void:
 func _estrutura() -> void:
 	var lay := Dados.carregar("res://data/mangue_layout.json")
 	var salas: Array = lay["salas"]
-	ok(salas.size() == 12, "11 salas e o ninhal do chefe")
+	ok(salas.size() == 13, "11 salas, o ninhal do chefe e o canal fundo (Mergulho)")
 	var pousos := {}
 	for po in lay["pousos"]:
 		pousos[_sala_de(salas, Vector2(po["x"], po["y"] - 10))] = true
@@ -215,7 +215,8 @@ func _estrutura() -> void:
 		conta[k] = conta.get(k, 0) + 1
 	var esperado := {"m1:aranha": 1, "m2:chama_mare": 2, "m3:morcego": 2, "m3:baiacu": 2, "m5:chama_mare": 2,
 		"m6:taturana": 2, "m6:aranha": 1, "m7:maruim": 1, "m7:baiacu": 2, "m7:morcego": 1,
-		"m8:chama_mare": 3, "m8:lacraia": 1, "m9:taturana": 1, "m9:morcego": 1, "m11:chama_mare": 1}
+		"m8:chama_mare": 3, "m8:lacraia": 1, "m9:taturana": 1, "m9:morcego": 1, "m11:chama_mare": 1,
+		"m13:medusa": 1, "m13:ostra": 1}
 	ok(conta == esperado, "bichos por sala como no docs/07 (%s)" % conta)
 	# salas encostadas umas nas outras (nenhuma solta)
 	for s in salas:

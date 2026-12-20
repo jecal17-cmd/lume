@@ -21,6 +21,10 @@ var _toque: Control
 var _pausa: Control
 var _pausa_lista: RichTextLabel
 var _pausa_titulo: Label
+var _pausa_btn: Button
+var _mapa: Control
+var _so_mapa: Array = []          # controles que so aparecem com o mapa aberto
+var _so_registro: Array = []
 var _final: Control
 var _creditos: Control
 var _creditos_ms := 0
@@ -69,6 +73,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_mostrar_toque(false)
 	# com uma lembranca na tela a pausa nao abre: a lembranca fecha sozinha e
 	# despausaria o jogo com o menu ainda aberto
+	if event.is_action_pressed("mapa") and not _final.visible and _lembranca == null:
+		if _pausa.visible and not _mapa.visible:
+			_pausa_mapa()
+		else:
+			_alternar_pausa()
+			if _pausa.visible:
+				_pausa_mapa()
 	if event.is_action_pressed("pause") and not _final.visible and _lembranca == null:
 		_alternar_pausa()
 
@@ -495,6 +506,54 @@ func _montar_pausa() -> void:
 	_pausa_lista.add_theme_font_size_override("normal_font_size", 30)
 	_pausa_lista.add_theme_font_size_override("bold_font_size", 36)
 	painel.add_child(_pausa_lista)
+	_mapa = preload("res://scripts/ui/mapa.gd").new()
+	_mapa.position = Vector2(60, 200)
+	_mapa.size = Vector2(1680, 560)
+	painel.add_child(_mapa)
+	_so_mapa = [_mapa]
+	var leg := Control.new()
+	leg.position = Vector2(60, 768)
+	leg.size = Vector2(1680, 36)
+	leg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leg.draw.connect(func(): _mapa.legenda(leg))
+	_so_mapa.append(leg)
+	var my := 200.0
+	for par in [["+", "Aproximar", func(): _mapa.aproximar(1)], ["-", "Afastar", func(): _mapa.aproximar(-1)], ["Ir à\nLume", "Centrar", func(): _mapa.centrar()]]:
+		var b := Button.new()
+		b.text = par[0]
+		b.tooltip_text = par[1]
+		b.position = Vector2(1756, my)
+		b.size = Vector2(130, 130)
+		b.add_theme_font_size_override("font_size", 56 if my < 450.0 else 30)
+		b.pressed.connect(par[2])
+		_so_mapa.append(b)
+		my += 146.0
+	var cx := 60.0
+	for par in [["Posição da Lume", Opcoes.mapa_posicao, func(sim: bool): Opcoes.definir_mapa(sim, Opcoes.mapa_icones)],
+			["Símbolos", Opcoes.mapa_icones, func(sim: bool): Opcoes.definir_mapa(Opcoes.mapa_posicao, sim)]]:
+		var cb := CheckButton.new()
+		cb.text = par[0]
+		cb.button_pressed = par[1]
+		cb.position = Vector2(cx, 105)
+		cb.custom_minimum_size = Vector2(0, 90)
+		cb.add_theme_font_size_override("font_size", 30)
+		cb.toggled.connect(par[2])
+		_so_mapa.append(cb)
+		cx += 370.0
+	for no in _so_mapa:
+		no.visible = false
+		if no.get_parent() == null:
+			painel.add_child(no)
+	var tr := CheckButton.new()
+	tr.name = "Tremor"
+	tr.text = "Tremor da câmera"
+	tr.button_pressed = Opcoes.tremor
+	tr.position = Vector2(1420, 110)
+	tr.custom_minimum_size = Vector2(400, 90)
+	tr.add_theme_font_size_override("font_size", 30)
+	tr.toggled.connect(func(sim: bool): Opcoes.definir_tremor(sim))
+	painel.add_child(tr)
+	_so_registro = [tr]
 	_controle_volume(painel, "Música", "Musica", 360.0)
 	_controle_volume(painel, "Efeitos", "Efeitos", 1000.0)
 	var bx := 700.0
@@ -506,6 +565,8 @@ func _montar_pausa() -> void:
 		b.add_theme_font_size_override("font_size", 30)
 		b.pressed.connect(par[1])
 		painel.add_child(b)
+		if _pausa_btn == null:
+			_pausa_btn = b          # "Continuar": o foco do teclado e do controle comeca aqui
 		bx += 280.0
 
 func _controle_volume(painel: Control, rotulo: String, canal: String, x: float) -> void:
@@ -514,6 +575,7 @@ func _controle_volume(painel: Control, rotulo: String, canal: String, x: float) 
 	l.position = Vector2(x, 735)
 	l.add_theme_font_size_override("font_size", 34)
 	painel.add_child(l)
+	_so_registro.append(l)
 	var barra := HSlider.new()
 	barra.name = "Volume" + canal
 	barra.min_value = 0.0
@@ -524,23 +586,40 @@ func _controle_volume(painel: Control, rotulo: String, canal: String, x: float) 
 	barra.size = Vector2(400, 130)   # area de toque alta
 	barra.value_changed.connect(func(v: float): Opcoes.definir(canal, v))
 	painel.add_child(barra)
+	_so_registro.append(barra)
 
 func _alternar_pausa() -> void:
 	_pausa.visible = not _pausa.visible
 	get_tree().paused = _pausa.visible
 	if _pausa.visible:
 		_pausa_registro()
-		_pausa.find_children("*", "Button", true, false)[0].grab_focus.call_deferred()
+		_pausa_btn.grab_focus.call_deferred()
 
 func _pausa_continuar() -> void:
 	_pausa.visible = false
 	get_tree().paused = false
 
+## O mapa toma a tela: volume e tremor ficam so no Registro, e a lista vira uma linha embaixo.
+func _modo_mapa(sim: bool) -> void:
+	for no in _so_mapa:
+		no.visible = sim
+	for no in _so_registro:
+		no.visible = not sim
+	_pausa_lista.scroll_active = not sim
+	_pausa_lista.position = Vector2(60, 812) if sim else Vector2(360, 240)
+	_pausa_lista.size = Vector2(1800, 48) if sim else Vector2(1200, 440)
+
+static func _quantos(feitos: Array, todos: Dictionary, conta: Callable) -> String:
+	return "%d de %d" % [feitos.filter(conta).size(), todos.keys().filter(conta).size()]
+
 func _pausa_registro() -> void:
+	_modo_mapa(false)
 	_pausa_titulo.text = "Registro"
 	var itens := Dados.carregar("res://data/itens.json")
 	var ecos := Dados.carregar("res://data/ecos.json")
-	var txt := "[b]Itens[/b]\n"
+	var sem_pena := func(id): return not itens.get(id, {}).get("pena", false)
+	var qualquer := func(_id): return true
+	var txt := "[b]Itens: %s[/b]\n" % _quantos(GameState.data["items"], itens, sem_pena)
 	if GameState.data["items"].is_empty():
 		txt += "Nenhum item ainda.\n"
 	for id in GameState.data["items"]:
@@ -548,18 +627,20 @@ func _pausa_registro() -> void:
 		txt += "- %s: %s\n" % [it.get("nome", id), it.get("texto", "")]
 	var faltam := GameState.penas_para_proxima()
 	txt += "\nPenas: %d" % GameState.penas()
+	txt += " de %d" % itens.keys().filter(func(id): return itens[id].get("pena", false)).size()
 	if faltam > 0:
-		txt += " (mais %d para a lamparina ganhar uma chama)" % faltam
-	txt += "\n\n[b]Ecos[/b]\n"
+		txt += " (mais %d para a lamparina ganhar uma chama e a Lume correr mais)" % faltam
+	txt += "\nCorrida: %d%% mais veloz que o passo (ande sem parar para ganhar embalo)" % roundi(GameState.corrida() * 100.0)
+	txt += "\n\n[b]Ecos: %s[/b]\n" % _quantos(GameState.data["echoes"], ecos, qualquer)
 	if GameState.data["echoes"].is_empty():
 		txt += "Nenhum eco revelado ainda.\n"
 	for id in GameState.data["echoes"]:
 		var ec: Dictionary = ecos.get(id, {})
 		txt += "- %s: %s\n" % [ec.get("nome", id), ec.get("texto", "")]
-	txt += "\n[b]Murais[/b]\n"
+	var murais := Dados.carregar("res://data/murais.json")
+	txt += "\n[b]Murais: %s[/b]\n" % _quantos(GameState.data["murais"], murais, qualquer)
 	if GameState.data["murais"].is_empty():
 		txt += "Nenhum mural visto ainda.\n"
-	var murais := Dados.carregar("res://data/murais.json")
 	for id in GameState.data["murais"]:
 		var mu: Dictionary = murais.get(id, {})
 		txt += "- %s: %s\n" % [mu.get("nome", id), preload("res://scripts/objects/mural.gd").texto(mu)]
@@ -573,15 +654,42 @@ func _pausa_registro() -> void:
 	_pausa_lista.text = txt
 
 func _pausa_mapa() -> void:
+	_modo_mapa(true)
 	_pausa_titulo.text = "Mapa"
-	# o mapa mostra as salas da area em que a Lume esta
+	_mapa.abrir()
 	var info := GameState.info_area()
 	var lay := Dados.carregar(info.get("layout", "res://data/raizes_layout.json"))
-	var txt := "[b]Salas de %s[/b]\n\n" % info.get("nome", "Raízes")
-	for sala in lay.get("salas", []):
-		var vista: bool = GameState.data["rooms"].has(sala["id"])
-		txt += ("[color=#cfe8d0]■[/color] %s\n" % sala["nome"]) if vista else ("[color=#555]□ %s[/color]\n" % sala["nome"])
-	_pausa_lista.text = txt
+	var salas: Array = lay.get("salas", [])
+	var vistas := salas.filter(func(s): return GameState.data["rooms"].has(s["id"]))
+	var lume := get_tree().get_first_node_in_group("player") as Node2D
+	var aqui := ""
+	for s in salas:
+		var r: Array = s["rect"]
+		if lume != null and Rect2(r[0], r[1], r[2], r[3]).has_point(lume.global_position):
+			aqui = s["nome"]
+	var itens: Array = lay.get("itens", [])
+	var ecos: Array = lay.get("ecos", [])
+	_pausa_lista.text = "[b]%s[/b]   %s   Salas %d de %d   Itens e penas %d de %d   Ecos %d de %d   Jogo: %d%%" % [info.get("nome", "Raízes"), aqui,
+		vistas.size(), salas.size(),
+		itens.filter(func(it): return GameState.data["items"].has(it["id"])).size(), itens.size(),
+		ecos.filter(func(e): return GameState.data["echoes"].has(e["id"])).size(), ecos.size(), _quanto_do_jogo()]
+
+## Porcentagem do jogo: salas, itens, penas, ecos, murais, poderes e cancoes devolvidas.
+static func _quanto_do_jogo() -> int:
+	var feito := 0
+	var tudo := 0
+	for a in Dados.carregar(GameState.areas_path).values():
+		var salas: Array = Dados.carregar(a["layout"]).get("salas", [])
+		tudo += salas.size()
+		feito += salas.filter(func(s): return GameState.data["rooms"].has(s["id"])).size()
+	for par in [["items", "itens"], ["echoes", "ecos"], ["murais", "murais"]]:
+		tudo += Dados.carregar("res://data/%s.json" % par[1]).size()
+		feito += GameState.data[par[0]].size()
+	for flag in ["planar", "gancho", "mergulho", "brasa", "fenda_curada", "mangue_curado", "grota_curada", "mata_curada",
+			"mares_curada", "sertao_curado", "coracao_curado", "final_feito"]:
+		tudo += 1
+		feito += 1 if GameState.data[flag] else 0
+	return int(100.0 * feito / maxi(tudo, 1))
 
 func _pausa_sair() -> void:
 	GameState.save_game()
@@ -677,6 +785,13 @@ func mostrar_creditos() -> void:
 	var anda := _creditos.create_tween()
 	anda.tween_property(t, "offset_top", -1450.0, 26.0)
 	anda.tween_callback(fechar_creditos)
+
+## No titulo: so os creditos, sem luz, dicas nem botoes de toque.
+func so_creditos() -> void:
+	for f in get_children():
+		if f is CanvasItem:
+			f.visible = false
+	mostrar_creditos()
 
 func fechar_creditos() -> void:
 	if _creditos == null:

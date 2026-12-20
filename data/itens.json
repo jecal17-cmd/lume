@@ -33,5 +33,10 @@
   "apito_barro": {"nome": "Apito de barro", "texto": "Tem a forma de um pássaro. Alguém o fez para uma criança que ainda não sabia cantar."},
   "escama_quente": {"nome": "Escama da última volta", "texto": "Está gasta do lado de dentro, de tanto se enrolar no mesmo lugar."},
   "pavio_curto": {"nome": "Pavio curto", "texto": "Sobrou quase nada. Alguém o aparou todos os dias, com cuidado."},
-  "palavra_final": {"nome": "A última palavra", "texto": "A estrofe inteira, riscada na pedra. Termina com um nome curto: Lume."}
+  "palavra_final": {"nome": "A última palavra", "texto": "A estrofe inteira, riscada na pedra. Termina com um nome curto: Lume."},
+  "semente_muda": {"nome": "Semente que não acorda", "texto": "Espera um som para abrir. Já esperou muito."},
+  "caco_verde": {"nome": "Caco de vidro verde", "texto": "A curva é a mesma de uma lamparina, só que bem maior."},
+  "pena_cinza": {"nome": "Pena cinza de guará", "texto": "Era vermelha. A cor foi embora junto com o canto."},
+  "gota_vidrada": {"nome": "Gota de luz em barro", "texto": "Alguém guardou uma chama aqui dentro. Ela não esquenta mais, mas também não se foi."},
+  "raiz_bicada": {"nome": "Raiz bicada", "texto": "Tem mil marquinhas iguais. Quem estava do outro lado tentou sair por muito tempo."}
 }

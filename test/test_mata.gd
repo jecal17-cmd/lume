@@ -168,7 +168,11 @@ func _jogo() -> void:
 				p.assobiou.emit()
 				ok(luta._revela > 0.0, "o Assobio faz o monte responder")
 			luta.montes.filter(func(m): return m.real)[0].levar_dano(1, p.global_position)
-			await _quadros(4)
+			# os montes deste ciclo ainda ficam um instante: espera sumirem, para nao contar os velhos
+			var sumir := 0
+			while not luta.montes.is_empty() and sumir < 300:
+				await _quadros(1)
+				sumir += 1
 	ok(luta.estado == "final", "seis acertos levam ao final (%s)" % luta.estado)
 	var t := 0
 	while luta._gorro.y < -120 - 30 and t < 600 or luta._gorro == Vector2.INF and t < 600:

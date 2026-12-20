@@ -413,9 +413,8 @@
    "x": 14420,
    "y": 590,
    "w": 400,
-   "h": 30,
-   "tipo": "plataforma",
-   "vazado": true
+   "h": 40,
+   "tipo": "raizes"
   },
   {
    "x": 13200,
@@ -1072,9 +1071,10 @@
   },
   {
    "id": "semente_alada",
-   "x": 27250,
-   "y": -590,
-   "mensagem": "Uma semente com asas."
+   "x": 14720,
+   "y": 930,
+   "mensagem": "Uma semente com asas.",
+   "poder": "brasa"
   }
  ],
  "ecos": [
@@ -1108,6 +1108,16 @@
   }
  ],
  "cipos": [],
+ "espinhos": [
+  {
+   "id": "esp_c4",
+   "tipo": "espinhos",
+   "x": 14520,
+   "y": 630,
+   "w": 90,
+   "h": 350
+  }
+ ],
  "portas": [
   {
    "x": 140,

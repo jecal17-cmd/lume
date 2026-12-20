@@ -453,7 +453,11 @@ def main():
         return any(math.hypot(g.nos[i][1] - x, (g.nos[i][2] - y)) < r for i in vistos)
     def no_voo(x, y, r=50):
         return any(abs(px - x) < r and abs(py - y) < r for px, py in g.voos)
+    def depois(x):      # "poder" no layout: so se alcanca voltando com ele
+        return x.get("poder") and x["poder"] not in hab
     for it in lay.get("itens", []):
+        if depois(it):
+            continue
         if not perto(it["x"], it["y"] + 40, 140) and not no_voo(it["x"], it["y"]):
             falhas.append(f"item {it['id']} ({it['x']},{it['y']}) fora de alcance")
     for e in lay.get("ecos", []):
@@ -461,10 +465,14 @@ def main():
         if not perto(e["x"], e["y"], 280):
             falhas.append(f"eco {e['id']} fora de alcance")
     for pt in lay.get("portas", []):
+        if depois(pt):
+            continue
         if not perto(pt["x"], pt["y"], 160):
             falhas.append(f"porta ({pt['x']},{pt['y']}) fora de alcance")
     for s in lay["salas"]:
         r = s["rect"]
+        if depois(s):
+            continue
         if not any(r[0] <= g.nos[i][1] < r[0] + r[2] and r[1] <= g.nos[i][2] <= r[1] + r[3] for i in vistos):
             falhas.append(f"sala {s['id']} ({s['nome']}) nao se alcanca")
     # armadilhas: lugar alcancavel de onde nao se volta ao comeco (sem morrer)

@@ -831,6 +831,18 @@
    "mensagem": "As folhas ficam para cima."
   },
   {
+   "x": 8700,
+   "y": 950,
+   "area": "mangue",
+   "alvo": [
+    44360,
+    3090
+   ],
+   "requer": "mergulho",
+   "arte": true,
+   "mensagem": "Um canal conhecido, visto por baixo."
+  },
+  {
    "x": 34250,
    "y": 1590,
    "area": "sertao",

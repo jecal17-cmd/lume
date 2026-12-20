@@ -105,3 +105,8 @@ jobs:
           python3 tools/alcance.py mangue --com planar
           python3 tools/alcance.py grota --com planar,gancho --volta
           python3 tools/alcance.py mata --com planar,gancho --volta
+          python3 tools/alcance.py mares --com planar,gancho --volta
+          python3 tools/alcance.py sertao --com planar,gancho,mergulho --volta
+          python3 tools/alcance.py coracao --com planar,gancho,mergulho,brasa --volta
+          python3 tools/alcance.py mangue --com planar,gancho,mergulho
+          python3 tools/alcance.py mata --com planar,gancho,mergulho,brasa --volta

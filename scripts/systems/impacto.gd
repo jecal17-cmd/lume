@@ -17,6 +17,7 @@ const COR_DANO := Color(1.0, 0.45, 0.35)
 
 static var ligado := true         # os testes podem desligar para contar quadros exatos
 static var _pausando := false
+static var tremor := true         # opcao do jogador (Opcoes): camera parada
 
 ## Bico acertou: pausa, faisca no ponto do golpe e o bicho pisca claro.
 static func bicada(alvo: Node2D, de: Vector2, derrubou: bool) -> void:
@@ -47,7 +48,7 @@ static func pausa(tree: SceneTree, segundos: float) -> void:
 
 ## Tremor da camera atual, decaindo ate zero.
 static func tremer(vp: Viewport, forca: float, segundos: float) -> void:
-	if not ligado or vp == null:
+	if not ligado or not tremor or vp == null:
 		return
 	var cam := vp.get_camera_2d()
 	if cam == null:
