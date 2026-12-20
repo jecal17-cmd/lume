@@ -82,6 +82,9 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   Mangue e Grota ficam entre 9 e 15 ms por quadro (60 fps pedem 16,7), com até 320 MB de texturas. Com as salas vizinhas
   carregando em outra thread, o pior quadro da troca de sala fica entre 20 e 35 ms. Falta medir no celular.
 
+- 20/12, main: o Jean pediu para juntar na main tudo o que está pronto, com a escalada do PR 30. O trabalho que falta segue
+  no ramo, e a main só recebe de novo quando ele pedir.
+
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - Menu novo: [mapa do mundo](arte/revisao/2026-12-20/menu_mapa_mundo.jpg), [mapa de perto](arte/revisao/2026-12-20/menu_mapa_perto.jpg),
@@ -90,6 +93,7 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
   gancho de G1, G3, G4 e G7 (os discos marrons são provisórios).
 - [Grota, G8, G9, G10, G11 e G12 no jogo](arte/revisao/2026-12-20/grota_g8_a_g12.jpg): a física seguiu a pintura (na G9 o chão subiu
   100 px com duas rampas; na G12 o patamar da esquerda ficou mais baixo).
+- [Escalada da Lume](arte/revisao/2026-12-20/escalada.jpg): 6 quadros subindo e 6 descendo, do ramo `project-thread-uwk7xb` (PR 30).
 - [Névoa](arte/revisao/2026-12-20/nevoa.jpg): à esquerda antes, à direita depois (Grota e Mangue).
 - [M8 Toca dos caranguejos](arte/revisao/2026-12-19/m8.jpg): oito painéis; a física seguiu a pintura (parede direita nas
   galerias de cima, laje do meio 100 px maior, cipós terminando onde o desenho termina).

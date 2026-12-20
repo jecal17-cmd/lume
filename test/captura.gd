@@ -1,6 +1,6 @@
 extends Node2D
 ## Demonstracao (nao e teste): tira uma foto da sala. Uso:
-## godot --rendering-driver opengl3 res://test/captura.tscn -- --x=11000 --y=0 --out=/tmp/a.png [--acordar] [--fisico]
+## godot --rendering-driver opengl3 res://test/captura.tscn -- --x=11000 --y=0 --out=/tmp/a.png [--acordar] [--fisico] [--tecla=move_up]
 func _arg(n: String, d: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + n + "="):
@@ -26,6 +26,8 @@ func _ready() -> void:
 		ar.entrar_area()
 	if OS.get_cmdline_user_args().has("--parar"):
 		player.set_physics_process(false)
+	if _arg("tecla", "") != "":                     # foto em movimento (ex.: --tecla=move_up no cipo)
+		Input.action_press(_arg("tecla", ""))
 	for i in 40:
 		await get_tree().physics_frame
 	if OS.get_cmdline_user_args().has("--acordar"):
