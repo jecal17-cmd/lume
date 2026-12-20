@@ -34,6 +34,7 @@ var _usando_toque := false
 var _na_porta := false
 var _no_cipo := false
 var _caixa_luz: Control
+const QUADRO_S := 2.6             # s de cada quadro de uma lembranca em quadros
 var _pulso_chama: Tween
 var _luta: HBoxContainer = null
 var _luta_legenda: Label
@@ -261,19 +262,23 @@ func _icone_botao(acao: String) -> String:
 	var c := "res://assets/art/btn_%s.png" % acao
 	return c if ResourceLoader.exists(c) else "res://assets/art/btn_%s_placeholder.png" % acao
 
-## "{whistle}", "{attack}", "{dodge}", "{gancho}" no texto viram o icone do botao: nada de nome de tecla.
-func mostrar_mensagem(texto: String) -> void:
+func _com_icones(texto: String) -> String:
 	for acao in ["whistle", "attack", "dodge", "gancho", "mergulho", "brasa"]:
 		texto = texto.replace("{%s}" % acao, "[img=center width=56]%s[/img]" % _icone_botao(acao))
-	_msg.text = "[center]%s[/center]" % texto
+	return texto
+
+## "{whistle}", "{attack}", "{dodge}", "{gancho}" no texto viram o icone do botao: nada de nome de tecla.
+func mostrar_mensagem(texto: String) -> void:
+	_msg.text = "[center]%s[/center]" % _com_icones(texto)
 	var t := create_tween()
 	_msg.modulate.a = 1.0
 	t.tween_interval(3.0)
 	t.tween_property(_msg, "modulate:a", 0.0, 0.8)
 
 # ---------- lembranca (fade estilo Nine Sols) ----------
-## Com video, ele toma o lugar da ilustracao e a lembranca fecha quando ele acaba.
-func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStream = null) -> void:
+## Com video, ele toma o lugar da ilustracao e a lembranca fecha quando ele acaba. Sem video, `nome` procura
+## os quadros assets/art/lembranca_<nome>_N_placeholder.jpg, que passam um dentro do outro. Sem arte, so o texto.
+func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStream = null, nome := "") -> void:
 	if _lembranca != null:
 		return
 	_lembranca = Control.new()
@@ -285,6 +290,7 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_lembranca.add_child(fundo)
 	var arte: Control
+	var tempo := 8.0
 	var tocador: VideoStreamPlayer = null
 	if video != null:
 		var moldura := AspectRatioContainer.new()   # sem esticar em tela larga de celular
@@ -300,29 +306,29 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 		moldura.add_child(tocador)
 		arte = moldura
 	else:
-		var imagem := TextureRect.new()
-		imagem.texture = textura if textura != null else preload("res://assets/art/memoria_planar.png")
-		imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		imagem.set_anchors_preset(Control.PRESET_CENTER)
-		imagem.offset_left = -600.0
-		imagem.offset_right = 600.0
-		imagem.offset_top = -410.0
-		imagem.offset_bottom = 265.0
-		arte = imagem
+		arte = Control.new()
+		arte.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var quadros: Array = quadros_da_lembranca(nome) if textura == null else [textura]
+		if quadros.size() > 1:
+			tempo = QUADRO_S * quadros.size() + 2.0
+		for i in quadros.size():
+			arte.add_child(_quadro_lembranca(quadros[i], i))
 	arte.modulate.a = 0.0
 	_lembranca.add_child(arte)
-	var texto := Label.new()
-	texto.text = "\n".join(linhas)
+	var texto := RichTextLabel.new()
+	texto.name = "Texto"
+	texto.bbcode_enabled = true
+	texto.scroll_active = false
+	texto.text = "[center]%s[/center]" % _com_icones("\n".join(linhas))
 	texto.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	texto.add_theme_constant_override("shadow_offset_x", 3)
 	texto.add_theme_constant_override("shadow_offset_y", 3)
 	texto.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	texto.offset_top = -260.0
 	texto.offset_bottom = -40.0
-	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texto.add_theme_font_size_override("font_size", 40)
-	texto.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
+	texto.add_theme_font_size_override("normal_font_size", 40)
+	texto.add_theme_color_override("default_color", Color(1.0, 0.9, 0.7))
 	texto.modulate.a = 0.0
 	_lembranca.add_child(texto)
 	arte.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -341,8 +347,38 @@ func mostrar_lembranca(linhas: Array, textura: Texture2D = null, video: VideoStr
 	t.parallel().tween_property(arte, "modulate:a", 1.0, 1.4).set_delay(0.2)
 	t.parallel().tween_property(texto, "modulate:a", 1.0, 1.0).set_delay(0.6)
 	if tocador == null:
-		t.tween_interval(8.0)
+		t.tween_interval(tempo)
 		t.tween_callback(_fechar_lembranca)
+
+static func quadros_da_lembranca(nome: String) -> Array:
+	var r := []
+	while nome != "":
+		var c := "res://assets/art/lembranca_%s_%d_placeholder.jpg" % [nome, r.size() + 1]
+		if not ResourceLoader.exists(c):
+			break
+		r.append(load(c))
+	return r
+
+## Um quadro da lembranca: entra por cima do anterior e se aproxima devagar.
+func _quadro_lembranca(tex: Texture2D, i: int) -> TextureRect:
+	var imagem := TextureRect.new()
+	imagem.texture = tex
+	imagem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	imagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	imagem.set_anchors_preset(Control.PRESET_CENTER)
+	imagem.offset_left = -600.0
+	imagem.offset_right = 600.0
+	imagem.offset_top = -410.0
+	imagem.offset_bottom = 265.0
+	imagem.pivot_offset = Vector2(600.0, 337.0)
+	var t := create_tween().bind_node(imagem)
+	if i > 0:
+		imagem.modulate.a = 0.0
+		t.tween_interval(QUADRO_S * i)
+		t.tween_property(imagem, "modulate:a", 1.0, 0.9)
+	t.parallel().tween_property(imagem, "scale", Vector2.ONE * 1.05, QUADRO_S + 2.0)
+	return imagem
 
 ## Aviso discreto de que a lembranca pode ser pulada.
 func _dica_pular() -> RichTextLabel:

@@ -94,4 +94,4 @@ func _lembrar_guaras() -> void:
 			"Um clarão quente passa. A água chia.",
 			"",
 			"Eles se calam.",
-		])
+		], null, null, "guaras")

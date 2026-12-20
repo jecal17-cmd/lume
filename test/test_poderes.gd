@@ -25,6 +25,8 @@ func _ir(x: float, y: float) -> void:
 	await _esperar(0.5)
 
 func _fechar() -> void:
+	var texto: RichTextLabel = hud._lembranca.get_node("Texto") if hud._lembranca != null else null
+	ok(texto != null and "[img" in texto.text and not "{" in texto.text, "a lembranca do poder mostra o icone do botao")
 	hud._fechar_lembranca()
 	get_tree().paused = false
 	await _esperar(0.2)

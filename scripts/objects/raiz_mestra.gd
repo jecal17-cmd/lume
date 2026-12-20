@@ -48,5 +48,5 @@ func _entrou(body: Node) -> void:
 		"se lançando de raiz em raiz, sem tocar o chão.",
 		"",
 		"{gancho} lança a raiz até um nó brilhante. Pule para se soltar.",
-	], null, video)
+	], null, video, "gancho")
 	queue_free()

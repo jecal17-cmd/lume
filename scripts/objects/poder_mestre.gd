@@ -55,5 +55,5 @@ func _entrou(body: Node) -> void:
 	get_tree().call_group("hud", "mostrar_gancho", true)   # atualiza os botoes de toque dos poderes
 	var video := "res://assets/video/flashback_%s_placeholder.ogv" % poder
 	get_tree().call_group("hud", "mostrar_lembranca", DADOS[poder]["linhas"], null,
-		load(video) if ResourceLoader.exists(video) else null)
+		load(video) if ResourceLoader.exists(video) else null, poder)
 	queue_free()
