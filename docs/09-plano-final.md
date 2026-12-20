@@ -8,7 +8,8 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 
 ## O que falta
 ### A. Mangue Calado
-- [ ] Pinturas: M8, M9, M10, M11, M12
+- [x] Pintura: M8
+- [ ] Pinturas: M9, M10, M11, M12
 - [ ] Nós do gancho pintados (20): M5 7 a 10, 14 de M7, 2 de M2
 - [ ] Socó-boi (poses), ovos, guarás cinza e vermelhos, flores do ninhal, Raiz-mestra, ícone do gancho
 - [ ] Ilustração final; lembranças `flashback_gancho` e `flashback_guaras`; ambiente sonoro
@@ -36,3 +37,5 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
+- [M8 Toca dos caranguejos](arte/revisao/2026-12-19/m8.jpg): oito painéis; a física seguiu a pintura (parede direita nas
+  galerias de cima, laje do meio 100 px maior, cipós terminando onde o desenho termina).

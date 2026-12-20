@@ -10,6 +10,9 @@ func _arg(n: String, d: String) -> String:
 func _ready() -> void:
 	var nivel := Node2D.new()
 	nivel.set_script(preload("res://scripts/levels/level_builder.gd"))
+	var area := _arg("area", "")   # ex.: --area=mangue
+	if area != "":
+		nivel.caminho_layout = "res://data/%s_layout.json" % area
 	add_child(nivel)
 	var player = load("res://scenes/player/player.tscn").instantiate()
 	player.position = Vector2(float(_arg("x", "200")), float(_arg("y", "900")))
