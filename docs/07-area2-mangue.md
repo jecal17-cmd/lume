@@ -36,9 +36,9 @@ pintado em cada tela. Uma tela = 1920x1080.
 
 | Sala | Telas | O que acontece | Bichos | Pena ou poder |
 |---|---|---|---|---|
-| M1 Boca da Fenda | 2x2 (4), descida | A rachadura onde a presa estava deixa passar vento salgado. A Lume desce por raízes molhadas até a lama. Marco: um fio de água que cai do alto. Ensina que água funda devolve ao último chão seguro. | 1 aranha, 1 chama-maré | Pouso 1 |
+| M1 Boca da Fenda | 3x1 (rampa), descida | A rachadura onde a presa estava deixa passar vento salgado. A Lume desce por raízes molhadas até a lama. Marco: um fio de água que cai do alto. Ensina que água funda devolve ao último chão seguro. | 1 aranha, 1 chama-maré | Pouso 1 |
 | M2 Lodo baixo | 5x1, corredor | Chão de lama, raízes-escora e o primeiro cipó para escalar. Guarás cinzentos dormem nos galhos. No alto, nós de raiz apagados que ainda não dá para usar. | 2 chama-marés, 1 lacraia, 1 taturana, 1 nuvem de maruins, 1 aranha | (nós visíveis, fechados) |
-| M3 Ponte de raízes | 3x2 | Canais entre raízes; o Planar atravessa os vãos. Baiacus que incham servem de degrau. | 2 baiacus, 1 taturana, 1 nuvem de maruins, 2 morcegos | Pena 1 |
+| M3 Ponte de raízes | 3x1 | Canais entre raízes; o Planar atravessa os vãos. Baiacus que incham servem de degrau. | 2 baiacus, 1 taturana, 1 nuvem de maruins, 2 morcegos | Pena 1 |
 | M4 Ninhal calado | 3x2 | Ninhos vazios dos guarás. O eco-lição mostra a ave de luz se lançando de raiz em raiz. Item: Raiz-mestra. | 1 chama-maré, 1 nuvem de maruins | Pouso 2, Raiz-gancho |
 | M5 Primeiros nós | 5x1, corredor | Aula do gancho: nós em fila sobre a água, depois nós que só o Assobio revela. | 2 chama-marés, 2 taturanas, 1 nuvem de maruins | Pena 2 |
 | M6 Copa do mangue | 2x3, alta | Sobe-se até a copa trocando gancho e cipó. Marco no topo: a lua entre as folhas. | 2 taturanas, 1 aranha, 1 chama-maré, 1 lacraia, 1 nuvem de maruins | Pena 3 |
@@ -232,3 +232,18 @@ Processo da composição única (docs/06). Folhas de antes e depois em `docs/09-
   (64380, 2010, w270) com o alto em (64440, 1974, w160); o túnel do atalho fica atrás da porta de x66900.
 - **M12 (Ninhal do socó):** raiz alta (71050, 2655, w315), apoio ao lado do ninho (72290, 2812, w600) e nós em espiral
   `no_arena_1` a `no_arena_3`. Guarás em `soco.guaras` e flores em `soco.flores`, sobre a copa e os botões pintados.
+
+## Correções de 20/12 (fluidez, pedido do Jean)
+O Jean achou a M1 feia e a M3 ruim de geometria, e reclamou de ter de pular para entrar e sair das salas. Regra nova:
+o chão de quem chega é o mesmo de quem sai (docs/16, "Percurso"); nada de subir e descer plataforma onde dava para
+ajustar a altura.
+- **M1 (Boca da Fenda):** uma rampa só, sem degraus nem escada de tábuas. A porta da Fenda chega em (250, 860) e o chão
+  desce em polígono até 2035, a altura da M2: `[[0,900],[380,900],[1000,1150],[1300,1190],[2000,1560],[2300,1600],
+  [3000,1990],[3200,2058],[3840,2035]]`. A Lume anda da porta até a M2 sem pular (teste em `test_mangue`). Pintura nova
+  em quatro painéis de 2100 px.
+- **M3 (Ponte de raízes):** uma tela de altura (5760x1080). Margem de lama à esquerda (2035), cinco mangues baixos com o
+  tablado de raízes em 2000, canais rasos entre eles (água em 2075) e a árvore do meio com três galhos vazados
+  (1870, 1745, 1620) até a pena, no alto da copa. Os baiacus ficam nos canais, os morcegos nos galhos pintados
+  (`fio: 0`).
+- O pé sobe sozinho degraus de até 46 px (`player.gd`, `_subir_degrau`), e rampas até 57 graus se andam sem perder
+  velocidade (`floor_constant_speed`). `tools/degraus.py` lista as emendas entre salas com mais que isso.

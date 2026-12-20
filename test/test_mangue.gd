@@ -94,10 +94,32 @@ func _ready() -> void:
 	Input.action_release("move_up")
 	await _esperar(1.4)
 	ok(GameState.area() == "mangue", "a Fenda leva ao Mangue Calado")
-	ok(p.global_position.distance_to(Vector2(250, 460)) < 80, "chega no alto da Boca da Fenda (%s)" % p.global_position)
+	ok(p.global_position.distance_to(Vector2(250, 860)) < 80, "chega no alto da Boca da Fenda (%s)" % p.global_position)
 	ok(not game.get_node("Musica").playing, "no mangue a musica some")
 	await _esperar(0.5)
 	ok(p.is_on_floor(), "pisa no chao da chegada")
+
+	# M1 (docs/16): da rachadura ate a lama da M2 so andando, sem pulo e sem cair
+	var desce := 0.0
+	var no_ar := 0.0
+	Input.action_press("move_right")
+	while p.global_position.x < 4000.0 and desce < 24.0:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		desce += dt
+		no_ar = 0.0 if p.is_on_floor() else no_ar + dt
+		if no_ar > 0.25:
+			break
+	Input.action_release("move_right")
+	ok(p.global_position.x >= 4000.0 and no_ar <= 0.25, "M1: desce andando ate a M2, sem sair do chao (%.1f s, %s)" % [desce, p.global_position])
+	ok(absf(p.global_position.y - 2035.0) < 12.0, "M1: chega na altura do chao da M2 (%s)" % p.global_position)
+	Input.action_press("move_left")
+	desce = 0.0
+	while p.global_position.x > 400.0 and desce < 20.0:
+		await get_tree().physics_frame
+		desce += get_physics_process_delta_time()
+	Input.action_release("move_left")
+	ok(p.global_position.x <= 400.0, "M1: volta andando ate a rachadura (%.1f s)" % desce)
 
 	# o gancho ainda nao existe: os nos do Lodo baixo ficam fechados
 	ok(not _no("no_m2_a").usavel(), "nos do Lodo baixo fechados antes da Raiz-mestra")
@@ -169,7 +191,7 @@ func _ready() -> void:
 	# volta as Raizes: o no da laje da sala 2 leva a pena 6
 	await _por(Vector2(31410, 1670))
 	GameState.data["area"] = "mangue"
-	await _por(Vector2(120, 470))
+	await _por(Vector2(120, 870))
 	await get_tree().process_frame
 	Input.action_press("move_up")
 	await _esperar(0.1)

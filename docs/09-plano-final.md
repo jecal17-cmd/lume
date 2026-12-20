@@ -96,6 +96,18 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   nicho e para o mural.
 - 20/12, "2 imagens": são a M3 e a M6 no estilo úmido e enevoado da M1 e da M2, sem lua aberta nem árvore espelhada. A M11
   será um galho comprido no alto, com o vazio atrás e a mata minúscula no horizonte. As três esperam a cota do Gemini.
+- 20/12, chefes e percurso: em vez de remendar luta por luta, `docs/16-chefes-e-percurso.md` diz o que cada chefe
+  perdeu, o que guarda e como entende mal a Lume, e as sete regras de toda luta (sempre à vista, 3x a altura dela,
+  aviso/ataque/erro legíveis, o lugar entra na fase 2, a saída abre à vista). Todos os chefes ganharam quadros de
+  movimento (ciclos de andar, correr, nadar, pular, asas), pintados no Gemini sobre magenta.
+- 20/12, maré do socó: vira onda pintada que vem do mar e varre a arena; acerta a Lume no chão ou no galho baixo (-1 luz
+  e volta ao refúgio), e só quem está pendurada no nó do alto escapa. O socó bate as asas para mandá-la.
+- 20/12, Curupira: 320 px de altura, corre à vista na frente da parede, bate na pedra e fica tonto (é a hora da bicada);
+  na Chaminé (G12) há cipós para subir.
+- 20/12, gancho: pendurada, a Lume balança como pêndulo com os sprites que já tinha; nada de pose nova.
+- 20/12, M1 e M3: chão contínuo. A M1 é uma rampa da porta da Fenda até a M2; a M3 tem uma tela de altura, os mangues
+  baixos com o tablado de raízes e a pena no alto da árvore do meio (docs/07, "Correções de 20/12").
+- 20/12, `tools/alcance.py`: as fatias de 8 px de uma rampa em polígono contam como o mesmo chão (o pé sobe até 10 px).
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -118,3 +130,7 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
   e o túnel do atalho na parede de escoras.
 - [M12 Ninhal do socó](arte/revisao/2026-12-20/m12.jpg): raiz alta, três nós em espiral, ninho com ovos e flores apagadas.
 - [Socó-boi](arte/revisao/2026-12-20/soco.jpg): poses da luta e a cena da cura.
+- [M1 Boca da Fenda, antes e depois](arte/revisao/2026-12-20/m1_antes_depois.jpg): rampa contínua da porta até a M2.
+- [M3 Ponte de raízes, antes e depois](arte/revisao/2026-12-20/m3_antes_depois.jpg): uma tela de altura, mangues baixos.
+- [Chefes em movimento](arte/revisao/2026-12-20/chefes_movimento.jpg): quadros novos do Curupira, Saci, Iara, Mapinguari,
+  socó e da onda.

@@ -203,7 +203,7 @@ class Grafo:
             n = max(1, int((x1 - x0) // PASSO))
             for k in range(n + 1):
                 x = x0 + MEIA_L + (x1 - x0 - 2 * MEIA_L) * k / max(1, n) if x1 - x0 > 2 * MEIA_L else (x0 + x1) / 2
-                if m.bate(x, y - 0.5):
+                if m.bate(x, y - 10.0):      # rampa: a fatia vizinha mais alta (ate 10 px) o pe sobe sozinho
                     continue
                 self.da_sup[si].append(len(self.nos))
                 self.nos.append((si, x, y))

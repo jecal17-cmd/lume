@@ -2,6 +2,8 @@
 
 ## Movimento (valores iniciais, ajustar no celular)
 - Correr: 220 px/s, aceleração curta. Digital no toque.
+- Chão: degraus de até 46 px se sobem andando e rampas até 57 graus se andam na mesma velocidade; a fluidez
+  pede chão contínuo entre salas (docs/16).
 - Pular: altura variável (segurar = mais alto), coyote time 0,10 s, jump buffer 0,12 s.
 - Esquivar: dash curto com i-frames, recarga 0,5 s. Ainda protege 0,12 s depois de acabar (20/12).
 - Escalar: cipós e raízes (agarrar automático dentro da área). No cipó a Lume fica no eixo dele (esquerda e direita
@@ -54,8 +56,9 @@ primeira vez, uma frase explica quem ele é. Código em `scripts/objects/cururu.
 - Assobio: pulso de som em círculo. Acorda plataformas dormentes, revela ecos, atordoa bichos pequenos. Na luta da Fenda vira contracanto (ritmo).
 - Planar: segurar o pulo no ar abre as asas, queda lenta.
 - Raiz-gancho (fase 2, docs/07): lança uma raiz até um nó brilhante e é puxada até ele. Só fica pendurada enquanto
-  o botão do gancho está seguro (decisão do Jean, 19/12); solto, ela termina a viagem e cai. Pendurada, o pulo solta
-  com impulso. O Assobio revela nós escondidos. Valores em docs/07, "Implementado".
+  o botão do gancho está seguro (decisão do Jean, 19/12); solto, ela termina a viagem e cai. Pendurada, ela balança
+  como pêndulo (esquerda e direita dão embalo, a chegada já traz o giro do puxão) com os sprites dela de planar e de
+  agarrar; o pulo solta com o embalo do balanço (`BALANCO_SOLTA` 0,7). O Assobio revela nós escondidos. Valores em docs/07, "Implementado".
 - Mergulho (Gota-mestra, docs/13): nada até o fundo enquanto houver ar (12 s); bolhas de ar devolvem o fôlego.
 - Brasa (Brasa-mestra, docs/14): queima espinhos e teias por 3 s; gasta 1 de luz, que volta em 10 s.
 - Água funda (área 2): devolve ao último chão seguro e apaga 1 de luz.

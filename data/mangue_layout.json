@@ -2,7 +2,7 @@
  "variante": "mangue",
  "spawn": [
   250,
-  460
+  860
  ],
  "salas": [
   {
@@ -32,9 +32,9 @@
    "nome": "Ponte de raízes",
    "rect": [
     13440,
-    0,
+    1080,
     5760,
-    2160
+    1080
    ],
    "cena": "m3"
   },
@@ -165,183 +165,6 @@
    "tipo": "parede"
   },
   {
-   "x": 0,
-   "y": 500,
-   "w": 700,
-   "h": 140,
-   "tipo": "chao"
-  },
-  {
-   "x": 800,
-   "y": 620,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 1100,
-   "y": 740,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 800,
-   "y": 860,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 1100,
-   "y": 980,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 800,
-   "y": 1100,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 1100,
-   "y": 1220,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 800,
-   "y": 1340,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 1100,
-   "y": 1455,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 800,
-   "y": 1573,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 1100,
-   "y": 1688,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 800,
-   "y": 1803,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 1100,
-   "y": 1916,
-   "w": 260,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 0,
-   "y": 2025,
-   "w": 1500,
-   "h": 135,
-   "tipo": "chao"
-  },
-  {
-   "x": 2300,
-   "y": 2025,
-   "w": 1540,
-   "h": 135,
-   "tipo": "chao"
-  },
-  {
-   "x": 1532,
-   "y": 2009,
-   "w": 190,
-   "h": 24,
-   "tipo": "plataforma",
-   "vazado": true
-  },
-  {
-   "x": 1808,
-   "y": 2008,
-   "w": 195,
-   "h": 24,
-   "tipo": "plataforma",
-   "vazado": true
-  },
-  {
-   "x": 2078,
-   "y": 2009,
-   "w": 180,
-   "h": 24,
-   "tipo": "plataforma",
-   "vazado": true
-  },
-  {
    "x": 3840,
    "y": 0,
    "w": 32,
@@ -427,179 +250,6 @@
    "w": 9600,
    "h": 64,
    "tipo": "teto"
-  },
-  {
-   "x": 13440,
-   "y": -64,
-   "w": 5760,
-   "h": 64,
-   "tipo": "teto"
-  },
-  {
-   "x": 13440,
-   "y": 2052,
-   "w": 540,
-   "h": 108,
-   "tipo": "chao"
-  },
-  {
-   "x": 18590,
-   "y": 1978,
-   "w": 610,
-   "h": 182,
-   "tipo": "chao"
-  },
-  {
-   "x": 13440,
-   "y": 1915,
-   "w": 790,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true,
-   "vazado": true
-  },
-  {
-   "x": 14295,
-   "y": 1786,
-   "w": 250,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 14555,
-   "y": 1667,
-   "w": 290,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 14298,
-   "y": 1552,
-   "w": 220,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 14558,
-   "y": 1432,
-   "w": 172,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 14282,
-   "y": 1302,
-   "w": 188,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 14548,
-   "y": 1182,
-   "w": 200,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 14560,
-   "y": 1380,
-   "w": 140,
-   "h": 24,
-   "tipo": "raizes",
-   "vazado": true
-  },
-  {
-   "x": 15150,
-   "y": 1348,
-   "w": 510,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 15700,
-   "y": 1898,
-   "w": 240,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 16440,
-   "y": 1818,
-   "w": 430,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 16795,
-   "y": 1697,
-   "w": 350,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 17580,
-   "y": 1893,
-   "w": 225,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 18150,
-   "y": 1942,
-   "w": 285,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
   },
   {
    "x": 19200,
@@ -1103,15 +753,82 @@
    "w": 140,
    "h": 440,
    "tipo": "parede"
+  },
+  {
+   "x": 13440,
+   "y": 1016,
+   "w": 5760,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 13440,
+   "y": 2035,
+   "w": 540,
+   "h": 125,
+   "tipo": "chao"
+  },
+  {
+   "x": 13960,
+   "y": 2000,
+   "w": 630,
+   "h": 60,
+   "tipo": "raizes"
+  },
+  {
+   "x": 14890,
+   "y": 2000,
+   "w": 800,
+   "h": 60,
+   "tipo": "raizes"
+  },
+  {
+   "x": 15950,
+   "y": 2000,
+   "w": 840,
+   "h": 60,
+   "tipo": "raizes"
+  },
+  {
+   "x": 17090,
+   "y": 2000,
+   "w": 800,
+   "h": 60,
+   "tipo": "raizes"
+  },
+  {
+   "x": 18130,
+   "y": 2000,
+   "w": 560,
+   "h": 60,
+   "tipo": "raizes"
+  },
+  {
+   "x": 16100,
+   "y": 1870,
+   "w": 200,
+   "h": 24,
+   "tipo": "raizes",
+   "vazado": true
+  },
+  {
+   "x": 16420,
+   "y": 1745,
+   "w": 200,
+   "h": 24,
+   "tipo": "raizes",
+   "vazado": true
+  },
+  {
+   "x": 16220,
+   "y": 1620,
+   "w": 200,
+   "h": 24,
+   "tipo": "raizes",
+   "vazado": true
   }
  ],
  "aguas": [
-  {
-   "x": 1500,
-   "y": 2060,
-   "w": 800,
-   "h": 100
-  },
   {
    "x": 7480,
    "y": 2100,
@@ -1123,12 +840,6 @@
    "y": 2100,
    "w": 470,
    "h": 60
-  },
-  {
-   "x": 13980,
-   "y": 2052,
-   "w": 4610,
-   "h": 108
   },
   {
    "x": 25943,
@@ -1177,6 +888,12 @@
    "y": 2280,
    "w": 1240,
    "h": 900
+  },
+  {
+   "x": 13980,
+   "y": 2075,
+   "w": 4710,
+   "h": 85
   }
  ],
  "nos": [
@@ -1388,8 +1105,8 @@
  "bichos": [
   {
    "tipo": "aranha",
-   "x": 1010,
-   "y": 1000,
+   "x": 1700,
+   "y": 960,
    "fio": 260
   },
   {
@@ -1405,16 +1122,6 @@
    "y": 2020,
    "patrol_left": -140,
    "patrol_right": 140
-  },
-  {
-   "tipo": "baiacu",
-   "x": 16200,
-   "y": 2050
-  },
-  {
-   "tipo": "baiacu",
-   "x": 18000,
-   "y": 2050
   },
   {
    "tipo": "chama_mare",
@@ -1524,8 +1231,8 @@
   },
   {
    "tipo": "chama_mare",
-   "x": 2900,
-   "y": 2010,
+   "x": 3560,
+   "y": 2045,
    "patrol_left": -130,
    "patrol_right": 130
   },
@@ -1551,18 +1258,6 @@
    "tipo": "maruim",
    "x": 9540,
    "y": 1900
-  },
-  {
-   "tipo": "taturana",
-   "x": 16640,
-   "y": 1807,
-   "patrol_left": -130,
-   "patrol_right": 130
-  },
-  {
-   "tipo": "maruim",
-   "x": 17390,
-   "y": 1850
   },
   {
    "tipo": "chama_mare",
@@ -1674,17 +1369,31 @@
    "tipo": "maruim",
    "x": 56830,
    "y": 3030
+  },
+  {
+   "tipo": "baiacu",
+   "x": 14740,
+   "y": 2073
+  },
+  {
+   "tipo": "baiacu",
+   "x": 16940,
+   "y": 2073
+  },
+  {
+   "tipo": "taturana",
+   "x": 17240,
+   "y": 1998,
+   "patrol_left": -130,
+   "patrol_right": 130
+  },
+  {
+   "tipo": "maruim",
+   "x": 18010,
+   "y": 1880
   }
  ],
  "morcegos": [
-  {
-   "x": 15800,
-   "y": 1300
-  },
-  {
-   "x": 17200,
-   "y": 1300
-  },
   {
    "x": 44800,
    "y": 1500
@@ -1697,13 +1406,23 @@
   {
    "x": 61820,
    "y": 1410
+  },
+  {
+   "x": 15290,
+   "y": 1560,
+   "fio": 0
+  },
+  {
+   "x": 17740,
+   "y": 1560,
+   "fio": 0
   }
  ],
  "pousos": [
   {
    "id": "pouso_m1",
-   "x": 600,
-   "y": 2025
+   "x": 420,
+   "y": 904
   },
   {
    "id": "pouso_m4",
@@ -1724,9 +1443,9 @@
  "itens": [
   {
    "id": "pena_ponte",
-   "x": 15260,
-   "y": 1290,
-   "mensagem": "Uma pena presa na raiz alta, onde só se chega planando."
+   "x": 16320,
+   "y": 1575,
+   "mensagem": "Uma pena na copa da árvore do meio."
   },
   {
    "id": "pena_nos",
@@ -1816,7 +1535,7 @@
  "portas": [
   {
    "x": 120,
-   "y": 500,
+   "y": 900,
    "area": "raizes",
    "alvo": [
     31350,
@@ -1965,31 +1684,6 @@
   "escala_guara": 0.32
  },
  "solidos": [
-  {
-   "pontos": [
-    [
-     16100,
-     1905
-    ],
-    [
-     16240,
-     1790
-    ],
-    [
-     16262,
-     1790
-    ],
-    [
-     16262,
-     1815
-    ],
-    [
-     16120,
-     1925
-    ]
-   ],
-   "vazado": true
-  },
   {
    "pontos": [
     [
@@ -2204,6 +1898,101 @@
     ]
    ],
    "vazado": true
+  },
+  {
+   "pontos": [
+    [
+     0,
+     900
+    ],
+    [
+     380,
+     900
+    ],
+    [
+     1000,
+     1150
+    ],
+    [
+     1300,
+     1190
+    ],
+    [
+     2000,
+     1560
+    ],
+    [
+     2300,
+     1600
+    ],
+    [
+     3000,
+     1990
+    ],
+    [
+     3200,
+     2058
+    ],
+    [
+     3840,
+     2035
+    ],
+    [
+     3840,
+     2300
+    ],
+    [
+     0,
+     2300
+    ]
+   ],
+   "vazado": false
+  },
+  {
+   "pontos": [
+    [
+     13940,
+     2035
+    ],
+    [
+     14000,
+     2000
+    ],
+    [
+     14000,
+     2060
+    ],
+    [
+     13940,
+     2060
+    ]
+   ],
+   "vazado": false
+  },
+  {
+   "pontos": [
+    [
+     18690,
+     2000
+    ],
+    [
+     18800,
+     2060
+    ],
+    [
+     19200,
+     2060
+    ],
+    [
+     19200,
+     2160
+    ],
+    [
+     18690,
+     2160
+    ]
+   ],
+   "vazado": false
   }
  ],
  "bolhas": [
