@@ -10,6 +10,7 @@ Os numeros vem de scripts/player/player.gd e scripts/player/gancho.gd (manter ig
 """
 import json, sys, math, os
 from collections import defaultdict, deque
+from concurrent.futures import ProcessPoolExecutor
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -117,7 +118,10 @@ class Mundo:
         return melhor
 
     def na_agua(self, x, y):
-        return any(a[0] <= x <= a[2] and y > a[1] + 4 for a in self.aguas)
+        for a in self.aguas:
+            if a[0] <= x <= a[2] and y > a[1] + 4:
+                return True
+        return False
 
 
 def superficies(m):
@@ -170,12 +174,23 @@ def simular(m, x, y, vx_subida, vx_descida, planar, vy0=-JUMP_VEL, max_t=12.0, r
     return None
 
 
+def passa_perto(no, rastro):
+    """algum ponto do caminho no ar fica ao alcance do gancho?"""
+    nx, ny, r2 = no["x"], no["y"], G_ALCANCE * G_ALCANCE
+    for px, py in rastro:
+        dx = nx - px
+        if -G_ALCANCE <= dx <= G_ALCANCE and dx * dx + (ny - py) * (ny - py) <= r2:
+            return True
+    return False
+
+
 class Grafo:
     def __init__(self, m, habilidades):
         self.m = m
         self.hab = set(habilidades)
         self.sup = superficies(m)
-        self.no_de = {}
+        self.da_sup = defaultdict(list)   # superficie -> nos dela
+        self._cipo_cache = {}             # cipo -> nos a que ele leva (nao depende de quem agarra)
         self.nos = []
         for si, (x0, x1, y) in enumerate(self.sup):
             n = max(1, int((x1 - x0) // PASSO))
@@ -183,7 +198,7 @@ class Grafo:
                 x = x0 + MEIA_L + (x1 - x0 - 2 * MEIA_L) * k / max(1, n) if x1 - x0 > 2 * MEIA_L else (x0 + x1) / 2
                 if m.bate(x, y - 0.5):
                     continue
-                self.no_de[(si, k)] = len(self.nos)
+                self.da_sup[si].append(len(self.nos))
                 self.nos.append((si, x, y))
         # pendurada nos nos do gancho: um ponto de apoio a mais por no
         self.no_gancho = {}
@@ -233,12 +248,12 @@ class Grafo:
                                 out.add(j)
             self.voos.extend(rastro)
             for j, no in self.no_gancho.items():
-                if j != i and any(math.hypot(no["x"] - px, no["y"] - py) <= G_ALCANCE for px, py in rastro):
+                if j != i and passa_perto(no, rastro):
                     out.add(j)
             return out
         # anda pela mesma superficie
         x0, x1, _ = self.sup[si]
-        for (sk, k), j in ((key, v) for key, v in self.no_de.items() if key[0] == si):
+        for j in self.da_sup[si]:
             if j != i:
                 out.add(j)
         rastro = []
@@ -262,29 +277,15 @@ class Grafo:
         for j, no in self.no_gancho.items():
             # do chao, ou de qualquer ponto de um pulo ou planeio
             if math.hypot(no["x"] - x, no["y"] - (y - 26)) <= G_ALCANCE or \
-                    any(math.hypot(no["x"] - px, no["y"] - py) <= G_ALCANCE for px, py in rastro):
+                    passa_perto(no, rastro):
                 out.add(j)
-        for c in m.lay.get("cipos", []):
+        for ci, c in enumerate(m.lay.get("cipos", [])):
             topo, base = c["y"] - c["altura"] / 2.0, c["y"] + c["altura"] / 2.0   # y e o centro (vine.gd)
             perto = abs(c["x"] - x) < 60 and topo - 40 <= y <= base + 60
             # agarra o cipo no meio de um pulo
             perto = perto or any(abs(c["x"] - px) < 30 and topo <= py <= base for px, py in rastro)
             if perto:
-                # no alto do cipo ela sobe sozinha para o chao logo acima (player._subir_na_plataforma)
-                for dx in (0, 70, 140, 210, -70, -140, -210):
-                    for (sj, nx, ny) in (self.nos[i] for i in range(len(self.nos))):
-                        if sj != -1 and abs(nx - (c["x"] + dx)) < 40 and topo - 120 <= ny <= topo + 40:
-                            j = self.no_perto(nx, ny)
-                            if j is not None:
-                                out.add(j)
-                for yy in range(int(topo), int(base) + 1, 60):
-                    for pl in planares:
-                        for b in (-SPEED, SPEED):
-                            p = simular(m, c["x"], yy, b, b, pl)
-                            if p:
-                                j = self.no_perto(*p)
-                                if j is not None:
-                                    out.add(j)
+                out |= self._do_cipo(ci, c, topo, base, planares)
         for pt in m.lay.get("portas", []):
             if pt.get("area"):
                 continue
@@ -295,23 +296,65 @@ class Grafo:
         return out
 
 
+    def _do_cipo(self, ci, c, topo, base, planares):
+        if ci in self._cipo_cache:
+            return self._cipo_cache[ci]
+        out = set()
+        # no alto do cipo ela sobe sozinha para o chao logo acima (player._subir_na_plataforma)
+        for dx in (0, 70, 140, 210, -70, -140, -210):
+            for sj, nx, ny in self.nos:
+                if sj != -1 and abs(nx - (c["x"] + dx)) < 40 and topo - 120 <= ny <= topo + 40:
+                    j = self.no_perto(nx, ny)
+                    if j is not None:
+                        out.add(j)
+        for yy in range(int(topo), int(base) + 1, 60):
+            for pl in planares:
+                for b in (-SPEED, SPEED):
+                    p = simular(self.m, c["x"], yy, b, b, pl)
+                    if p:
+                        j = self.no_perto(*p)
+                        if j is not None:
+                            out.add(j)
+        self._cipo_cache[ci] = out
+        return out
+
+
+_G = None
+
+
+def _iniciar(lay, hab):
+    global _G
+    _G = Grafo(Mundo(lay), hab)
+
+
+def _expandir(i):
+    _G.voos = []
+    return i, _G.vizinhos(i), _G.voos
+
+
 def alcancaveis(g, inicio):
+    """busca em largura; cada camada e dividida entre processos (mesmo resultado, menos espera)"""
     vistos = {inicio}
-    fila = deque([inicio])
+    camada = [inicio]
     viz = {}
-    while fila:
-        i = fila.popleft()
-        viz[i] = g.vizinhos(i)
-        for j in viz[i]:
-            if j not in vistos:
-                vistos.add(j)
-                fila.append(j)
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1), initializer=_iniciar,
+                             initargs=(g.m.lay, sorted(g.hab))) as ex:
+        while camada:
+            nova = []
+            for i, js, voos in ex.map(_expandir, camada, chunksize=max(1, min(16, len(camada) // 8))):
+                viz[i] = js
+                g.voos.extend(voos)
+                for j in js:
+                    if j not in vistos:
+                        vistos.add(j)
+                        nova.append(j)
+            camada = nova
     return vistos, viz
 
 
 def main():
     area = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "raizes"
-    lay = json.load(open(os.path.join(RAIZ, "data", area + "_layout.json")))
+    lay = json.load(open(os.path.join(RAIZ, "data", area + "_layout.json"), encoding="utf-8"))
     hab0 = []
     if "--com" in sys.argv:
         hab0 = sys.argv[sys.argv.index("--com") + 1].split(",")
