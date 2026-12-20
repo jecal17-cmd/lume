@@ -65,9 +65,9 @@
    "nome": "Copa do mangue",
    "rect": [
     34560,
-    -1080,
+    0,
     3840,
-    3240
+    2160
    ],
    "cena": "m6"
   },
@@ -378,20 +378,6 @@
    "tipo": "chao"
   },
   {
-   "x": 34560,
-   "y": -1144,
-   "w": 3840,
-   "h": 64,
-   "tipo": "teto"
-  },
-  {
-   "x": 34560,
-   "y": 2070,
-   "w": 3840,
-   "h": 100,
-   "tipo": "chao"
-  },
-  {
    "x": 38400,
    "y": -1080,
    "w": 32,
@@ -652,74 +638,6 @@
    "galho_topo": true
   },
   {
-   "x": 35870,
-   "y": 1118,
-   "w": 470,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 36640,
-   "y": 842,
-   "w": 490,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 35885,
-   "y": 547,
-   "w": 450,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 34560,
-   "y": 335,
-   "w": 1440,
-   "h": 24,
-   "tipo": "plataforma",
-   "vazado": true
-  },
-  {
-   "x": 36560,
-   "y": 284,
-   "w": 470,
-   "h": 24,
-   "tipo": "plataforma",
-   "vazado": true
-  },
-  {
-   "x": 35905,
-   "y": -12,
-   "w": 500,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 36450,
-   "y": 335,
-   "w": 1950,
-   "h": 24,
-   "tipo": "plataforma",
-   "vazado": true
-  },
-  {
    "x": 43940,
    "y": 2160,
    "w": 60,
@@ -825,6 +743,61 @@
    "w": 200,
    "h": 24,
    "tipo": "raizes",
+   "vazado": true
+  },
+  {
+   "x": 34560,
+   "y": -64,
+   "w": 3840,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 34560,
+   "y": 2070,
+   "w": 3840,
+   "h": 90,
+   "tipo": "chao"
+  },
+  {
+   "x": 35670,
+   "y": 1720,
+   "w": 880,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 35650,
+   "y": 1080,
+   "w": 900,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 36410,
+   "y": 760,
+   "w": 870,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 35860,
+   "y": 440,
+   "w": 1260,
+   "h": 24,
+   "tipo": "plataforma",
    "vazado": true
   }
  ],
@@ -1097,9 +1070,15 @@
   },
   {
    "id": "no_m6_1",
-   "pintado": true,
-   "x": 36620,
-   "y": 370
+   "x": 36820,
+   "y": 1300,
+   "pintado": true
+  },
+  {
+   "id": "no_m6_2",
+   "x": 36820,
+   "y": 660,
+   "pintado": true
   }
  ],
  "bichos": [
@@ -1136,26 +1115,6 @@
    "y": 2020,
    "patrol_left": -140,
    "patrol_right": 140
-  },
-  {
-   "tipo": "taturana",
-   "x": 36100,
-   "y": 1107,
-   "patrol_left": -80,
-   "patrol_right": 80
-  },
-  {
-   "tipo": "aranha",
-   "x": 36050,
-   "y": 10,
-   "fio": 260
-  },
-  {
-   "tipo": "taturana",
-   "x": 36900,
-   "y": 831,
-   "patrol_left": -80,
-   "patrol_right": 80
   },
   {
    "tipo": "maruim",
@@ -1280,24 +1239,6 @@
   },
   {
    "tipo": "chama_mare",
-   "x": 35460,
-   "y": 2055,
-   "patrol_left": -130,
-   "patrol_right": 130
-  },
-  {
-   "tipo": "lacraia",
-   "x": 36860,
-   "y": 842,
-   "bloco": [
-    36640,
-    842,
-    490,
-    40
-   ]
-  },
-  {
-   "tipo": "chama_mare",
    "x": 44750,
    "y": 1980,
    "patrol_left": -130,
@@ -1354,11 +1295,6 @@
    "patrol_right": 130
   },
   {
-   "tipo": "maruim",
-   "x": 37660,
-   "y": 1910
-  },
-  {
    "tipo": "taturana",
    "x": 49300,
    "y": 2011,
@@ -1391,6 +1327,49 @@
    "tipo": "maruim",
    "x": 18010,
    "y": 1880
+  },
+  {
+   "tipo": "taturana",
+   "x": 36060,
+   "y": 1709,
+   "patrol_left": -80,
+   "patrol_right": 80
+  },
+  {
+   "tipo": "aranha",
+   "x": 36060,
+   "y": 1100,
+   "fio": 220
+  },
+  {
+   "tipo": "taturana",
+   "x": 36960,
+   "y": 749,
+   "patrol_left": -80,
+   "patrol_right": 80
+  },
+  {
+   "tipo": "chama_mare",
+   "x": 35160,
+   "y": 2055,
+   "patrol_left": -130,
+   "patrol_right": 130
+  },
+  {
+   "tipo": "lacraia",
+   "x": 35960,
+   "y": 1080,
+   "bloco": [
+    35650,
+    1080,
+    900,
+    40
+   ]
+  },
+  {
+   "tipo": "maruim",
+   "x": 37860,
+   "y": 1910
   }
  ],
  "morcegos": [
@@ -1455,9 +1434,9 @@
   },
   {
    "id": "pena_copa",
-   "x": 35960,
-   "y": -60,
-   "mensagem": "Uma pena no alto da copa, perto da lua."
+   "x": 36480,
+   "y": 392,
+   "mensagem": "Uma pena no alto da copa. Lá longe, a árvore queimada."
   },
   {
    "id": "pena_toca",
@@ -1517,19 +1496,22 @@
    "pintado": true
   },
   {
-   "x": 36010,
-   "y": 1547.5,
-   "altura": 825
+   "x": 35910,
+   "y": 1875.0,
+   "altura": 280,
+   "pintado": true
   },
   {
-   "x": 35945,
-   "y": 845.0,
-   "altura": 510
+   "x": 36480,
+   "y": 1267.5,
+   "altura": 345,
+   "pintado": true
   },
   {
-   "x": 36290,
-   "y": 210.0,
-   "altura": 440
+   "x": 36480,
+   "y": 527.5,
+   "altura": 145,
+   "pintado": true
   }
  ],
  "portas": [
@@ -1990,6 +1972,35 @@
     [
      18690,
      2160
+    ]
+   ],
+   "vazado": false
+  },
+  {
+   "pontos": [
+    [
+     36410,
+     1494
+    ],
+    [
+     36930,
+     1412
+    ],
+    [
+     37260,
+     1400
+    ],
+    [
+     37260,
+     1440
+    ],
+    [
+     36930,
+     1452
+    ],
+    [
+     36410,
+     1534
     ]
    ],
    "vazado": false

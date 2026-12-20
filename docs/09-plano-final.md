@@ -107,6 +107,9 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - 20/12, gancho: pendurada, a Lume balança como pêndulo com os sprites que já tinha; nada de pose nova.
 - 20/12, M1 e M3: chão contínuo. A M1 é uma rampa da porta da Fenda até a M2; a M3 tem uma tela de altura, os mangues
   baixos com o tablado de raízes e a pena no alto da árvore do meio (docs/07, "Correções de 20/12").
+- 20/12, M6: uma árvore só, velha e larga, numa lagoa, em duas telas de altura (eram três de floresta alta). Chão
+  contínuo embaixo; a subida alterna os lados do tronco (cipó à esquerda, gancho à direita). A pena diz o que se vê
+  do alto: a árvore queimada, sem lua (o Jean pediu a M3 e a M6 enevoadas como a M1 e a M2).
 - 20/12, `tools/alcance.py`: as fatias de 8 px de uma rampa em polígono contam como o mesmo chão (o pé sobe até 10 px).
 
 ## Folhas de revisão
@@ -132,5 +135,7 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [Socó-boi](arte/revisao/2026-12-20/soco.jpg): poses da luta e a cena da cura.
 - [M1 Boca da Fenda, antes e depois](arte/revisao/2026-12-20/m1_antes_depois.jpg): rampa contínua da porta até a M2.
 - [M3 Ponte de raízes, antes e depois](arte/revisao/2026-12-20/m3_antes_depois.jpg): uma tela de altura, mangues baixos.
+- [M6 Copa do mangue, antes e depois](arte/revisao/2026-12-20/m6_antes_depois.jpg): um mangue velho na lagoa, a árvore
+  queimada da M9 ao longe.
 - [Chefes em movimento](arte/revisao/2026-12-20/chefes_movimento.jpg): quadros novos do Curupira, Saci, Iara, Mapinguari,
   socó e da onda.

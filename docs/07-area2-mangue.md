@@ -41,7 +41,7 @@ pintado em cada tela. Uma tela = 1920x1080.
 | M3 Ponte de raízes | 3x1 | Canais entre raízes; o Planar atravessa os vãos. Baiacus que incham servem de degrau. | 2 baiacus, 1 taturana, 1 nuvem de maruins, 2 morcegos | Pena 1 |
 | M4 Ninhal calado | 3x2 | Ninhos vazios dos guarás. O eco-lição mostra a ave de luz se lançando de raiz em raiz. Item: Raiz-mestra. | 1 chama-maré, 1 nuvem de maruins | Pouso 2, Raiz-gancho |
 | M5 Primeiros nós | 5x1, corredor | Aula do gancho: nós em fila sobre a água, depois nós que só o Assobio revela. | 2 chama-marés, 2 taturanas, 1 nuvem de maruins | Pena 2 |
-| M6 Copa do mangue | 2x3, alta | Sobe-se até a copa trocando gancho e cipó. Marco no topo: a lua entre as folhas. | 2 taturanas, 1 aranha, 1 chama-maré, 1 lacraia, 1 nuvem de maruins | Pena 3 |
+| M6 Copa do mangue | 2x2, alta | Um mangue velho e largo numa lagoa; sobe-se até a copa dando a volta no tronco, trocando gancho e cipó. Marco no topo: a árvore queimada da M9, pequena ao longe. | 2 taturanas, 1 aranha, 1 chama-maré, 1 lacraia, 1 nuvem de maruins | Pena 3 |
 | M7 Canal da maré | 6x1, corredor | O canal mais longo, com sequências de nós. Túneis debaixo da água ficam visíveis e fechados (Mergulho, depois). | 2 nuvens de maruins, 2 baiacus, 1 chama-maré, 1 taturana, 1 morcego | Pouso 3 |
 | M8 Toca dos caranguejos | 3x2, subterrânea | Galerias na lama, raízes chamuscadas soltando vapor. Eco: os guarás cantando no ninhal; um clarão quente passa fora do quadro, a água chia e os guarás se calam. Não aparece quem foi. | 3 chama-marés, 1 lacraia, 1 aranha, 1 taturana | Pena 4 |
 | M9 Árvore queimada | 2x2 | A maior árvore do mangue, queimada (o jogo não diz por quem). Gancho e Planar juntos: soltar do nó com impulso e planar até a outra margem. | 1 taturana, 1 chama-maré, 1 nuvem de maruins, 1 morcego | Pena 5 |
@@ -247,3 +247,9 @@ ajustar a altura.
   (`fio: 0`).
 - O pé sobe sozinho degraus de até 46 px (`player.gd`, `_subir_degrau`), e rampas até 57 graus se andam sem perder
   velocidade (`floor_constant_speed`). `tools/degraus.py` lista as emendas entre salas com mais que isso.
+- **M6 (Copa do mangue):** duas telas de altura (rect [34560, 0, 3840, 2160]), um mangue só, velho e largo, no meio de
+  uma lagoa. Quem passa anda em 2070 de ponta a ponta (margens de lama e o tabuado das raízes-escora), sem pular. Quem
+  sobe dá a volta no tronco: cipó em x 35910 até o galho L1 (35670-36550, y 1720); gancho no `no_m6_1` (36820, 1300)
+  até a rampa L2 (36410-37260, de 1494 subindo a 1400); cipó do tronco em x 36480 até L3 (35650-36550, y 1080); gancho
+  no `no_m6_2` (36820, 660) até L4 (36410-37280, y 760); cipó curto do tronco até a copa trançada (vazado, 35860-37120,
+  y 440), onde está a pena. Do alto se vê a árvore queimada da M9 pequena no horizonte. Cipós e nós pintados.
