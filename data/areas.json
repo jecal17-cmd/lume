@@ -17,7 +17,8 @@
       "x": 32000,
       "y": 1200,
       "cor": "8fa3d8"
-    }
+    },
+    "trilha": "mangue_curado"
   },
   "grota": {
     "nome": "Grota de Pedra",
@@ -28,7 +29,8 @@
       "y": 10900,
       "cor": "a9a4b8",
       "nome_embaixo": true
-    }
+    },
+    "trilha": "sempre"
   },
   "mata": {
     "nome": "Mata das Copas",
@@ -38,7 +40,8 @@
       "x": 48000,
       "y": -4200,
       "cor": "b5c95a"
-    }
+    },
+    "trilha": "sempre"
   },
   "mares": {
     "nome": "Manguezal das marés",
@@ -49,7 +52,8 @@
       "y": 5200,
       "cor": "4fc4b8",
       "nome_embaixo": true
-    }
+    },
+    "trilha": "sempre"
   },
   "sertao": {
     "nome": "Sertão de Brasa",
@@ -59,7 +63,8 @@
       "x": 6000,
       "y": 11000,
       "cor": "d98f4e"
-    }
+    },
+    "trilha": "sempre"
   },
   "coracao": {
     "nome": "Coração do Eco Profundo",
@@ -69,6 +74,7 @@
       "x": 400,
       "y": 6800,
       "cor": "d0607a"
-    }
+    },
+    "trilha": "sempre"
   }
 }

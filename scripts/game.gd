@@ -133,6 +133,12 @@ func _tocar_musica() -> void:
 		m.volume_db = -6.0
 		m.bus = "Musica"
 		add_child(m)
+	var tr := get_node_or_null("Trilha")
+	if tr == null:
+		tr = preload("res://scripts/systems/trilha.gd").new()
+		tr.name = "Trilha"
+		add_child(tr)
+	tr.entrar_area()
 	if caminho == _musica_atual and m.playing:
 		return
 	_musica_atual = caminho

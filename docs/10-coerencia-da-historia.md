@@ -47,3 +47,18 @@ Reler antes de cada cena nova. Fontes: `narrativa-bastidores.md`, `roteiro-narra
 | `cururu_mata` | C3 | aponta a bromélia de brasa apagada | o que apaga chamas |
 | ninho do Saci | C9 | um ninho menor, com marca de lamparina | quem dormia ali |
 | `eco_voo` | C10 | a grande ensinou a pequena a planar | onde ela está |
+| `mural_mare` | n6 | a serpente de fogo carrega os cantos sem mordê-los | por que os leva |
+| `concha_muda` | n6 | até as conchas perderam o som | |
+| `eco_bolhas` | n4 | um canto vai embora em bolhas, e nenhuma estoura: foram levados, não destruídos | para onde |
+| `eco_voz` | n8 | a Iara só repete o canto de outra ave | de quem era |
+| `escama_morna` | n10 | quem passou era enorme e quente | o nome dela |
+| `cinza_fria` | s2 | as chamas foram apagadas, não queimaram até o fim | por quem |
+| `mural_tochas` | s6 | a serpente se enrola na última chama; depois se entende que ela a protegia | de que |
+| `apito_barro` | s7 | alguém fez um apito para uma criança que ainda não cantava | quem era a criança |
+| `eco_chamas` | s8 | um canto de fora apaga as chamas e a serpente se assusta | como desfazer |
+| `escama_quente` | k5 | ela se enrola no mesmo lugar há muito tempo: guarda, não caça | |
+| `mural_guardiao` | k6 | em cada volta do corpo, uma bolha com uma luz dentro | qual delas é a da presa |
+| `eco_fogo_so` | k6 | ela recolheu os cantos e não dorme | |
+| `palavra_final` | k6 | a última palavra da canção é Lume (fecha `verso_incompleto`) | |
+| `eco_cancao` | k7 | a ave grande entrou na lamparina com a canção; a lamparina é a mãe | |
+| `pavio_curto` | k7 | sobrou pouco pavio: a Brasa custava a ela | |

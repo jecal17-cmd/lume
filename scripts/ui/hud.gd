@@ -366,6 +366,9 @@ func _abaixar_musica(abaixar: bool) -> void:
 	var m := get_parent().get_node_or_null("Musica") as AudioStreamPlayer
 	if m != null:
 		m.volume_db = -30.0 if abaixar else -6.0
+	var tr := get_parent().get_node_or_null("Trilha") as AudioStreamPlayer
+	if tr != null:
+		tr.volume_db = -30.0 if abaixar else -2.0
 
 # ---------- toque ----------
 const TOQUE_ALPHA := 0.32

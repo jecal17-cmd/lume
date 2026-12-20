@@ -109,5 +109,28 @@ func _ready() -> void:
 	ok(cam.offset == Vector2.ZERO, "sem tremor, a camera fica parada")
 	Opcoes.definir_tremor(antes, false)
 
+	# a trilha ganha um instrumento a cada canto
+	var tr = preload("res://scripts/systems/trilha.gd").new()
+	add_child(tr)
+	for flag in ["mangue_curado", "grota_curada", "mata_curada", "mares_curada", "sertao_curado", "coracao_curado"]:
+		GameState.data[flag] = false
+	GameState.data["area"] = "mangue"
+	tr.entrar_area()
+	tr._process(10.0)
+	ok(tr.instrumentos().is_empty() and not tr.playing, "o mangue comeca calado")
+	GameState.data["mangue_curado"] = true
+	tr._process(10.0)
+	ok(tr.instrumentos() == ["base", "berimbau"] and tr.playing, "o canto do mangue traz o berimbau (%s)" % [tr.instrumentos()])
+	GameState.data["area"] = "grota"
+	for flag in ["grota_curada", "mata_curada", "mares_curada", "sertao_curado", "coracao_curado"]:
+		GameState.data[flag] = true
+	tr.entrar_area()
+	tr._process(10.0)
+	ok(tr.instrumentos().size() == 7, "com todos os cantos, todos os instrumentos")
+	GameState.data["area"] = "raizes"
+	tr.entrar_area()
+	tr._process(10.0)
+	ok(not tr.playing, "nas Raizes toca a musica delas")
+
 	print("colecao falhas=", fails)
 	get_tree().quit(1 if fails > 0 else 0)

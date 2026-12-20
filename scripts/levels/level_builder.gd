@@ -73,9 +73,10 @@ func definir_alvo(p: Node2D) -> void:
 	_player = p
 	_montar_camera()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _player == null:
 		return
+	_olhar(delta)
 	for sala in layout.get("salas", []):
 		var r: Array = sala["rect"]
 		var rect := Rect2(r[0], r[1], r[2], r[3])
@@ -583,6 +584,24 @@ func _montar_camera() -> void:
 	camera.position_smoothing_speed = 6.0
 	_player.add_child(camera)
 	camera.make_current()
+
+## Olhar em volta: parada no chao, segurar para cima ou para baixo desce ou sobe a camera.
+## Um toque rapido continua sendo porta; andar, pular ou levar dano traz a camera de volta.
+const OLHAR_ESPERA := 0.55
+const OLHAR_DISTANCIA := 260.0
+var _olhar_t := 0.0
+
+func _olhar(delta: float) -> void:
+	if camera == null:
+		return
+	var v := Input.get_axis("move_up", "move_down")
+	var p := _player as CharacterBody2D
+	if absf(v) < 0.6 or p == null or not p.is_on_floor() or p.velocity.length() > 5.0:
+		_olhar_t = 0.0
+	else:
+		_olhar_t += delta
+	var alvo := signf(v) * OLHAR_DISTANCIA if _olhar_t > OLHAR_ESPERA else 0.0
+	camera.position.y = move_toward(camera.position.y, alvo, delta * 900.0)
 
 ## A camera nao mostra fora da sala atual (o retangulo da sala no layout).
 ## Entre salas vizinhas os limites deslizam; em teleporte (porta, renascer) corta direto.

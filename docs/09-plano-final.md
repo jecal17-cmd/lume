@@ -14,7 +14,7 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - [ ] Ícone do gancho
 - [ ] Ilustração final; lembranças `flashback_gancho` e `flashback_guaras`; ambiente sonoro
 ### B. Raízes
-- [ ] Voo da presa solta, poses `_caido`, batidas reais, música com tom, câmera para cima e para baixo, névoa
+- [ ] Voo da presa solta, poses `_caido`, batidas reais, música com tom, névoa (câmera para cima e para baixo: feita)
 - [ ] Compressão de textura no celular; 60 fps no aparelho (só o Jean confere)
 ### C. Áreas novas (layout, alcance, pintura, física, bichos, chefe, pistas, Pousos, testes)
 - [ ] (jogável em blocos do título aos créditos, com testes; falta a arte das áreas abaixo)
@@ -25,7 +25,8 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - [ ] Coração do Eco Profundo, Guardião de Brasa, volta à Fenda, final e final dos 12 ecos, créditos
 ### D. Narrativa
 - [x] 12 ecos, 20 itens, 6 murais e um Cururu por área no lugar, com texto (`test_colecao`)
-- [ ] Reação da lamparina, trilha que cresce; arte dos itens e murais novos
+- [x] Reação da lamparina (`player/pista.gd`); trilha que cresce (`systems/trilha.gd`, `tools/gerar_trilha.py`)
+- [ ] Arte dos itens e murais novos
 ### E. Acabamento
 - [x] Mapa do mundo, registro completo, créditos (final e título)
 - [ ] Toque dos poderes novos no aparelho, export e CI
@@ -57,6 +58,8 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   leva a Lume a lugar nenhum: viagem rápida seria mecânica nova, fica para o Jean decidir.
 - 20/12, velocidade (pedido do Jean): corrida por embalo, sem botão novo, que melhora com as penas (a pena já era a
   recompensa de explorar). Valores em docs/01.
+- 20/12, trilha: sintetizada por nós (nenhum serviço), um instrumento por canto: berimbau (Mangue), violão (Grota), flauta
+  (Mata), cuíca (marés), segunda voz do violão (Sertão) e da flauta (Coração). O Mangue segue calado até ser curado.
 - 20/12, volta ao Mangue: o Mergulho abre o Canal fundo (M13), embaixo do Canal da maré, com a gota em barro e uma ligação
   com o Manguezal das marés. A Brasa abre um canto do Tronco oco (Mata), com a semente alada.
 
