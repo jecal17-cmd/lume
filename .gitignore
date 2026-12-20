@@ -6,3 +6,6 @@ export_presets.cfg.user
 
 # guias intermediarios gerados por tools/cena.py entrada
 docs/arte/cenas/*/entrada_*.jpg
+
+# cache do python
+__pycache__/

@@ -4,6 +4,7 @@ extends Control
 
 var _menu: VBoxContainer
 var _confirma: VBoxContainer
+var _hud: Node
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -38,7 +39,7 @@ func _ready() -> void:
 	titulo.add_theme_constant_override("shadow_offset_y", 4)
 	col.add_child(titulo)
 	var sub := Label.new()
-	sub.text = "protótipo v0.9"
+	sub.text = "versão de teste 0.10"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 30)
 	sub.add_theme_color_override("font_color", Color(0.75, 0.9, 0.8, 0.9))
@@ -54,8 +55,9 @@ func _ready() -> void:
 		_botao(col, "Novo jogo", func(): _pedir_confirmacao(true))
 	else:
 		_botao(col, "Começar", func(): _comecar(true))
+	_botao(col, "Créditos", _creditos)
 	var dica := Label.new()
-	dica.text = "Setas ou A/D movem - Z pula - X ataca - C assobia - Shift desvia - Esc pausa"
+	dica.text = "Setas ou A/D movem - Z pula - X ataca - C assobia - Shift desvia - V gancho - B mergulho - N brasa - M mapa - Esc pausa"
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dica.add_theme_font_size_override("font_size", 22)
@@ -111,6 +113,17 @@ func _botao(col: VBoxContainer, texto: String, acao: Callable) -> void:
 	b.pressed.connect(acao)
 	centro.add_child(b)
 
+func _creditos() -> void:
+	if _hud != null:
+		return
+	_hud = preload("res://scenes/ui/hud.tscn").instantiate()
+	add_child(_hud)
+	_hud.so_creditos()
+	await _hud.creditos_fechados
+	_hud.queue_free()
+	_hud = null
+	_focar(_menu)
+
 func _comecar(novo: bool) -> void:
 	if novo:
 		GameState.new_game()
@@ -119,6 +132,8 @@ func _comecar(novo: bool) -> void:
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _hud != null:
+		return
 	if _confirma.visible:
 		if event.is_action_pressed("pause"):
 			_pedir_confirmacao(false)

@@ -51,6 +51,8 @@ var _raiz: Line2D
 var _recuo := 0.0
 
 @export var hp := 2
+## Comprimento da raiz em que ele se pendura; negativo: desce do teto. 0 = direto no galho pintado.
+@export var fio := -1.0
 @export var variante := ""      # "mangue": morcego-pescador (assets/art/bichos_mangue/morcego_pescador_*)
 
 var _fly: Array[Texture2D] = TEX_FLY
@@ -79,6 +81,8 @@ func _ready() -> void:
 	_raiz.top_level = true
 	_raiz.z_index = -1
 	_raiz.points = PackedVector2Array([Vector2(_casa.x + 6, 0), Vector2(_casa.x - 5, _casa.y * 0.55), _casa + Vector2(0, -70)])
+	if fio >= 0.0:
+		_raiz.points = PackedVector2Array([_casa + Vector2(2, -70 - fio), _casa + Vector2(0, -70)])
 	add_child(_raiz)
 
 func _mudar(novo: String) -> void:

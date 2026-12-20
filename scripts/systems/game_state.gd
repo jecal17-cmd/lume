@@ -23,14 +23,25 @@ var data := {
 	"area": "raizes",                # area em que a Lume esta (fase 2: raizes, mangue)
 	"planar": false,
 	"gancho": false,                 # Raiz-gancho (Raiz-mestra, sala M4)
+	"mergulho": false,               # Manguezal das mares
+	"brasa": false,                  # Sertao de Brasa
 	"items": [],
 	"echoes": [],
+	"murais": [],
 	"rooms": [],
 	"started": false,
 	"fenda_curada": false,
 	"mangue_curado": false,          # luta do soco-boi vencida (area 2)
+	"grota_curada": false,           # o Curupira entendeu (area 3)
+	"mata_curada": false,            # o Saci parou de girar (area 4)
+	"mares_curada": false,           # a Iara largou o canto que nao era dela (area 5)
+	"sertao_curado": false,          # a brasa do peito do Mapinguari voltou (area 6)
+	"coracao_curado": false,         # o Boitata reconheceu a luz (area 7)
+	"bolha_canto": false,            # a bolha que nao abre segue a Lume ate a Fenda
+	"final_feito": false,            # o canto voltou: a floresta acordou
 	"licao_assobio": false,
 	"atalho_aberto": false,
+	"marcas": [],                    # marcas do jogador no mapa (x, y do mundo)
 	"segredos": [],                  # passagens secretas abertas
 }
 
@@ -45,15 +56,26 @@ func new_game() -> void:
 	data["area"] = AREA_INICIAL
 	data["planar"] = false
 	data["gancho"] = false
+	data["mergulho"] = false
+	data["brasa"] = false
 	data["items"] = []
 	data["echoes"] = []
+	data["murais"] = []
 	data["rooms"] = []
 	data["started"] = true
 	data["fenda_curada"] = false
 	data["mangue_curado"] = false
+	data["grota_curada"] = false
+	data["mata_curada"] = false
+	data["mares_curada"] = false
+	data["sertao_curado"] = false
+	data["coracao_curado"] = false
+	data["bolha_canto"] = false
+	data["final_feito"] = false
 	data["licao_assobio"] = false
 	data["atalho_aberto"] = false
 	data["segredos"] = []
+	data["marcas"] = []
 	save_game()
 
 func continue_game() -> bool:
@@ -91,6 +113,11 @@ func add_echo(id: String) -> void:
 		data["echoes"].append(id)
 		save_game()
 
+func add_mural(id: String) -> void:
+	if not data["murais"].has(id):
+		data["murais"].append(id)
+		save_game()
+
 func add_room(id: String) -> void:
 	if not data["rooms"].has(id):
 		data["rooms"].append(id)
@@ -118,6 +145,14 @@ func penas_para_proxima() -> int:
 	if luz_maxima() >= LUZ_FINAL:
 		return 0
 	return PENAS_POR_CHAMA - penas() % PENAS_POR_CHAMA
+
+## Corrida: cada chama que as penas devolvem tambem deixa a Lume mais veloz no chao
+## (quanto a mais que o passo normal, de CORRIDA_INICIAL ate CORRIDA_INICIAL + 5 passos).
+const CORRIDA_INICIAL := 0.2
+const CORRIDA_POR_CHAMA := 0.06
+
+func corrida() -> float:
+	return CORRIDA_INICIAL + CORRIDA_POR_CHAMA * (luz_maxima() - LUZ_INICIAL)
 
 func set_planar(value: bool) -> void:
 	data["planar"] = value

@@ -1,5 +1,14 @@
 {
   "eco_ave": {"nome": "Eco: duas aves", "texto": "A silhueta de uma ave grande e uma pequena, lado a lado."},
   "eco_fenda": {"nome": "Eco: o canto preso", "texto": "Uma forma enrolada sobre si mesma, com a boca fechada."},
-  "eco_guaras": {"nome": "Eco: os guarás calados", "texto": "Os guarás cantam no ninhal. Um clarão quente passa, a água chia, e eles se calam."}
+  "eco_guaras": {"nome": "Eco: os guarás calados", "texto": "Os guarás cantam no ninhal. Um clarão quente passa, a água chia, e eles se calam."},
+  "eco_candeia": {"nome": "Eco: a lamparina", "texto": "Uma ave grande tira a lamparina do pescoço e olha para uma ave muito pequena.", "lembranca": ["Uma ave grande tira a lamparina do pescoço.", "", "Ela olha para uma ave muito pequena."]},
+  "eco_roda": {"nome": "Eco: a roda", "texto": "Uma roda de pássaros canta. A cada nota, uma chama se acende na pedra.", "lembranca": ["Uma roda de pássaros canta.", "", "A cada nota, uma chama se acende na pedra."]},
+  "eco_pouso": {"nome": "Eco: o pouso", "texto": "Uma ave grande pousa no galho. A lamparina se acende, e a ave pequena ainda dorme.", "lembranca": ["Uma ave grande pousa no galho.", "", "A lamparina se acende. A ave pequena ainda dorme."]},
+  "eco_voo": {"nome": "Eco: o primeiro voo", "texto": "Uma ave pequena cai do galho de asas abertas. A grande voa logo abaixo.", "lembranca": ["Uma ave pequena cai do galho, de asas abertas.", "", "A grande voa logo abaixo dela."]},
+  "eco_bolhas": {"nome": "Eco: o canto na água", "texto": "Um canto vai embora como bolhas, puxado por uma sombra vermelha. Nenhuma delas estoura.", "lembranca": ["Um canto vai embora como bolhas.", "", "Uma sombra vermelha as puxa. Nenhuma delas estoura."]},
+  "eco_voz": {"nome": "Eco: a voz repetida", "texto": "Uma ave canta na margem. Do fundo da água, alguém repete, nota por nota.", "lembranca": ["Uma ave canta na margem.", "", "Do fundo da água, alguém repete, nota por nota."]},
+  "eco_chamas": {"nome": "Eco: as chamas", "texto": "As chamas se apagam uma a uma, ao som de um canto que não é daqui. A serpente de fogo olha para cima, assustada.", "lembranca": ["As chamas se apagam, uma a uma.", "", "Um canto que não é daqui. A serpente de fogo olha para cima, assustada."]},
+  "eco_fogo_so": {"nome": "Eco: o fogo sozinho", "texto": "A serpente de fogo recolhe os cantos, um a um. Depois se enrola no escuro e não dorme.", "lembranca": ["A serpente de fogo recolhe os cantos, um a um.", "", "Depois se enrola no escuro. Não dorme."]},
+  "eco_cancao": {"nome": "Eco: a canção guardada", "texto": "A ave grande canta baixinho para dentro da lamparina. A chama dela entra junto. A pequena já não se lembra.", "lembranca": ["A ave grande canta baixinho para dentro da lamparina.", "A chama dela entra junto.", "", "Uma asa passa sobre os olhos da pequena. Ela dorme."]}
 }

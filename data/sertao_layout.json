@@ -1,0 +1,913 @@
+{
+ "variante": "mangue",
+ "spawn": [
+  260,
+  920
+ ],
+ "salas": [
+  {
+   "id": "s1",
+   "nome": "Rio seco",
+   "rect": [
+    0,
+    0,
+    3360,
+    1080
+   ]
+  },
+  {
+   "id": "s2",
+   "nome": "Fila das tochas",
+   "rect": [
+    3360,
+    0,
+    6240,
+    1080
+   ]
+  },
+  {
+   "id": "s3",
+   "nome": "Casa das teias",
+   "rect": [
+    9600,
+    0,
+    3360,
+    1080
+   ]
+  },
+  {
+   "id": "s4",
+   "nome": "Chaminé queimada",
+   "rect": [
+    12960,
+    -1080,
+    1920,
+    2160
+   ]
+  },
+  {
+   "id": "s5",
+   "nome": "Vento quente",
+   "rect": [
+    14880,
+    -1080,
+    6240,
+    1080
+   ]
+  },
+  {
+   "id": "s6",
+   "nome": "Praça das brasas",
+   "rect": [
+    21120,
+    -1080,
+    3360,
+    1080
+   ]
+  },
+  {
+   "id": "s7",
+   "nome": "Poço de espinhos",
+   "rect": [
+    24480,
+    -1080,
+    3360,
+    2160
+   ]
+  },
+  {
+   "id": "s8",
+   "nome": "Rachadura fria",
+   "rect": [
+    27840,
+    0,
+    4800,
+    1080
+   ]
+  },
+  {
+   "id": "s9",
+   "nome": "Clareira do Mapinguari",
+   "rect": [
+    32640,
+    0,
+    3360,
+    1080
+   ]
+  },
+  {
+   "id": "s10",
+   "nome": "Descida fria",
+   "rect": [
+    36000,
+    0,
+    1920,
+    2160
+   ]
+  }
+ ],
+ "blocos": [
+  {
+   "x": 0,
+   "y": -64,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 3360,
+   "y": -64,
+   "w": 6240,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 9600,
+   "y": -64,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 12960,
+   "y": -1144,
+   "w": 1920,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 14880,
+   "y": -1144,
+   "w": 6240,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 21120,
+   "y": -1144,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 24480,
+   "y": -1144,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 27840,
+   "y": -64,
+   "w": 4800,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 32640,
+   "y": -64,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 36000,
+   "y": -64,
+   "w": 1920,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "w": 60,
+   "h": 1080,
+   "tipo": "parede"
+  },
+  {
+   "x": 0,
+   "y": 980,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 1500,
+   "y": 890,
+   "w": 260,
+   "h": 90,
+   "tipo": "chao",
+   "sem_grama": true
+  },
+  {
+   "x": 3360,
+   "y": 980,
+   "w": 2300,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 6000,
+   "y": 980,
+   "w": 1500,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 7960,
+   "y": 980,
+   "w": 1640,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 9600,
+   "y": 980,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 11250,
+   "y": 850,
+   "w": 360,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 11720,
+   "y": 720,
+   "w": 360,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 12960,
+   "y": 980,
+   "w": 1920,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 12960,
+   "y": -1080,
+   "w": 60,
+   "h": 1840,
+   "tipo": "parede"
+  },
+  {
+   "x": 14820,
+   "y": 0,
+   "w": 60,
+   "h": 980,
+   "tipo": "parede"
+  },
+  {
+   "x": 13250,
+   "y": 850,
+   "w": 380,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 13760,
+   "y": 720,
+   "w": 380,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 14300,
+   "y": 590,
+   "w": 420,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 13100,
+   "y": 180,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 13660,
+   "y": 50,
+   "w": 380,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 14380,
+   "y": -100,
+   "w": 500,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 14880,
+   "y": -100,
+   "w": 1100,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 16500,
+   "y": -100,
+   "w": 700,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 17800,
+   "y": -100,
+   "w": 700,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 19200,
+   "y": -100,
+   "w": 1920,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 21120,
+   "y": -100,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 22950,
+   "y": -230,
+   "w": 360,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 23450,
+   "y": -360,
+   "w": 420,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 24480,
+   "y": 0,
+   "w": 60,
+   "h": 980,
+   "tipo": "parede"
+  },
+  {
+   "x": 24480,
+   "y": -100,
+   "w": 900,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 27780,
+   "y": -1080,
+   "w": 60,
+   "h": 1840,
+   "tipo": "parede"
+  },
+  {
+   "x": 25480,
+   "y": 20,
+   "w": 420,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 26000,
+   "y": 140,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 26560,
+   "y": 260,
+   "w": 1220,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 26050,
+   "y": 385,
+   "w": 440,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 25500,
+   "y": 505,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 24950,
+   "y": 625,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 25500,
+   "y": 745,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 24950,
+   "y": 865,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 24480,
+   "y": 980,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 26700,
+   "y": -330,
+   "w": 520,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 27840,
+   "y": 980,
+   "w": 2300,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 30400,
+   "y": 980,
+   "w": 2240,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 32640,
+   "y": 980,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 36000,
+   "y": 980,
+   "w": 800,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 36000,
+   "y": 1080,
+   "w": 60,
+   "h": 980,
+   "tipo": "parede"
+  },
+  {
+   "x": 37860,
+   "y": 0,
+   "w": 60,
+   "h": 2160,
+   "tipo": "parede"
+  },
+  {
+   "x": 36000,
+   "y": 2060,
+   "w": 1920,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 36920,
+   "y": 1100,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36340,
+   "y": 1220,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36920,
+   "y": 1340,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36340,
+   "y": 1460,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36920,
+   "y": 1580,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36340,
+   "y": 1700,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36920,
+   "y": 1820,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36340,
+   "y": 1940,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  }
+ ],
+ "nos": [
+  {
+   "id": "no_s2_1",
+   "x": 5830,
+   "y": 640
+  },
+  {
+   "id": "no_s2_2",
+   "x": 7730,
+   "y": 620
+  },
+  {
+   "id": "no_s4_1",
+   "x": 13850,
+   "y": 250
+  },
+  {
+   "id": "no_s4_2",
+   "x": 14150,
+   "y": -200
+  },
+  {
+   "id": "no_s5_1",
+   "x": 16240,
+   "y": -460
+  },
+  {
+   "id": "no_s5_2",
+   "x": 17500,
+   "y": -470
+  },
+  {
+   "id": "no_s5_3",
+   "x": 18680,
+   "y": -480
+  },
+  {
+   "id": "no_s5_4",
+   "x": 19030,
+   "y": -470
+  },
+  {
+   "id": "no_s7_1",
+   "x": 25500,
+   "y": -480
+  },
+  {
+   "id": "no_s7_2",
+   "x": 26300,
+   "y": -420
+  },
+  {
+   "id": "no_s8_1",
+   "x": 30270,
+   "y": 640
+  }
+ ],
+ "bichos": [
+  {
+   "tipo": "calango",
+   "x": 2400,
+   "y": 960
+  },
+  {
+   "tipo": "traca",
+   "x": 4500,
+   "y": 420
+  },
+  {
+   "tipo": "escorpiao",
+   "x": 5100,
+   "y": 950
+  },
+  {
+   "tipo": "traca",
+   "x": 6500,
+   "y": 400
+  },
+  {
+   "tipo": "calango",
+   "x": 7100,
+   "y": 960
+  },
+  {
+   "tipo": "escorpiao",
+   "x": 8700,
+   "y": 950
+  },
+  {
+   "tipo": "traca",
+   "x": 9100,
+   "y": 430
+  },
+  {
+   "tipo": "traca",
+   "x": 11900,
+   "y": 400
+  },
+  {
+   "tipo": "traca",
+   "x": 13500,
+   "y": -350
+  },
+  {
+   "tipo": "escorpiao",
+   "x": 16850,
+   "y": -130,
+   "patrulha": 150.0
+  },
+  {
+   "tipo": "calango",
+   "x": 18150,
+   "y": -120
+  },
+  {
+   "tipo": "escorpiao",
+   "x": 20200,
+   "y": -130
+  },
+  {
+   "tipo": "traca",
+   "x": 19700,
+   "y": -700
+  },
+  {
+   "tipo": "traca",
+   "x": 26000,
+   "y": -200
+  },
+  {
+   "tipo": "escorpiao",
+   "x": 27400,
+   "y": 230,
+   "patrulha": 200.0
+  },
+  {
+   "tipo": "escorpiao",
+   "x": 25900,
+   "y": 950,
+   "patrulha": 200.0
+  },
+  {
+   "tipo": "calango",
+   "x": 26200,
+   "y": 960
+  },
+  {
+   "tipo": "traca",
+   "x": 28900,
+   "y": 420
+  },
+  {
+   "tipo": "escorpiao",
+   "x": 29500,
+   "y": 950
+  },
+  {
+   "tipo": "traca",
+   "x": 30900,
+   "y": 400
+  },
+  {
+   "tipo": "calango",
+   "x": 31300,
+   "y": 960
+  }
+ ],
+ "morcegos": [],
+ "espinhos": [
+  {
+   "id": "teia_s3",
+   "tipo": "teia",
+   "x": 12700,
+   "y": 64,
+   "w": 90,
+   "h": 916
+  },
+  {
+   "id": "esp_s4",
+   "tipo": "espinhos",
+   "x": 14620,
+   "y": -1016,
+   "w": 90,
+   "h": 916
+  },
+  {
+   "id": "esp_s7b",
+   "tipo": "espinhos",
+   "x": 26500,
+   "y": 600,
+   "w": 90,
+   "h": 380
+  }
+ ],
+ "sopros": [
+  {
+   "x": 15600,
+   "y": -900,
+   "w": 1100,
+   "h": 800,
+   "forca": -170.0
+  },
+  {
+   "x": 17100,
+   "y": -900,
+   "w": 900,
+   "h": 800,
+   "forca": -170.0
+  },
+  {
+   "x": 18400,
+   "y": -900,
+   "w": 1000,
+   "h": 800,
+   "forca": -170.0
+  }
+ ],
+ "pousos": [
+  {
+   "id": "pouso_s1",
+   "x": 420,
+   "y": 980
+  },
+  {
+   "id": "pouso_s3",
+   "x": 9900,
+   "y": 980
+  },
+  {
+   "id": "pouso_s6",
+   "x": 21500,
+   "y": -100
+  },
+  {
+   "id": "pouso_s8",
+   "x": 32200,
+   "y": 980
+  }
+ ],
+ "poderes": [
+  {
+   "id": "brasa",
+   "x": 10600,
+   "y": 980
+  }
+ ],
+ "itens": [
+  {
+   "id": "pena_tocha",
+   "x": 11900,
+   "y": 670,
+   "mensagem": "Uma pena no alto da casa das teias."
+  },
+  {
+   "id": "pena_espinhos",
+   "x": 27200,
+   "y": 930,
+   "mensagem": "Uma pena guardada por espinhos."
+  },
+  {
+   "id": "cinza_fria",
+   "x": 6700,
+   "y": 930,
+   "mensagem": "Cinza que não esquenta a pata."
+  },
+  {
+   "id": "apito_barro",
+   "x": 26950,
+   "y": -380,
+   "mensagem": "Um apito de barro, rachado."
+  }
+ ],
+ "ecos": [
+  {
+   "id": "eco_chamas",
+   "x": 30900,
+   "y": 900
+  }
+ ],
+ "murais": [
+  {
+   "id": "mural_tochas",
+   "x": 22300,
+   "y": -100
+  }
+ ],
+ "cururus": [
+  {
+   "id": "cururu_sertao",
+   "x": 23650,
+   "y": -360,
+   "olha": [
+    22300,
+    -300
+   ]
+  }
+ ],
+ "cipos": [],
+ "portas": [
+  {
+   "x": 140,
+   "y": 950,
+   "area": "mares",
+   "alvo": [
+    34250,
+    1590
+   ],
+   "arte": true,
+   "mensagem": "O barro ainda guarda o cheiro do sal."
+  },
+  {
+   "x": 36300,
+   "y": 2030,
+   "area": "coracao",
+   "alvo": [
+    260,
+    930
+   ],
+   "requer": "sertao_curado",
+   "arte": true,
+   "mensagem": "O frio vem de baixo. O calor também."
+  }
+ ],
+ "dicas": [],
+ "mapinguari": {
+  "arena": [
+   32700,
+   35940
+  ],
+  "piso": 980,
+  "lugar": 34600
+ },
+ "solidos": [],
+ "aguas": []
+}

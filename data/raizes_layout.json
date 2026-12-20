@@ -1410,6 +1410,24 @@
       "x": 9350,
       "y": 330,
       "mensagem": "Uma pena no alto da laje, onde só a raiz alcança."
+    },
+    {
+      "id": "semente_muda",
+      "x": 19200,
+      "y": 930,
+      "mensagem": "Uma semente fechada."
+    },
+    {
+      "id": "caco_verde",
+      "x": 28900,
+      "y": 930,
+      "mensagem": "Um caco de vidro, verde como a lamparina."
+    },
+    {
+      "id": "raiz_bicada",
+      "x": 30500,
+      "y": 1650,
+      "mensagem": "Uma raiz cheia de marcas de bico."
     }
   ],
   "pena_dourada": {
@@ -1628,6 +1646,24 @@
         ]
       ],
       "vazado": false
+    }
+  ],
+  "murais": [
+    {
+      "id": "mural_raizes",
+      "x": 13350,
+      "y": 1025
+    }
+  ],
+  "cururus": [
+    {
+      "id": "cururu_raizes",
+      "x": 5150,
+      "y": 980,
+      "olha": [
+        4750,
+        900
+      ]
     }
   ]
 }

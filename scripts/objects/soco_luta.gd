@@ -11,6 +11,10 @@ extends Node2D
 
 const SOCO := preload("res://scripts/enemies/soco_boi.gd")
 const AGUA := preload("res://scripts/objects/agua_funda.gd")
+const TEX_GUARA_DORME := preload("res://assets/art/mangue_guara_dormindo_placeholder.png")
+const TEX_GUARA_VIVO := preload("res://assets/art/mangue_guara_acordado_placeholder.png")
+const TEX_FLOR := preload("res://assets/art/mangue_flor_acesa_placeholder.png")
+const TEX_ESCORA := preload("res://assets/art/mangue_escora_placeholder.png")
 
 const AVISO := 0.4
 const BOTE_T := 0.18
@@ -31,6 +35,9 @@ var piso_y := 3140.0
 var soco_pos := Vector2(72100, 3140)
 var ninho := Vector2(72650, 2650)     # pes dele no ninho
 var mare_y := 2900.0
+var ninho_pintado := false            # o ninho e os ovos ja estao na pintura da sala
+var pos_guaras: Array = []            # layout "guaras": onde eles dormem (nas copas do fundo)
+var pos_flores: Array = []            # layout "flores": os botoes pintados que reacendem
 var refugio := Vector2(71250, 2620)   # raiz alta: volta segura quando a mare sobe
 
 var estado := "espera"   # espera | fase1 | fase2 | final | curado
@@ -43,8 +50,22 @@ var _barreira: StaticBody2D
 var _guaras: Array = []        # [pos, aceso]
 var _flores: Array = []
 var _luz_final := 0.0
+var _halo := _fazer_halo()    # brilho macio das flores acesas
 var _assobiou_perto := false
 var _rearmar := 0.0            # depois de morrer, espera a Lume renascer no Pouso
+
+static func _fazer_halo() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	g.colors = PackedColorArray([Color(1, 0.62, 0.28, 0.42), Color(1, 0.55, 0.22, 0.16), Color(1, 0.5, 0.2, 0.0)])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 96
+	t.height = 96
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	return t
 
 func _ready() -> void:
 	_soco = SOCO.new()
@@ -56,10 +77,16 @@ func _ready() -> void:
 	_agua.tamanho = Vector2(arena_dir - arena_esq, piso_y + 200.0 - mare_y)
 	_agua.position = Vector2(arena_esq, piso_y + 400.0)   # escondida abaixo do chao ate a mare
 	add_child(_agua)
-	for i in 5:
-		_guaras.append(Vector2(ninho.x - 160.0 + i * 70.0, ninho.y - 150.0 - (i % 2) * 30.0))
-	for i in 9:
-		_flores.append(Vector2(arena_esq + 120.0 + i * 200.0, piso_y - 6.0))
+	for g in pos_guaras:
+		_guaras.append(Vector2(g[0], g[1]))
+	for fl in pos_flores:
+		_flores.append(Vector2(fl[0], fl[1]))
+	if pos_guaras.is_empty():
+		for i in 5:
+			_guaras.append(Vector2(ninho.x - 160.0 + i * 70.0, ninho.y - 150.0 - (i % 2) * 30.0))
+	if pos_flores.is_empty():
+		for i in 9:
+			_flores.append(Vector2(arena_esq + 120.0 + i * 200.0, piso_y - 6.0))
 	if GameState.data.get("mangue_curado", false):
 		_mostrar_curado()
 
@@ -137,9 +164,14 @@ func _fechar(sim: bool) -> void:
 	cs.shape = r
 	cs.position = Vector2(BARREIRA.x / 2.0, -BARREIRA.y / 2.0)
 	_barreira.add_child(cs)
-	var arte := Polygon2D.new()
-	arte.polygon = PackedVector2Array([Vector2(0, 0), Vector2(8, -BARREIRA.y), Vector2(BARREIRA.x - 6, -BARREIRA.y + 30), Vector2(BARREIRA.x, 0)])
-	arte.color = Color(0.3, 0.22, 0.14)
+	var arte := Sprite2D.new()
+	arte.texture = TEX_ESCORA
+	arte.centered = false
+	arte.offset = Vector2(-TEX_ESCORA.get_width() / 2.0, -TEX_ESCORA.get_height())
+	arte.position = Vector2(BARREIRA.x / 2.0, 14.0)
+	arte.modulate = Color(0.6, 0.74, 0.74)
+	arte.scale = Vector2(1.0, 0.05)      # as raizes crescem do chao
+	arte.create_tween().tween_property(arte, "scale:y", 1.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_barreira.add_child(arte)
 	_barreira.position = Vector2(arena_esq, piso_y)
 	add_child(_barreira)
@@ -332,19 +364,30 @@ func _mostrar_curado() -> void:
 
 func _draw() -> void:
 	# ninho e ovos, guaras e flores (provisorio, ate a pintura e a arte dos objetos)
-	draw_arc(ninho + Vector2(0, -6), 70.0, 0.1, PI - 0.1, 16, Color(0.35, 0.25, 0.15), 10.0)
-	for i in 3:
-		draw_circle(ninho + Vector2(-26 + i * 26, -20), 10.0, Color(0.85, 0.8, 0.7))
-	var cinza := Color(0.45, 0.45, 0.48)
-	var vermelho := Color(0.92, 0.25, 0.2)
-	for gp in _guaras:
-		var c := cinza.lerp(vermelho, _luz_final)
-		draw_set_transform(gp, 0.0, Vector2(1.0, 0.7))
-		draw_circle(Vector2.ZERO, 16.0, c)
+	if not ninho_pintado:
+		draw_arc(ninho + Vector2(0, -6), 70.0, 0.1, PI - 0.1, 16, Color(0.35, 0.25, 0.15), 10.0)
+		for i in 3:
+			draw_circle(ninho + Vector2(-26 + i * 26, -20), 10.0, Color(0.85, 0.8, 0.7))
+	# guaras nas copas do fundo: cinzentos dormindo; com a luz, acordam vermelhos um a um
+	var nevoa := Color(0.72, 0.84, 0.9)
+	for i in _guaras.size():
+		var k := clampf(_luz_final * (_guaras.size() + 1) - i, 0.0, 1.0)
+		var lado := 1.0 if i % 2 == 0 else -1.0
+		draw_set_transform(_guaras[i], 0.0, Vector2(0.55 * lado, 0.55))
+		if k < 1.0:
+			draw_texture(TEX_GUARA_DORME, Vector2(-TEX_GUARA_DORME.get_width() / 2.0, -TEX_GUARA_DORME.get_height()), Color(nevoa, 1.0 - k))
+		if k > 0.0:
+			draw_texture(TEX_GUARA_VIVO, Vector2(-TEX_GUARA_VIVO.get_width() / 2.0, -TEX_GUARA_VIVO.get_height()), Color(1, 1, 1, k))
 		draw_set_transform(Vector2.ZERO)
-		draw_line(gp + Vector2(12, -4), gp + Vector2(30, 6), c.darkened(0.2), 3.0)
-	for fp in _flores:
-		var c := Color(0.3, 0.3, 0.3).lerp(Color(1.0, 0.6, 0.25), _luz_final)
-		draw_circle(fp, 7.0, c)
-		if _luz_final > 0.0:
-			draw_circle(fp, 18.0, Color(1.0, 0.6, 0.25, 0.25 * _luz_final))
+	# flores: os botoes cinzentos sao da pintura; acesas, a flor aberta entra no lugar do botao
+	if _luz_final > 0.0:
+		for i in _flores.size():
+			var k := clampf(_luz_final * (_flores.size() + 2) / 2.0 - i * 0.5, 0.0, 1.0)
+			if k <= 0.0:
+				continue
+			var pulso := 1.0 + 0.06 * sin(Time.get_ticks_msec() * 0.002 + i)
+			var raio := 78.0 * pulso * k
+			draw_texture_rect(_halo, Rect2(_flores[i] - Vector2(raio, raio), Vector2(raio, raio) * 2.0), false)
+			draw_set_transform(_flores[i], 0.0, Vector2(0.62, 0.62) * (0.6 + 0.4 * k))
+			draw_texture(TEX_FLOR, Vector2(-TEX_FLOR.get_width() * 0.52, -TEX_FLOR.get_height() * 0.32), Color(1, 1, 1, k))
+			draw_set_transform(Vector2.ZERO)

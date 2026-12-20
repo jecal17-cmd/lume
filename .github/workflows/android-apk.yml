@@ -82,26 +82,31 @@ jobs:
           path: build/android/lume-debug.apk
           retention-days: 14
 
-      # Depois do APK, para ele sair mesmo quando um teste falha.
-      # O teste encerra com erro se algum passo falhar (test/test_runner.gd).
-      - name: Rodar o teste automatico
-        run: timeout 900 ~/godot/godot --headless res://test/test_runner.tscn
-
-      # Regra do dano, bichos e contato com o chao (pes, derrubada, nada atravessa o piso).
-      - name: Rodar os testes de combate e contato
+      # Depois do APK, para ele sair mesmo quando um teste falha. Cada suite encerra com erro se algum
+      # passo falhar; erro de script na saida tambem conta como falha (uma suite com script quebrado
+      # pula os passos e diz "0 falhas"). Quatro por vez, cada uma com o save dela.
+      - name: Rodar as suites
         run: |
-          timeout 600 ~/godot/godot --headless res://test/test_dano.tscn
-          timeout 600 ~/godot/godot --headless res://test/test_bichos.tscn
-          timeout 600 ~/godot/godot --headless res://test/test_contato.tscn
-          timeout 600 ~/godot/godot --headless res://test/test_cenas.tscn
-          timeout 600 ~/godot/godot --headless res://test/test_areas.tscn
-          timeout 600 ~/godot/godot --headless res://test/test_gancho.tscn
-          timeout 600 ~/godot/godot --headless res://test/test_bichos_mangue.tscn
-          timeout 600 ~/godot/godot --headless res://test/test_mangue.tscn
-          timeout 600 ~/godot/godot --headless res://test/test_soco.tscn
+          rodar() {
+            t=$1; mkdir -p /tmp/s/$t
+            XDG_DATA_HOME=/tmp/s/$t timeout 900 ~/godot/godot --headless res://test/$t.tscn > /tmp/s/$t.txt 2>&1; r=$?
+            if [ $r -ne 0 ] || grep -q "SCRIPT ERROR" /tmp/s/$t.txt; then
+              echo "FALHOU $t (rc=$r)"; grep -E "FAIL|SCRIPT ERROR" -A2 /tmp/s/$t.txt | head -40; return 1
+            fi
+            echo "ok $t"
+          }
+          export -f rodar
+          ls test/test_*.tscn | xargs -n1 basename | sed 's/.tscn//' | xargs -P 4 -I{} bash -c 'rodar {}'
 
       # Alcance (docs/08): toda sala, item, eco e porta se alcanca, e a Lume nao fica presa.
       - name: Rodar o teste de alcance
         run: |
           python3 tools/alcance.py raizes
           python3 tools/alcance.py mangue --com planar
+          python3 tools/alcance.py grota --com planar,gancho --volta
+          python3 tools/alcance.py mata --com planar,gancho --volta
+          python3 tools/alcance.py mares --com planar,gancho --volta
+          python3 tools/alcance.py sertao --com planar,gancho,mergulho --volta
+          python3 tools/alcance.py coracao --com planar,gancho,mergulho,brasa --volta
+          python3 tools/alcance.py mangue --com planar,gancho,mergulho
+          python3 tools/alcance.py mata --com planar,gancho,mergulho,brasa --volta

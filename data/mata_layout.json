@@ -1,0 +1,1180 @@
+{
+ "variante": "mata",
+ "spawn": [
+  260,
+  2020
+ ],
+ "salas": [
+  {
+   "id": "c1",
+   "nome": "Boca das copas",
+   "rect": [
+    0,
+    0,
+    3360,
+    2160
+   ]
+  },
+  {
+   "id": "c2",
+   "nome": "Ponte de galhos",
+   "rect": [
+    3360,
+    0,
+    6240,
+    1080
+   ]
+  },
+  {
+   "id": "c3",
+   "nome": "Ninhos em fileira",
+   "rect": [
+    9600,
+    -1080,
+    3360,
+    2160
+   ]
+  },
+  {
+   "id": "c4",
+   "nome": "Tronco oco",
+   "rect": [
+    12960,
+    -1080,
+    1920,
+    2160
+   ]
+  },
+  {
+   "id": "c5",
+   "nome": "Mar de folhas",
+   "rect": [
+    14880,
+    -1080,
+    6240,
+    1080
+   ]
+  },
+  {
+   "id": "c6",
+   "nome": "Copa do vento",
+   "rect": [
+    21120,
+    -2160,
+    3360,
+    2160
+   ]
+  },
+  {
+   "id": "c7",
+   "nome": "Queda das bromélias",
+   "rect": [
+    24480,
+    -2160,
+    3360,
+    2160
+   ]
+  },
+  {
+   "id": "c8",
+   "nome": "Cigarras mudas",
+   "rect": [
+    27840,
+    -1080,
+    4800,
+    1080
+   ]
+  },
+  {
+   "id": "c9",
+   "nome": "Redemoinho",
+   "rect": [
+    32640,
+    -1080,
+    3360,
+    1080
+   ]
+  },
+  {
+   "id": "c10",
+   "nome": "Galho que desce",
+   "rect": [
+    36000,
+    -1080,
+    3360,
+    2160
+   ]
+  }
+ ],
+ "blocos": [
+  {
+   "x": 0,
+   "y": -64,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 3360,
+   "y": -64,
+   "w": 6240,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 9600,
+   "y": -1144,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 12960,
+   "y": -1144,
+   "w": 1920,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 14880,
+   "y": -1144,
+   "w": 6240,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 21120,
+   "y": -2224,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 24480,
+   "y": -2224,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 27840,
+   "y": -1144,
+   "w": 4800,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 32640,
+   "y": -1144,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 36000,
+   "y": -1144,
+   "w": 3360,
+   "h": 64,
+   "tipo": "teto"
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "w": 60,
+   "h": 2160,
+   "tipo": "parede"
+  },
+  {
+   "x": 0,
+   "y": 2060,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 3300,
+   "y": 740,
+   "w": 60,
+   "h": 1340,
+   "tipo": "parede"
+  },
+  {
+   "x": 520,
+   "y": 1930,
+   "w": 420,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 1020,
+   "y": 1800,
+   "w": 420,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 1560,
+   "y": 1670,
+   "w": 420,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 2100,
+   "y": 1540,
+   "w": 620,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 900,
+   "y": 1200,
+   "w": 500,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 1700,
+   "y": 840,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 2300,
+   "y": 720,
+   "w": 1060,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 3360,
+   "y": 720,
+   "w": 900,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 4700,
+   "y": 780,
+   "w": 520,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 6100,
+   "y": 660,
+   "w": 640,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 7500,
+   "y": 780,
+   "w": 560,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 8700,
+   "y": 720,
+   "w": 900,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 9600,
+   "y": 720,
+   "w": 800,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 9600,
+   "y": 980,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 10500,
+   "y": 600,
+   "w": 580,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 11150,
+   "y": 470,
+   "w": 570,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 11800,
+   "y": 340,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 11200,
+   "y": -50,
+   "w": 500,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 10500,
+   "y": -180,
+   "w": 620,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 9700,
+   "y": -310,
+   "w": 720,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 12900,
+   "y": -1080,
+   "w": 60,
+   "h": 1680,
+   "tipo": "parede"
+  },
+  {
+   "x": 10350,
+   "y": 850,
+   "w": 260,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 12960,
+   "y": -1080,
+   "w": 60,
+   "h": 1680,
+   "tipo": "parede"
+  },
+  {
+   "x": 12960,
+   "y": 980,
+   "w": 1920,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 14820,
+   "y": -440,
+   "w": 60,
+   "h": 1520,
+   "tipo": "parede"
+  },
+  {
+   "x": 13300,
+   "y": 850,
+   "w": 340,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 13860,
+   "y": 720,
+   "w": 360,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 14420,
+   "y": 590,
+   "w": 400,
+   "h": 40,
+   "tipo": "raizes"
+  },
+  {
+   "x": 13200,
+   "y": 330,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 14200,
+   "y": 20,
+   "w": 420,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 13700,
+   "y": -110,
+   "w": 380,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 13100,
+   "y": -240,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 14140,
+   "y": -440,
+   "w": 740,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 14880,
+   "y": -440,
+   "w": 700,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 16500,
+   "y": -300,
+   "w": 420,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 18000,
+   "y": -340,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 19950,
+   "y": -440,
+   "w": 1170,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 21120,
+   "y": -440,
+   "w": 900,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 21120,
+   "y": -100,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 22500,
+   "y": -215,
+   "w": 320,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 22120,
+   "y": -330,
+   "w": 300,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 22100,
+   "y": -570,
+   "w": 600,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 22760,
+   "y": -700,
+   "w": 570,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 23400,
+   "y": -830,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 22300,
+   "y": -1130,
+   "w": 660,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 21300,
+   "y": -1430,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 22420,
+   "y": -1690,
+   "w": 620,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 23110,
+   "y": -1760,
+   "w": 1370,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 24420,
+   "y": -1760,
+   "w": 60,
+   "h": 1760,
+   "tipo": "parede"
+  },
+  {
+   "x": 21120,
+   "y": -2160,
+   "w": 60,
+   "h": 1460,
+   "tipo": "parede"
+  },
+  {
+   "x": 21120,
+   "y": -400,
+   "w": 60,
+   "h": 400,
+   "tipo": "parede"
+  },
+  {
+   "x": 24480,
+   "y": -1760,
+   "w": 60,
+   "h": 1760,
+   "tipo": "parede"
+  },
+  {
+   "x": 24480,
+   "y": -1760,
+   "w": 640,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 25600,
+   "y": -1430,
+   "w": 560,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 26750,
+   "y": -1130,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 25600,
+   "y": -830,
+   "w": 640,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 26900,
+   "y": -530,
+   "w": 560,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 24560,
+   "y": -400,
+   "w": 420,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 24480,
+   "y": -100,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 27780,
+   "y": -2160,
+   "w": 60,
+   "h": 1700,
+   "tipo": "parede"
+  },
+  {
+   "x": 27840,
+   "y": -100,
+   "w": 1300,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 29230,
+   "y": -215,
+   "w": 760,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 30100,
+   "y": -340,
+   "w": 380,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 30540,
+   "y": -220,
+   "w": 200,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 30800,
+   "y": -100,
+   "w": 1840,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 32640,
+   "y": -100,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 36000,
+   "y": -100,
+   "w": 800,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 37200,
+   "y": 20,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 38200,
+   "y": 300,
+   "w": 480,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 37000,
+   "y": 590,
+   "w": 460,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36560,
+   "y": 720,
+   "w": 360,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36100,
+   "y": 850,
+   "w": 360,
+   "h": 30,
+   "tipo": "plataforma",
+   "vazado": true
+  },
+  {
+   "x": 36000,
+   "y": 980,
+   "w": 3360,
+   "h": 100,
+   "tipo": "chao"
+  },
+  {
+   "x": 39300,
+   "y": -1080,
+   "w": 60,
+   "h": 2080,
+   "tipo": "parede"
+  },
+  {
+   "x": 36000,
+   "y": -60,
+   "w": 60,
+   "h": 1040,
+   "tipo": "parede"
+  }
+ ],
+ "aguas": [],
+ "nos": [
+  {
+   "id": "no_c1_1",
+   "x": 1700,
+   "y": 1230
+  },
+  {
+   "id": "no_c1_2",
+   "x": 1300,
+   "y": 830
+  },
+  {
+   "id": "no_c2_0",
+   "x": 4480,
+   "y": 400
+  },
+  {
+   "id": "no_c2_1",
+   "x": 5660,
+   "y": 400
+  },
+  {
+   "id": "no_c2_2",
+   "x": 7100,
+   "y": 430
+  },
+  {
+   "id": "no_c2_3",
+   "x": 8380,
+   "y": 440
+  },
+  {
+   "id": "no_c3_1",
+   "x": 11900,
+   "y": -20
+  },
+  {
+   "id": "no_c4_1",
+   "x": 14000,
+   "y": 330
+  },
+  {
+   "id": "no_c4_2",
+   "x": 13900,
+   "y": 20
+  },
+  {
+   "id": "no_c4_3",
+   "x": 13850,
+   "y": -480
+  },
+  {
+   "id": "no_c5_1",
+   "x": 16040,
+   "y": -720
+  },
+  {
+   "id": "no_c5_2",
+   "x": 17250,
+   "y": -620
+  },
+  {
+   "id": "no_c5_3",
+   "x": 17700,
+   "y": -620
+  },
+  {
+   "id": "no_c5_4",
+   "x": 18850,
+   "y": -640
+  },
+  {
+   "id": "no_c5_5",
+   "x": 19250,
+   "y": -700
+  },
+  {
+   "id": "no_c5_6",
+   "x": 19620,
+   "y": -700
+  },
+  {
+   "id": "no_c6_1",
+   "x": 23250,
+   "y": -1130
+  },
+  {
+   "id": "no_c6_2",
+   "x": 21950,
+   "y": -1430
+  },
+  {
+   "id": "no_c6_3",
+   "x": 22180,
+   "y": -1710
+  },
+  {
+   "id": "no_c7_1",
+   "x": 26600,
+   "y": -480
+  },
+  {
+   "id": "no_c7_2",
+   "x": 26600,
+   "y": -830
+  },
+  {
+   "id": "no_c7_3",
+   "x": 26500,
+   "y": -1130
+  },
+  {
+   "id": "no_c7_4",
+   "x": 26450,
+   "y": -1420
+  },
+  {
+   "id": "no_c7_5",
+   "x": 25350,
+   "y": -1740
+  },
+  {
+   "id": "no_c8_1",
+   "x": 29950,
+   "y": -620
+  },
+  {
+   "id": "no_arena_c1",
+   "x": 33660,
+   "y": -480
+  },
+  {
+   "id": "no_arena_c2",
+   "x": 34980,
+   "y": -480
+  },
+  {
+   "id": "no_c10_1",
+   "x": 37000,
+   "y": -300
+  },
+  {
+   "id": "no_c10_2",
+   "x": 37900,
+   "y": -20
+  },
+  {
+   "id": "no_c10_3",
+   "x": 37700,
+   "y": 300
+  }
+ ],
+ "bichos": [
+  {
+   "tipo": "cobra",
+   "x": 2400,
+   "y": 1250
+  },
+  {
+   "tipo": "louva",
+   "x": 1150,
+   "y": 1164
+  },
+  {
+   "tipo": "louva",
+   "x": 6500,
+   "y": 624
+  },
+  {
+   "tipo": "cigarra",
+   "x": 4950,
+   "y": 520
+  },
+  {
+   "tipo": "aranha",
+   "x": 13900,
+   "y": -900,
+   "fio": 240.0
+  },
+  {
+   "tipo": "cigarra",
+   "x": 16700,
+   "y": -620
+  },
+  {
+   "tipo": "cigarra",
+   "x": 18250,
+   "y": -660
+  },
+  {
+   "tipo": "louva",
+   "x": 18280,
+   "y": -376
+  },
+  {
+   "tipo": "louva",
+   "x": 22600,
+   "y": -1166
+  },
+  {
+   "tipo": "cobra",
+   "x": 23700,
+   "y": -1180,
+   "fio": 200.0
+  },
+  {
+   "tipo": "cigarra",
+   "x": 26000,
+   "y": -1640
+  },
+  {
+   "tipo": "taturana",
+   "x": 26000,
+   "y": -120
+  },
+  {
+   "tipo": "cigarra",
+   "x": 28700,
+   "y": -420
+  },
+  {
+   "tipo": "cigarra",
+   "x": 30300,
+   "y": -640
+  },
+  {
+   "tipo": "cigarra",
+   "x": 31500,
+   "y": -420
+  },
+  {
+   "tipo": "cobra",
+   "x": 31900,
+   "y": -330,
+   "fio": 160.0
+  }
+ ],
+ "morcegos": [
+  {
+   "x": 7800,
+   "y": 300
+  },
+  {
+   "x": 19600,
+   "y": -900
+  }
+ ],
+ "pousos": [
+  {
+   "id": "pouso_c1",
+   "x": 420,
+   "y": 2060
+  },
+  {
+   "id": "pouso_c3",
+   "x": 10100,
+   "y": 980
+  },
+  {
+   "id": "pouso_c6",
+   "x": 21500,
+   "y": -100
+  },
+  {
+   "id": "pouso_c8",
+   "x": 32300,
+   "y": -100
+  }
+ ],
+ "itens": [
+  {
+   "id": "pena_copa_alta",
+   "x": 9900,
+   "y": -370,
+   "mensagem": "Uma pena no alto dos ninhos."
+  },
+  {
+   "id": "pena_bromelia",
+   "x": 24760,
+   "y": -460,
+   "mensagem": "Uma pena atrás das bromélias."
+  },
+  {
+   "id": "casca_costurada",
+   "x": 21480,
+   "y": -1490,
+   "mensagem": "Uma casca de ovo costurada."
+  },
+  {
+   "id": "semente_alada",
+   "x": 14720,
+   "y": 930,
+   "mensagem": "Uma semente com asas.",
+   "poder": "brasa"
+  }
+ ],
+ "ecos": [
+  {
+   "id": "eco_pouso",
+   "x": 11400,
+   "y": -140
+  },
+  {
+   "id": "eco_voo",
+   "x": 38900,
+   "y": 900
+  }
+ ],
+ "murais": [
+  {
+   "id": "mural_tronco",
+   "x": 13950,
+   "y": 980
+  }
+ ],
+ "cururus": [
+  {
+   "id": "cururu_mata",
+   "x": 12300,
+   "y": 980,
+   "olha": [
+    12560,
+    930
+   ]
+  }
+ ],
+ "cipos": [],
+ "espinhos": [
+  {
+   "id": "esp_c4",
+   "tipo": "espinhos",
+   "x": 14520,
+   "y": 630,
+   "w": 90,
+   "h": 350
+  }
+ ],
+ "portas": [
+  {
+   "x": 140,
+   "y": 2030,
+   "area": "grota",
+   "alvo": [
+    48500,
+    1390
+   ],
+   "arte": true,
+   "mensagem": "O frio da pedra sobe pela chaminé."
+  },
+  {
+   "x": 24300,
+   "y": -130,
+   "alvo": [
+    9800,
+    930
+   ],
+   "atalho": "atalho_mata",
+   "quebravel": true,
+   "mensagem": "O atalho leva aos ninhos."
+  },
+  {
+   "x": 9720,
+   "y": 950,
+   "alvo": [
+    24100,
+    -130
+   ],
+   "atalho": "atalho_mata",
+   "mensagem": "O atalho leva à Copa do vento."
+  },
+  {
+   "x": 39150,
+   "y": 950,
+   "area": "mares",
+   "alvo": [
+    260,
+    930
+   ],
+   "requer": "mata_curada",
+   "arte": true,
+   "mensagem": "Cheiro de sal e de lama."
+  }
+ ],
+ "dicas": [],
+ "saci": {
+  "arena": [
+   32700,
+   35940
+  ],
+  "piso": -100,
+  "ninho": [
+   35500,
+   -170
+  ]
+ },
+ "solidos": []
+}

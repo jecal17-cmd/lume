@@ -14,6 +14,13 @@ const TEXTURAS := {
 	"teto": preload("res://assets/art/tile_parede.png"),
 }
 
+const LUTAS := {
+	"saci": preload("res://scripts/objects/saci_luta.gd"),
+	"iara": preload("res://scripts/objects/iara_luta.gd"),
+	"mapinguari": preload("res://scripts/objects/mapinguari_luta.gd"),
+	"boitata": preload("res://scripts/objects/boitata_luta.gd"),
+}
+
 const SHADER_ESCURECE := preload("res://assets/art/escurece_profundidade_placeholder.gdshader")
 const SHADER_EMENDA := preload("res://assets/art/fundo_emenda.gdshader")
 const EMENDA := 0.3   # parte da pintura em que uma copia do fundo se mistura com a seguinte
@@ -66,9 +73,10 @@ func definir_alvo(p: Node2D) -> void:
 	_player = p
 	_montar_camera()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _player == null:
 		return
+	_olhar(delta)
 	for sala in layout.get("salas", []):
 		var r: Array = sala["rect"]
 		var rect := Rect2(r[0], r[1], r[2], r[3])
@@ -371,7 +379,7 @@ func _construir_objetos() -> void:
 			{"patrol_left": b.get("esq", 0.0), "patrol_right": b.get("dir", 200.0), "hp": b.get("hp", 2)})
 	for m in layout.get("morcegos", []):
 		_inst("res://scenes/enemies/bat.tscn", Vector2(m["x"], m["y"]),
-			{"hp": m.get("hp", 2), "variante": layout.get("variante", "")})
+			{"hp": m.get("hp", 2), "fio": m.get("fio", -1.0), "variante": layout.get("variante", "")})
 	for ps in layout.get("passagens", []):
 		var n: StaticBody2D = preload("res://scripts/objects/passagem.gd").new()
 		n.position = Vector2(ps["x"], ps["y"])
@@ -422,19 +430,77 @@ func _construir_objetos() -> void:
 		ag.set_script(preload("res://scripts/objects/agua_funda.gd"))
 		ag.position = Vector2(a["x"], a["y"])
 		ag.tamanho = Vector2(a["w"], a["h"])
-		ag.desenhar = not tem_cena_em(ag.position + Vector2(a["w"], a["h"]) / 2.0)
+		ag.mare = a.get("mare", [])
+		ag.desenhar = a.has("mare") or a.get("desenhar", false) or not tem_cena_em(ag.position + Vector2(a["w"], a["h"]) / 2.0)
 		add_child(ag)
+	for bo in layout.get("bolhas", []):      # bolsas de ar no teto dos tuneis (docs/13)
+		var bn := Area2D.new()
+		bn.set_script(preload("res://scripts/objects/bolha_ar.gd"))
+		bn.position = Vector2(bo["x"], bo["y"])
+		bn.fixa = true
+		add_child(bn)
 	if layout.has("raiz_mestra"):
 		var rm: Dictionary = layout["raiz_mestra"]
 		var raiz := Area2D.new()
 		raiz.set_script(preload("res://scripts/objects/raiz_mestra.gd"))
 		raiz.position = Vector2(rm["x"], rm["y"])
 		add_child(raiz)
+	# itens que dao poder: a Gota-mestra (Mergulho) e a Brasa-mestra (Brasa)
+	for pm in layout.get("poderes", []):
+		var pn := Area2D.new()
+		pn.set_script(preload("res://scripts/objects/poder_mestre.gd"))
+		pn.position = Vector2(pm["x"], pm["y"])
+		pn.poder = pm["id"]
+		add_child(pn)
+	for es in layout.get("espinhos", []):
+		var en := StaticBody2D.new()
+		en.set_script(preload("res://scripts/objects/espinheiro.gd"))
+		en.position = Vector2(es["x"], es["y"])
+		en.id = es["id"]
+		en.tipo = es.get("tipo", "espinhos")
+		en.tamanho = Vector2(es["w"], es["h"])
+		add_child(en)
+		_arte_da_cena(en, es["id"])
+	for so in layout.get("sopros", []):      # rajadas de vento quente (docs/14)
+		var sn := Area2D.new()
+		sn.set_script(preload("res://scripts/objects/sopro.gd"))
+		sn.position = Vector2(so["x"], so["y"])
+		sn.tamanho = Vector2(so["w"], so["h"])
+		sn.forca = so.get("forca", -190.0)
+		add_child(sn)
+	var tom := 0
+	for bb in layout.get("banidas", []):     # cantos banidos (docs/15)
+		var bbn := Area2D.new()
+		bbn.set_script(preload("res://scripts/objects/bolha_banida.gd"))
+		bbn.position = Vector2(bb["x"], bb["y"])
+		bbn.raio = bb.get("raio", 46.0)
+		bbn.tom = tom
+		tom += 1
+		add_child(bbn)
+	if layout.has("bolha_canto"):
+		var bc := Area2D.new()
+		bc.set_script(preload("res://scripts/objects/bolha_canto.gd"))
+		bc.position = Vector2(layout["bolha_canto"][0], layout["bolha_canto"][1])
+		add_child(bc)
 	for d in layout.get("dicas", []):
 		_inst("res://scenes/objects/dica.tscn", Vector2(d["x"], d["y"]),
 			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})
 	for v in layout.get("cipos", []):
-		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]), {"altura": v.get("altura", 288.0)})
+		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]), {"altura": v.get("altura", 288.0), "pintado": v.get("pintado", false)})
+	# narrativa (docs/10, docs/11): murais e o Cururu
+	for mu in layout.get("murais", []):
+		var mn := Area2D.new()
+		mn.set_script(preload("res://scripts/objects/mural.gd"))
+		mn.position = Vector2(mu["x"], mu["y"])
+		mn.mural_id = mu["id"]
+		add_child(mn)
+	for cu in layout.get("cururus", []):
+		var cn := Node2D.new()
+		cn.set_script(preload("res://scripts/objects/cururu.gd"))
+		cn.position = Vector2(cu["x"], cu["y"])
+		cn.cururu_id = cu["id"]
+		cn.olha = Vector2(cu["olha"][0], cu["olha"][1])
+		add_child(cn)
 	if layout.has("pena_dourada"):
 		var pd2: Dictionary = layout["pena_dourada"]
 		_inst("res://scenes/objects/feather_pickup.tscn", Vector2(pd2["x"], pd2["y"]))
@@ -453,7 +519,32 @@ func _construir_objetos() -> void:
 		luta_s.ninho = Vector2(sc["ninho"][0], sc["ninho"][1])
 		luta_s.mare_y = sc["mare"]
 		luta_s.refugio = Vector2(sc["refugio"][0], sc["refugio"][1])
+		luta_s.ninho_pintado = sc.get("ninho_pintado", false)
+		luta_s.pos_guaras = sc.get("guaras", [])
+		luta_s.pos_flores = sc.get("flores", [])
 		add_child(luta_s)
+	if layout.has("curupira"):
+		var cp: Dictionary = layout["curupira"]
+		var luta_c := Node2D.new()
+		luta_c.name = "CurupiraLuta"
+		luta_c.set_script(preload("res://scripts/objects/curupira_luta.gd"))
+		luta_c.arena_esq = cp["arena"][0]
+		luta_c.arena_dir = cp["arena"][1]
+		luta_c.piso_y = cp["piso"]
+		luta_c.nicho = Vector2(cp["nicho"][0], cp["nicho"][1])
+		add_child(luta_c)
+	# lutas das areas 4 em diante (docs/12): o bloco do layout tem o nome do chefe
+	for nome_l in LUTAS:
+		if layout.has(nome_l):
+			var ld: Dictionary = layout[nome_l]
+			var ln := Node2D.new()
+			ln.name = str(nome_l).capitalize() + "Luta"
+			ln.set_script(LUTAS[nome_l])
+			ln.arena_esq = ld["arena"][0]
+			ln.arena_dir = ld["arena"][1]
+			ln.piso_y = ld["piso"]
+			ln.dados = ld
+			add_child(ln)
 	if layout.has("fenda"):
 		var fd: Dictionary = layout["fenda"]
 		var luta := Node2D.new()
@@ -493,6 +584,24 @@ func _montar_camera() -> void:
 	camera.position_smoothing_speed = 6.0
 	_player.add_child(camera)
 	camera.make_current()
+
+## Olhar em volta: parada no chao, segurar para cima ou para baixo desce ou sobe a camera.
+## Um toque rapido continua sendo porta; andar, pular ou levar dano traz a camera de volta.
+const OLHAR_ESPERA := 0.55
+const OLHAR_DISTANCIA := 260.0
+var _olhar_t := 0.0
+
+func _olhar(delta: float) -> void:
+	if camera == null:
+		return
+	var v := Input.get_axis("move_up", "move_down")
+	var p := _player as CharacterBody2D
+	if absf(v) < 0.6 or p == null or not p.is_on_floor() or p.velocity.length() > 5.0:
+		_olhar_t = 0.0
+	else:
+		_olhar_t += delta
+	var alvo := signf(v) * OLHAR_DISTANCIA if _olhar_t > OLHAR_ESPERA else 0.0
+	camera.position.y = move_toward(camera.position.y, alvo, delta * 900.0)
 
 ## A camera nao mostra fora da sala atual (o retangulo da sala no layout).
 ## Entre salas vizinhas os limites deslizam; em teleporte (porta, renascer) corta direto.

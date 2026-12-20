@@ -1,0 +1,86 @@
+# 09 - Plano final (painel de controle)
+
+Trabalho pedido pelo Jean em 19/12/2026: levar o Lume do título ao final. Ramo `claude/plano-final-20261219`; nada na
+main sem o sim dele. Marcar cada item só depois de testado no jogo.
+
+## Linha de base (19/12, antes de mexer)
+- 10 suítes do Godot: 0 falhas. `alcance.py` de raizes, mangue com planar e mangue com planar,gancho: OK.
+
+## O que falta
+### A. Mangue Calado
+- [x] Pintura: M8, M9, M10, M11, M12 (o mangue inteiro tem cena pintada)
+- [ ] Nós do gancho pintados (20): M5 7 a 10, 14 de M7, 2 de M2
+- [x] Socó-boi (poses), ovos, guarás cinza e vermelhos, flores do ninhal, Raiz-mestra, cipó, escora da arena
+- [ ] Ícone do gancho
+- [ ] Ilustração final; lembranças `flashback_gancho` e `flashback_guaras`; ambiente sonoro
+### B. Raízes
+- [ ] Voo da presa solta, poses `_caido`, batidas reais, (câmera para cima e para baixo, névoa e música: feitas)
+- [x] Compressão das pinturas
+- [ ] 60 fps no aparelho (só o Jean confere)
+### C. Áreas novas (layout, alcance, pintura, física, bichos, chefe, pistas, Pousos, testes)
+- [ ] (jogável em blocos do título aos créditos, com testes; falta a arte das áreas abaixo)
+- [ ] Grota de Pedra, Curupira (G1 a G7 pintadas): layout, alcance, bichos, luta e testes prontos em blocos (docs/11); falta a arte
+- [ ] Mata das Copas, Saci-redemoinho
+- [ ] Manguezal das marés, Iara (o código do Mergulho já existe, `test_poderes`)
+- [ ] Sertão de Brasa, Mapinguari (o código da Brasa já existe, `test_poderes`)
+- [ ] Coração do Eco Profundo, Guardião de Brasa, volta à Fenda, final e final dos 12 ecos, créditos
+### D. Narrativa
+- [x] 12 ecos, 20 itens, 6 murais e um Cururu por área no lugar, com texto (`test_colecao`)
+- [x] Reação da lamparina (`player/pista.gd`); trilha que cresce (`systems/trilha.gd`, `tools/gerar_trilha.py`)
+- [ ] Arte dos itens e murais novos
+### E. Acabamento
+- [x] Mapa do mundo, registro completo, créditos (final e título)
+- [ ] Toque dos poderes novos no aparelho, export e CI
+### F. Jogo gostoso
+- [x] Opção de desligar o tremor; corrida que cresce com as penas
+- [ ] Curva de dificuldade
+
+## Decisões tomadas
+- 19/12: cópia de trabalho no disco D:, porque o C: estava cheio. Não muda o repositório.
+- 19/12: `alcance.py` lê UTF-8 (quebrava no Windows) e usa vários processos; grafo comparado com o antigo, sem diferença.
+- 19/12, M8: o teto vira terra maciça até o alto da sala (é uma toca, não há floresta lá) e a galeria de baixo ganha
+  parede à esquerda; antes a Lume podia sair andando do mapa.
+- 19/12, luz: o amanhecer é do final (a Canção do Amanhecer). Nenhuma área antes dele tem luz de alvorada: o mangue é
+  noite, lua prateada e verde de lama. A M10 e a M12, pintadas primeiro com alvorada, foram para o luar. Os guarás
+  acordados são a única cor quente do mangue.
+- 19/12, M12: o ninho e os ovos estão na pintura e a Lume não sobe neles; o socó-boi descansa na raiz ao lado.
+- 19/12, socó-boi: poses inteiras para parado, cansado, dormindo e cantando; no bote, corpo, pescoço e cabeça são peças,
+  com o pescoço repetindo as penas (esticar a textura parecia borracha). As colisões não mudaram.
+- 19/12, M11: os dois obstáculos seguem o nó de raiz e o arco pintados (o arco em dois degraus).
+- 20/12, nós do gancho: os que faltavam seguem a argola trançada aprovada na M5, agora com raízes e folhas, para não
+  parecer corda. Os três nós escondidos (Assobio) continuam desenhados pelo jogo, porque aparecem e somem.
+
+- 20/12, testes: suíte com `SCRIPT ERROR` na saída conta como falha, mesmo que diga 0 falhas.
+- 20/12, Grota: 12 salas de 1 a 4 telas em vez de 4 a 6, para caber no limite de imagens sem perder o labirinto.
+  O Curupira revela o nome de Lume (o roteiro manda o nome aparecer na Grota).
+
+- 20/12, mapa (pedido do Jean, com a imagem de um mapa do gênero como referência): as áreas são compridas, então ficam em
+  fileiras e as passagens entre elas são pontilhadas. A silhueta usa 1,7 vez a altura real, para dar para ler. O mapa não
+  leva a Lume a lugar nenhum: viagem rápida seria mecânica nova, fica para o Jean decidir.
+- 20/12, velocidade (pedido do Jean): corrida por embalo, sem botão novo, que melhora com as penas (a pena já era a
+  recompensa de explorar). Valores em docs/01.
+- 20/12, trilha: sintetizada por nós (nenhum serviço), um instrumento por canto: berimbau (Mangue), violão (Grota), flauta
+  (Mata), cuíca (marés), segunda voz do violão (Sertão) e da flauta (Coração). O Mangue segue calado até ser curado.
+- 20/12, sons e ambiente: feitos por `tools/gerar_sons.py` (bicada, queda, gancho, item, chama, eco, água, brasa, raízes) e
+  um som de fundo por área; a névoa passa na frente da sala, com cor e força em `data/areas.json`.
+- 20/12, tamanho do APK: as pinturas entram com compressão WebP (`tools/compactar.py`); as 106 imagens das salas foram
+  de 118 MB para 15 MB. A pasta docs ficou fora da importação do Godot.
+- 20/12, volta ao Mangue: o Mergulho abre o Canal fundo (M13), embaixo do Canal da maré, com a gota em barro e uma ligação
+  com o Manguezal das marés. A Brasa abre um canto do Tronco oco (Mata), com a semente alada.
+
+## Folhas de revisão
+Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
+- Menu novo: [mapa do mundo](arte/revisao/2026-12-20/menu_mapa_mundo.jpg), [mapa de perto](arte/revisao/2026-12-20/menu_mapa_perto.jpg),
+  [registro](arte/revisao/2026-12-20/menu_registro.jpg). Fotos do jogo com tudo visitado.
+- [Grota, G1 a G5 e G7 no jogo](arte/revisao/2026-12-20/grota_g1_a_g7.jpg): fotos com a Lume no chão pintado. Faltam pintar os nós do
+  gancho de G1, G3, G4 e G7 (os discos marrons são provisórios).
+- [Névoa](arte/revisao/2026-12-20/nevoa.jpg): à esquerda antes, à direita depois (Grota e Mangue).
+- [M8 Toca dos caranguejos](arte/revisao/2026-12-19/m8.jpg): oito painéis; a física seguiu a pintura (parede direita nas
+  galerias de cima, laje do meio 100 px maior, cipós terminando onde o desenho termina).
+- [M9 Árvore queimada](arte/revisao/2026-12-19/m9.jpg): uma árvore só, pintada primeiro inteira e depois detalhada em
+  seis painéis. Os três nós fazem parte dela. O cogumelo orelha-de-pau no tronco é o pouso de quem vem do terceiro nó.
+- [M10 Margem do socó](arte/revisao/2026-12-19/m10.jpg): pegadas e penas grandes contam quem mora adiante; luar.
+- [M11 Atalho das escoras](arte/revisao/2026-12-20/m11.jpg): passarela de raízes com uma fileira de mangues baixos atrás
+  e o túnel do atalho na parede de escoras.
+- [M12 Ninhal do socó](arte/revisao/2026-12-20/m12.jpg): raiz alta, três nós em espiral, ninho com ovos e flores apagadas.
+- [Socó-boi](arte/revisao/2026-12-20/soco.jpg): poses da luta e a cena da cura.
