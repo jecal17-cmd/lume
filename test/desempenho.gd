@@ -23,7 +23,13 @@ func _ready() -> void:
 	nivel.definir_alvo(player)
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(nivel.caminho_layout))
 	print("sala   media ms  pior ms  desenhos  texturas MB  script ms  fisica ms  nos")
+	var so := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--sala="):
+			so = a.substr(7)
 	for s in layout["salas"]:
+		if so != "" and s["id"] != so:
+			continue
 		var r: Array = s["rect"]
 		var total := 0.0
 		var pior := 0.0
@@ -37,6 +43,8 @@ func _ready() -> void:
 			await get_tree().process_frame
 			var ms := (Time.get_ticks_usec() - t) / 1000.0
 			total += ms
+			if ms > 100.0:
+				print("  engasgo de %d ms em x=%d" % [ms, player.global_position.x - r[0]])
 			pior = maxf(pior, ms)
 			desenhos = maxi(desenhos, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 		print("%-6s %8.2f %8.1f %9d %12.0f %10.2f %10.2f %6d" % [s["id"], total / quadros, pior, desenhos,
