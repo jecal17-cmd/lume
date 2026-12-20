@@ -1068,6 +1068,41 @@
    "y": 3016,
    "patrol_left": -250,
    "patrol_right": 250
+  },
+  {
+   "tipo": "grilo",
+   "x": 12600,
+   "y": 964,
+   "patrol_left": -200,
+   "patrol_right": 200
+  },
+  {
+   "tipo": "chicote",
+   "x": 10700,
+   "y": 2042,
+   "patrol_left": -300,
+   "patrol_right": 300
+  },
+  {
+   "tipo": "caracol",
+   "x": 25460,
+   "y": 2036,
+   "patrol_left": -200,
+   "patrol_right": 200
+  },
+  {
+   "tipo": "caracol",
+   "x": 28860,
+   "y": 2296,
+   "patrol_left": -200,
+   "patrol_right": 200
+  },
+  {
+   "tipo": "chicote",
+   "x": 37220,
+   "y": 3022,
+   "patrol_left": -180,
+   "patrol_right": 180
   }
  ],
  "morcegos": [

@@ -501,6 +501,16 @@
    "tipo": "fagulha",
    "x": 23600,
    "y": -520
+  },
+  {
+   "tipo": "salamandra",
+   "x": 9760,
+   "y": -130
+  },
+  {
+   "tipo": "fagulha",
+   "x": 15780,
+   "y": -650
   }
  ],
  "morcegos": [],

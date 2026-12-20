@@ -33,7 +33,7 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - [ ] Toque dos poderes novos no aparelho, export e CI
 ### F. Jogo gostoso
 - [x] Opção de desligar o tremor; corrida que cresce com as penas
-- [ ] Curva de dificuldade
+- [x] Curva de dificuldade (`tools/curva.py`), esquiva com folga, última chama pulsando
 
 ## Decisões tomadas
 - 19/12: cópia de trabalho no disco D:, porque o C: estava cheio. Não muda o repositório.
@@ -67,6 +67,10 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   de 118 MB para 15 MB. A pasta docs ficou fora da importação do Godot.
 - 20/12, volta ao Mangue: o Mergulho abre o Canal fundo (M13), embaixo do Canal da maré, com a gota em barro e uma ligação
   com o Manguezal das marés. A Brasa abre um canto do Tronco oco (Mata), com a semente alada.
+
+- 20/12, dificuldade: bichos por tela crescem de 0,6 (Grota, Mata) a 0,9 (Marés, Sertão) e caem um pouco no Coração, onde
+  o peso é o Boitatá. As Raízes têm 0,8 por serem curtas. A Grota ganhou 5 bichos e o Coração 2; as salas depois de cada
+  chefe ficam vazias de propósito, e há um Pouso antes de cada luta. `python tools/curva.py` mostra a tabela.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.

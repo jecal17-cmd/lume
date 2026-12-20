@@ -3,7 +3,7 @@
 ## Movimento (valores iniciais, ajustar no celular)
 - Correr: 220 px/s, aceleração curta. Digital no toque.
 - Pular: altura variável (segurar = mais alto), coyote time 0,10 s, jump buffer 0,12 s.
-- Esquivar: dash curto com i-frames, recarga 0,5 s.
+- Esquivar: dash curto com i-frames, recarga 0,5 s. Ainda protege 0,12 s depois de acabar (20/12).
 - Escalar: cipós e raízes (agarrar automático dentro da área). No cipó a Lume fica no eixo dele (esquerda e direita
   só viram) e, ao chegar no alto, sobe sozinha ao galho de cima (desde 19/12).
 - 2,5D: jogo 2D com 3-4 camadas de parallax, névoa e luz.
@@ -58,6 +58,7 @@
   (a luz enche e a lamparina dá um clarão). Começa em 5 e chega a 10 no fim do jogo, para enfrentar o
   Boitatá: 20 penas no jogo todo. A fase 1 tem 6 (dá 1 chama; as 2 que sobram contam para a próxima).
   A pena dourada é outra coisa: libera o Planar e não conta. O Registro mostra quantas faltam.
+- Última chama: com 1 de luz, a chama do canto da tela pulsa (20/12).
 - Regra do canto: notas do canto estrangeiro apagam luz temporariamente (mecânica-assinatura, na luta da Fenda).
 - Pouso: lamparinas de pedra salvam e recuperam. Morte volta ao último Pouso mantendo itens/ecos.
 - Corrida (pedido do Jean, 20/12/2026): sem botão. Quem anda 0,6 s para o mesmo lado ganha velocidade, de 220 px/s até

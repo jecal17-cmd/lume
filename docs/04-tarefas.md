@@ -65,8 +65,8 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [ ] Testar o APK no celular (roda a 60 fps no aparelho do Jean)
 - [ ] Ajuste de valores de movimento jogando no celular e no PC (pular confortável nas 8 salas)
 - [x] Câmera: limites por sala (câmera não mostra fora do mapa)
-- [ ] Câmera: olhar para cima/baixo
-- [ ] Névoa (parallax já tem 4 camadas no v0.4)
+- [x] Câmera: olhar para cima/baixo
+- [x] Névoa (parallax e névoa por área; parallax já tem 4 camadas no v0.4)
 
 ## Retorno do teste no celular
 - [x] Rouxinol com animação contínua (parado e voo), sombra e pés no chão, na raiz e no galho
@@ -97,21 +97,24 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [ ] Decisões do Jean listadas em docs/05-fase2.md ("O que só o Jean decide")
 - [ ] Fase 1 pintada: 33 painéis + 14 objetos; ligar `"cena"` sala por sala
 - [ ] Poses `_caido` dos 5 bichos que levam bicada (de costas)
-- [ ] Compressão de textura das peças pintadas no celular
+- [x] Compressão de textura das peças pintadas no celular
 - [x] Troca de área (porta para outro layout, área no save, mapa por área; `test_areas`)
 - [x] Mangue Calado em blocos crus: 12 salas, entrada pela Fenda, atalho das escoras (`test_mangue`)
 - [x] Raiz-gancho, Raiz-mestra, água funda (`test_gancho`)
 - [x] Chama-maré, baiacu, maruim (`test_bichos_mangue`)
 - [x] Socó-boi: bote, maré, final e "Quem calou o mangue?" (`test_soco`)
 - [x] Volta às Raízes: nós nas salas 2 e 8, pena 6
-- [ ] Arte da área 2 no Gemini (pinturas, bichos, socó, vídeos) e ligar `"cena"` nas salas do mangue
+- [x] Arte da área 2 no Gemini (pinturas, bichos, socó; falta a M13 e os vídeos) e ligar `"cena"` nas salas do mangue
 - [ ] Afinar gancho, maré e socó jogando no PC e no celular; controles de toque do gancho
 
 ## Correções dos prints do Jean (2026-12-19)
 - [x] Rodada 1 (PR 24): saída da r2, emenda da r3, chão e raízes da r4, formigas e lacraia da r5, galho de entrada, chão da r6
 - [x] Rodada 3 (PR 26): Lume no Pouso ao continuar, pose no cipó, Boca da Fenda, rampas, taturana, nota alta do rouxinol, teste de alcance e roteiro (docs/08)
 - [x] Rodada 4 (PR 28): gancho só com o botão seguro, cipó no eixo e subida ao galho, sprites originais sem membros a mais, M1 e M4 repintadas, M3 sem segundo andar, M6 em dois níveis
-- [ ] Pintar os 20 nós do gancho que faltam (M5 7 a 10, M7, M2), quando o Gemini liberar e o Jean disser sim
-- [ ] Pintura de M8 a M12
+- [x] Pintar os 20 nós do gancho que faltam (M5 7 a 10, M7, M2), quando o Gemini liberar e o Jean disser sim
+- [x] Pintura de M8 a M12
 - [ ] Profundidade em camadas (fora por enquanto, a pedido do Jean)
 - [ ] Jogar o roteiro de docs/08 no celular
+
+## Plano final (a partir de 2026-12-19)
+O andamento do jogo completo (áreas 3 a 7, final, mapa, corrida, trilha) está em `docs/09-plano-final.md`.

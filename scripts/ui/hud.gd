@@ -34,6 +34,7 @@ var _usando_toque := false
 var _na_porta := false
 var _no_cipo := false
 var _caixa_luz: Control
+var _pulso_chama: Tween
 var _luta: HBoxContainer = null
 var _luta_legenda: Label
 var _luta_marcas: Array[TextureRect] = []
@@ -136,6 +137,21 @@ func atualizar_luz(valor: int, maximo: int) -> void:
 		_chamas.append(tr)
 	for i in range(_chamas.size()):
 		_chamas[i].modulate = Color.WHITE if i < valor else Color(0.25, 0.25, 0.25, 0.5)
+	_ultima_chama(valor == 1 and maximo > 1)
+
+## Ultima chama: ela pulsa devagar, para o perigo se ver sem ler numero.
+func _ultima_chama(sim: bool) -> void:
+	if _pulso_chama != null:
+		_pulso_chama.kill()
+		_pulso_chama = null
+	if _chamas.is_empty():
+		return
+	_chamas[0].pivot_offset = Vector2(22, 22)
+	_chamas[0].scale = Vector2.ONE
+	if sim:
+		_pulso_chama = create_tween().set_loops()
+		_pulso_chama.tween_property(_chamas[0], "scale", Vector2.ONE * 1.3, 0.45).set_trans(Tween.TRANS_SINE)
+		_pulso_chama.tween_property(_chamas[0], "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_SINE)
 
 # ---------- progresso da luta da Fenda ----------
 ## Ele nao tem vida: a luta e cansar (3 bicadas) e depois afinar (3 respostas).

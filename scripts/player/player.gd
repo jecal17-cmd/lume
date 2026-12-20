@@ -17,6 +17,7 @@ const BUFFER := 0.12
 const DODGE_SPEED := 400.0
 const DODGE_TIME := 0.22
 const DODGE_CD := 0.5
+const DODGE_FOLGA := 0.12       # s sem levar dano depois da esquiva (generosa de proposito)
 const GLIDE_FALL := 70.0
 const EMBALO_PERDA := 260.0      # px/s2: o embalo do gancho no ar se perde devagar
 const CLIMB_SPEED := 150.0
@@ -314,7 +315,7 @@ func _move(delta: float) -> void:
 		_state = "dodge"
 		_dodge_t = DODGE_TIME
 		_dodge_cd = DODGE_CD
-		_invuln = maxf(_invuln, DODGE_TIME + 0.05)
+		_invuln = maxf(_invuln, DODGE_TIME + DODGE_FOLGA)
 		velocity = Vector2(facing * DODGE_SPEED, 0.0)
 
 	if Input.is_action_just_pressed("attack") and _attack_cd <= 0.0:
