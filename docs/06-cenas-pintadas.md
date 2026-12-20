@@ -143,4 +143,6 @@ borda clara e quase nada de movimento; foi o motivo do pedido.
 ### Pendente (pedido do Jean, 20/12)
 Refazer as pinturas da M3 (Ponte de raízes) e da M6 (Copa do mangue): o céu aberto com lua, o verde vivo e a árvore
 espelhada não combinam com M1, M2 e as salas da fase 1 (floresta úmida, neblina, tons de verde-azulado e marrom).
-Primeiro uma proposta em imagem (antes e depois) para o Jean escolher; só depois mexer nos painéis.
+Propostas em imagem (sala inteira, 1 painel de baixa resolução, no Gemini com M2 de estilo e a pintura atual de
+layout) em `/mnt/project-files/fase2/propostas-estilo/`. Aguardam a escolha do Jean; só depois se refazem os painéis
+em resolução cheia (`tools/cena.py molde`, painel a painel) e se confere a física.
