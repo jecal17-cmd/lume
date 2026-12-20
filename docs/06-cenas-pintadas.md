@@ -121,3 +121,26 @@ Usado em 19/12 para cipós, nós do gancho, a saída da r2 e as raízes da r4, s
    preciso e colar de volta só onde mudou (diferença com o original, perto da marca, com borda suave).
 4. Conferir que não sobrou magenta, gravar as peças da sala e rodar `test_cenas`.
 O Gemini tem limite diário de imagens; quando acabar, o trabalho espera o limite voltar.
+
+## Sprites com fundo magenta (pedido do Jean, 20/12)
+Todo sprite ou objeto gerado no Gemini sai sobre **fundo chapado magenta #FF00FF** (ou verde #00FF00 se o desenho
+tiver magenta), sem degradê, sombra, chão, brilho em volta nem borda clara. A versão antiga da escalada tinha uma
+borda clara e quase nada de movimento; foi o motivo do pedido.
+- Pedir folha em grade (3x2 ou 4x3), quadros grandes e separados por margem de magenta, um ciclo por folha.
+- Capturar a imagem do Gemini 1:1 (ver `docs/arte/sincronizacao-arte.md`) e recortar com
+  `python3 tools/recortar_escalada.py folha.png saida/ colunas linhas prefixo escala [--inverter]`: tira o magenta e o
+  resto de magenta das bordas, ancora cada quadro no eixo de agarrar e grava `<prefixo>_NN_placeholder.png`.
+- Folha de pose com a Lume: mandar de referência a folha oficial dela e a tira de caminhada (a Lume é um pássaro,
+  2 asas e 2 patas).
+
+### Escalada da Lume (20/12, em revisão do Jean)
+- `lume_subir_01..06` (Gemini, folha 3x2) e `lume_descer_01..06`. A descida é, por enquanto, a subida em ordem
+  inversa; o Gemini atingiu o limite diário de imagens antes da folha própria de descida.
+- `player.gd`: `TEX_SUBIR` e `TEX_DESCER`, escolhidos pelo sinal de `velocity.y`; o eixo de agarrar fica no centro do
+  quadro, sem deslocamento nem balanço feitos por código. Os quadros antigos (`lume_escalar_0*`) seguem no repositório.
+- Folha original e comparação em `/mnt/project-files/lume-design/escalada/`.
+
+### Pendente (pedido do Jean, 20/12)
+Refazer as pinturas da M3 (Ponte de raízes) e da M6 (Copa do mangue): o céu aberto com lua, o verde vivo e a árvore
+espelhada não combinam com M1, M2 e as salas da fase 1 (floresta úmida, neblina, tons de verde-azulado e marrom).
+Primeiro uma proposta em imagem (antes e depois) para o Jean escolher; só depois mexer nos painéis.
