@@ -8,5 +8,10 @@
     "nome": "Mangue Calado",
     "layout": "res://data/mangue_layout.json",
     "musica": ""
+  },
+  "grota": {
+    "nome": "Grota de Pedra",
+    "layout": "res://data/grota_layout.json",
+    "musica": ""
   }
 }

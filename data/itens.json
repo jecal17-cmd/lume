@@ -13,5 +13,10 @@
   "pena_alta": {"nome": "Pena da laje alta", "texto": "Uma pena no alto da laje das Raízes, trazida pelo vento salgado.", "pena": true},
   "raiz_mestra": {"nome": "Raiz-mestra", "texto": "Uma raiz viva que se estica até os nós brilhantes."},
   "gota_mestra": {"nome": "Gota-mestra", "texto": "Uma gota que não seca. Dentro dela cabe o ar de um mergulho inteiro."},
-  "brasa_mestra": {"nome": "Brasa-mestra", "texto": "Uma brasa pequena que a lamparina reconheceu. Ficou quente por um instante, como quem lembra."}
+  "brasa_mestra": {"nome": "Brasa-mestra", "texto": "Uma brasa pequena que a lamparina reconheceu. Ficou quente por um instante, como quem lembra."},
+  "pena_colunas": {"nome": "Pena das colunas", "texto": "Uma pena presa no alto do poço. A pedra em volta está gasta, como de tanto pousarem ali.", "pena": true},
+  "pena_fenda_vento": {"nome": "Pena do vento frio", "texto": "Uma pena que o vento da pedra nunca deixou cair.", "pena": true},
+  "verso_incompleto": {"nome": "Verso incompleto", "texto": "\"Quem canta acende a casa, quem cala guarda o nome, e quando a luz faltar, quem volta é...\" A última palavra foi gasta pela água."},
+  "pegada_barro": {"nome": "Pegada de barro", "texto": "Uma pegada seca. O calcanhar aponta para onde alguém foi."},
+  "apito_quebrado": {"nome": "Apito de pedra", "texto": "Tem a forma de um bico. Quem o fez não tinha lábios para soprar, e mesmo assim fez."}
 }

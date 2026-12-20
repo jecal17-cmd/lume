@@ -1635,6 +1635,17 @@
     1380
    ],
    "mensagem": "O atalho leva de volta ao Lodo baixo."
+  },
+  {
+   "x": 72880,
+   "y": 3110,
+   "area": "grota",
+   "alvo": [
+    260,
+    460
+   ],
+   "requer": "mangue_curado",
+   "mensagem": "Um ar frio de pedra sai do chão."
   }
  ],
  "dicas": [],

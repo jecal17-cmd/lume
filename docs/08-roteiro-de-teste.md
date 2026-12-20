@@ -50,6 +50,7 @@ godot --headless res://test/test_bichos_mangue.tscn
 godot --headless res://test/test_mangue.tscn
 godot --headless res://test/test_soco.tscn
 godot --headless res://test/test_poderes.tscn
+godot --headless res://test/test_grota.tscn
 ```
 
 ## 3. Roteiro no celular (jogar do começo ao fim)

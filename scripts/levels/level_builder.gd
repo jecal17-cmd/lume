@@ -451,6 +451,20 @@ func _construir_objetos() -> void:
 			{"mensagem": d["mensagem"], "tamanho": Vector2(d["w"], d["h"])})
 	for v in layout.get("cipos", []):
 		_inst("res://scenes/objects/vine.tscn", Vector2(v["x"], v["y"]), {"altura": v.get("altura", 288.0), "pintado": v.get("pintado", false)})
+	# narrativa (docs/10, docs/11): murais e o Cururu
+	for mu in layout.get("murais", []):
+		var mn := Area2D.new()
+		mn.set_script(preload("res://scripts/objects/mural.gd"))
+		mn.position = Vector2(mu["x"], mu["y"])
+		mn.mural_id = mu["id"]
+		add_child(mn)
+	for cu in layout.get("cururus", []):
+		var cn := Node2D.new()
+		cn.set_script(preload("res://scripts/objects/cururu.gd"))
+		cn.position = Vector2(cu["x"], cu["y"])
+		cn.cururu_id = cu["id"]
+		cn.olha = Vector2(cu["olha"][0], cu["olha"][1])
+		add_child(cn)
 	if layout.has("pena_dourada"):
 		var pd2: Dictionary = layout["pena_dourada"]
 		_inst("res://scenes/objects/feather_pickup.tscn", Vector2(pd2["x"], pd2["y"]))
@@ -473,6 +487,16 @@ func _construir_objetos() -> void:
 		luta_s.pos_guaras = sc.get("guaras", [])
 		luta_s.pos_flores = sc.get("flores", [])
 		add_child(luta_s)
+	if layout.has("curupira"):
+		var cp: Dictionary = layout["curupira"]
+		var luta_c := Node2D.new()
+		luta_c.name = "CurupiraLuta"
+		luta_c.set_script(preload("res://scripts/objects/curupira_luta.gd"))
+		luta_c.arena_esq = cp["arena"][0]
+		luta_c.arena_dir = cp["arena"][1]
+		luta_c.piso_y = cp["piso"]
+		luta_c.nicho = Vector2(cp["nicho"][0], cp["nicho"][1])
+		add_child(luta_c)
 	if layout.has("fenda"):
 		var fd: Dictionary = layout["fenda"]
 		var luta := Node2D.new()

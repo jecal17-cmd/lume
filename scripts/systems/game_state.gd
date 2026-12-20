@@ -27,10 +27,12 @@ var data := {
 	"brasa": false,                  # Sertao de Brasa
 	"items": [],
 	"echoes": [],
+	"murais": [],
 	"rooms": [],
 	"started": false,
 	"fenda_curada": false,
 	"mangue_curado": false,          # luta do soco-boi vencida (area 2)
+	"grota_curada": false,           # o Curupira entendeu (area 3)
 	"licao_assobio": false,
 	"atalho_aberto": false,
 	"segredos": [],                  # passagens secretas abertas
@@ -51,10 +53,12 @@ func new_game() -> void:
 	data["brasa"] = false
 	data["items"] = []
 	data["echoes"] = []
+	data["murais"] = []
 	data["rooms"] = []
 	data["started"] = true
 	data["fenda_curada"] = false
 	data["mangue_curado"] = false
+	data["grota_curada"] = false
 	data["licao_assobio"] = false
 	data["atalho_aberto"] = false
 	data["segredos"] = []
@@ -93,6 +97,11 @@ func add_item(id: String) -> void:
 func add_echo(id: String) -> void:
 	if not data["echoes"].has(id):
 		data["echoes"].append(id)
+		save_game()
+
+func add_mural(id: String) -> void:
+	if not data["murais"].has(id):
+		data["murais"].append(id)
 		save_game()
 
 func add_room(id: String) -> void:

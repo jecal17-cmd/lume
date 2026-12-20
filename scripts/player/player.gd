@@ -42,6 +42,7 @@ var can_mergulho := false        # Mergulho (Manguezal das mares)
 var can_brasa := false           # Brasa (Sertao de Brasa)
 var nado: Node2D                 # scripts/player/nado.gd
 var brasa: Node2D                # scripts/player/brasa.gd
+var pista: Node                  # scripts/player/pista.gd: a lamparina pulsa perto de pistas
 
 var _state := "move"             # move | dodge | climb
 var _coyote := 0.0
@@ -172,6 +173,8 @@ func _ready() -> void:
 	brasa.name = "Brasa"
 	brasa.set_script(preload("res://scripts/player/brasa.gd"))
 	add_child(brasa)
+	pista = preload("res://scripts/player/pista.gd").new()
+	add_child(pista)
 	max_light = GameState.luz_maxima()
 	light = max_light
 	light_changed.emit(light, max_light)
@@ -690,7 +693,7 @@ func _update_visual(delta: float) -> void:
 	# a lamparina enfraquece: o brilho acompanha a luz
 	var frac := float(light) / float(max_light)
 	glow.scale = glow.scale.move_toward(Vector2.ONE * lerpf(0.25, 1.8, frac), delta * 3.0)
-	glow.modulate.a = lerpf(0.08, 0.6, frac)
+	glow.modulate.a = lerpf(0.08, 0.6, frac) * pista.brilho()
 	# parada, ela respira e a chama tremula (o brilho em volta acompanha)
 	var parada := sprite.texture == TEX_IDLE
 	sprite.material = _mat_parada if parada else null

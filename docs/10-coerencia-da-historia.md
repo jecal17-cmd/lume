@@ -30,4 +30,14 @@ Reler antes de cada cena nova. Fontes: `narrativa-bastidores.md`, `roteiro-narra
 - Uma cena nunca responde a pergunta que ela mesma abre.
 
 ## Onde cada pista aparece
-Preencher ao colocar no jogo: id, sala, o que revela, o que esconde.
+| Pista | Sala | Revela | Ainda esconde |
+|---|---|---|---|
+| `eco_ave` | r4 | uma ave grande cuidava de uma pequena | quem eram |
+| `eco_fenda` | r8 | um canto preso | de quem |
+| `eco_guaras` | M8 | um clarão calou os guarás | quem passou |
+| `mural_salao` | G4 | os Cantadores cantavam para muitas chamas; restou uma | por que restou uma |
+| `eco_roda` | G4 | canto acendia chama | o que mudou |
+| `verso_incompleto` | G4 | existe uma canção sem a última palavra | a palavra é "Lume" |
+| `eco_candeia` | G9 | a lamparina era da ave grande | que a lamparina é a mãe |
+| nicho do Curupira | G11 | um nome não foi apagado: LUME | que é o da própria Lume |
+| `cururu_grota` | G4 | aponta o último nicho | |

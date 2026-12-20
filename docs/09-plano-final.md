@@ -17,7 +17,7 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - [ ] Voo da presa solta, poses `_caido`, batidas reais, música com tom, câmera para cima e para baixo, névoa
 - [ ] Compressão de textura no celular; 60 fps no aparelho (só o Jean confere)
 ### C. Áreas novas (layout, alcance, pintura, física, bichos, chefe, pistas, Pousos, testes)
-- [ ] Grota de Pedra, Curupira
+- [ ] Grota de Pedra, Curupira: layout, alcance, bichos, luta e testes prontos em blocos (docs/11); falta a arte
 - [ ] Mata das Copas, Saci-redemoinho
 - [ ] Manguezal das marés, Iara (o código do Mergulho já existe, `test_poderes`)
 - [ ] Sertão de Brasa, Mapinguari (o código da Brasa já existe, `test_poderes`)
@@ -43,6 +43,10 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - 19/12, M11: os dois obstáculos seguem o nó de raiz e o arco pintados (o arco em dois degraus).
 - 20/12, nós do gancho: os que faltavam seguem a argola trançada aprovada na M5, agora com raízes e folhas, para não
   parecer corda. Os três nós escondidos (Assobio) continuam desenhados pelo jogo, porque aparecem e somem.
+
+- 20/12, testes: suíte com `SCRIPT ERROR` na saída conta como falha, mesmo que diga 0 falhas.
+- 20/12, Grota: 12 salas de 1 a 4 telas em vez de 4 a 6, para caber no limite de imagens sem perder o labirinto.
+  O Curupira revela o nome de Lume (o roteiro manda o nome aparecer na Grota).
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.

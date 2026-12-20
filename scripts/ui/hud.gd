@@ -546,6 +546,13 @@ func _pausa_registro() -> void:
 	for id in GameState.data["echoes"]:
 		var ec: Dictionary = ecos.get(id, {})
 		txt += "- %s: %s\n" % [ec.get("nome", id), ec.get("texto", "")]
+	txt += "\n[b]Murais[/b]\n"
+	if GameState.data["murais"].is_empty():
+		txt += "Nenhum mural visto ainda.\n"
+	var murais := Dados.carregar("res://data/murais.json")
+	for id in GameState.data["murais"]:
+		var mu: Dictionary = murais.get(id, {})
+		txt += "- %s: %s\n" % [mu.get("nome", id), preload("res://scripts/objects/mural.gd").texto(mu)]
 	txt += "\n[b]Poderes[/b]\n- Assobio: o canto acorda o que dorme e mostra o que se esconde.\n"
 	for par in [["planar", "Planar: segure o pulo no ar."],
 			["gancho", "Raiz-gancho: segure o botão para ficar pendurada no nó."],

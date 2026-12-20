@@ -3,7 +3,7 @@
 de uma area e diz se cada trecho, item e saida e alcancavel na ordem das habilidades, e onde a
 Lume pode ficar presa (um lugar que se alcanca mas de onde nao se volta ao caminho).
 
-Uso: python3 tools/alcance.py [raizes|mangue] [--com planar,gancho] [--detalhe]
+Uso: python3 tools/alcance.py [raizes|mangue|grota|...] [--com planar,gancho] [--volta] [--detalhe]
 Saida: 0 se tudo o que o jogo pede e alcancavel e nao ha armadilha; 1 se nao.
 
 Os numeros vem de scripts/player/player.gd e scripts/player/gancho.gd (manter iguais).
@@ -406,7 +406,8 @@ def main():
         s = m.sala_de(g.nos[i][1], g.nos[i][2] - 10)
         return ordem.get(s["id"], -1) if s else -1
     ultima = max(ordem_de(i) for i in vistos)
-    volta = {ini} | {i for i in vistos if ordem_de(i) == ultima}
+    # --volta: a area inteira tem de permitir voltar ao comeco (areas que se revisita com todos os poderes)
+    volta = {ini} if "--volta" in sys.argv else {ini} | {i for i in vistos if ordem_de(i) == ultima}
     fila = deque(volta)
     while fila:
         j = fila.popleft()
@@ -421,7 +422,14 @@ def main():
             grupos[-1][1] = x
             continue
         grupos.append([x, x, y])
+    # um aviso por sala e altura, para nao encher a tela
+    juntos = {}
     for x0, x1, y in grupos:
+        s = m.sala_de(x0, y - 10)
+        k = (s["id"] if s else "?", int(y) // 60)
+        a = juntos.setdefault(k, [x0, x1, y])
+        a[0], a[1] = min(a[0], x0), max(a[1], x1)
+    for x0, x1, y in juntos.values():
         s = m.sala_de(x0, y - 10)
         falhas.append(f"armadilha em {s['id'] if s else '?'} ({s['nome'] if s else ''}): x {int(x0)}-{int(x1)}, y {int(y)}: chega mas nao volta")
     for f in falhas:
