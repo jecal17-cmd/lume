@@ -134,8 +134,8 @@ borda clara e quase nada de movimento; foi o motivo do pedido.
   2 asas e 2 patas).
 
 ### Escalada da Lume (20/12, em revisão do Jean)
-- `lume_subir_01..06` (Gemini, folha 3x2) e `lume_descer_01..06`. A descida é, por enquanto, a subida em ordem
-  inversa; o Gemini atingiu o limite diário de imagens antes da folha própria de descida.
+- `lume_subir_01..06` e `lume_descer_01..06`, cada um de uma folha 3x2 do Gemini (a descida tem as asas mais abertas
+  e as patas esticadas para baixo).
 - `player.gd`: `TEX_SUBIR` e `TEX_DESCER`, escolhidos pelo sinal de `velocity.y`; o eixo de agarrar fica no centro do
   quadro, sem deslocamento nem balanço feitos por código. Os quadros antigos (`lume_escalar_0*`) seguem no repositório.
 - Folha original e comparação em `/mnt/project-files/lume-design/escalada/`.
