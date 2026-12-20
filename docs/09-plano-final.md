@@ -9,7 +9,7 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 ## O que falta
 ### A. Mangue Calado
 - [x] Pintura: M8, M9, M10, M11, M12 (o mangue inteiro tem cena pintada)
-- [ ] Nós do gancho pintados (20): M5 7 a 10, 14 de M7, 2 de M2
+- [x] Nós do gancho pintados (20): M5 7 a 10, 14 de M7, 2 de M2
 - [x] Socó-boi (poses), ovos, guarás cinza e vermelhos, flores do ninhal, Raiz-mestra, cipó, escora da arena
 - [ ] Ícone do gancho
 - [ ] Ilustração final; lembranças `flashback_gancho` e `flashback_guaras`; ambiente sonoro
@@ -19,7 +19,7 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - [ ] 60 fps no aparelho (só o Jean confere)
 ### C. Áreas novas (layout, alcance, pintura, física, bichos, chefe, pistas, Pousos, testes)
 - [ ] (jogável em blocos do título aos créditos, com testes; falta a arte das áreas abaixo)
-- [ ] Grota de Pedra, Curupira (G1 a G7 pintadas): layout, alcance, bichos, luta e testes prontos em blocos (docs/11); falta a arte
+- [ ] Grota de Pedra, Curupira (G1 a G12 pintadas, física ajustada e testada; docs/11); faltam 14 nós do gancho em G1, G3, G4 e G7
 - [ ] Mata das Copas, Saci-redemoinho
 - [ ] Manguezal das marés, Iara (o código do Mergulho já existe, `test_poderes`)
 - [ ] Sertão de Brasa, Mapinguari (o código da Brasa já existe, `test_poderes`)
@@ -30,7 +30,9 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
 - [ ] Arte dos itens e murais novos
 ### E. Acabamento
 - [x] Mapa do mundo, registro completo, créditos (final e título)
-- [ ] Toque dos poderes novos no aparelho, export e CI
+- [x] Export de Android, Windows, Linux e Web no CI (o de Linux abre o jogo; `pc-e-web.yml`)
+- [x] Toque dos poderes novos na simulação do Godot (`test_poderes`, `test_gancho`)
+- [ ] Toque no aparelho e `.aab` assinado para a loja (dependem do Jean: aparelho e chave de assinatura)
 ### F. Jogo gostoso
 - [x] Opção de desligar o tremor; corrida que cresce com as penas
 - [x] Curva de dificuldade (`tools/curva.py`), esquiva com folga, última chama pulsando
@@ -72,12 +74,18 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   o peso é o Boitatá. As Raízes têm 0,8 por serem curtas. A Grota ganhou 5 bichos e o Coração 2; as salas depois de cada
   chefe ficam vazias de propósito, e há um Pouso antes de cada luta. `python tools/curva.py` mostra a tabela.
 
+- 20/12, lembranças: sem vídeo, passam em quadros (`assets/art/lembranca_<nome>_N_placeholder.jpg`), porque o Gemini dá
+  um vídeo por dia e ele não baixa pela extensão. Sem quadros, aparece só o texto, e não mais a imagem do Planar.
+- 20/12, nós do gancho da Grota: não foram colados de outra sala (regra 9); esperam a pintura sobre a própria sala.
+
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - Menu novo: [mapa do mundo](arte/revisao/2026-12-20/menu_mapa_mundo.jpg), [mapa de perto](arte/revisao/2026-12-20/menu_mapa_perto.jpg),
   [registro](arte/revisao/2026-12-20/menu_registro.jpg). Fotos do jogo com tudo visitado.
 - [Grota, G1 a G5 e G7 no jogo](arte/revisao/2026-12-20/grota_g1_a_g7.jpg): fotos com a Lume no chão pintado. Faltam pintar os nós do
   gancho de G1, G3, G4 e G7 (os discos marrons são provisórios).
+- [Grota, G8, G9, G10, G11 e G12 no jogo](arte/revisao/2026-12-20/grota_g8_a_g12.jpg): a física seguiu a pintura (na G9 o chão subiu
+  100 px com duas rampas; na G12 o patamar da esquerda ficou mais baixo).
 - [Névoa](arte/revisao/2026-12-20/nevoa.jpg): à esquerda antes, à direita depois (Grota e Mangue).
 - [M8 Toca dos caranguejos](arte/revisao/2026-12-19/m8.jpg): oito painéis; a física seguiu a pintura (parede direita nas
   galerias de cima, laje do meio 100 px maior, cipós terminando onde o desenho termina).
