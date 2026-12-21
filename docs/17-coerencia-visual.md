@@ -28,3 +28,9 @@ topos e tábuas a até ~40 px da linha; uma tábua pintada a mais na esquerda, s
   da M6 (e a direita da M1) com franja de mangue alto da mata, para a mata "abrir" em clareira; ver `emendas_m_depois.jpg`.
 - Avaliar M11 e R6 (mais claras que as vizinhas) depois do ajuste de tom.
 - `harmonizar.py` lê as peças do HEAD: rode de novo só a partir de um commit base sem o ajuste, senão aplica duas vezes.
+
+## Atualização 21/12 (M6 e M1)
+- M6: franjas de floresta de mangue nas pontas esquerda e direita (edição no Gemini, 16:9, mescla com máscara; centro, plataformas e física intactos). Emendas M5→M6→M7 agora vão floresta → raízes na água → floresta.
+- M1: ponta direita abre em floresta densa (mesma receita, só a metade direita acima da margem), para a entrada na M2.
+- Testes: test_runner, test_cenas, test_contato, test_mangue, test_gancho, test_bichos_mangue, test_soco = 0 falhas; alcance do Mangue OK.
+- Não rodar tools/harmonizar.py de novo (lê do HEAD, que já contém peças harmonizadas).
