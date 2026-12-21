@@ -15,8 +15,16 @@ canal numa faixa de 400 px de cada lado, define o alvo no meio e puxa cada pintu
 1400 px para dentro. Lê sempre as peças do HEAD (idempotente). Pula emendas que mudam de propósito (M7-M8 e M8-M9,
 R3-R4 e R4-R5). Emendas verticais não entram. Testes: `test_runner`, `test_cenas`, `test_contato` com 0 falhas.
 
-## Pendente (precisa de escolha do Jean)
-- R7: repintura no Gemini (Hélio, 1:1, referência = R7 + R1/R6/R8) deu o estilo certo, mas o layout andou: o vão central
-  ficou com ~15% da largura (era 50%) e surgiram prateleiras de pedra. Um pedido de correção na mesma conversa não gera
-  imagem; é preciso conversa nova com o molde de `cena.py molde r7`. Não aplicada.
-- Emendas de estilo (não só de tom): M1 para M2 (bonsai aberto para mata fechada), M5 para M6 e M6 para M7 (mata para lago).
+## R7 repintada (aplicada no ramo)
+Gemini (Hélio, 4:3), conversa nova por painel, só com o molde de `cena.py molde r7` + imagem de estilo (R1, R6, R8).
+Dar ao Gemini a pintura antiga junto com o molde faz ele copiar a antiga (neon azul); sem ela o estilo muda e o
+layout fica como o molde. O painel 0_1 usou `cena.py entrada` (faixa de cima já pintada). Física confere (`conferir.jpg`):
+topos e tábuas a até ~40 px da linha; uma tábua pintada a mais na esquerda, sem física (decoração). `test_runner`,
+`test_cenas`, `test_contato` e `alcance.py raizes` OK. A pintura antiga fica no git. Resolução: 1152x864 por painel
+(sobe para 2304), mais mole que as outras salas (2304 nativo); se o Jean aprovar, refazer em 2K.
+
+## Pendente (precisa de tempo de Gemini; cada painel é uma conversa nova)
+- Mangue: M5→M6 e M6→M7 (mata fechada para lago aberto) e M1→M2 (bonsai aberto para mata). Proposta: repintar as bordas
+  da M6 (e a direita da M1) com franja de mangue alto da mata, para a mata "abrir" em clareira; ver `emendas_m_depois.jpg`.
+- Avaliar M11 e R6 (mais claras que as vizinhas) depois do ajuste de tom.
+- `harmonizar.py` lê as peças do HEAD: rode de novo só a partir de um commit base sem o ajuste, senão aplica duas vezes.
