@@ -29,6 +29,9 @@ var giro := 0.0
 var _ultimo_puxao := Vector2.ZERO
 var _largado: Area2D = null       # no que acabou de soltar: o gancho seguinte vai ao proximo
 var _largado_t := 0.0
+const GRACA := 0.18                # s: o pulo logo depois de soltar pendurada ainda vale (polegar que desliza do gancho ao pulo)
+var _graca := 0.0
+var _giro_solto := 0.0
 
 @onready var lume: CharacterBody2D = get_parent()
 
@@ -113,12 +116,31 @@ func soltar(com_impulso: bool) -> void:
 			lume.velocity.x += embalo
 	else:
 		lume.velocity = Vector2(giro * PENDURADA.y, 0.0) if fase == "pendurada" else Vector2.ZERO
+		if fase == "pendurada":
+			_graca = GRACA
+			_giro_solto = giro
 	if fase == "pendurada" or fase == "puxando":
 		_largado = alvo
 		_largado_t = 0.6
 	fase = ""
 	alvo = null
 	_linha.visible = false
+
+## Soltou o botao pendurada e o pulo veio logo depois: o impulso vale como se fosse junto.
+func _physics_process(delta: float) -> void:
+	if _graca <= 0.0:
+		return
+	_graca -= delta
+	if fase == "" and Input.is_action_just_pressed("jump"):
+		_graca = 0.0
+		var dir := Input.get_axis("move_left", "move_right")
+		if dir == 0.0:
+			dir = float(lume.facing)
+		lume.velocity = Vector2(dir * IMPULSO.x, IMPULSO.y)
+		var embalo := _giro_solto * PENDURADA.y * BALANCO_SOLTA
+		if signf(embalo) == signf(dir):
+			lume.velocity.x += embalo
+		lume.facing = int(signf(dir))
 
 ## Chamado pelo _physics_process da Lume enquanto o gancho esta ativo (no lugar do andar).
 func mover(delta: float) -> void:

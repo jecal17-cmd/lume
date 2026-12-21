@@ -117,6 +117,28 @@ func _ready() -> void:
 	Input.action_release("gancho")
 	await _esperar(0.2)
 	ok(pendurou and p.gancho.fase == "" and p.velocity.y > 0.0, "soltar o botao solta e cai")
+	# o polegar desliza do gancho ao pulo: o pulo logo depois de soltar ainda da o impulso
+	p.global_position = Vector2(1900, 860)
+	await _esperar(0.4)
+	await get_tree().physics_frame
+	Input.action_press("gancho")
+	await _esperar(0.7)
+	pendurou = p.gancho.fase == "pendurada"
+	Input.action_release("gancho")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await _apertar("jump")
+	ok(pendurou and p.velocity.y < -400.0, "pulo logo apos soltar ainda impulsiona (vy=%d)" % p.velocity.y)
+	ok(p.gancho._graca == 0.0, "a folga se gasta no pulo")
+	# soltar sem pular: a folga acaba sozinha e nao fica um pulo guardado
+	p.global_position = Vector2(1900, 860)
+	await _esperar(0.4)
+	await get_tree().physics_frame
+	Input.action_press("gancho")
+	await _esperar(0.7)
+	Input.action_release("gancho")
+	await _esperar(0.3)
+	ok(p.gancho._graca <= 0.0, "a folga dura menos de 0,3 s")
 
 	print("gancho falhas=", fails)
 	get_tree().quit(1 if fails > 0 else 0)
