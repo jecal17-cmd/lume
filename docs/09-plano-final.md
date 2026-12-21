@@ -152,3 +152,4 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
   socó e da onda.
 - [Saci, Iara e Mapinguari no jogo](arte/revisao/2026-12-20/chefes_no_jogo.jpg): os quadros novos no tamanho do docs/16;
   as arenas da Mata, Marés e Sertão ainda esperam a pintura.
+- 21/12, coerência visual (pedido do Jean): ajuste de tom nas emendas laterais com `tools/harmonizar.py`; ver `docs/17-coerencia-visual.md`. A repintura da R7 espera a escolha dele.
