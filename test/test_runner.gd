@@ -511,7 +511,7 @@ func _physics_process(_delta: float) -> void:
 			ok(player.sprite.material == null or player.sprite.texture == player.TEX_IDLE, "efeito de parada so na pose parada")
 			_ok_celular()
 			var hud = get_tree().get_first_node_in_group("hud")
-			ok(not _botao(hud, "move_up").visible and not _botao(hud, "move_down").visible, "cima e baixo escondidos longe da porta")
+			ok(not hud.direcional.dica_cima and not hud.direcional.dica_baixo, "setas de cima e baixo apagadas longe da porta")
 			GameState.data["atalho_aberto"] = false
 			for p in get_tree().get_nodes_in_group("portas"):
 				p._raizes = null
@@ -522,7 +522,7 @@ func _physics_process(_delta: float) -> void:
 		54:
 			if frames == 10:
 				var hud = get_tree().get_first_node_in_group("hud")
-				ok(not _botao(hud, "move_up").visible, "atalho comeca trancado")
+				ok(not hud.direcional.dica_cima, "atalho comeca trancado")
 				Input.action_press("move_up")
 			elif frames == 20:
 				Input.action_release("move_up")
@@ -534,13 +534,13 @@ func _physics_process(_delta: float) -> void:
 				ok(GameState.data["atalho_aberto"], "tres bicadas liberam o atalho")
 			elif frames == 30:
 				var hud = get_tree().get_first_node_in_group("hud")
-				ok(_botao(hud, "move_up").visible and not _botao(hud, "move_down").visible, "na porta aparece so o botao de cima")
-				Input.action_press(_botao(hud, "move_up").action)
+				ok(hud.direcional.dica_cima and not hud.direcional.dica_baixo, "na porta acende so a seta de cima")
+				Input.action_press("move_up")
 			elif frames == 60:
 				var hud = get_tree().get_first_node_in_group("hud")
 				Input.action_release("move_up")
 				ok(player.global_position.x < 2000.0, "botao de cima atravessa o atalho (x=%d)" % player.global_position.x)
-				ok(not _botao(hud, "move_up").visible, "botao some depois da porta")
+				ok(not hud.direcional.dica_cima, "a seta apaga depois da porta")
 				player.global_position = Vector2(1150, 720)
 				player.velocity = Vector2.ZERO
 			elif frames == 75:
@@ -556,7 +556,7 @@ func _physics_process(_delta: float) -> void:
 				game.add_child(cipo)
 			elif frames == 110:
 				var hud = get_tree().get_first_node_in_group("hud")
-				ok(_botao(hud, "move_up").visible and _botao(hud, "move_down").visible, "no cipo aparecem cima e baixo")
+				ok(hud.direcional.dica_cima and hud.direcional.dica_baixo, "no cipo acendem cima e baixo")
 				espera_ms = int(player.global_position.y)
 				Input.action_press("move_up")
 			elif frames == 125:
@@ -775,6 +775,39 @@ func _ok_celular() -> void:
 	var base: int = nivel.camera.limit_bottom
 	hud._mostrar_toque(true)
 	ok(nivel.camera.limit_bottom == base + int(nivel.FOLGA_TOQUE), "com toque a camera mostra mais chao")
+	# direcional: um polegar so anda, sobe e desce; solta tudo ao tirar o dedo
+	var dc = hud.direcional
+	var tela: Vector2 = dc.get_viewport_rect().size
+	var toque := InputEventScreenTouch.new()
+	toque.index = 3
+	toque.pressed = true
+	toque.position = Vector2(300, tela.y - 260)
+	dc._input(toque)
+	var arrasto := InputEventScreenDrag.new()
+	arrasto.index = 3
+	arrasto.position = toque.position + Vector2(120, 0)
+	dc._input(arrasto)
+	ok(Input.is_action_pressed("move_right") and not Input.is_action_pressed("move_up"), "direcional para a direita anda")
+	arrasto.position = toque.position + Vector2(20, -120)
+	dc._input(arrasto)
+	ok(Input.is_action_pressed("move_up") and not Input.is_action_pressed("move_right"), "direcional para cima sobe")
+	arrasto.position = toque.position + Vector2(-100, 100)
+	dc._input(arrasto)
+	ok(Input.is_action_pressed("move_left") and Input.is_action_pressed("move_down"), "diagonal aperta as duas")
+	toque.pressed = false
+	dc._input(toque)
+	ok(not Input.is_action_pressed("move_left") and not Input.is_action_pressed("move_down"), "tirar o dedo solta tudo")
+	toque.pressed = true
+	toque.position = Vector2(tela.x - 200, tela.y - 200)
+	dc._input(toque)
+	ok(dc._dedo == -1, "toque do lado direito nao e do direcional")
+	for b in hud._botoes:
+		var r := Rect2(b["node"].position, Vector2.ONE * float(b["tamanho"]))
+		ok(r.position.x >= 0.0 and r.end.x <= tela.x + 1.0 and r.position.y >= 0.0 and r.end.y <= tela.y + 1.0, "botao %s dentro da tela" % b["node"].action)
+		for o in hud._botoes:
+			if o != b and o["node"].visible and b["node"].visible and b["node"].action != "pause":
+				var r2 := Rect2(o["node"].position, Vector2.ONE * float(o["tamanho"]))
+				ok(not r.grow(-6.0).intersects(r2.grow(-6.0)), "botoes %s e %s nao se encostam" % [b["node"].action, o["node"].action])
 	hud._mostrar_toque(false)
 	ok(nivel.camera.limit_bottom == base, "sem toque a camera volta")
 	GameState.data["has_save"] = true

@@ -1,6 +1,7 @@
 extends Node2D
 ## Demonstracao (nao e teste): tira uma foto da sala. Uso:
 ## godot --rendering-driver opengl3 res://test/captura.tscn -- --x=11000 --y=0 --out=/tmp/a.png [--acordar] [--fisico] [--tecla=move_up]
+## --toque: HUD de toque com todos os poderes; --polegar=dx:dy poe um dedo no direcional
 func _arg(n: String, d: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + n + "="):
@@ -34,6 +35,23 @@ func _ready() -> void:
 		for p in get_tree().get_nodes_in_group("dormindo"):
 			p.acordar()
 	_posar(nivel, player)
+	if OS.get_cmdline_user_args().has("--toque"):
+		for k in ["gancho", "mergulho", "brasa"]:
+			GameState.data[k] = true
+		var hud = load("res://scenes/ui/hud.tscn").instantiate()
+		add_child(hud)
+		await get_tree().process_frame
+		hud._mostrar_toque(true)
+		hud._atualizar_verticais()
+		if _arg("polegar", "") != "" and hud.get("direcional") != null:
+			var t := InputEventScreenTouch.new()
+			var tela: Vector2 = get_viewport().get_visible_rect().size
+			t.pressed = true
+			t.position = Vector2(260, tela.y - 260)
+			hud.direcional._input(t)
+			var d := InputEventScreenDrag.new()
+			d.position = t.position + Vector2(float(_arg("polegar", "0:0").get_slice(":", 0)), float(_arg("polegar", "0:0").get_slice(":", 1)))
+			hud.direcional._input(d)
 	for i in int(_arg("frames", "60")):
 		await get_tree().physics_frame
 	await RenderingServer.frame_post_draw

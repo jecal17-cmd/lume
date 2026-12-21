@@ -33,6 +33,8 @@ var _final_pergunta: Label
 var _usando_toque := false
 var _na_porta := false
 var _no_cipo := false
+var _na_agua := false
+var direcional: Control
 var _caixa_luz: Control
 const QUADRO_S := 2.6             # s de cada quadro de uma lembranca em quadros
 var _pulso_chama: Tween
@@ -454,23 +456,20 @@ func _montar_toque() -> void:
 	_toque = Control.new()
 	_toque.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toque)
-	# ancora: dx/dy relativos ao canto inferior esquerdo (esq) ou direito (dir)
-	_botao_toque("move_left", "esq:56:-320", 170.0, "", "res://assets/art/btn_left.png")
-	_botao_toque("move_right", "esq:246:-320", 170.0, "", "res://assets/art/btn_right.png")
-	_botao_toque("jump", "dir:-226:-350", 200.0, "", "res://assets/art/btn_jump.png")
-	_botao_toque("attack", "dir:-436:-280", 170.0, "", "res://assets/art/btn_attack.png")
-	_botao_toque("whistle", "dir:-400:-490", 160.0, "", "res://assets/art/btn_whistle.png")
-	_botao_toque("dodge", "dir:-186:-540", 150.0, "", "res://assets/art/btn_dodge.png")
+	# esquerda: o direcional (andar, subir e descer num polegar so; scripts/ui/direcional.gd)
+	direcional = preload("res://scripts/ui/direcional.gd").new()
+	_toque.add_child(direcional)
+	# direita (pedido do Jean, 20/12): tudo em arco em volta do pulo, ao alcance de um polegar.
+	# Perto do pulo o que se usa junto com ele (bicar, gancho, esquiva); os cantos ficam no arco de fora.
+	# ancora "dirc": centro do botao a partir do canto inferior direito
+	_botao_toque("jump", "dirc:-165:-200", 210.0, "", "res://assets/art/btn_jump.png")
+	_botao_toque("attack", "dirc:-405:-165", 170.0, "", "res://assets/art/btn_attack.png")
+	_botao_toque("gancho", "dirc:-185:-435", 160.0, "", _icone_botao("gancho"))   # o polegar desliza dele ao pulo
+	_botao_toque("dodge", "dirc:-390:-395", 150.0, "", "res://assets/art/btn_dodge.png")
+	_botao_toque("whistle", "dirc:-620:-150", 140.0, "", "res://assets/art/btn_whistle.png")
+	_botao_toque("mergulho", "dirc:-600:-365", 140.0, "", _icone_botao("mergulho"))
+	_botao_toque("brasa", "dirc:-370:-610", 140.0, "", _icone_botao("brasa"))
 	_botao_toque("pause", "topdir:-170:30", 140.0, "||")
-	# Raiz-gancho: so aparece depois da Raiz-mestra (mostrar_gancho)
-	_botao_toque("gancho", "dir:-640:-330", 150.0, "", _icone_botao("gancho"))
-	_botao_toque("mergulho", "dir:-620:-500", 150.0, "", _icone_botao("mergulho"))
-	_botao_toque("brasa", "dir:-400:-660", 150.0, "", _icone_botao("brasa"))
-	# cima e baixo so aparecem quando servem (porta do atalho, cipo); a seta e a de andar, girada
-	_botao_toque("move_up", "esq:436:-320", 150.0, "", "res://assets/art/btn_left.png")
-	_botao_toque("move_down", "esq:436:-160", 150.0, "", "res://assets/art/btn_left.png")
-	_botoes[-2]["icon"].rotation = PI / 2.0
-	_botoes[-1]["icon"].rotation = -PI / 2.0
 	_atualizar_verticais()
 	_posicionar_toque()
 
@@ -485,22 +484,28 @@ func botao_cipo(dentro: bool) -> void:
 	_no_cipo = dentro
 	_atualizar_verticais()
 
+func botao_agua(dentro: bool) -> void:
+	_na_agua = dentro
+	_atualizar_verticais()
+
 func _atualizar_verticais() -> void:
 	for d in _botoes:
 		var acao: String = d["node"].action
-		if acao == "move_up" or acao == "move_down":
-			var mostrar := _no_cipo or (_na_porta and acao == "move_up")
-			d["node"].visible = mostrar
-			d["icon"].visible = mostrar
-		elif acao in ["gancho", "mergulho", "brasa"]:   # cada poder traz o seu botao
+		if acao in ["gancho", "mergulho", "brasa"]:   # cada poder traz o seu botao
 			var tem: bool = GameState.data.get(acao, false)
 			d["node"].visible = tem
 			d["icon"].visible = tem
+	if direcional != null:
+		# o direcional ja tem cima e baixo: as setas acendem quando servem
+		direcional.mostrar_dicas(_no_cipo or _na_porta or _na_agua, _no_cipo or _na_agua)
 
 func _posicionar_toque() -> void:
 	if _toque == null:
 		return
 	var area := get_viewport().get_visible_rect().size
+	if direcional != null:
+		direcional.margem = Vector2(_margem.x, 0.0)
+		direcional.queue_redraw()
 	for d in _botoes:
 		var partes: PackedStringArray = d["ancora"].split(":")
 		var lado := partes[0]
@@ -515,6 +520,8 @@ func _posicionar_toque() -> void:
 				pos = Vector2(area.x + dx - _margem.z, area.y + dy)
 			"topdir":
 				pos = Vector2(area.x + dx - _margem.z, dy + _margem.y)
+			"dirc":
+				pos = Vector2(area.x + dx - _margem.z - tam / 2.0, area.y + dy - tam / 2.0)
 		d["node"].position = pos
 		if d["label"] != null:
 			d["label"].position = pos + Vector2(tam / 2.0 - 34.0, tam / 2.0 - 20.0)

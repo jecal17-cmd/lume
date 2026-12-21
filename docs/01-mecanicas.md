@@ -2,6 +2,10 @@
 
 ## Movimento (valores iniciais, ajustar no celular)
 - Correr: 220 px/s, aceleração curta. Digital no toque.
+- Toque (pedido do Jean, 20/12): à esquerda um direcional que nasce onde o polegar encosta (metade de baixo, 42% da
+  largura) e faz andar, subir e descer; as setas de cima e baixo acendem perto de porta, no cipó e na água. À direita
+  os botões ficam em arco em volta do pulo: bicar ao lado, gancho em cima (o polegar desliza dele ao pulo), esquiva na
+  diagonal; Assobio, Mergulho e Brasa no arco de fora. Código em `scripts/ui/direcional.gd` e `hud.gd`.
 - Chão: degraus de até 46 px se sobem andando e rampas até 57 graus se andam na mesma velocidade; a fluidez
   pede chão contínuo entre salas (docs/16).
 - Pular: altura variável (segurar = mais alto), coyote time 0,10 s, jump buffer 0,12 s.
@@ -56,10 +60,13 @@ primeira vez, uma frase explica quem ele é. Código em `scripts/objects/cururu.
 - Assobio: pulso de som em círculo. Acorda plataformas dormentes, revela ecos, atordoa bichos pequenos. Na luta da Fenda vira contracanto (ritmo).
 - Planar: segurar o pulo no ar abre as asas, queda lenta.
 - Raiz-gancho (fase 2, docs/07): lança uma raiz até um nó brilhante e é puxada até ele. Só fica pendurada enquanto
-  o botão do gancho está seguro (decisão do Jean, 19/12); solto, ela termina a viagem e cai. Pendurada, ela balança
+  o botão do gancho está seguro (decisão do Jean, 19/12); solto, ela termina a viagem e cai (o pulo até 0,18 s depois
+  de soltar pendurada ainda dá o impulso, para o polegar deslizar do gancho ao pulo). Pendurada, ela balança
   como pêndulo (esquerda e direita dão embalo, a chegada já traz o giro do puxão) com os sprites dela de planar e de
   agarrar; o pulo solta com o embalo do balanço (`BALANCO_SOLTA` 0,7). O Assobio revela nós escondidos. Valores em docs/07, "Implementado".
-- Mergulho (Gota-mestra, docs/13): nada até o fundo enquanto houver ar (12 s); bolhas de ar devolvem o fôlego.
+- Mergulho (Gota-mestra, docs/13): nada em todas as direções enquanto houver ar (20 s; eram 12, curto demais, pedido
+  do Jean 20/12); bolhas de ar devolvem o fôlego. Debaixo da água o pulo é uma braçada para cima e segurá-lo leva
+  até a tona; na tona o pulo tira da água.
 - Brasa (Brasa-mestra, docs/14): queima espinhos e teias por 3 s; gasta 1 de luz, que volta em 10 s.
 - Água funda (área 2): devolve ao último chão seguro e apaga 1 de luz.
 

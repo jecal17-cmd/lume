@@ -119,6 +119,9 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   ficava 100 px acima (Marés n3, Sertão s4/s5, s6/s7, s9/s10, Coração k3/k4), entraram dois degraus baixos de chão
   (`"degrau": true`), que se sobem andando; a pintura dessas áreas vai segui-los. Nas áreas pintadas (r6/r7, r7/r8,
   g3/g4, g5/g6) o chão do caminho já é contínuo: o que a ferramenta acusa são bolsões mais baixos ao lado da emenda.
+- 20/12, nado e toque (pedido do Jean): no celular não havia seta para subir na água, e ela ficava presa no fundo até o
+  ar acabar. Agora o pulo seguro nada para cima, o fôlego é de 20 s e o toque tem um direcional de um polegar (andar,
+  subir, descer) no lugar das setas; os botões da direita ficaram em arco em volta do pulo (docs/01).
 - 20/12, `tools/alcance.py`: as fatias de 8 px de uma rampa em polígono contam como o mesmo chão (o pé sobe até 10 px).
 
 ## Folhas de revisão
@@ -152,3 +155,5 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
   socó e da onda.
 - [Saci, Iara e Mapinguari no jogo](arte/revisao/2026-12-20/chefes_no_jogo.jpg): os quadros novos no tamanho do docs/16;
   as arenas da Mata, Marés e Sertão ainda esperam a pintura.
+- [Toque, antes e depois](arte/revisao/2026-12-20/hud_toque_antes_depois.jpg): as setas de andar viraram um direcional
+  de um polegar (com o dedo para cima e para a direita na foto) e os botões da direita, um arco em volta do pulo.
