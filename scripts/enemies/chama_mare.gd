@@ -10,6 +10,12 @@ const VIRAR := 0.9           # s para dar a volta depois que a Lume passa para t
 const TOCA := 2.0
 const DEGRAU := 26.0         # altura do degrau da toca
 
+## Sala onde ele vive (o level_builder preenche): cada sala tem a toca pintada com o solo dela, em
+## assets/art/bichos/chama_mare_<pose>_<sala>_placeholder.png (pose = toca, entrar_1, entrar_2, sair).
+## Sem a arte da sala, usa a toca padrao. O caranguejo e o mesmo em todas as salas.
+const POSES_TOCA := ["toca", "entrar_1", "entrar_2", "sair"]
+
+var sala := ""
 @export var patrol_left := -140.0
 @export var patrol_right := 140.0
 
@@ -35,6 +41,15 @@ func _init() -> void:
 
 func _iniciar() -> void:
 	_x0 = global_position.x
+
+func _textura(p: String) -> Texture2D:
+	if sala != "" and p in POSES_TOCA:
+		var k := "%s@%s" % [p, sala]
+		if not _texturas.has(k):
+			_texturas[k] = _carregar("res://assets/art/bichos/%s_%s_%s_placeholder.png" % [nome, p, sala])
+		if _texturas[k] != null:
+			return _texturas[k]
+	return super._textura(p)
 
 func _mover(delta: float) -> void:
 	_t += delta

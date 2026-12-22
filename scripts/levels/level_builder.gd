@@ -580,8 +580,18 @@ func _bicho(b: Dictionary) -> Node2D:
 		n.set(k, v)
 	if layout.has("variante") and not b.has("variante"):
 		n.set("variante", layout["variante"])   # arte da area (ex.: bichos do mangue)
+	if b["tipo"] == "chama_mare":
+		n.set("sala", _sala_em(n.position))     # a toca tem pintura propria em cada sala
 	add_child(n)
 	return n
+
+## Id da sala do layout que contem o ponto ("" se nenhuma).
+func _sala_em(pos: Vector2) -> String:
+	for sala in layout.get("salas", []):
+		var r: Array = sala["rect"]
+		if Rect2(r[0], r[1], r[2], r[3]).has_point(pos):
+			return sala["id"]
+	return ""
 
 func _montar_camera() -> void:
 	camera = Camera2D.new()
