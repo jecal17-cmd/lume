@@ -20,7 +20,7 @@
  ],
  "folga": {
   "y": 2160,
-  "modo": "terra",
-  "dx": 1100
+  "modo": "descer",
+  "dx": 0
  }
 }

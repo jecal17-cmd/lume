@@ -266,6 +266,15 @@ def _folga_pintada(pinta, y0, modo, dx):
         ruido = (ruido - 128.0)[..., None] * 0.35
         pinta[y0:] = (cor + ruido).clip(0, 255).astype(np.uint8)
         return
+    if modo == "descer":   # a parede/barranco continua para baixo e some no escuro, sem outro piso
+        lin = pinta[y0 - 3:y0].astype(np.float32).mean(axis=0)
+        if dx == 0:   # lama sem estrutura: usa a cor borrada, sem listras
+            lin = base
+        t = _suave(k / max(1, n * 0.95))
+        sombra = np.array([10.0, 12.0, 14.0], np.float32)
+        cor = lin[None] * (1 - 0.8 * t) + sombra[None, None] * (0.8 * t)
+        pinta[y0:] = cor.clip(0, 255).astype(np.uint8)
+        return
     idx = (np.arange(W) + dx) % (2 * W)                                 # deslocada, indo e voltando
     idx = np.where(idx < W, idx, 2 * W - 1 - idx)                       # (sem corte vertical na volta)
     fonte = pinta[max(0, y0 - n):y0][:, idx].astype(np.float32)         # mesma orientacao, sem inverter
