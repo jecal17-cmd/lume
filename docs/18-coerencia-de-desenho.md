@@ -1,0 +1,29 @@
+# Coerência de desenho entre salas (22/12/2026)
+
+Critério do Jean (22/12): o problema nunca foi cor. É o desenho: proporção das árvores em relação à Lume, altura da vista, tipo de vegetação/raiz/chão, e toda mudança de cenário precisa de uma transição visível (entrada de caverna, mudança gradual de bioma, subida ou descida).
+
+Método: capturas do jogo (test/captura.tscn, depois `godot --headless --import`) do fim de cada sala (x = borda - 30) e do começo da seguinte, coladas em tira contínua 1:1. A Lume tem cerca de 200 px de altura no jogo (100 px na tira reduzida).
+Tiras: /mnt/project-files/coerencia/tiras/.
+
+## Mangue (fundo no nível da lama; Lume ~200 px)
+| Sala | Árvores | Raiz | Chão/água | Veredito |
+|---|---|---|---|---|
+| M1 | bonsai-mangue, 4 a 5 Lumes | aérea, alta | barranco de terra, lagoa | referência |
+| M2 | troncos largos, copa alta, 8 a 10 Lumes | aérea grossa | lama e riacho | escala já maior |
+| M3 (fim) | mangue de copa larga, ~5 Lumes | aérea | água rasa, margem | referência |
+| M4 | troncos de 15+ Lumes, raiz de sapopema no chão | enterrada/de contraforte | musgo, samambaia | floresta, não mangue |
+| M5 | troncos de 12+ Lumes, copa fechada | enterrada | samambaia, pedra | floresta, não mangue |
+| M6 | mangues ~5 Lumes, árvore central | aérea na água | lagoa, margem | referência (com as pontas novas) |
+| M7 | troncos de 15+ Lumes | enterrada | samambaia, margem | floresta, não mangue |
+| M8/M9 | toca por baixo / saída | | | mudança de propósito, ok com a transição da toca |
+
+Passagens que quebram o critério: M3→M4, M4→M5, M5→M6, M6→M7 (de mangue baixo para floresta alta e de volta), e M2→M3/M1→M2 em menor grau (escala dos troncos).
+
+## Raízes
+R1→R2 contínua. R2→R3 desce o poço (ok). R3→R4 (parede de rocha para tijolos), R4→R5 (tijolos para oco de raiz) e R5→R6 (oco interno para penhasco aberto) trocam de ambiente sem elemento de entrada. R6→R7→R8 contínuas (penhasco, queda d'água, caverna).
+
+## Grota
+Pedra, névoa e arcos de rocha nas emendas, escala uniforme. Pontos a olhar: G3→G4 (muro de tijolos aparece de repente) e G9→G10 (fundo muito lavado).
+
+## Plano
+Ver mensagem na thread. Este documento é a base; não mexe na main.
