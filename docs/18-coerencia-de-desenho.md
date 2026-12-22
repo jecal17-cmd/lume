@@ -27,3 +27,11 @@ Pedra, névoa e arcos de rocha nas emendas, escala uniforme. Pontos a olhar: G3�
 
 ## Plano
 Ver mensagem na thread. Este documento é a base; não mexe na main.
+
+## Andamento (22/12): M5 repintada como mangue baixo
+- M5 refeita inteira no Gemini (7 painéis, vista na altura da água, árvores baixas de raiz aérea, ≤30% da altura do painel).
+  Cada painel recebeu a faixa pintada do vizinho (corrigido o script: a faixa vinha da pintura antiga).
+- `aguas` da M5 desceram de y 2090 para 2140 (linha d'água pintada ≈ 2150). Chão físico já batia com as ilhas pintadas.
+- Aros do gancho da M5 voltaram a ser os do jogo (`pintado` removido): os antigos estavam pendurados em copas altas que não existem mais. Falta pintar os aros pendurados em galhos baixos.
+- Testes Mangue (runner, contato, cenas, mangue, gancho, bichos_mangue, soco) falhas=0; alcance OK.
+- Emendas ainda quebradas: M4→M5 (M4 com raízes gigantes), M5→M6 (M6 escura, raízes grandes), M6→M7 (floresta).
