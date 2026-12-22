@@ -35,3 +35,10 @@ Ver mensagem na thread. Este documento é a base; não mexe na main.
 - Aros do gancho da M5 voltaram a ser os do jogo (`pintado` removido): os antigos estavam pendurados em copas altas que não existem mais. Falta pintar os aros pendurados em galhos baixos.
 - Testes Mangue (runner, contato, cenas, mangue, gancho, bichos_mangue, soco) falhas=0; alcance OK.
 - Emendas ainda quebradas: M4→M5 (M4 com raízes gigantes), M5→M6 (M6 escura, raízes grandes), M6→M7 (floresta).
+
+## Andamento (22/12, parte 2): M4, M7 e pontas da M6
+- M4 repintada como mangue baixo (chão de lama contínuo; troncos-plataforma refeitos a partir da pintura).
+- M7 repintada em 8 painéis (canal de maré com mangues baixos, ilhotas e toco como plataforma); nós do gancho voltaram a usar o aro do jogo (`pintado` removido) até pintarmos aros em galhos baixos.
+- M6: só as pontas foram repintadas (esquerda x<~1750, direita x>~2300 do mundo da sala). Mangue baixo que cresce em névoa até a árvore gigante; o meio (árvore, galhos, ponte) ficou como estava. Chão e linha d'água na mesma altura de M5 e M7.
+- Receita Gemini: molde com a tira pintada do vizinho no canto; para a ponta direita da M6 espelhar o molde (tira do vizinho à esquerda) e espelhar o resultado. O Gemini tende a pintar o chão ~8% mais alto que o molde: deslocar a pintura para baixo ao montar. Às vezes ignora a tira: misturar a borda com o painel vizinho (rampa de 25%).
+- Pendente: tom da M3 (escura) contra a M4 (clara); M2; toca M7→M8; aros do gancho pintados; entradas nas Raízes.
