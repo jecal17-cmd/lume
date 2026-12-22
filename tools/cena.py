@@ -265,7 +265,7 @@ def montar_pintura(sid, escala):
     pinta = (tela / np.maximum(peso, 1e-4)).clip(0, 255).astype(np.uint8)
     # a folga de baixo (150 px do mundo que a camera de toque mostra) nao pode sair preta:
     # linhas sem pintura no fim espelham a terra de cima, escurecendo um pouco
-    cheias = np.where(pinta.reshape(H, -1).mean(axis=1) > 4)[0]
+    cheias = np.where(pinta.reshape(H, -1).mean(axis=1) > (16 if H > 1500 else 4))[0]
     if len(cheias) and cheias[-1] < H - 1:
         y0 = int(cheias[-1]) + 1
         n = H - y0
