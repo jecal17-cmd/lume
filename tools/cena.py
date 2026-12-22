@@ -237,6 +237,55 @@ def _pesos(p, lista, eixo, n, escala):
     return w
 
 
+def _suave(t):
+    t = np.clip(t, 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _folga_pintada(pinta, y0, modo, dx):
+    """Preenche pinta[y0:] (a folga de baixo) sem espelhar: "terra" continua a faixa de cima, sem
+    inverter, deslocada de dx na horizontal e misturada na emenda; "agua" estende a cor da agua,
+    escurecendo, com marolas. Sem objetos de cena (nada de raiz ou ponte de cabeca para baixo)."""
+    H, W = pinta.shape[:2]
+    n = H - y0
+    if n <= 0:
+        return
+    k = np.arange(n, dtype=np.float32)[:, None, None]
+    escuro = 1.0 - 0.35 * k / max(1, n)
+    base = pinta[y0 - 6:y0].astype(np.float32).mean(axis=0)            # (W,3): cor da borda
+    jan = max(3, W // 16)                                              # borra na horizontal (~240 px)
+    cs = np.cumsum(np.pad(base, ((jan, jan), (0, 0)), mode="wrap"), axis=0)
+    base = ((cs[2 * jan:] - cs[:-2 * jan]) / (2 * jan))[:W]
+    if modo == "agua":
+        fundo = np.array([22.0, 38.0, 46.0], np.float32)
+        t = _suave(k / max(1, n * 0.9))
+        cor = base[None] * (1 - t) + fundo[None, None] * t
+        rng = np.random.default_rng(7)
+        ruido = rng.normal(0, 1, (n // 6 + 2, W // 40 + 2)).astype(np.float32)
+        ruido = np.asarray(Image.fromarray(((ruido * 20 + 128).clip(0, 255)).astype(np.uint8)).resize((W, n), Image.BICUBIC), np.float32)
+        ruido = (ruido - 128.0)[..., None] * 0.35
+        pinta[y0:] = (cor + ruido).clip(0, 255).astype(np.uint8)
+        return
+    if modo == "descer":   # a parede/barranco continua para baixo e some no escuro, sem outro piso
+        lin = pinta[y0 - 3:y0].astype(np.float32).mean(axis=0)
+        if dx == 0:   # lama sem estrutura: usa a cor borrada, sem listras
+            lin = base
+        t = _suave(k / max(1, n * 0.95))
+        sombra = np.array([10.0, 12.0, 14.0], np.float32)
+        cor = lin[None] * (1 - 0.8 * t) + sombra[None, None] * (0.8 * t)
+        pinta[y0:] = cor.clip(0, 255).astype(np.uint8)
+        return
+    idx = (np.arange(W) + dx) % (2 * W)                                 # deslocada, indo e voltando
+    idx = np.where(idx < W, idx, 2 * W - 1 - idx)                       # (sem corte vertical na volta)
+    fonte = pinta[max(0, y0 - n):y0][:, idx].astype(np.float32)         # mesma orientacao, sem inverter
+    fonte = fonte[:n]
+    if len(fonte) < n:
+        fonte = np.concatenate([fonte, fonte[::-1]], axis=0)[:n]
+    a = _suave(k / 25.0)                                               # emenda: cor da borda -> textura
+    cor = base[None] * (1 - a) + fonte * a
+    pinta[y0:] = (cor * escuro).clip(0, 255).astype(np.uint8)
+
+
 def montar_pintura(sid, escala):
     """Pintura inteira da sala (numpy RGB) em px da cena (mundo / escala)."""
     pasta = pasta_trabalho(sid)
@@ -263,15 +312,15 @@ def montar_pintura(sid, escala):
         tela[oy + a0:oy + a1, ox + b0:ox + b1] += img[a0:a1, b0:b1] * wgt[a0:a1, b0:b1]
         peso[oy + a0:oy + a1, ox + b0:ox + b1] += wgt[a0:a1, b0:b1]
     pinta = (tela / np.maximum(peso, 1e-4)).clip(0, 255).astype(np.uint8)
-    # a folga de baixo (150 px do mundo que a camera de toque mostra) nao pode sair preta:
-    # linhas sem pintura no fim espelham a terra de cima, escurecendo um pouco
-    cheias = np.where(pinta.reshape(H, -1).mean(axis=1) > (16 if H > 1500 else 4))[0]
-    if len(cheias) and cheias[-1] < H - 1:
-        y0 = int(cheias[-1]) + 1
-        n = H - y0
-        for k in range(n):
-            src = y0 - 1 - (k % max(1, y0 - 1))
-            pinta[y0 + k] = (pinta[src].astype(np.float32) * (1.0 - 0.25 * k / max(1, n))).astype(np.uint8)
+    # a folga de baixo (150 px do mundo que a camera de toque mostra) nao pode sair preta nem espelhada:
+    # "folga" no paineis.json ({"y": mundo, "modo": "terra"|"agua"}) refaz as linhas dali para baixo
+    cfg = info.get("folga")
+    if cfg:
+        _folga_pintada(pinta, round(cfg["y"] / escala), cfg.get("modo", "terra"), cfg.get("dx", 1100))
+    else:
+        cheias = np.where(pinta.reshape(H, -1).mean(axis=1) > (16 if H > 1500 else 4))[0]
+        if len(cheias) and cheias[-1] < H - 1:
+            _folga_pintada(pinta, int(cheias[-1]) + 1, "terra", 1100)
     return pinta, info
 
 
