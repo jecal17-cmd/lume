@@ -69,6 +69,9 @@ func _ready() -> void:
 	ok(player.is_on_floor() and player.global_position.y < CHAO - 26.0 - 15.0 and player.light == 5, "a toca e um degrau baixo (y=%d)" % player.global_position.y)
 	await _quadros(130)
 	ok(not c.na_toca(), "sai da toca depois de 2 s")
+	# toca pintada por sala: com arte da sala usa-a, sem arte cai na toca padrao
+	c.sala = "sala_sem_arte"
+	ok(c._textura("toca") != null, "toca sem arte da sala usa a padrao")
 
 	# baiacu: incha perto, quica a Lume; nao fere nem leva bicada
 	await _preparar(200)
