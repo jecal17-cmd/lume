@@ -58,3 +58,10 @@ Ver mensagem na thread. Este documento é a base; não mexe na main.
   O vão do painel 2, o galho do painel 3 e o galho longo do painel 6 batem com os blocos do JSON; só os dois nós do gancho (`no_m2_a`, `no_m2_b`) foram movidos para os cipós pintados (11307,1800 e 11925,1525).
 - Pendente: o começo da M3 (depois da M2) ainda é a floresta escura de troncos altos; precisa de transição desenhada (vegetação mudando aos poucos) ou repintura. Aros do gancho pintados na M5 e na M7.
 - Gemini: erro "limite de chamadas" se resolve mandando "Try again" na mesma conversa; checar se a imagem veio 1152x864 (às vezes sai 3:4); o limite diário chegou a ser atingido às 08:27 BRT e reiniciou 08:32.
+
+## Andamento (22/12, parte 5): o que o Jean achou jogando na sala 2 e por que a conferência não pegou
+- Sombra no toco: os painéis 0 e 1 da sala 2 não continuavam um ao outro (árvores e toco repetidos em alturas diferentes, 44 px pintados) e a mistura da emenda fazia o toco dobrar. Agora o painel 0 recebe o painel 1 a partir da emenda (24 px de mistura, `pintado_0_0.png`).
+- Andando na água: o chão da sala 2 estava 25 px acima da lama pintada nos painéis 2 a 6 e 15 px abaixo nos painéis 0 e 1; as toras e os vãos eram mais largos que o desenho. Chão da esquerda virou polígono que segue a lama, vãos e toras seguem o desenho.
+- Parede escura no alto da entrada: bloco de parede da sala 1 (x 3840, altura 1700) era desenhado com a textura antiga por cima da sala 2; agora é só física.
+- Por que passou: `test_contato` compara o sprite com o bloco, nunca com a pintura, e a conferência visual era em escala pequena. Conferir com quadriculado em mundo (`/home/user/work/prof.py` e recortes com régua, não versionados) e capturas 2340x1080 com `--debug-collisions`.
+- Regra nova: depois de deslocar um painel, medir o desvio com os vizinhos (`ov.py`: dy e diferença nas faixas de sobra); diferença alta ou dy ≠ 0 vira objeto duplicado na emenda.
