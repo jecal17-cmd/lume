@@ -69,7 +69,18 @@ func _ready() -> void:
 	ok(player.is_on_floor() and player.global_position.y < CHAO - 26.0 - 15.0 and player.light == 5, "a toca e um degrau baixo (y=%d)" % player.global_position.y)
 	await _quadros(130)
 	ok(not c.na_toca(), "sai da toca depois de 2 s")
-	# toca pintada por sala: com arte da sala usa-a, sem arte cai na toca padrao
+	# toca pintada por sala: com arte da sala o caranguejo (mesmo desenho) afunda no buraco e some
+	c.sala = "m2"
+	c._tem_arte = -1
+	player.global_position = Vector2(300, CHAO - 42)
+	c.atordoar(2.0)
+	await _quadros(8)
+	ok(c.na_toca() and c._cr != null and c._cr.visible, "buraco da sala: o caranguejo esta afundando")
+	await _quadros(50)
+	ok(not c._cr.visible, "buraco da sala: o caranguejo sumiu dentro dele")
+	await _quadros(110)
+	ok(not c.na_toca() and not c._cr.visible, "buraco da sala: ele saiu e o buraco acabou")
+	# sala sem arte cai na toca padrao
 	c.sala = "sala_sem_arte"
 	ok(c._textura("toca") != null, "toca sem arte da sala usa a padrao")
 

@@ -16,6 +16,10 @@ const DEGRAU := 26.0         # altura do degrau da toca
 const POSES_TOCA := ["toca", "entrar_1", "entrar_2", "sair"]
 
 var sala := ""
+const CENTRO_BURACO := 0.55   # linha onde o caranguejo some no buraco (0 = topo da arte, 1 = base)
+var _borda: Sprite2D          # a borda da frente do buraco, por cima do caranguejo
+var _cr: Sprite2D             # o caranguejo afundando/saindo do buraco pintado da sala
+var _tem_arte := -1
 @export var patrol_left := -140.0
 @export var patrol_right := 140.0
 
@@ -51,14 +55,63 @@ func _textura(p: String) -> Texture2D:
 			return _texturas[k]
 	return super._textura(p)
 
+func _arte_da_sala() -> bool:
+	if _tem_arte < 0:
+		_tem_arte = 1 if sala != "" and _carregar("res://assets/art/bichos/%s_toca_%s_placeholder.png" % [nome, sala]) != null else 0
+	return _tem_arte == 1
+
+## Caranguejo clipado na altura do centro do buraco: afunda (0,3 s), some, e sobe nos ultimos 0,45 s.
+func _caranguejo_no_buraco(dentro: float) -> void:
+	var tex := super._textura("parado_1")
+	var buraco := _textura("toca")
+	if tex == null or buraco == null:
+		return
+	if _cr == null:
+		_cr = Sprite2D.new()
+		_cr.centered = false
+		_cr.region_enabled = true
+		add_child(_cr)
+		_borda = Sprite2D.new()
+		_borda.centered = false
+		_borda.region_enabled = true
+		add_child(_borda)
+	var s := 1.0
+	if dentro < 0.3:
+		s = dentro / 0.3
+	elif _toca < 0.45:
+		s = clampf(_toca / 0.45, 0.0, 1.0)
+	var esc := _escala()
+	var w := float(tex.get_width())
+	var h := float(tex.get_height())
+	var base := tamanho.y / 2.0 + Pes.AFUNDA
+	var yc := base - float(buraco.get_height()) * esc * (1.0 - CENTRO_BURACO)
+	_cr.texture = tex
+	_cr.scale = Vector2(esc, esc)
+	_cr.flip_h = _frente < 0.0
+	_cr.region_rect = Rect2(0.0, 0.0, w, maxf(h * (1.0 - s), 1.0))
+	_cr.position = Vector2(-w * esc / 2.0, yc + s * h * esc - h * esc)
+	_cr.visible = s < 1.0
+	var hb := float(buraco.get_height())
+	_borda.texture = buraco
+	_borda.scale = Vector2(esc, esc)
+	_borda.region_rect = Rect2(0.0, hb * CENTRO_BURACO, float(buraco.get_width()), hb * (1.0 - CENTRO_BURACO))
+	_borda.position = Vector2(-float(buraco.get_width()) * esc / 2.0, yc)
+	_borda.visible = _cr.visible
+
 func _mover(delta: float) -> void:
 	_t += delta
 	velocity.y += GRAVIDADE * delta
+	if _toca <= 0.0 and _cr != null:
+		_cr.visible = false
+		_borda.visible = false
 	if _toca > 0.0:
 		_toca -= delta
 		velocity.x = 0.0
 		var dentro := TOCA - _toca       # entra afundando na lama e sai espiando
-		if dentro < 0.12:
+		if _arte_da_sala():
+			pose = "toca"                # buraco da sala; o caranguejo (mesmo desenho) afunda e sai dele
+			_caranguejo_no_buraco(dentro)
+		elif dentro < 0.12:
 			pose = "entrar_1"
 		elif dentro < 0.28:
 			pose = "entrar_2"
