@@ -116,7 +116,7 @@ func _caranguejo_no_buraco(dentro: float) -> void:
 	else:
 		passo = 1.0
 	var y_base := lerpf(base, assento, passo) + s * (h * esc + hb)
-	var visivel_h := clampf(base - hb * 0.1 - (y_base - h * esc), 1.0, h * esc)   # nada abaixo da borda de baixo do buraco
+	var visivel_h := clampf(base - hb * 0.17 - (y_base - h * esc), 1.0, h * esc)   # nada abaixo da borda de baixo do buraco
 	_cr.texture = tex
 	_cr.scale = Vector2(esc, esc)
 	_cr.flip_h = _frente < 0.0
