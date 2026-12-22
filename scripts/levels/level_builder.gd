@@ -436,6 +436,7 @@ func _construir_objetos() -> void:
 		ag.position = Vector2(a["x"], a["y"])
 		ag.tamanho = Vector2(a["w"], a["h"])
 		ag.mare = a.get("mare", [])
+		ag.desenho_de_y = a.get("desenho_de_y", -INF)
 		ag.desenhar = a.has("mare") or a.get("desenhar", false) or not tem_cena_em(ag.position + Vector2(a["w"], a["h"]) / 2.0)
 		add_child(ag)
 	for bo in layout.get("bolhas", []):      # bolsas de ar no teto dos tuneis (docs/13)
