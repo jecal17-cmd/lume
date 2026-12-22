@@ -30,7 +30,11 @@ Antes da luta a Lume ergue a lamparina e assobia. Ele ruge.
 2. Some na terra e risca a arena em fogo, baixo (pular) ou alto (ficar no chão). Cada bicada devolve 1 de luz: a
    lamparina responde ao fogo dele.
 3. Anéis de fogo com uma falha. Nem bico nem canto servem; a Brasa perto dele o faz parar, três vezes. É o mesmo fogo.
-4. Ele baixa a cabeça. A ave grande de luz aparece acima da lamparina e os cantos sobem.
+4. Ele baixa a cabeça. A ave grande de luz aparece acima da lamparina, desce e entra nela: a Lume se descobre
+   (pedido do Jean, 22/12). Até aqui ela é a Lume pequena e preta; dali em diante é a ave branca, com o corpo e o
+   tamanho da garça que a ensina e tudo o que é dela (olho branco que brilha, crista com pontas azuladas, bico curvo,
+   cajado com a lamparina verde-água preso sob a asa). Fica assim (`garca` no save) e mais forte: a bicada vale 2 e
+   alcança mais. A colisão é a mesma. As duas versões ficam no jogo. Os cantos sobem.
    Pergunta que fica: "De quem é a luz que você carrega?"
 
 ## O final, na Fenda

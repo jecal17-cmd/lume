@@ -67,6 +67,8 @@ primeira vez, uma frase explica quem ele é. Código em `scripts/objects/cururu.
 - Mergulho (Gota-mestra, docs/13): nada em todas as direções enquanto houver ar (20 s; eram 12, curto demais, pedido
   do Jean 20/12); bolhas de ar devolvem o fôlego. Debaixo da água o pulo é uma braçada para cima e segurá-lo leva
   até a tona; na tona o pulo tira da água.
+- Lume evoluída (docs/15): depois de vencer o Boitatá ela é a ave branca dos ecos, com todos os movimentos
+  (quadros em `assets/art/garca`, um para cada quadro da Lume). A bicada vale 2 de dano e alcança 70 px (era 44).
 - Brasa (Brasa-mestra, docs/14): queima espinhos e teias por 3 s; gasta 1 de luz, que volta em 10 s.
 - Água funda (área 2): devolve ao último chão seguro e apaga 1 de luz.
 
