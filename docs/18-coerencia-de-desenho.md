@@ -50,3 +50,11 @@ Ver mensagem na thread. Este documento é a base; não mexe na main.
 - R7: boca de caverna em arco na parede direita, em cima da laje mais baixa, que leva à R8.
 - Receita: o Gemini ignora a posição horizontal de vãos do molde: usar a pintura nova só onde a física bate e misturar o resto com a antiga (rampa de 20 a 40%). Para uma peça só de mudança (caverna), mandar a pintura inteira e pedir "uma mudança" e colar apenas a região.
 - Pendente: sala 2 (escala dos troncos), aros do gancho pintados em galhos baixos (M5/M7), Grota G3→G4 e G9→G10.
+
+## Andamento (22/12, parte 4)
+- Raízes R3→R4 (rocha→parede de tijolo) e R4→R5 (parede→porta em arco) repintadas; Grota conferida sem mudança.
+- M9 a M12: a arte existe e está coerente (as tiras escuras vinham da captura: M10 e M11 são empilhadas, M12 é sala separada, M13 não tem arte).
+- Sala 2 (M2) inteira repintada como mangue baixo (7 painéis, `docs/arte/cenas/m2/pintado_*_0.png`): mesma escala de árvores da M1 e da M5, raízes aéreas altas, chão e vãos no mesmo lugar da física.
+  O vão do painel 2, o galho do painel 3 e o galho longo do painel 6 batem com os blocos do JSON; só os dois nós do gancho (`no_m2_a`, `no_m2_b`) foram movidos para os cipós pintados (11307,1800 e 11925,1525).
+- Pendente: o começo da M3 (depois da M2) ainda é a floresta escura de troncos altos; precisa de transição desenhada (vegetação mudando aos poucos) ou repintura. Aros do gancho pintados na M5 e na M7.
+- Gemini: erro "limite de chamadas" se resolve mandando "Try again" na mesma conversa; checar se a imagem veio 1152x864 (às vezes sai 3:4); o limite diário chegou a ser atingido às 08:27 BRT e reiniciou 08:32.
