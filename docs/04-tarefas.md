@@ -104,7 +104,7 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [x] Chama-maré, baiacu, maruim (`test_bichos_mangue`)
 - [x] Socó-boi: bote, maré, final e "Quem calou o mangue?" (`test_soco`)
 - [x] Volta às Raízes: nós nas salas 2 e 8, pena 6
-- [x] Arte da área 2 no Gemini (pinturas, bichos, socó; falta a M13 e os vídeos) e ligar `"cena"` nas salas do mangue
+- [x] Arte da área 2 no Gemini (pinturas, bichos, socó, M13 em 22/12; faltam os vídeos) e ligar `"cena"` nas salas do mangue
 - [ ] Afinar gancho, maré e socó jogando no PC e no celular; controles de toque do gancho
 
 ## Correções dos prints do Jean (2026-12-19)

@@ -119,6 +119,9 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   ficava 100 px acima (Marés n3, Sertão s4/s5, s6/s7, s9/s10, Coração k3/k4), entraram dois degraus baixos de chão
   (`"degrau": true`), que se sobem andando; a pintura dessas áreas vai segui-los. Nas áreas pintadas (r6/r7, r7/r8,
   g3/g4, g5/g6) o chão do caminho já é contínuo: o que a ferramenta acusa são bolsões mais baixos ao lado da emenda.
+- 22/12, M13 (Canal fundo) pintada com pouca cota (pedido do Jean): 2 imagens 2:1 encadeadas em vez de 3 painéis 4:3,
+  com a borda direita da primeira colada na guia da segunda; a emenda bateu sem deslocamento. O barranco pintado à
+  direita ganhou um `solido` (a física segue a pintura). As duas metades repetem algumas raízes do alto.
 - 22/12, Lume evoluída (pedido do Jean): na luta do Boitatá ela se descobre na ave branca dos ecos (a garça que a
   ensina), com as características dela. Só depois da luta (pedido dele): a troca é quando a ave de luz desce
   sobre a lamparina, no fim; até lá ela é a Lume pequena e preta. Escolhas minhas: ela continua evoluída depois; a força é a bicada 2 e o alcance maior; a colisão não muda,
