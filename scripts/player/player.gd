@@ -145,7 +145,8 @@ const TEX_GANCHO_PENDURADA: Array[Texture2D] = [
 const TEX_ONDAS: Texture2D = preload("res://assets/art/lume_ondas_placeholder.png")
 const ESCALAR_PASSOS := 5.0      # puxadas por segundo subindo ou descendo o cipo
 const BASE_SCALE := Vector2(1.3, 1.3)
-# A Lume evoluida (pedido do Jean, 22/12): na luta do Boitata ela se descobre na ave branca dos ecos, com o corpo
+const INCLINA_DECLIVE := 0.75   # fracao da inclinacao do chao que o corpo acompanha
+# A Lume evoluida (pedido do Jean, 22/12): depois de vencer o Boitata ela se descobre na ave branca dos ecos, com o corpo
 # e o tamanho da garca e tudo o que e dela (olho, crista, cajado e lamparina). Quadros em assets/art/garca, um para
 # cada quadro da Lume; a colisao nao muda. Mais forca: a bicada vale 2 e alcanca mais (pescoco longo).
 const OFFSET_GARCA := -100.0     # os quadros da garca tem 400x400 e o pe no mesmo lugar do pe da Lume
@@ -168,6 +169,7 @@ var _corrida_t := 0.0
 var _andando_t := 0.0
 var _no_ar := false
 var _mat_parada: ShaderMaterial
+var _inclina := 0.0
 var _assobio_anim_t := 0.0
 var _dano_anim_t := 0.0
 
@@ -266,11 +268,12 @@ func _physics_process(delta: float) -> void:
 	var y_antes := global_position.y
 	var no_chao := is_on_floor()
 	var plano := no_chao and get_floor_normal().y < -0.97
+	var no_declive := no_chao and get_floor_normal().y < -0.5   # chao plano ou barranco inclinado
 	if _state == "move" and plano and velocity.y >= 0.0:
 		_subir_degrau(delta)
 	move_and_slide()
 	# degrau baixo para baixo: desce andando, e o corpo acompanha sem tranco
-	if _state == "move" and plano and not is_on_floor() and velocity.y >= 0.0 and na_agua == 0:
+	if _state == "move" and no_declive and not is_on_floor() and velocity.y >= 0.0 and na_agua == 0:
 		var antes := floor_snap_length
 		floor_snap_length = DEGRAU
 		apply_floor_snap()
@@ -733,6 +736,18 @@ func sair_vine(v: Node2D = null) -> void:
 	if _state == "climb":
 		_state = "move"
 
+## No barranco o corpo acompanha a inclinacao do chao (gira em torno dos pes), sem tranco.
+func _inclinar_no_declive(delta: float) -> void:
+	var alvo := 0.0
+	if _state == "move" and is_on_floor() and not (nado != null and nado.ativo()) and (gancho == null or gancho.fase == ""):
+		var nx := get_floor_normal().x
+		if absf(nx) < 0.75:
+			alvo = asin(nx) * INCLINA_DECLIVE
+	_inclina = lerpf(_inclina, alvo, minf(1.0, delta * 12.0))
+	if absf(_inclina) > 0.01:
+		sprite.rotation = _inclina
+		sprite.position = sprite.position.rotated(_inclina)
+
 func _update_visual(delta: float) -> void:
 	sprite.flip_h = facing < 0
 	# amassa um pouco ao pousar; o estica do pulo esta em _pular
@@ -798,6 +813,7 @@ func _update_visual(delta: float) -> void:
 	sprite.rotation = 0.0
 	_degrau = move_toward(_degrau, 0.0, delta * maxf(180.0, absf(_degrau) * 12.0))
 	sprite.position = Vector2(0.0, ALTURA_SPRITE + _degrau)
+	_inclinar_no_declive(delta)
 	if _state == "climb":
 		if absf(velocity.y) > 1.0 or absf(velocity.x) > 1.0:
 			_escalar_t += delta * ESCALAR_PASSOS

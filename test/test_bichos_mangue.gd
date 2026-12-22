@@ -69,6 +69,31 @@ func _ready() -> void:
 	ok(player.is_on_floor() and player.global_position.y < CHAO - 26.0 - 15.0 and player.light == 5, "a toca e um degrau baixo (y=%d)" % player.global_position.y)
 	await _quadros(130)
 	ok(not c.na_toca(), "sai da toca depois de 2 s")
+	# toca pintada por sala: com arte da sala o caranguejo (mesmo desenho) afunda no buraco e some
+	c.sala = "m2"
+	c._tem_arte = -1
+	player.global_position = Vector2(300, CHAO - 42)
+	c.atordoar(2.0)
+	await _quadros(8)
+	ok(c.na_toca() and c._cr != null and c._cr.visible, "buraco da sala: o caranguejo esta afundando")
+	await _quadros(50)
+	ok(not c._cr.visible, "buraco da sala: o caranguejo sumiu dentro dele")
+	await _quadros(110)
+	ok(not c.na_toca() and not c._cr.visible, "buraco da sala: ele saiu e o buraco acabou")
+	# o buraco fica no chao; longe dele, o caranguejo corre ate la antes de afundar
+	ok(c._buraco != null and is_equal_approx(c._buraco.global_position.x, c._x0), "o buraco da sala fica no lugar de origem")
+	c.global_position.x += 90.0
+	await _quadros(2)
+	c.atordoar(2.0)
+	await _quadros(6)
+	ok(not c.na_toca(), "Assobio longe do buraco: ele corre primeiro")
+	await _quadros(40)
+	ok(c.na_toca() and is_equal_approx(c.global_position.x, c._x0), "chegou ao buraco e entrou nele")
+	await _quadros(140)
+	ok(not c.na_toca(), "saiu do buraco")
+	# sala sem arte cai na toca padrao
+	c.sala = "sala_sem_arte"
+	ok(c._textura("toca") != null, "toca sem arte da sala usa a padrao")
 
 	# baiacu: incha perto, quica a Lume; nao fere nem leva bicada
 	await _preparar(200)

@@ -258,3 +258,13 @@ ajustar a altura.
   na boca do túnel do atalho (x 66900). Os dois obstáculos de raiz saíram: a sala é o respiro depois da árvore
   queimada, andada de ponta a ponta sem pulo (teste em `test_mangue`). Taturanas no galho, o morcego num raminho.
   Embaixo, o teto da M10 em 2140.
+
+## Toca do chama-maré por sala (pedido do Jean, 22/12)
+O caranguejo é o mesmo em todas as salas; o **buraco** tem pintura própria em cada sala (terra, cor e luz dela) e
+fica no chão o tempo todo, no ponto de origem do caranguejo.
+Arte: `assets/art/bichos/chama_mare_toca_<sala>_placeholder.png` (144 px de largura, recortada do fundo magenta)
+e `chama_mare_borda_<sala>_placeholder.png` (a borda da frente, gerada por `python3 tools/borda_toca.py <sala>`).
+O level_builder diz ao bicho em que sala ele está. Com a arte da sala, o Assobio faz o caranguejo correr (200 px/s,
+no máximo 1,6 s) até o buraco, e então afundar nele (0,3 s), sumir e subir nos últimos 0,45 s; a borda da frente
+curva cobre o corpo. A toca de 2 s e o degrau de 26 px contam a partir da chegada e agora ficam no buraco, não onde
+ele estava. Sem a arte da sala vale a toca antiga. Feitas: M2, M4, M5, M7. Faltam: M1, M8, M6, M9. Ferramentas: `tools/recortar_toca.py <sala> <captura> <caixa>` (recorta do magenta e chama `tools/borda_toca.py`).

@@ -221,7 +221,9 @@ func _construir_blocos() -> void:
 		sb.add_child(cs)
 		if b.get("tipo", "") == "plataforma":
 			cs.one_way_collision = b.get("vazado", false)   # vazado: sobe por baixo, pisa por cima
-		if tem_cena_em(Vector2(b["x"] + b["w"] / 2.0, b["y"] + minf(b["h"] / 2.0, 10.0))):
+		# paredes altas que fecham a sala vizinha (ex.: parede da sala 1 sobre a sala 2) tambem sao so fisica
+		if tem_cena_em(Vector2(b["x"] + b["w"] / 2.0, b["y"] + minf(b["h"] / 2.0, 10.0))) \
+				or tem_cena_em(Vector2(b["x"] + b["w"] / 2.0, b["y"] + b["h"] - 10.0)):
 			sb.add_to_group("fisica_da_cena")   # o desenho esta na pintura: so a colisao
 			if mostrar_fisico:
 				sb.add_child(_contorno_fisico(PackedVector2Array([Vector2.ZERO, Vector2(b["w"], 0),
@@ -580,8 +582,18 @@ func _bicho(b: Dictionary) -> Node2D:
 		n.set(k, v)
 	if layout.has("variante") and not b.has("variante"):
 		n.set("variante", layout["variante"])   # arte da area (ex.: bichos do mangue)
+	if b["tipo"] == "chama_mare":
+		n.set("sala", _sala_em(n.position))     # a toca tem pintura propria em cada sala
 	add_child(n)
 	return n
+
+## Id da sala do layout que contem o ponto ("" se nenhuma).
+func _sala_em(pos: Vector2) -> String:
+	for sala in layout.get("salas", []):
+		var r: Array = sala["rect"]
+		if Rect2(r[0], r[1], r[2], r[3]).has_point(pos):
+			return sala["id"]
+	return ""
 
 func _montar_camera() -> void:
 	camera = Camera2D.new()

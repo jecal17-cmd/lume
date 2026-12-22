@@ -34,3 +34,10 @@ topos e tábuas a até ~40 px da linha; uma tábua pintada a mais na esquerda, s
 - M1: ponta direita abre em floresta densa (mesma receita, só a metade direita acima da margem), para a entrada na M2.
 - Testes: test_runner, test_cenas, test_contato, test_mangue, test_gancho, test_bichos_mangue, test_soco = 0 falhas; alcance do Mangue OK.
 - Não rodar tools/harmonizar.py de novo (lê do HEAD, que já contém peças harmonizadas).
+
+## Revisão com capturas do jogo (22/12)
+- O ramo anterior já estava na main (210728d). Nova revisão em `claude/coerencia-passagens-2`.
+- Capturas do jogo em 29 passagens (fim da sala A ao lado do começo da B) mostraram M5 e M7 bem mais escuras e azuis que o resto do Mangue. Ajuste: luminância levantada (gama 0,8) e croma reduzido a 90% da média das salas M3, M4, M6, M9 e M10 (nas pinturas de M5 e M7 inteiras). M6 voltou à versão da main (sem o escurecimento das pontas).
+- Atenção: rodar `godot --headless --import` antes de capturar; a captura usa a textura em cache.
+- Pendente: M5→M6 e M1→M2 ainda trocam de composição (mata fechada contra lagoa aberta); só repintura no Gemini resolve.
+- M6 (22/12): pontas esquerda e direita repintadas no Gemini como mata de mangue ao nível do olho (esquerda e direita 40%, centro, galhos e chão intactos). M1: ponta direita escurecida e adensada, croma/luminância casados com a esquerda da M2. Capturas do jogo em /mnt/project-files/coerencia/jogo/passagens_mangue_v3.jpg.

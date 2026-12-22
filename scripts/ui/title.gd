@@ -7,6 +7,7 @@ var _confirma: VBoxContainer
 var _hud: Node
 
 func _ready() -> void:
+	GameState.sair_do_teste()   # voltou do atalho de teste: restaura o save de verdade
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	# arte de fundo cobrindo a tela toda, em qualquer rotacao
 	var fundo := TextureRect.new()
@@ -56,6 +57,9 @@ func _ready() -> void:
 	else:
 		_botao(col, "Começar", func(): _comecar(true))
 	_botao(col, "Créditos", _creditos)
+	if OS.is_debug_build():   # so no APK de teste (debug); a build final nao tem
+		_botao(col, "TESTE: ir ao Mangue (sem gravar)", func(): _teste("mangue"), 80, 28)
+		_botao(col, "TESTE: ir à Grota (sem gravar)", func(): _teste("grota"), 80, 28)
 	var dica := Label.new()
 	dica.text = "Setas ou A/D movem - Z pula - X ataca - C assobia - Shift desvia - V gancho - B mergulho - N brasa - M mapa - Esc pausa"
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -103,13 +107,13 @@ func _focar(col: VBoxContainer) -> void:
 	if not botoes.is_empty():
 		botoes[0].grab_focus.call_deferred()
 
-func _botao(col: VBoxContainer, texto: String, acao: Callable) -> void:
+func _botao(col: VBoxContainer, texto: String, acao: Callable, altura := 130, fonte := 36) -> void:
 	var centro := CenterContainer.new()
 	col.add_child(centro)
 	var b := Button.new()
 	b.text = texto
-	b.custom_minimum_size = Vector2(520, 130)
-	b.add_theme_font_size_override("font_size", 36)
+	b.custom_minimum_size = Vector2(520, altura)
+	b.add_theme_font_size_override("font_size", fonte)
 	b.pressed.connect(acao)
 	centro.add_child(b)
 
@@ -123,6 +127,10 @@ func _creditos() -> void:
 	_hud.queue_free()
 	_hud = null
 	_focar(_menu)
+
+func _teste(destino: String) -> void:
+	GameState.entrar_no_teste(destino)
+	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
 func _comecar(novo: bool) -> void:
 	if novo:
