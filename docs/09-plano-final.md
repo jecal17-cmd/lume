@@ -157,3 +157,4 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
   as arenas da Mata, Marés e Sertão ainda esperam a pintura.
 - [Toque, antes e depois](arte/revisao/2026-12-20/hud_toque_antes_depois.jpg): as setas de andar viraram um direcional
   de um polegar (com o dedo para cima e para a direita na foto) e os botões da direita, um arco em volta do pulo.
+- 21/12, coerência visual (pedido do Jean): ajuste de tom nas emendas laterais com `tools/harmonizar.py`; ver `docs/17-coerencia-visual.md`. A repintura da R7 espera a escolha dele.
