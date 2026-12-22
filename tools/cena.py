@@ -262,7 +262,17 @@ def montar_pintura(sid, escala):
         a1, b1 = min(th, H - oy), min(tw, W - ox)
         tela[oy + a0:oy + a1, ox + b0:ox + b1] += img[a0:a1, b0:b1] * wgt[a0:a1, b0:b1]
         peso[oy + a0:oy + a1, ox + b0:ox + b1] += wgt[a0:a1, b0:b1]
-    return (tela / np.maximum(peso, 1e-4)).clip(0, 255).astype(np.uint8), info
+    pinta = (tela / np.maximum(peso, 1e-4)).clip(0, 255).astype(np.uint8)
+    # a folga de baixo (150 px do mundo que a camera de toque mostra) nao pode sair preta:
+    # linhas sem pintura no fim espelham a terra de cima, escurecendo um pouco
+    cheias = np.where(pinta.reshape(H, -1).mean(axis=1) > 4)[0]
+    if len(cheias) and cheias[-1] < H - 1:
+        y0 = int(cheias[-1]) + 1
+        n = H - y0
+        for k in range(n):
+            src = y0 - 1 - (k % max(1, y0 - 1))
+            pinta[y0 + k] = (pinta[src].astype(np.float32) * (1.0 - 0.25 * k / max(1, n))).astype(np.uint8)
+    return pinta, info
 
 
 def cmd_montar(a):
