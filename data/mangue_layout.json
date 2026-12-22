@@ -996,9 +996,9 @@
  "bichos": [
   {
    "tipo": "aranha",
-   "x": 1700,
-   "y": 960,
-   "fio": 260
+   "x": 560,
+   "y": 760,
+   "fio": 150
   },
   {
    "tipo": "chama_mare",
