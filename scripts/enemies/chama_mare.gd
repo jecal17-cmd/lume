@@ -16,9 +16,15 @@ const DEGRAU := 26.0         # altura do degrau da toca
 const POSES_TOCA := ["toca", "entrar_1", "entrar_2", "sair"]
 
 var sala := ""
-const CENTRO_BURACO := 0.55   # linha onde o caranguejo some no buraco (0 = topo da arte, 1 = base)
-var _borda: Sprite2D          # a borda da frente do buraco, por cima do caranguejo
-var _cr: Sprite2D             # o caranguejo afundando/saindo do buraco pintado da sala
+const ESC_BURACO := 1.2       # o buraco pintado e um pouco maior que a arte da toca antiga
+const VEL_TOCA := 200.0       # corre ate o buraco ao ouvir o Assobio
+const CORRE_MAX := 1.6        # s; se nao chega (parede), desiste
+const SUBIDA := 0.12          # s para o caranguejo passar do chao para dentro do buraco e voltar
+var _buraco: Sprite2D         # buraco pintado da sala: fica no chao, no lugar de origem do caranguejo
+var _borda: Sprite2D          # borda da frente do buraco, por cima do caranguejo
+var _cr: Sprite2D             # o caranguejo afundando/saindo (clipado na base do buraco)
+var _chao_y := 0.0            # y do mundo onde pisa o caranguejo (base do buraco)
+var _corre := 0.0
 var _tem_arte := -1
 @export var patrol_left := -140.0
 @export var patrol_right := 140.0
@@ -60,22 +66,38 @@ func _arte_da_sala() -> bool:
 		_tem_arte = 1 if sala != "" and _carregar("res://assets/art/bichos/%s_toca_%s_placeholder.png" % [nome, sala]) != null else 0
 	return _tem_arte == 1
 
-## Caranguejo clipado na altura do centro do buraco: afunda (0,3 s), some, e sobe nos ultimos 0,45 s.
+## Cria o buraco pintado no chao, no ponto de origem (uma vez, com o caranguejo no chao).
+func _garantir_buraco() -> void:
+	if _buraco != null or not _arte_da_sala() or not is_on_floor() or get_parent() == null:
+		return
+	_chao_y = global_position.y + tamanho.y / 2.0 + Pes.AFUNDA
+	var tex := _textura("toca")
+	var esc := _escala() * ESC_BURACO
+	_buraco = Sprite2D.new()
+	_buraco.texture = tex
+	_buraco.scale = Vector2(esc, esc)
+	_buraco.global_position = Vector2(_x0, _chao_y - float(tex.get_height()) * esc / 2.0)
+	get_parent().add_child(_buraco)
+	get_parent().move_child(_buraco, get_index())       # desenha antes (atras) do caranguejo
+	_borda = Sprite2D.new()
+	_borda.texture = _carregar("res://assets/art/bichos/%s_borda_%s_placeholder.png" % [nome, sala])
+	_borda.scale = Vector2(esc, esc)
+	_borda.position = _buraco.position
+	_borda.visible = false
+	get_parent().add_child(_borda)
+	_cr = Sprite2D.new()
+	_cr.centered = false
+	_cr.region_enabled = true
+	_cr.visible = false
+	add_child(_cr)
+
+## O caranguejo (mesmo desenho) desce pela abertura: o labio da frente cobre o corpo, e a parte
+## abaixo da base do buraco nao aparece. Sobe nos ultimos 0,45 s e, no fim, volta ao chao.
 func _caranguejo_no_buraco(dentro: float) -> void:
 	var tex := super._textura("parado_1")
-	var buraco := _textura("toca")
-	if tex == null or buraco == null:
+	if tex == null or _buraco == null or _borda.texture == null:
 		return
-	if _cr == null:
-		_cr = Sprite2D.new()
-		_cr.centered = false
-		_cr.region_enabled = true
-		add_child(_cr)
-		_borda = Sprite2D.new()
-		_borda.centered = false
-		_borda.region_enabled = true
-		add_child(_borda)
-	var s := 1.0
+	var s := 1.0                       # 0 = no alto, 1 = todo dentro
 	if dentro < 0.3:
 		s = dentro / 0.3
 	elif _toca < 0.45:
@@ -83,33 +105,45 @@ func _caranguejo_no_buraco(dentro: float) -> void:
 	var esc := _escala()
 	var w := float(tex.get_width())
 	var h := float(tex.get_height())
-	var base := tamanho.y / 2.0 + Pes.AFUNDA
-	var yc := base - float(buraco.get_height()) * esc * (1.0 - CENTRO_BURACO)
+	var hb := float(_buraco.texture.get_height()) * _buraco.scale.y
+	var base := _chao_y - global_position.y                 # chao, no espaco do caranguejo
+	var assento := base - hb * 0.18                         # base do corpo quando assentado no buraco
+	var passo := 0.0                                        # 0 = no chao, 1 = assentado
+	if dentro < SUBIDA:
+		passo = dentro / SUBIDA
+	elif _toca < SUBIDA:
+		passo = _toca / SUBIDA
+	else:
+		passo = 1.0
+	var y_base := lerpf(base, assento, passo) + s * (h * esc + hb)
+	var visivel_h := clampf(base - hb * 0.1 - (y_base - h * esc), 1.0, h * esc)   # nada abaixo da borda de baixo do buraco
 	_cr.texture = tex
 	_cr.scale = Vector2(esc, esc)
 	_cr.flip_h = _frente < 0.0
-	_cr.region_rect = Rect2(0.0, 0.0, w, maxf(h * (1.0 - s), 1.0))
-	_cr.position = Vector2(-w * esc / 2.0, yc + s * h * esc - h * esc)
+	_cr.region_rect = Rect2(0.0, 0.0, w, visivel_h / esc)
+	_cr.position = Vector2(-w * esc / 2.0, y_base - h * esc)
 	_cr.visible = s < 1.0
-	var hb := float(buraco.get_height())
-	_borda.texture = buraco
-	_borda.scale = Vector2(esc, esc)
-	_borda.region_rect = Rect2(0.0, hb * CENTRO_BURACO, float(buraco.get_width()), hb * (1.0 - CENTRO_BURACO))
-	_borda.position = Vector2(-float(buraco.get_width()) * esc / 2.0, yc)
-	_borda.visible = _cr.visible
+	_borda.modulate.a = passo
+	_borda.visible = _cr.visible and passo > 0.0
 
 func _mover(delta: float) -> void:
 	_t += delta
 	velocity.y += GRAVIDADE * delta
+	_garantir_buraco()
 	if _toca <= 0.0 and _cr != null:
 		_cr.visible = false
 		_borda.visible = false
+	sprite.visible = true
+	if _corre > 0.0 and _toca <= 0.0:
+		_correr_ao_buraco(delta)
+		return
 	if _toca > 0.0:
 		_toca -= delta
 		velocity.x = 0.0
 		var dentro := TOCA - _toca       # entra afundando na lama e sai espiando
-		if _arte_da_sala():
+		if _buraco != null:
 			pose = "toca"                # buraco da sala; o caranguejo (mesmo desenho) afunda e sai dele
+			sprite.visible = false       # o buraco ja esta pintado no chao
 			_caranguejo_no_buraco(dentro)
 		elif dentro < 0.12:
 			pose = "entrar_1"
@@ -207,6 +241,33 @@ func _ao_levar_dano(de: Vector2) -> void:
 	velocity.x = signf(global_position.x - de.x) * 200.0
 
 func _ao_assobio(_s: float) -> void:
+	if _buraco != null:
+		if _toca <= 0.0 and _corre <= 0.0:
+			_corre = CORRE_MAX       # corre ate o buraco (a toca fica nele, nao onde ele estava)
+		return
+	_entrar_na_toca()
+
+## Corre de lado ate o buraco da sala e entra nele.
+func _correr_ao_buraco(delta: float) -> void:
+	_corre -= delta
+	var dx := _x0 - global_position.x
+	if absf(dx) < 5.0:
+		global_position.x = _x0
+		velocity.x = 0.0
+		_corre = 0.0
+		_entrar_na_toca()
+		move_and_slide()
+		return
+	if _corre <= 0.0:
+		velocity.x = 0.0
+		move_and_slide()
+		return
+	velocity.x = signf(dx) * VEL_TOCA
+	_fase += delta * 14.0
+	pose = "andando_%d" % (1 + int(_fase) % 6)
+	move_and_slide()
+
+func _entrar_na_toca() -> void:
 	_toca = TOCA
 	hitbox.set_deferred("monitoring", false)
 	# a toca e um montinho de lama: um degrau baixo em que a Lume pisa

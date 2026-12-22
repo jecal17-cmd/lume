@@ -80,6 +80,17 @@ func _ready() -> void:
 	ok(not c._cr.visible, "buraco da sala: o caranguejo sumiu dentro dele")
 	await _quadros(110)
 	ok(not c.na_toca() and not c._cr.visible, "buraco da sala: ele saiu e o buraco acabou")
+	# o buraco fica no chao; longe dele, o caranguejo corre ate la antes de afundar
+	ok(c._buraco != null and is_equal_approx(c._buraco.global_position.x, c._x0), "o buraco da sala fica no lugar de origem")
+	c.global_position.x += 90.0
+	await _quadros(2)
+	c.atordoar(2.0)
+	await _quadros(6)
+	ok(not c.na_toca(), "Assobio longe do buraco: ele corre primeiro")
+	await _quadros(40)
+	ok(c.na_toca() and is_equal_approx(c.global_position.x, c._x0), "chegou ao buraco e entrou nele")
+	await _quadros(140)
+	ok(not c.na_toca(), "saiu do buraco")
 	# sala sem arte cai na toca padrao
 	c.sala = "sala_sem_arte"
 	ok(c._textura("toca") != null, "toca sem arte da sala usa a padrao")
