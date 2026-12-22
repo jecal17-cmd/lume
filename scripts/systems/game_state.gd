@@ -78,6 +78,32 @@ func new_game() -> void:
 	data["marcas"] = []
 	save_game()
 
+## Atalho de teste (so em build de debug, botao no titulo): comeca direto numa area com os poderes
+## anteriores, SEM gravar no save normal. Ao voltar ao titulo, `sair_do_teste` restaura o save de verdade.
+var save_teste := false
+var _data_antes := {}
+
+func entrar_no_teste(destino: String) -> void:
+	if not save_teste:
+		_data_antes = data.duplicate(true)
+	save_teste = true
+	new_game()
+	data["planar"] = true
+	data["gancho"] = true
+	data["fenda_curada"] = true
+	data["licao_assobio"] = true
+	data["area"] = destino
+	data["checkpoint_area"] = destino
+	if destino == "grota":
+		data["mangue_curado"] = true
+
+func sair_do_teste() -> void:
+	if not save_teste:
+		return
+	save_teste = false
+	data = _data_antes.duplicate(true)
+	_data_antes = {}
+
 func continue_game() -> bool:
 	return data.get("has_save", false) and data.get("started", false)
 
@@ -159,6 +185,8 @@ func set_planar(value: bool) -> void:
 	save_game()
 
 func save_game() -> void:
+	if save_teste:
+		return   # atalho de teste: nada vai para o save normal
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data, "  "))
