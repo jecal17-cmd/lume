@@ -266,72 +266,6 @@
    "tipo": "chao"
   },
   {
-   "x": 20545,
-   "y": 1880,
-   "w": 415,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 20890,
-   "y": 1762,
-   "w": 405,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 21615,
-   "y": 1920,
-   "w": 415,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 21935,
-   "y": 1800,
-   "w": 400,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 22930,
-   "y": 1906,
-   "w": 390,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
-   "x": 23270,
-   "y": 1788,
-   "w": 400,
-   "h": 40,
-   "tipo": "raizes",
-   "irregular": [
-    "base"
-   ],
-   "galho_topo": true
-  },
-  {
    "x": 24960,
    "y": 1016,
    "w": 9600,
@@ -778,6 +712,50 @@
    "w": 7680,
    "h": 20,
    "tipo": "teto"
+  },
+  {
+   "x": 20580,
+   "y": 1635,
+   "w": 180,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 21125,
+   "y": 1722,
+   "w": 230,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 22800,
+   "y": 1862,
+   "w": 360,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
+  },
+  {
+   "x": 23140,
+   "y": 1695,
+   "w": 160,
+   "h": 40,
+   "tipo": "raizes",
+   "irregular": [
+    "base"
+   ],
+   "galho_topo": true
   }
  ],
  "aguas": [
