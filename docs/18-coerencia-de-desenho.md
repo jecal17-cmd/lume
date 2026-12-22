@@ -42,3 +42,11 @@ Ver mensagem na thread. Este documento é a base; não mexe na main.
 - M6: só as pontas foram repintadas (esquerda x<~1750, direita x>~2300 do mundo da sala). Mangue baixo que cresce em névoa até a árvore gigante; o meio (árvore, galhos, ponte) ficou como estava. Chão e linha d'água na mesma altura de M5 e M7.
 - Receita Gemini: molde com a tira pintada do vizinho no canto; para a ponta direita da M6 espelhar o molde (tira do vizinho à esquerda) e espelhar o resultado. O Gemini tende a pintar o chão ~8% mais alto que o molde: deslocar a pintura para baixo ao montar. Às vezes ignora a tira: misturar a borda com o painel vizinho (rampa de 25%).
 - Pendente: tom da M3 (escura) contra a M4 (clara); M2; toca M7→M8; aros do gancho pintados; entradas nas Raízes.
+
+## Andamento (22/12, parte 3): emendas M3→M4, M7→M8, R5→R6, R7→R8
+- M4: começo repintado (galho pendurado da M3, névoa escura clareando para lama e mangue baixo).
+- M7→M8: fim da M7 com margem seca e boca da toca sobre o chão (Jean: a entrada não pode se misturar com a água; a água ficou só na ponta esquerda, mais baixa).
+- R6: começo repintado como saída da árvore oca (da R5) para a falésia; a pintura nova foi deslocada para o chão pintado ficar na linha física.
+- R7: boca de caverna em arco na parede direita, em cima da laje mais baixa, que leva à R8.
+- Receita: o Gemini ignora a posição horizontal de vãos do molde: usar a pintura nova só onde a física bate e misturar o resto com a antiga (rampa de 20 a 40%). Para uma peça só de mudança (caverna), mandar a pintura inteira e pedir "uma mudança" e colar apenas a região.
+- Pendente: sala 2 (escala dos troncos), aros do gancho pintados em galhos baixos (M5/M7), Grota G3→G4 e G9→G10.
