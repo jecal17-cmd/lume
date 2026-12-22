@@ -152,7 +152,7 @@ func _ready() -> void:
 	ok(p.global_position.x > 29500 and p.light == p.max_light, "M5: chega depois dos escondidos (%s)" % p.global_position)
 
 	# M7: a corrente mais longa do canal
-	await _por(Vector2(45150, 1960))
+	await _por(Vector2(44800, 2020))
 	ok(await _corrente(["no_m7_c0", "no_m7_c1", "no_m7_c2", "no_m7_c3", "no_m7_c4", "no_m7_c5", "no_m7_c6"]) == 7, "M7: sete nos seguidos")
 	await _soltar_planando()
 	ok(p.global_position.x > 48600 and p.light == p.max_light, "M7: atravessa o canal (%s)" % p.global_position)
