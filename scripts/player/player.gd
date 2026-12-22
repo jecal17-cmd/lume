@@ -145,6 +145,15 @@ const TEX_GANCHO_PENDURADA: Array[Texture2D] = [
 const TEX_ONDAS: Texture2D = preload("res://assets/art/lume_ondas_placeholder.png")
 const ESCALAR_PASSOS := 5.0      # puxadas por segundo subindo ou descendo o cipo
 const BASE_SCALE := Vector2(1.3, 1.3)
+# A Lume evoluida (pedido do Jean, 22/12): na luta do Boitata ela se descobre na ave branca dos ecos, com o corpo
+# e o tamanho da garca e tudo o que e dela (olho, crista, cajado e lamparina). Quadros em assets/art/garca, um para
+# cada quadro da Lume; a colisao nao muda. Mais forca: a bicada vale 2 e alcanca mais (pescoco longo).
+const OFFSET_GARCA := -100.0     # os quadros da garca tem 400x400 e o pe no mesmo lugar do pe da Lume
+const FORCA_GARCA := 2
+const ALCANCE_GARCA := 70.0
+const CAIXA_GARCA := 1.4
+var garca := false
+var _garca_tex := {}
 const ALTURA_SPRITE := -23.0    # pes 3 px dentro da superficie (Pes.AFUNDA); antes eram 9 px, parecia afundar
 const SHADER_PARADA: Shader = preload("res://assets/art/lume_parada_placeholder.gdshader")
 
@@ -189,6 +198,7 @@ func _ready() -> void:
 	gancho.set_script(preload("res://scripts/player/gancho.gd"))
 	add_child(gancho)
 	can_mergulho = GameState.data.get("mergulho", false)
+	garca = GameState.data.get("garca", false)
 	can_brasa = GameState.data.get("brasa", false)
 	nado = Node2D.new()
 	nado.name = "Nado"
@@ -484,7 +494,8 @@ func is_planando() -> bool:
 func _atacar() -> void:
 	_attack_cd = ATTACK_CD
 	_acertados.clear()
-	attack_box.position.x = 44.0 * facing
+	attack_box.position.x = (ALCANCE_GARCA if garca else 44.0) * facing
+	attack_box.scale = Vector2.ONE * (CAIXA_GARCA if garca else 1.0)
 	attack_shape.disabled = false
 	get_tree().create_timer(ATTACK_TIME).timeout.connect(func(): attack_shape.disabled = true)
 	# animacao do bico + pequeno impulso visual
@@ -500,6 +511,25 @@ func _assobiar() -> void:
 	_tocar("assobio")
 	assobiou.emit()
 
+## A bicada: 1, ou FORCA_GARCA depois da evolucao.
+func forca_bicada() -> int:
+	return FORCA_GARCA if garca else 1
+
+## Na luta do Boitata ela se descobre na ave branca dos ecos. Fica assim (salvo).
+func evoluir() -> void:
+	garca = true
+	GameState.data["garca"] = true
+
+## O quadro da garca que corresponde a um quadro da Lume (o mesmo nome em assets/art/garca).
+func _garca_de(tex: Texture2D) -> Texture2D:
+	if tex == null:
+		return tex
+	if not _garca_tex.has(tex):
+		var n := tex.resource_path.get_file().get_basename().trim_prefix("lume_").trim_suffix("_placeholder")
+		var c := "res://assets/art/garca/garca_%s_placeholder.png" % n
+		_garca_tex[tex] = load(c) if ResourceLoader.exists(c) else tex
+	return _garca_tex[tex]
+
 func _on_attack_hit(body: Node) -> void:
 	_bicar(body)
 
@@ -511,7 +541,7 @@ func _bicar(body: Node) -> void:
 	_acertados[body] = true
 	_protegida[body] = _agora() + PROTEGIDA
 	var pega: bool = not body.has_method("pode_levar_bicada") or body.pode_levar_bicada()
-	body.levar_dano(1, global_position)
+	body.levar_dano(forca_bicada(), global_position)
 	if pega:
 		Impacto.bicada(body, global_position, body.get("_dying") == true)
 	else:   # casco, bola, teto: o bico resvala (so a faisca, sem pausa)
@@ -760,6 +790,10 @@ func _update_visual(delta: float) -> void:
 		sprite.texture = TEX_JUMP
 	else:
 		sprite.texture = TEX_FALL
+	var base_tex := sprite.texture     # o quadro da Lume; na forma de garca, o mesmo quadro da garca
+	if garca:
+		sprite.texture = _garca_de(base_tex)
+	sprite.offset.y = OFFSET_GARCA if garca else 0.0
 	# no cipo: cada puxada sobe o corpo e inclina um pouco, de um lado e do outro
 	sprite.rotation = 0.0
 	_degrau = move_toward(_degrau, 0.0, delta * maxf(180.0, absf(_degrau) * 12.0))
@@ -780,7 +814,7 @@ func _update_visual(delta: float) -> void:
 		sprite.rotation = -gancho.angulo * 1.15
 	# cantando em movimento (andando, no ar, planando, no cipo): a pose do movimento continua
 	# e as ondas saem do bico
-	var cantando_movendo := _assobio_anim_t > 0.0 and sprite.texture != TEX_ASSOBIO
+	var cantando_movendo := _assobio_anim_t > 0.0 and base_tex != TEX_ASSOBIO
 	_ondas.visible = cantando_movendo
 	if cantando_movendo:
 		_ondas.flip_h = sprite.flip_h
@@ -792,8 +826,8 @@ func _update_visual(delta: float) -> void:
 	glow.scale = glow.scale.move_toward(Vector2.ONE * lerpf(0.25, 1.8, frac), delta * 3.0)
 	glow.modulate.a = lerpf(0.08, 0.6, frac) * pista.brilho()
 	# parada, ela respira e a chama tremula (o brilho em volta acompanha)
-	var parada := sprite.texture == TEX_IDLE
-	sprite.material = _mat_parada if parada else null
+	var parada := base_tex == TEX_IDLE
+	sprite.material = _mat_parada if parada and not garca else null   # o respirar e medido no desenho da Lume
 	if parada:
 		var t := Time.get_ticks_msec() / 1000.0
 		glow.modulate.a *= 1.0 + 0.10 * sin(t * 7.3) + 0.06 * sin(t * 13.1 + 1.7)

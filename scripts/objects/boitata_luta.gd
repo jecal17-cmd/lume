@@ -6,7 +6,9 @@ extends "res://scripts/objects/luta_chefe.gd"
 ##    Cada bicada faz a lamparina responder: ela ganha 1 de luz perto do fogo dele. Tres.
 ## 3. Aneis de fogo saem dele com uma falha. Bicada e canto nao servem. A Brasa acesa perto dele o faz
 ##    parar: e o mesmo fogo. Tres vezes.
-## 4. Ele baixa a cabeca. Uma ave grande de luz aparece acima da lamparina. As bolhas sobem.
+## 4. Ele baixa a cabeca. Uma ave grande de luz aparece acima da lamparina, desce e entra nela: a Lume se descobre
+##    na ave branca dos ecos (pedido do Jean, 22/12: so depois da luta; ate la ela e a Lume pequena e preta).
+##    As bolhas sobem.
 ## Valores para afinar jogando.
 
 const ACERTOS := [3, 3, 3]
@@ -238,6 +240,12 @@ func _ciclo_aneis(g: int) -> bool:
 		_b.presente(true)
 	return true
 
+## A Lume se descobre: a ave de luz que desceu sobre a lamparina entra nela, um clarao e ela e a ave branca.
+func _evoluir() -> void:
+	Impacto.faiscas(get_parent(), _player.global_position + Vector2(0, -80), Color(0.85, 1.0, 0.95), 40, 320.0)
+	Impacto.tremer(get_viewport(), 6.0, 0.5)
+	_player.evoluir()
+
 # ---------- final ----------
 func _final(g: int) -> void:
 	_sopro = 0.0
@@ -254,9 +262,12 @@ func _final(g: int) -> void:
 	if not await _esperar(0.8, g):
 		return
 	create_tween().tween_property(self, "_ave", 1.0, 1.8).set_trans(Tween.TRANS_SINE)
-	if not await _esperar(3.4, g):
+	if not await _esperar(2.6, g):
 		return
-	create_tween().tween_property(self, "_ave", 0.0, 1.4)
+	_evoluir()
+	create_tween().tween_property(self, "_ave", 0.0, 0.6)
+	if not await _esperar(2.0, g):
+		return
 	_calmo = true
 	for n in get_tree().get_nodes_in_group("bolhas_banidas"):
 		n.ouvir_assobio()

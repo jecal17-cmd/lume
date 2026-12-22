@@ -1,7 +1,7 @@
 extends Node2D
 ## Demonstracao (nao e teste): tira uma foto da sala. Uso:
 ## godot --rendering-driver opengl3 res://test/captura.tscn -- --x=11000 --y=0 --out=/tmp/a.png [--acordar] [--fisico] [--tecla=move_up]
-## --toque: HUD de toque com todos os poderes; --polegar=dx:dy poe um dedo no direcional
+## --garca: a Lume evoluida; --toque: HUD de toque com todos os poderes; --polegar=dx:dy poe um dedo no direcional
 func _arg(n: String, d: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + n + "="):
@@ -15,6 +15,8 @@ func _ready() -> void:
 	if area != "":
 		nivel.caminho_layout = "res://data/%s_layout.json" % area
 	add_child(nivel)
+	if OS.get_cmdline_user_args().has("--garca"):   # a Lume evoluida (depois do Boitata)
+		GameState.data["garca"] = true
 	var player = load("res://scenes/player/player.tscn").instantiate()
 	player.position = Vector2(float(_arg("x", "200")), float(_arg("y", "900")))
 	add_child(player)

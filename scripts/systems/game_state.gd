@@ -25,6 +25,7 @@ var data := {
 	"gancho": false,                 # Raiz-gancho (Raiz-mestra, sala M4)
 	"mergulho": false,               # Manguezal das mares
 	"brasa": false,                  # Sertao de Brasa
+	"garca": false,                  # a Lume evoluida, desde a luta do Boitata (docs/15)
 	"items": [],
 	"echoes": [],
 	"murais": [],

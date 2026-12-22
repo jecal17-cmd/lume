@@ -147,6 +147,14 @@ func _boitata() -> void:
 	ok(p.light == 6 or p.light == p.max_light, "a lamparina responde ao fogo dele (%d)" % p.light)
 	await _bicar(luta, 2)
 	ok(luta.estado == "fase3", "mais duas: fase 3 (%s)" % luta.estado)
+	ok(not p.garca and p.forca_bicada() == 1, "na luta ela ainda e a Lume pequena e preta")
+	var faltam := []
+	for v in p.get_script().get_script_constant_map().values():
+		for tex in (v if v is Array else [v]):
+			if tex is Texture2D and tex.resource_path.contains("/lume_") and not tex.resource_path.contains("ondas") and not tex.resource_path.contains("pendurada"):   # pendurada no gancho ela usa os quadros do cipo
+				if not p._garca_de(tex).resource_path.contains("/garca/"):
+					faltam.append(tex.resource_path.get_file())
+	ok(faltam.is_empty(), "todo quadro da Lume tem o da garca (faltam %s)" % [faltam])
 	t = 0
 	while luta._aneis.is_empty() and t < 600:
 		await _quadros(1)
@@ -170,6 +178,10 @@ func _boitata() -> void:
 		await _quadros(1)
 		t += 1
 	ok(GameState.data["coracao_curado"], "ele baixa a cabeca e os cantos sobem")
+	ok(p.garca and GameState.data["garca"], "depois da luta ela se descobre na ave branca dos ecos")
+	await _quadros(2)
+	ok(p.sprite.texture.resource_path.contains("/garca/"), "os quadros sao da garca (%s)" % p.sprite.texture.resource_path)
+	ok(p.forca_bicada() == 2, "a bicada da Lume evoluida vale 2")
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	await _quadros(60)
