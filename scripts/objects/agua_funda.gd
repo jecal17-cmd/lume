@@ -7,6 +7,8 @@ const AFUNDA := 24.0     # px abaixo da superficie em que a agua pega (pe molhad
 
 var tamanho := Vector2(400, 200)
 var desenhar := true
+## y do mundo a partir do qual a agua e desenhada (acima dele a area de nado vale, mas a pintura da sala vizinha aparece).
+var desenho_de_y := -INF
 ## Para onde a agua devolve a Lume (a mare do soco-boi: a raiz alta). INF: o ultimo chao seguro.
 var volta := Vector2.INF
 var _t := 0.0
@@ -85,10 +87,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not desenhar:
 		return
-	draw_rect(Rect2(Vector2.ZERO, tamanho), Color(0.12, 0.2, 0.22, 0.72))
+	var topo := maxf(0.0, desenho_de_y - position.y)
+	if topo >= tamanho.y:
+		return
+	draw_rect(Rect2(Vector2(0.0, topo), Vector2(tamanho.x, tamanho.y - topo)), Color(0.12, 0.2, 0.22, 0.72))
 	var pts := PackedVector2Array()
 	var n := int(tamanho.x / 40.0) + 1
 	for i in range(n + 1):
 		var x := minf(i * 40.0, tamanho.x)
-		pts.append(Vector2(x, sin(_t * 2.0 + x * 0.03) * 3.0))
+		pts.append(Vector2(x, topo + sin(_t * 2.0 + x * 0.03) * 3.0))
 	draw_polyline(pts, Color(0.75, 0.88, 0.92, 0.6), 3.0)
