@@ -267,4 +267,4 @@ e `chama_mare_borda_<sala>_placeholder.png` (a borda da frente, gerada por `pyth
 O level_builder diz ao bicho em que sala ele está. Com a arte da sala, o Assobio faz o caranguejo correr (200 px/s,
 no máximo 1,6 s) até o buraco, e então afundar nele (0,3 s), sumir e subir nos últimos 0,45 s; a borda da frente
 curva cobre o corpo. A toca de 2 s e o degrau de 26 px contam a partir da chegada e agora ficam no buraco, não onde
-ele estava. Sem a arte da sala vale a toca antiga. Feitas: M2. Faltam: M1, M4, M5, M7, M8, M6, M9.
+ele estava. Sem a arte da sala vale a toca antiga. Feitas: M2, M4, M5, M7. Faltam: M1, M8, M6, M9. Ferramentas: `tools/recortar_toca.py <sala> <captura> <caixa>` (recorta do magenta e chama `tools/borda_toca.py`).
