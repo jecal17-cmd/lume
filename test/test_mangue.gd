@@ -205,7 +205,7 @@ func _ready() -> void:
 	await _esperar(0.1)
 	Input.action_release("move_up")
 	await _esperar(0.5)
-	ok(p.global_position.distance_to(Vector2(12950, 1380)) < 80, "o atalho leva ao galho alto do Lodo baixo (%s)" % p.global_position)
+	ok(p.global_position.distance_to(Vector2(12950, 1278)) < 80, "o atalho leva ao galho alto do Lodo baixo (%s)" % p.global_position)
 
 	# volta as Raizes: o no da laje da sala 2 leva a pena 6
 	await _por(Vector2(31410, 1670))

@@ -135,6 +135,12 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   baixo foi colado como esboço e o Gemini só repintou e fundiu. A física segue a borda pintada; porta, pouso, chegada
   e caranguejo foram para o chão novo, e o começo da M2 desceu junto. Chama-maré 1,9 vez maior (cerca de 2/3 da
   Lume, pedido dele), com a colisão junto; a aranha da M1 pende da pedra da fenda, porque não há teto na sala.
+- 23/12, M2 nova (aprovada a M1): pintada em 6 janelas encadeadas sobre um esboço meu com a física; cada janela
+  leva à esquerda o trecho já pintado, e a primeira, a borda da M1. O Gemini pôs o chão na altura da M1, então a M2
+  inteira subiu 102 px (chão em 1957; galhos, nós, poças, bichos e a porta do atalho juntos, e o destino do atalho
+  da M11). A árvore do cipó saiu com dois galhos em arco em vez do galho chato: o caminho e a lacraia seguem os
+  galhos pintados (`trilho`); o cipó agora é pintado. A aranha pende do galho baixo da primeira árvore. A M3 ainda
+  começa em 2035: degrau de 78 px até ela ser repintada.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
