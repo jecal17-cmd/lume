@@ -1564,8 +1564,8 @@
       "y": 1700,
       "area": "mangue",
       "alvo": [
-        250,
-        921
+        330,
+        1331
       ],
       "requer": "fenda_curada",
       "arte": false,

@@ -94,7 +94,7 @@ func _ready() -> void:
 	Input.action_release("move_up")
 	await _esperar(1.4)
 	ok(GameState.area() == "mangue", "a Fenda leva ao Mangue Calado")
-	ok(p.global_position.distance_to(Vector2(250, 860)) < 80, "chega no alto da Boca da Fenda (%s)" % p.global_position)
+	ok(p.global_position.distance_to(Vector2(330, 1355)) < 80, "chega no alto da Boca da Fenda (%s)" % p.global_position)
 	ok(not game.get_node("Musica").playing, "no mangue a musica some")
 	await _esperar(0.5)
 	ok(p.is_on_floor(), "pisa no chao da chegada")
@@ -112,7 +112,7 @@ func _ready() -> void:
 			break
 	Input.action_release("move_right")
 	ok(p.global_position.x >= 4000.0 and no_ar <= 0.25, "M1: desce andando ate a M2, sem sair do chao (%.1f s, %s)" % [desce, p.global_position])
-	ok(absf(p.global_position.y - 1849.0) < 12.0, "M1: chega na altura do chao da M2 (%s)" % p.global_position)
+	ok(absf(p.global_position.y - 1940.0) < 12.0, "M1: chega na altura do chao da M2 (%s)" % p.global_position)
 	Input.action_press("move_left")
 	desce = 0.0
 	while p.global_position.x > 400.0 and desce < 20.0:
@@ -210,7 +210,7 @@ func _ready() -> void:
 	# volta as Raizes: o no da laje da sala 2 leva a pena 6
 	await _por(Vector2(31410, 1670))
 	GameState.data["area"] = "mangue"
-	await _por(Vector2(120, 870))
+	await _por(Vector2(200, 1330))
 	await get_tree().process_frame
 	Input.action_press("move_up")
 	await _esperar(0.1)

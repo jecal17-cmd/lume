@@ -130,6 +130,11 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   ar acabar. Agora o pulo seguro nada para cima, o fôlego é de 20 s e o toque tem um direcional de um polegar (andar,
   subir, descer) no lugar das setas; os botões da direita ficaram em arco em volta do pulo (docs/01).
 - 20/12, `tools/alcance.py`: as fatias de 8 px de uma rampa em polígono contam como o mesmo chão (o pé sobe até 10 px).
+- 23/12, mangue refeito do zero (pedido do Jean), M1 na escala nova: mangues baixos de 4 a 5 vezes a altura da Lume,
+  muito céu e lagoa. O Gemini não segue rampa em guia de cores chapadas (punha água onde era chão), então o barranco de
+  baixo foi colado como esboço e o Gemini só repintou e fundiu. A física segue a borda pintada; porta, pouso, chegada
+  e caranguejo foram para o chão novo, e o começo da M2 desceu junto. Chama-maré 1,9 vez maior (cerca de 2/3 da
+  Lume, pedido dele), com a colisão junto; a aranha da M1 pende da pedra da fenda, porque não há teto na sala.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -165,3 +170,5 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [Toque, antes e depois](arte/revisao/2026-12-20/hud_toque_antes_depois.jpg): as setas de andar viraram um direcional
   de um polegar (com o dedo para cima e para a direita na foto) e os botões da direita, um arco em volta do pulo.
 - 21/12, coerência visual (pedido do Jean): ajuste de tom nas emendas laterais com `tools/harmonizar.py`; ver `docs/17-coerencia-visual.md`. A repintura da R7 espera a escolha dele.
+- [M1 nova, antes e depois](arte/revisao/2026-12-23/m1_v2_antes_depois.jpg) e [a sala inteira](arte/revisao/2026-12-23/m1_v2_sala.jpg):
+  escala nova do mangue e caranguejo maior. Espera o sim do Jean antes da M2.

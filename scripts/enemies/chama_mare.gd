@@ -19,6 +19,7 @@ var sala := ""
 const ESC_BURACO := 1.2       # o buraco pintado e um pouco maior que a arte da toca antiga
 const VEL_TOCA := 200.0       # corre ate o buraco ao ouvir o Assobio
 const CORRE_MAX := 1.6        # s; se nao chega (parede), desiste
+const TAMANHO := 1.9            # pedido do Jean (23/12): cerca de 2/3 da altura da Lume (era 1/3)
 const SUBIDA := 0.12          # s para o caranguejo passar do chao para dentro do buraco e voltar
 var _buraco: Sprite2D         # buraco pintado da sala: fica no chao, no lugar de origem do caranguejo
 var _borda: Sprite2D          # borda da frente do buraco, por cima do caranguejo
@@ -44,12 +45,13 @@ var _lado_vira := 1.0        # para onde ele esta virando
 func _init() -> void:
 	nome = "chama_mare"
 	pose_ref = "andando_1"
-	largura_arte = 84.0
-	tamanho = Vector2(52, 30)
+	largura_arte = 84.0 * TAMANHO
+	tamanho = Vector2(52, 30) * TAMANHO
 	cor = Color(0.55, 0.5, 0.42)
 	hp = 2
 
 func _iniciar() -> void:
+	global_position.y -= (tamanho.y - 30.0) / 2.0   # as posicoes do mapa sao do caranguejo de 30 px: pes no mesmo chao
 	_x0 = global_position.x
 
 func _textura(p: String) -> Texture2D:
