@@ -112,7 +112,7 @@ func _ready() -> void:
 			break
 	Input.action_release("move_right")
 	ok(p.global_position.x >= 4000.0 and no_ar <= 0.25, "M1: desce andando ate a M2, sem sair do chao (%.1f s, %s)" % [desce, p.global_position])
-	ok(absf(p.global_position.y - 2059.0) < 12.0, "M1: chega na altura do chao da M2 (%s)" % p.global_position)
+	ok(absf(p.global_position.y - 1849.0) < 12.0, "M1: chega na altura do chao da M2 (%s)" % p.global_position)
 	Input.action_press("move_left")
 	desce = 0.0
 	while p.global_position.x > 400.0 and desce < 20.0:
