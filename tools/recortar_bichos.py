@@ -1,5 +1,7 @@
 """Recorta uma folha de poses (fundo magenta) em quadros PNG com alpha.
 uso: recortar_bichos.py folha.jpg LARGURA_UTIL COLS ROWS bicho pose1,pose2,... [ALTURA_REF (ou ESCALA <=5)] [saida]
+ - COLS 0: acha as figuras sozinho (manchas separadas por magenta), em linhas de cima para baixo e da esquerda
+   para a direita; ROWS diz quantas linhas a folha tem.
  - poses '-' sao puladas; todas as poses usam a MESMA escala: a maior altura da folha vira ALTURA_REF px.
  - cada pose e a maior mancha da celula (tira penas/ruido soltos); pes na base do recorte."""
 import sys, numpy as np
@@ -26,9 +28,28 @@ fg = np.where((al > 0.97)[..., None] & ~miolo[..., None], fg, fg)
 cast = (fg[..., 2] > fg[..., 1] + 30) & (fg[..., 0] > fg[..., 1] + 30)
 fg[..., 2] = np.where(cast, fg[..., 1] + (fg[..., 2] - fg[..., 1]) * 0.25, fg[..., 2])
 rgba = np.dstack([fg, al * 255]).astype(np.uint8)
-H = im.height; cw, ch = w // cols, H // rows
+H = im.height
+celulas = None
+if cols == 0:
+    mask0 = rgba[..., 3] > 60
+    for it in (14, 8, 5, 3, 1):     # figuras juntas: aperta a uniao ate achar uma por pose
+        lab0, n0 = ndi.label(ndi.binary_dilation(mask0, iterations=it))
+        tam0 = ndi.sum(mask0, lab0, range(1, n0 + 1))
+        obj = [k + 1 for k in range(n0) if tam0[k] > tam0.max() * 0.06]   # sem fiapos soltos
+        if len(obj) >= len(poses): break
+    sl = {k: ndi.find_objects((lab0 == k).astype(int))[0] for k in obj}
+    obj.sort(key=lambda k: (int((sl[k][0].start + sl[k][0].stop) / 2 / (H / rows)), sl[k][1].start))
+    celulas = [(sl[k], lab0 == k) for k in obj]
+    cols = 1
+cw, ch = w // cols, H // rows
 caixas = []
 for i, p in enumerate(poses):
+    if celulas is not None:
+        if p == "-" or i >= len(celulas): caixas.append(None); continue
+        (sy, sx), so = celulas[i]
+        cel = rgba[sy, sx].copy(); cel[..., 3] = np.where(so[sy, sx], cel[..., 3], 0)
+        ys, xs = np.where(cel[..., 3] > 20)
+        caixas.append((cel, xs.min(), ys.min(), xs.max()+1, ys.max()+1, p)); continue
     if p == "-": caixas.append(None); continue
     r, c = divmod(i, cols)
     cel = rgba[r*ch:(r+1)*ch, c*cw:(c+1)*cw]

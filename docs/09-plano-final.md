@@ -150,6 +150,14 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   a água subiu à superfície. O nó 4 da M5 se pega pulando da ponta da margem. Nadando na superfície, a Lume bate as
   asas em vez da pose de pé. (3) toca: volta a mecânica antiga (ele cava onde está); só a terra do montinho segue a
   sala (`tools/toca_solo.py`). As bordas e o buraco fixo saíram.
+- 24/12, sprites dos inimigos novos (pedido do Jean): 12 bichos que só tinham o desenho simples ganharam arte do
+  Gemini (fundo magenta, uma folha por área, os sprites atuais de referência de estilo, todos olhando para a
+  esquerda como manda o código): medusa, ostra, moreia, cobra-cipó, louva-a-deus, cigarra, traça, calango,
+  escorpião, salamandra, jabuti e fagulha, cada um com as poses que o script pede e a pose `caido` do Desfecho.
+  Ciclos de andar e voar em quadros (o calango e o escorpião repetem o 2º quadro como 4º). A cobra é cabeça mais
+  uma textura repetida de corpo na linha que já existia. A escala de alguns foi fixada em `largura_arte` (louva,
+  cigarra, calango, escorpião, salamandra, jabuti) para ficarem menores que a Lume. As formigas mantêm a arte de
+  antes. `tools/recortar_bichos.py` com COLS 0 acha as figuras sozinho.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -189,3 +197,4 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
   escala nova do mangue e caranguejo maior. Espera o sim do Jean antes da M2.
 - [Revisão de 24/12](arte/revisao/2026-12-24/caverna_agua_toca.jpg): a Lume entrando nas cavernas, caindo na água
   depois da margem, e o caranguejo escondido com a terra de cada sala ([as poses sobre a pintura](arte/revisao/2026-12-24/toca_terra_da_sala.jpg)).
+- [Sprites novos dos inimigos](arte/revisao/2026-12-24/inimigos_sprites.jpg) e [no jogo](arte/revisao/2026-12-24/inimigos_no_jogo.jpg).

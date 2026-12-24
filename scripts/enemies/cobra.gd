@@ -41,7 +41,7 @@ func _iniciar() -> void:
 		_corda.texture_mode = Line2D.LINE_TEXTURE_TILE
 		_corda.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		_corda.default_color = Color.WHITE
-		_corda.width = 18.0
+		_corda.width = 20.0      # o pescoco da arte da cabeca (24 px x escala 0,83)
 	add_child(_corda)
 
 func _mover(delta: float) -> void:

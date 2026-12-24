@@ -16,6 +16,7 @@ var _dir := -1.0
 func _init() -> void:
 	nome = "calango"
 	pose_ref = "pedra"
+	largura_arte = 72.0         # enrolado como pedra, na tela; correndo, com o rabo, fica com uns 130 px
 	tamanho = Vector2(66, 30)
 	cor = Color(0.5, 0.45, 0.4)
 	hp = 1

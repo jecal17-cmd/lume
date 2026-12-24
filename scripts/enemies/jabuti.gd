@@ -17,6 +17,7 @@ var _degrau: StaticBody2D
 func _init() -> void:
 	nome = "jabuti"
 	pose_ref = "anda_1"
+	largura_arte = 124.0        # o casco quase da altura da Lume: aguenta ela em cima
 	tamanho = Vector2(92, 58)
 	cor = Color(0.4, 0.26, 0.2)
 	hp = 2

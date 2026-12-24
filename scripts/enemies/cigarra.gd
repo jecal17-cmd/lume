@@ -19,6 +19,7 @@ var _canta_t := 0.0
 func _init() -> void:
 	nome = "cigarra"
 	pose_ref = "pousada"
+	largura_arte = 76.0         # pousada, na tela (pouco mais da metade da Lume)
 	ancora_base = false
 	tamanho = Vector2(40, 30)
 	cor = Color(0.5, 0.5, 0.36)

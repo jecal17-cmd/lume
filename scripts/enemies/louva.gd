@@ -18,6 +18,7 @@ var _dir := -1.0
 func _init() -> void:
 	nome = "louva"
 	pose_ref = "folha"
+	largura_arte = 110.0        # a arte da folha (deitado) na tela; de pe fica com uns 100 px
 	tamanho = Vector2(48, 72)
 	cor = Color(0.42, 0.55, 0.28)
 	hp = 2

@@ -17,6 +17,7 @@ var _dir := -1.0
 func _init() -> void:
 	nome = "salamandra"
 	pose_ref = "parado"
+	largura_arte = 118.0        # com o rabo, na tela
 	tamanho = Vector2(72, 34)
 	cor = Color(0.45, 0.22, 0.2)
 	hp = 2

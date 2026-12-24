@@ -20,6 +20,7 @@ var _x0 := 0.0
 func _init() -> void:
 	nome = "escorpiao"
 	pose_ref = "anda_1"
+	largura_arte = 112.0        # com as pincas e o rabo, na tela
 	tamanho = Vector2(74, 40)
 	cor = Color(0.42, 0.36, 0.36)
 	hp = 2
