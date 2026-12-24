@@ -141,6 +141,32 @@ const TEX_GANCHO_PUXADA: Texture2D = preload("res://assets/art/lume_gancho_puxad
 const TEX_GANCHO_PENDURADA: Array[Texture2D] = [
 	preload("res://assets/art/lume_gancho_pendurada_1_placeholder.png"),
 	preload("res://assets/art/lume_gancho_pendurada_2_placeholder.png")]
+## gancho (Gemini, 24/12): 3 quadros de lancar e 3 de puxada (assets/art/gancho/lume_lancar_puxada_*), e o balanco
+## pendurada com 11 posicoes da esquerda para a direita (lume_balanco_*); a pose sai do angulo do pendulo.
+## Para ter mais quadros e so acrescentar arquivos nas listas e ajustar GANCHO_LANCAR / GANCHO_BALANCO.
+const TEX_GANCHO_LP: Array[Texture2D] = [
+	preload("res://assets/art/gancho/lume_lancar_puxada_01_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lancar_puxada_02_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lancar_puxada_03_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lancar_puxada_04_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lancar_puxada_05_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lancar_puxada_06_placeholder.png")]
+const GANCHO_LANCAR := 3         # os primeiros quadros de TEX_GANCHO_LP sao do lancar; o resto, da puxada
+const TEX_GANCHO_BALANCO: Array[Texture2D] = [
+	preload("res://assets/art/gancho/lume_balanco_01_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_02_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_03_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_04_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_05_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_06_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_07_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_08_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_09_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_10_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_11_placeholder.png")]
+const ESCALA_GANCHO_LP := 0.42       # os quadros novos sao maiores que os de 192x160
+const ESCALA_BALANCO := 0.34
+const BALANCO_PEGA_Y := 30.0         # px do quadro do balanco: as pontas dos pes (centro x do quadro)
 # ondas do Assobio (recortadas da pose de assobio): aparecem em qualquer pose em movimento
 const TEX_ONDAS: Texture2D = preload("res://assets/art/lume_ondas_placeholder.png")
 const ESCALAR_PASSOS := 5.0      # puxadas por segundo subindo ou descendo o cipo
@@ -767,14 +793,21 @@ func _update_visual(delta: float) -> void:
 		var quadros: Array[Texture2D] = TEX_DESCER if velocity.y > 1.0 else TEX_SUBIR
 		sprite.texture = quadros[int(_escalar_t) % quadros.size()]
 	elif gancho != null and gancho.fase == "lancando":
-		sprite.texture = TEX_JUMP
+		var k: int = clampi(int(gancho._t / gancho.LANCAR_T * GANCHO_LANCAR), 0, GANCHO_LANCAR - 1)
+		sprite.texture = TEX_GANCHO_LP[k]
 	elif gancho != null and gancho.fase == "puxando":
-		_balanco_t += delta      # puxada: duas batidas de asa, com o corpo na direcao do no
-		sprite.texture = TEX_FALL if int(_balanco_t * 9.0) % 2 == 0 else TEX_GLIDE
+		_balanco_t += delta      # puxada: do corpo em diagonal ate chegar de cabeca para baixo, com as patas abertas
+		var resto := TEX_GANCHO_LP.size() - GANCHO_LANCAR
+		var falta: float = (gancho.alvo.global_position + gancho.PENDURADA - global_position).length()
+		var tot: float = maxf((gancho.alvo.global_position + gancho.PENDURADA - gancho.ponto_partida).length(), 1.0)
+		var j: int = clampi(int((1.0 - falta / tot) * resto), 0, resto - 1)
+		sprite.texture = TEX_GANCHO_LP[GANCHO_LANCAR + j]
 	elif gancho != null and gancho.fase == "pendurada":
 		_balanco_t += delta
-		# agarrada na raiz como no cipo; com embalo, as patas trocam de lugar no vaivem
-		sprite.texture = TEX_SUBIR[0 if absf(gancho.giro) < 1.2 else (1 if gancho.giro > 0.0 else 5)]
+		# a pose vem do angulo do pendulo: de um lado ao outro, sem tempo proprio
+		var lado := 1.0 if facing >= 0 else -1.0
+		var u: float = clampf((gancho.angulo * lado / gancho.BALANCO_MAX + 1.0) * 0.5, 0.0, 1.0)
+		sprite.texture = TEX_GANCHO_BALANCO[roundi(u * (TEX_GANCHO_BALANCO.size() - 1))]
 	elif _assobio_anim_t > 0.0 and is_on_floor() and absf(velocity.x) <= 20.0:
 		sprite.texture = TEX_ASSOBIO   # parada: a pose de assobio inteira
 	elif _state == "dodge":
@@ -825,10 +858,18 @@ func _update_visual(delta: float) -> void:
 		var v := velocity
 		if absf(v.x) > 20.0:
 			sprite.flip_h = v.x < 0.0
-		sprite.rotation = clampf(atan2(v.y, absf(v.x) + 1.0), -1.05, 1.05) * (-1.0 if sprite.flip_h else 1.0)
+		sprite.rotation = 0.0       # a diagonal ja esta desenhada nos quadros
+		sprite.scale = BASE_SCALE * ESCALA_GANCHO_LP
+	elif gancho != null and gancho.fase == "lancando":
+		sprite.scale = BASE_SCALE * ESCALA_GANCHO_LP
 	elif gancho != null and gancho.fase == "pendurada":
-		# o corpo acompanha a raiz no balanco
-		sprite.rotation = -gancho.angulo * 1.15
+		# a Lume gira como pendulo em volta do no; o quadro ja vem inclinado, e as pontas dos pes
+		# ficam na raiz (GARRA_PENDURADA), logo abaixo do no
+		sprite.rotation = 0.0
+		sprite.scale = BASE_SCALE * ESCALA_BALANCO
+		var tex_h := float(sprite.texture.get_height())
+		var pega: Vector2 = (gancho.GARRA_PENDURADA - gancho.PENDURADA).rotated(-gancho.angulo)
+		sprite.position = pega - Vector2(0.0, (BALANCO_PEGA_Y - tex_h * 0.5) * sprite.scale.y)
 	# cantando em movimento (andando, no ar, planando, no cipo): a pose do movimento continua
 	# e as ondas saem do bico
 	var cantando_movendo := _assobio_anim_t > 0.0 and base_tex != TEX_ASSOBIO
