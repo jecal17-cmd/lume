@@ -149,8 +149,14 @@ const TEX_GANCHO_LP: Array[Texture2D] = [
 	preload("res://assets/art/gancho/lume_lancar_puxada_02_placeholder.png"),
 	preload("res://assets/art/gancho/lume_lancar_puxada_03_placeholder.png"),
 	preload("res://assets/art/gancho/lume_lancar_puxada_04_placeholder.png"),
-	preload("res://assets/art/gancho/lume_lancar_puxada_05_placeholder.png"),
-	preload("res://assets/art/gancho/lume_lancar_puxada_06_placeholder.png")]
+	preload("res://assets/art/gancho/lume_lancar_puxada_05_placeholder.png")]
+## giro (Gemini, 24/12): ao chegar no no, o corpo vira de cabeca para baixo em 4 quadros ate a primeira pose do balanco
+const TEX_GANCHO_GIRO: Array[Texture2D] = [
+	preload("res://assets/art/gancho/lume_giro_01_placeholder.png"),
+	preload("res://assets/art/gancho/lume_giro_02_placeholder.png"),
+	preload("res://assets/art/gancho/lume_giro_03_placeholder.png"),
+	preload("res://assets/art/gancho/lume_giro_04_placeholder.png")]
+const GIRO_T := 0.30
 const GANCHO_LANCAR := 3         # os primeiros quadros de TEX_GANCHO_LP sao do lancar; o resto, da puxada
 const TEX_GANCHO_BALANCO: Array[Texture2D] = [
 	preload("res://assets/art/gancho/lume_balanco_01_placeholder.png"),
@@ -206,6 +212,7 @@ var cena_textura: Texture2D = null
 var _attack_anim_t := 0.0
 var _escalar_t := 0.0
 var _balanco_t := 0.0
+var _giro_t := 0.0
 var _nado_t := 0.0
 var _ondas: Sprite2D
 
@@ -795,7 +802,9 @@ func _update_visual(delta: float) -> void:
 	elif gancho != null and gancho.fase == "lancando":
 		var k: int = clampi(int(gancho._t / gancho.LANCAR_T * GANCHO_LANCAR), 0, GANCHO_LANCAR - 1)
 		sprite.texture = TEX_GANCHO_LP[k]
+		_giro_t = 0.0
 	elif gancho != null and gancho.fase == "puxando":
+		_giro_t = 0.0
 		_balanco_t += delta      # puxada: do corpo em diagonal ate chegar de cabeca para baixo, com as patas abertas
 		var resto := TEX_GANCHO_LP.size() - GANCHO_LANCAR
 		var falta: float = (gancho.alvo.global_position + gancho.PENDURADA - global_position).length()
@@ -807,7 +816,11 @@ func _update_visual(delta: float) -> void:
 		# a pose vem do angulo do pendulo: de um lado ao outro, sem tempo proprio
 		var lado := 1.0 if facing >= 0 else -1.0
 		var u: float = clampf((gancho.angulo * lado / gancho.BALANCO_MAX + 1.0) * 0.5, 0.0, 1.0)
-		sprite.texture = TEX_GANCHO_BALANCO[roundi(u * (TEX_GANCHO_BALANCO.size() - 1))]
+		if _giro_t < GIRO_T:
+			_giro_t += delta
+			sprite.texture = TEX_GANCHO_GIRO[clampi(int(_giro_t / GIRO_T * TEX_GANCHO_GIRO.size()), 0, TEX_GANCHO_GIRO.size() - 1)]
+		else:
+			sprite.texture = TEX_GANCHO_BALANCO[roundi(u * (TEX_GANCHO_BALANCO.size() - 1))]
 	elif _assobio_anim_t > 0.0 and is_on_floor() and absf(velocity.x) <= 20.0:
 		sprite.texture = TEX_ASSOBIO   # parada: a pose de assobio inteira
 	elif _state == "dodge":

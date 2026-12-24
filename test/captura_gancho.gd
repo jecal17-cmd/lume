@@ -33,6 +33,16 @@ func _ready() -> void:
 	var n := 0
 	await _foto(0)     # em pe, para comparar o tamanho
 	Input.action_press("gancho")
+	if _arg("seq", "0") == "1":
+		# sequencia natural: lancar, puxao, giro e balanco, uma foto a cada 0,05 s
+		for i in 44:
+			await _esperar(0.05)
+			n += 1
+			await _foto(n)
+		Input.action_release("gancho")
+		print("fotos ", n)
+		get_tree().quit()
+		return
 	# lancando e puxando: fotos a cada 0,03 s
 	for i in 14:
 		await _esperar(0.035)
