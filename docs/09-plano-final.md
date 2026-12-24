@@ -183,6 +183,13 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   pintura inteira desceu 52 px (o alto da copa espelhado) para o chão ficar em 2060, a altura da M5 e da M7. A física
   segue a pintura: galho baixo 1772, rampa de 1512 a 1455, galho do meio 1133, galho alto 809, copa 495; cipós nos
   três cipós pintados (o do galho baixo, o que sobe enrolado no tronco e o que pende da copa).
+- 24/12, M7 nova (Canal da maré): oito janelas encadeadas no Gemini sobre o esboço com a física, como a M5. Mangues
+  baixos na água, um por lugar, com os laços nos galhos; três ilhotas de lodo; no fim, a encosta de barro com a boca
+  escura da caverna, o chão da boca na altura da margem e da M8. A física segue a pintura (margens em polígonos, galho
+  em 1798, nós nos laços). Para a Lume "entrar" na caverna, a camada da frente tem as pedras da borda esquerda da
+  boca: ela passa por trás delas e aparece no escuro. O morcego saiu do fio no céu para o galho pintado. O teste dos
+  cipós mostrou que o cipó do tronco da M6 deixava a Lume 15 px abaixo do topo ao chegar no galho do meio: o topo do
+  cipó desceu 10 px, para o nível do galho (o cipó pintado continua tronco acima).
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -227,3 +234,4 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [M4 nova, antes e depois](arte/revisao/2026-12-24/m4_antes_depois.jpg).
 - [M5 nova, antes e depois](arte/revisao/2026-12-24/m5_antes_depois.jpg).
 - [M6 nova, antes e depois](arte/revisao/2026-12-24/m6_antes_depois.jpg).
+- [M7 nova, antes e depois](arte/revisao/2026-12-24/m7_antes_depois.jpg).

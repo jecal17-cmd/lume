@@ -281,5 +281,11 @@ vazados nos galhos). Registro das decisões em `docs/09-plano-final.md`.
   visível só depois do Assobio. Galho da pena vazado em 29700 w470 y1599; a pena em (29930, 1690).
 - **M6 (Copa do mangue):** chão pintado em 2060 de ponta a ponta (entre as raízes-escora), galho baixo 35680 w600
   y1772 com cipó em x 35910, rampa vazada de 1512 a 1455 (36600-37260), galho do meio 35680 w600 y1133, cipó do
-  tronco em x 36440 (1118 a 1490), galho alto 36650 w610 y809, copa trançada 35900 w1150 y495 e cipó da copa em
+  tronco em x 36440 (1128 a 1500, o topo no nível do galho do meio), galho alto 36650 w610 y809, copa trançada 35900 w1150 y495 e cipó da copa em
   x 36480; nós em (36823, 1353) e (36823, 714); pena da copa em (36480, 447).
+- **M7 (Canal da maré):** quatro margens em polígonos na borda pintada (a primeira em 2058 a 2047, a ilhota do meio em
+  2030, a ilhota do chama-maré em 2058 a 2053 e a margem da caverna em 2050), água em 2120 como antes (a parte de baixo
+  e a M13 não mudaram). Galho de pisar 43100 w375 y1798. Os 14 nós ficam no centro dos laços pintados (b0 e b1 foram
+  15 px para a esquerda). A boca da caverna fica na encosta de barro do fim da sala; a camada da frente (as pedras da
+  borda esquerda da boca, de 49560 a 49775) cobre a Lume quando ela entra. O morcego dorme no galho pintado do mangue
+  da ilhota (44630, 1600, `fio: 0`).
