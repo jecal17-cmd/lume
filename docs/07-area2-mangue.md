@@ -39,7 +39,7 @@ pintado em cada tela. Uma tela = 1920x1080.
 | M1 Boca da Fenda | 3x1 (rampa), descida | A rachadura onde a presa estava deixa passar vento salgado. A Lume desce por raízes molhadas até a lama. Marco: um fio de água que cai do alto. Ensina que água funda devolve ao último chão seguro. | 1 aranha, 1 chama-maré | Pouso 1 |
 | M2 Lodo baixo | 5x1, corredor | Chão de lama, raízes-escora e o primeiro cipó para escalar. Guarás cinzentos dormem nos galhos. No alto, nós de raiz apagados que ainda não dá para usar. | 2 chama-marés, 1 lacraia, 1 taturana, 1 nuvem de maruins, 1 aranha | (nós visíveis, fechados) |
 | M3 Ponte de raízes | 3x1 | Canais entre raízes; o Planar atravessa os vãos. Baiacus que incham servem de degrau. | 2 baiacus, 1 taturana, 1 nuvem de maruins, 2 morcegos | Pena 1 |
-| M4 Ninhal calado | 3x2 | Ninhos vazios dos guarás. O eco-lição mostra a ave de luz se lançando de raiz em raiz. Item: Raiz-mestra. | 1 chama-maré, 1 nuvem de maruins | Pouso 2, Raiz-gancho |
+| M4 Ninhal calado | 3x1 | Ninhos vazios dos guarás. O eco-lição mostra a ave de luz se lançando de raiz em raiz. Item: Raiz-mestra. | 1 chama-maré, 1 nuvem de maruins | Pouso 2, Raiz-gancho |
 | M5 Primeiros nós | 5x1, corredor | Aula do gancho: nós em fila sobre a água, depois nós que só o Assobio revela. | 2 chama-marés, 2 taturanas, 1 nuvem de maruins | Pena 2 |
 | M6 Copa do mangue | 2x2, alta | Um mangue velho e largo numa lagoa; sobe-se até a copa dando a volta no tronco, trocando gancho e cipó. Marco no topo: a árvore queimada da M9, pequena ao longe. | 2 taturanas, 1 aranha, 1 chama-maré, 1 lacraia, 1 nuvem de maruins | Pena 3 |
 | M7 Canal da maré | 6x1, corredor | O canal mais longo, com sequências de nós. Túneis debaixo da água ficam visíveis e fechados (Mergulho, depois). | 2 nuvens de maruins, 2 baiacus, 1 chama-maré, 1 taturana, 1 morcego | Pouso 3 |
@@ -266,3 +266,13 @@ por sala é a terra do montinho: `assets/art/bichos/chama_mare_<pose>_<sala>_pla
 entrar_2, toca, sair), feitas por `python3 tools/toca_solo.py mangue`. A ferramenta acha o chão sob cada caranguejo,
 mede a cor da superfície pintada (sem a grama) e passa para ela a terra das poses padrão; o corpo do caranguejo fica
 com a cor dele. Rode de novo a cada sala repintada. Sala sem pintura usa as poses padrão.
+
+## Mangue repintado do zero (pedido do Jean, 22 a 24/12)
+Cada sala é pintada em janelas 16:9 encadeadas sobre um esboço que já tem a física; a primeira janela leva a borda da
+sala anterior, e o chão de quem chega é o de quem sai. A física é tirada da borda pintada (polígonos no chão, blocos
+vazados nos galhos). Registro das decisões em `docs/09-plano-final.md`.
+- **M3 (Ponte de raízes):** margem em 1957 (a altura da M2), cinco montes de raízes em polígonos, água em 2058, degraus
+  vazados 1873/1745/1621 até a pena; termina em 2014.
+- **M4 (Ninhal calado):** uma tela de altura (rect [19200, 1080, 5760, 1080]). Chão de 2014 em rampa até o lodo em
+  2057, montinho do último mangue em 2017 (chama-maré), galhos vazados em 20510 w180 y1625, 20845 w95 y1778,
+  21110 w220 y1719, 22810 w340 y1858 e 23245 w90 y1696. Ninhos vazios nas copas, sem pássaros.

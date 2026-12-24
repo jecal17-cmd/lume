@@ -6,7 +6,7 @@
  ],
  "tamanho": [
   5760,
-  2310
+  1230
  ],
  "escala": 1.0,
  "fundo": [
@@ -24,21 +24,6 @@
    "arquivo": "fundo_2_0_placeholder.jpg",
    "x": 4096,
    "y": 0
-  },
-  {
-   "arquivo": "fundo_0_1_placeholder.jpg",
-   "x": 0,
-   "y": 2048
-  },
-  {
-   "arquivo": "fundo_1_1_placeholder.jpg",
-   "x": 2048,
-   "y": 2048
-  },
-  {
-   "arquivo": "fundo_2_1_placeholder.jpg",
-   "x": 4096,
-   "y": 2048
   }
  ],
  "frente": [],

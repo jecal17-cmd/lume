@@ -164,6 +164,12 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   pôs dois mangues lado a lado no monte largo (não um sobre o outro); ficou. Os degraus do mangue do meio seguem os
   galhos pintados (1873, 1745, 1621) até o tronco, e a pena foi para o galho alto. Os morcegos pendem sob as copas.
   A M3 termina em 2014 e a M4 ainda começa em 2060: degrau de 46 px até a M4 ser repintada.
+- 24/12, M4 nova (Ninhal calado): 4 janelas no Gemini, a primeira levando a borda da M3. O chão sai em 2014 e desce
+  em rampa até o lodo plano (2057); acabou o degrau de 46 px. Cinco mangues baixos, um por lugar, com ninhos vazios
+  nas copas e sem pássaros. A física segue a borda pintada: o lodo, o montinho do último mangue (2017, onde fica o
+  chama-maré) e cinco galhos vazados nas alturas pintadas (1625, 1719, 1778, 1858 e 1696). A sala passou a ter uma
+  tela de altura (como a M3 e a M5): nada nela ficava acima de 1080. Tirei à mão as barbatanas cinzentas que o Gemini
+  deixou na terra de baixo do montinho.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -205,3 +211,4 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
   depois da margem, e o caranguejo escondido com a terra de cada sala ([as poses sobre a pintura](arte/revisao/2026-12-24/toca_terra_da_sala.jpg)).
 - [Sprites novos dos inimigos](arte/revisao/2026-12-24/inimigos_sprites.jpg) e [no jogo](arte/revisao/2026-12-24/inimigos_no_jogo.jpg).
 - [M3 nova, antes e depois](arte/revisao/2026-12-24/m3_antes_depois.jpg).
+- [M4 nova, antes e depois](arte/revisao/2026-12-24/m4_antes_depois.jpg).
