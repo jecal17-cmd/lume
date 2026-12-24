@@ -158,6 +158,12 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   uma textura repetida de corpo na linha que já existia. A escala de alguns foi fixada em `largura_arte` (louva,
   cigarra, calango, escorpião, salamandra, jabuti) para ficarem menores que a Lume. As formigas mantêm a arte de
   antes. `tools/recortar_bichos.py` com COLS 0 acha as figuras sozinho.
+- 24/12, M3 nova (pedido do Jean: "faça as próximas pinturas"): 4 janelas encadeadas sobre um esboço com a física,
+  a primeira levando a borda da M2. A margem sai em 1957, na altura da M2 (acabou o degrau de 78 px). Os cinco
+  mangues baixos têm o monte de raízes onde se pisa; a física são polígonos na borda pintada de cada monte. O Gemini
+  pôs dois mangues lado a lado no monte largo (não um sobre o outro); ficou. Os degraus do mangue do meio seguem os
+  galhos pintados (1873, 1745, 1621) até o tronco, e a pena foi para o galho alto. Os morcegos pendem sob as copas.
+  A M3 termina em 2014 e a M4 ainda começa em 2060: degrau de 46 px até a M4 ser repintada.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -198,3 +204,4 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [Revisão de 24/12](arte/revisao/2026-12-24/caverna_agua_toca.jpg): a Lume entrando nas cavernas, caindo na água
   depois da margem, e o caranguejo escondido com a terra de cada sala ([as poses sobre a pintura](arte/revisao/2026-12-24/toca_terra_da_sala.jpg)).
 - [Sprites novos dos inimigos](arte/revisao/2026-12-24/inimigos_sprites.jpg) e [no jogo](arte/revisao/2026-12-24/inimigos_no_jogo.jpg).
+- [M3 nova, antes e depois](arte/revisao/2026-12-24/m3_antes_depois.jpg).
