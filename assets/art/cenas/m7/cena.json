@@ -41,6 +41,12 @@
    "y": 0
   }
  ],
- "frente": [],
+ "frente": [
+  {
+   "arquivo": "frente_5_0_placeholder.png",
+   "x": 10240,
+   "y": 0
+  }
+ ],
  "objetos": {}
 }

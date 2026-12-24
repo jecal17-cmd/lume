@@ -139,7 +139,11 @@ func _ready() -> void:
 	ok(p.global_position.x > 27600 and p.global_position.y < 2060 and p.light == p.max_light, "M5: chega na ilha sem cair na agua (%s)" % p.global_position)
 
 	# M5: nos escondidos, o Assobio pendurada revela o proximo
-	await _por(Vector2(28380, 2030))
+	await _por(Vector2(28270, 2030))
+	p.facing = 1
+	Input.action_press("jump")          # da ponta da margem pintada, pula e lanca o gancho no ar
+	await _esperar(0.25)
+	Input.action_release("jump")
 	ok(await _corrente(["no_m5_4"]) == 1, "M5: no visivel antes dos escondidos")
 	await _apertar("whistle")
 	await _esperar(0.5)
@@ -190,7 +194,7 @@ func _ready() -> void:
 	ok(p.global_position.x >= 66700.0 and no_ar11 <= 0.25, "M11: anda o galho inteiro sem sair dele (%.1f s, %s)" % [anda, p.global_position])
 
 	# M11: tres bicadas abrem o atalho de volta ao Lodo baixo
-	await _por(Vector2(66880, 2030))
+	await _por(Vector2(66980, 2030))
 	p.facing = 1
 	for i in 3:
 		p._attack_cd = 0.0
@@ -198,7 +202,7 @@ func _ready() -> void:
 		await _esperar(0.5)
 	ok(GameState.data["segredos"].has("atalho_mangue"), "tres bicadas abrem o atalho das escoras")
 	await _esperar(0.8)
-	p.global_position = Vector2(66930, 2030)   # entra na passagem aberta
+	p.global_position = Vector2(67030, 2030)   # entra na passagem aberta (boca da caverna pintada)
 	await _esperar(0.3)
 	await get_tree().process_frame
 	Input.action_press("move_up")

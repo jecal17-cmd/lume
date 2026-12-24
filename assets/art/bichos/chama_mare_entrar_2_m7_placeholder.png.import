@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rwd8843mgjgm"
-path="res://.godot/imported/chama_mare_borda_m7_placeholder.png-ac47d9c45ddf9d527fc1d1007c98c854.ctex"
+uid="uid://b40fo3lbur2bl"
+path="res://.godot/imported/chama_mare_entrar_2_m7_placeholder.png-76c90cfb04199bef3a0c807e6ff0a55e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/bichos/chama_mare_borda_m7_placeholder.png"
-dest_files=["res://.godot/imported/chama_mare_borda_m7_placeholder.png-ac47d9c45ddf9d527fc1d1007c98c854.ctex"]
+source_file="res://assets/art/bichos/chama_mare_entrar_2_m7_placeholder.png"
+dest_files=["res://.godot/imported/chama_mare_entrar_2_m7_placeholder.png-76c90cfb04199bef3a0c807e6ff0a55e.ctex"]
 
 [params]
 

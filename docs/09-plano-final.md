@@ -141,6 +141,15 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   da M11). A árvore do cipó saiu com dois galhos em arco em vez do galho chato: o caminho e a lacraia seguem os
   galhos pintados (`trilho`); o cipó agora é pintado. A aranha pende do galho baixo da primeira árvore. A M3 ainda
   começa em 2035: degrau de 78 px até ela ser repintada.
+- 24/12, revisão pedida pelo Jean (M7): (1) caverna: onde a passagem é uma caverna pintada, a Lume entra nela; uma
+  camada da frente com o barranco ou o pilar da boca (`docs/arte/cenas/<sala>/frente.png`) cobre a Lume depois da
+  boca na M7 (para a M8), na M9 (vinda da M8 por baixo) e no arco da R7 (para a R8); as portas da M11 e da M13 foram
+  para o meio da boca pintada, e a da M13 perdeu o desenho de porta. (2) água: a laje da M13 passava da ilha da M7
+  sob a água pintada (a Lume ficava em pé na água); depois da ilha ela desceu sob a água e ganhou área de água. Na M5,
+  dois chãos entravam na lagoa além da margem e a água estava 90 px abaixo da superfície pintada: foram cortados e
+  a água subiu à superfície. O nó 4 da M5 se pega pulando da ponta da margem. Nadando na superfície, a Lume bate as
+  asas em vez da pose de pé. (3) toca: volta a mecânica antiga (ele cava onde está); só a terra do montinho segue a
+  sala (`tools/toca_solo.py`). As bordas e o buraco fixo saíram.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -178,3 +187,5 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - 21/12, coerência visual (pedido do Jean): ajuste de tom nas emendas laterais com `tools/harmonizar.py`; ver `docs/17-coerencia-visual.md`. A repintura da R7 espera a escolha dele.
 - [M1 nova, antes e depois](arte/revisao/2026-12-23/m1_v2_antes_depois.jpg) e [a sala inteira](arte/revisao/2026-12-23/m1_v2_sala.jpg):
   escala nova do mangue e caranguejo maior. Espera o sim do Jean antes da M2.
+- [Revisão de 24/12](arte/revisao/2026-12-24/caverna_agua_toca.jpg): a Lume entrando nas cavernas, caindo na água
+  depois da margem, e o caranguejo escondido com a terra de cada sala ([as poses sobre a pintura](arte/revisao/2026-12-24/toca_terra_da_sala.jpg)).

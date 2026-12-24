@@ -785,7 +785,8 @@ func _update_visual(delta: float) -> void:
 	elif nado != null and nado.ativo():
 		# nadando: as batidas da esquiva, devagar (arte propria quando houver)
 		_nado_t += delta * (2.0 + velocity.length() / 60.0)
-		sprite.texture = TEX_NADO[int(_nado_t) % TEX_NADO.size()] if nado.submersa() else TEX_IDLE
+		# na superficie tambem bate as asas: parada na pose de pe, parecia em pe sobre a agua (Jean, 24/12)
+		sprite.texture = TEX_NADO[int(_nado_t) % TEX_NADO.size()]
 	elif is_on_floor():
 		if absf(velocity.x) > 20.0:
 			_andando_t += delta
