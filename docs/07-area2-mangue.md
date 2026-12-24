@@ -279,3 +279,7 @@ vazados nos galhos). Registro das decisões em `docs/09-plano-final.md`.
 - **M5 (Primeiros nós):** quatro margens em polígonos (2055, ilha em 2038, 2050 e 2037, descendo a 2060 na emenda
   com a M6), água em 2092. Os nós ficam no centro dos laços pintados; os escondidos têm o laço como objeto da cena,
   visível só depois do Assobio. Galho da pena vazado em 29700 w470 y1599; a pena em (29930, 1690).
+- **M6 (Copa do mangue):** chão pintado em 2060 de ponta a ponta (entre as raízes-escora), galho baixo 35680 w600
+  y1772 com cipó em x 35910, rampa vazada de 1512 a 1455 (36600-37260), galho do meio 35680 w600 y1133, cipó do
+  tronco em x 36440 (1118 a 1490), galho alto 36650 w610 y809, copa trançada 35900 w1150 y495 e cipó da copa em
+  x 36480; nós em (36823, 1353) e (36823, 714); pena da copa em (36480, 447).

@@ -177,6 +177,12 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   depois do Assobio. O Gemini baixou a linha d'água para 2092 e o terceiro laço para 1862; a água e o nó seguiram a
   pintura. O laço da pena ficou em 1713, baixo demais para subir ao galho (1599) soltando o gancho: a pena foi para
   (29930, 1690), no arco de quem solta esse laço, logo abaixo do galho.
+- 24/12, M6 nova (Copa do mangue): sala de duas telas pintada como a M1, uma composição inteira sobre o esboço com a
+  física e depois os quatro quartos com mais detalhe. Um mangue velho só, no meio, com raízes-escora no lodo, os
+  galhos de pisar, a copa trançada e os dois laços nos galhinhos do tronco. O Gemini subiu o chão para 2010; a
+  pintura inteira desceu 52 px (o alto da copa espelhado) para o chão ficar em 2060, a altura da M5 e da M7. A física
+  segue a pintura: galho baixo 1772, rampa de 1512 a 1455, galho do meio 1133, galho alto 809, copa 495; cipós nos
+  três cipós pintados (o do galho baixo, o que sobe enrolado no tronco e o que pende da copa).
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -220,3 +226,4 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [M3 nova, antes e depois](arte/revisao/2026-12-24/m3_antes_depois.jpg).
 - [M4 nova, antes e depois](arte/revisao/2026-12-24/m4_antes_depois.jpg).
 - [M5 nova, antes e depois](arte/revisao/2026-12-24/m5_antes_depois.jpg).
+- [M6 nova, antes e depois](arte/revisao/2026-12-24/m6_antes_depois.jpg).
