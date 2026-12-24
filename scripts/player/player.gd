@@ -172,6 +172,7 @@ var _mat_parada: ShaderMaterial
 var _inclina := 0.0
 var _assobio_anim_t := 0.0
 var _dano_anim_t := 0.0
+var _tedio := Tedio.new()        # parada e sem apertar nada: olha a tela, fica brava, pega fogo (scripts/player/tedio.gd)
 
 # cena encenada (final da luta): a Lume anda ate cena_x sozinha e nao leva dano
 var cena := false
@@ -759,6 +760,10 @@ func _update_visual(delta: float) -> void:
 	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
 	_assobio_anim_t = maxf(0.0, _assobio_anim_t - delta)
 	_dano_anim_t = maxf(0.0, _dano_anim_t - delta)
+	var quieta: bool = is_on_floor() and absf(velocity.x) <= 20.0 and not cena and not garca and _state == "move" \
+			and _attack_anim_t <= 0.0 and _assobio_anim_t <= 0.0 and _dano_anim_t <= 0.0 \
+			and (gancho == null or gancho.fase == "") and not (nado != null and nado.ativo())
+	_tedio.atualizar(delta, quieta, _tedio.algum_botao())
 	if cena and cena_textura != null and absf(velocity.x) <= 20.0:
 		sprite.texture = cena_textura
 	elif _dano_anim_t > 0.0:
@@ -799,7 +804,8 @@ func _update_visual(delta: float) -> void:
 		else:
 			_walk_t = 0.0
 			_andando_t = 0.0
-			sprite.texture = TEX_IDLE
+			var tedio_tex := _tedio.textura()
+			sprite.texture = tedio_tex if tedio_tex != null else TEX_IDLE
 	elif is_planando():
 		sprite.texture = TEX_GLIDE
 	elif velocity.y < 0.0:
@@ -842,6 +848,8 @@ func _update_visual(delta: float) -> void:
 	var frac := float(light) / float(max_light)
 	glow.scale = glow.scale.move_toward(Vector2.ONE * lerpf(0.25, 1.8, frac), delta * 3.0)
 	glow.modulate.a = lerpf(0.08, 0.6, frac) * pista.brilho()
+	var cor_luz := _tedio.cor_brilho(Time.get_ticks_msec() / 1000.0)   # vermelha brava, laranja no fogo
+	glow.modulate = Color(cor_luz.r, cor_luz.g, cor_luz.b, glow.modulate.a)
 	# parada, ela respira e a chama tremula (o brilho em volta acompanha)
 	var parada := base_tex == TEX_IDLE
 	sprite.material = _mat_parada if parada and not garca else null   # o respirar e medido no desenho da Lume

@@ -1,0 +1,152 @@
+class_name Tedio
+extends RefCounted
+## Animação de tédio da Lume (como o Sonic parado): parada e sem apertar nada, ela olha para a tela e pia;
+## depois fica brava; depois a lanterna pega fogo; ao voltar a jogar, faz a "baforada" e se acalma.
+## Quadros: assets/art/lume_tedio_<estagio>_NN_placeholder.png (tools/preparar_tedio.py).
+## Para trocar a quantidade de quadros de um estágio, mude QUADROS e as listas SEQ (numeros = quadro, tempo em s).
+
+enum Estagio { NENHUM, OLHA, BRAVA, FOGO, RETORNO }
+
+const T_OLHA := 10.0    # s parada, sem apertar nada, ate olhar para a tela
+const T_BRAVA := 2.0    # s depois do primeiro pio
+const T_FOGO := 3.0     # s depois de ficar brava
+
+const QUADROS := {"olha": 6, "brava": 6, "fogo": 6, "retorno": 6}   # quantos quadros ha em cada estagio
+
+# [quadro, segundos]; "entrada" toca uma vez, "loop" repete ate o proximo estagio
+const SEQ := {
+	Estagio.OLHA: {
+		"entrada": [[2, 0.14], [3, 0.14], [4, 0.45], [5, 0.30], [6, 0.25]],
+		"loop": [[4, 0.9], [6, 0.5]],
+	},
+	Estagio.BRAVA: {
+		# luminaria vermelha e tres pios, cada um mais forte
+		"entrada": [[1, 0.35], [2, 0.35], [3, 0.35], [4, 0.28], [3, 0.10], [5, 0.28], [3, 0.10], [6, 0.30], [3, 0.10]],
+		"loop": [[3, 0.7], [4, 0.3]],
+	},
+	Estagio.FOGO: {
+		"entrada": [],
+		"loop": [[1, 0.14], [2, 0.14], [3, 0.14], [4, 0.14], [5, 0.14], [6, 0.14]],
+	},
+	Estagio.RETORNO: {
+		"entrada": [[1, 0.5], [2, 0.6], [3, 0.45], [4, 0.4], [5, 0.55], [6, 0.7]],
+		"loop": [],
+	},
+}
+const NOME := {
+	Estagio.OLHA: "olha", Estagio.BRAVA: "brava", Estagio.FOGO: "fogo", Estagio.RETORNO: "retorno",
+}
+const COR_NORMAL := Color(0.6, 1.0, 0.7)
+const COR_BRAVA := Color(1.0, 0.25, 0.2)
+const COR_FOGO := Color(1.0, 0.6, 0.15)
+
+var estagio: int = Estagio.NENHUM
+var ocioso := 0.0
+var _t := 0.0                      # tempo dentro da sequencia atual
+var _no_loop := false
+var _tex: Dictionary = {}          # estagio -> Array[Texture2D]
+var _acoes: Array[StringName] = []
+
+
+func _init() -> void:
+	for e in NOME:
+		var lista: Array[Texture2D] = []
+		for n in range(1, int(QUADROS[NOME[e]]) + 1):
+			lista.append(load("res://assets/art/lume_tedio_%s_%02d_placeholder.png" % [NOME[e], n]))
+		_tex[e] = lista
+	for a in InputMap.get_actions():       # entrada sempre pelas acoes do InputMap (regra 5)
+		if not String(a).begins_with("ui_"):
+			_acoes.append(a)
+
+
+func algum_botao() -> bool:
+	for a in _acoes:
+		if Input.is_action_pressed(a):
+			return true
+	return false
+
+
+func ativo() -> bool:
+	return estagio != Estagio.NENHUM
+
+
+## Chame uma vez por quadro. quieta: no chao e sem andar; botao: algum botao apertado.
+func atualizar(delta: float, quieta: bool, botao: bool) -> void:
+	if not quieta:
+		_zerar()
+		return
+	if estagio == Estagio.RETORNO:
+		_t += delta
+		if _t >= _duracao(SEQ[Estagio.RETORNO]["entrada"]):
+			_zerar()
+		return
+	if botao:
+		if estagio == Estagio.FOGO:
+			_iniciar(Estagio.RETORNO)
+		else:
+			_zerar()
+		return
+	ocioso += delta
+	_t += delta
+	var alvo := Estagio.NENHUM
+	if ocioso >= T_OLHA + T_BRAVA + T_FOGO:
+		alvo = Estagio.FOGO
+	elif ocioso >= T_OLHA + T_BRAVA:
+		alvo = Estagio.BRAVA
+	elif ocioso >= T_OLHA:
+		alvo = Estagio.OLHA
+	if alvo != estagio and alvo != Estagio.NENHUM:
+		_iniciar(alvo)
+
+
+func textura() -> Texture2D:
+	if estagio == Estagio.NENHUM:
+		return null
+	var seq: Dictionary = SEQ[estagio]
+	var entrada: Array = seq["entrada"]
+	var t := _t
+	var d_ent := _duracao(entrada)
+	if t < d_ent:
+		return _tex[estagio][int(_achar(entrada, t)) - 1]
+	var lp: Array = seq["loop"]
+	if lp.is_empty():
+		return _tex[estagio][int(_achar(entrada, d_ent - 0.001)) - 1]
+	t = fmod(t - d_ent, _duracao(lp))
+	return _tex[estagio][int(_achar(lp, t)) - 1]
+
+
+## Cor da luz da lamparina (verde-agua; vermelha brava; laranja e tremida no fogo).
+func cor_brilho(tempo: float) -> Color:
+	match estagio:
+		Estagio.BRAVA:
+			return COR_BRAVA
+		Estagio.FOGO:
+			return COR_FOGO.lerp(Color(1.0, 0.85, 0.3), 0.5 + 0.5 * sin(tempo * 25.0))
+	return COR_NORMAL
+
+
+func _iniciar(e: int) -> void:
+	estagio = e
+	_t = 0.0
+
+
+func _zerar() -> void:
+	estagio = Estagio.NENHUM
+	ocioso = 0.0
+	_t = 0.0
+
+
+func _duracao(lista: Array) -> float:
+	var s := 0.0
+	for p in lista:
+		s += float(p[1])
+	return s
+
+
+func _achar(lista: Array, t: float) -> int:
+	var acc := 0.0
+	for p in lista:
+		acc += float(p[1])
+		if t < acc:
+			return int(p[0])
+	return int(lista[lista.size() - 1][0])

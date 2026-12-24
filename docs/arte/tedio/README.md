@@ -1,0 +1,8 @@
+# Animação de tédio da Lume (pedido do Jean, 24/12/2026)
+Parada e sem apertar nada: 10 s -> olha a tela e pia; +2 s -> brava (lanterna vermelha, 3 pios); +3 s -> lanterna pega fogo, pios e pulos.
+Ao apertar algo depois do fogo: olhar de "até que enfim", baforada, calma. Apertar antes do fogo só cancela.
+- Folhas geradas no Gemini (3x2 quadros, fundo magenta): `f1_olha_e_pia`, `f2_brava`, `f3_fogo`, `f4_retorno`.
+- `python3 tools/preparar_tedio.py` recorta e grava `assets/art/lume_tedio_<estagio>_NN_placeholder.png` na escala da `lume_idle.png`.
+- Tempos, ordem dos quadros e quantidade por estágio: constantes no topo de `scripts/player/tedio.gd` (`QUADROS`, `SEQ`).
+- Teste: `godot --headless res://test/test_tedio.tscn`. Foto: `test/captura.tscn -- --tedio=15`.
+- Falta: sons dos pios; quadros intermediários (mais fluidez).
