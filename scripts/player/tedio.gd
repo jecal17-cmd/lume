@@ -5,6 +5,8 @@ extends RefCounted
 ## Quadros: assets/art/lume_tedio_<estagio>_NN_placeholder.png (tools/preparar_tedio.py).
 ## Para trocar a quantidade de quadros de um estágio, mude QUADROS e as listas SEQ (numeros = quadro, tempo em s).
 
+signal som(nome: String, volume_db: float, pitch: float)
+
 enum Estagio { NENHUM, OLHA, BRAVA, FOGO, RETORNO }
 
 const T_OLHA := 10.0    # s parada, sem apertar nada, ate olhar para a tela
@@ -33,9 +35,18 @@ const SEQ := {
 		"loop": [],
 	},
 }
+# sons: [segundos desde o inicio do estagio, nome, volume dB, pitch]; os tempos seguem as listas SEQ acima
+const SONS := {
+	Estagio.OLHA: [[0.73, "pio_suave", 0.0, 1.0]],
+	Estagio.BRAVA: [[1.05, "pio_alto", -6.0, 0.95], [1.43, "pio_alto", -3.0, 1.0], [1.81, "pio_alto", 0.0, 1.08]],
+	Estagio.RETORNO: [[1.55, "baforada", 0.0, 1.0]],
+}
+const FOGO_PIO_CADA := 2.2        # no fogo, o pio desesperado se repete a cada tanto (o som dura ~2 s)
 const NOME := {
 	Estagio.OLHA: "olha", Estagio.BRAVA: "brava", Estagio.FOGO: "fogo", Estagio.RETORNO: "retorno",
 }
+const RETORNO_TRAVA_S := 3.2   # s sem controle durante o retorno ("nao volta de uma vez"); 0 = sem trava. Dano devolve o controle na hora
+
 const COR_NORMAL := Color(0.6, 1.0, 0.7)
 const COR_BRAVA := Color(1.0, 0.25, 0.2)
 const COR_FOGO := Color(1.0, 0.6, 0.15)
@@ -70,13 +81,23 @@ func ativo() -> bool:
 	return estagio != Estagio.NENHUM
 
 
+## A Lume esta fazendo o retorno e nao obedece ao jogador.
+func travado() -> bool:
+	return estagio == Estagio.RETORNO and _t < RETORNO_TRAVA_S
+
+
+## Dano ou qualquer coisa que tire a Lume da pose: corta a animacao e devolve o controle.
+func cancelar() -> void:
+	_zerar()
+
+
 ## Chame uma vez por quadro. quieta: no chao e sem andar; botao: algum botao apertado.
 func atualizar(delta: float, quieta: bool, botao: bool) -> void:
 	if not quieta:
 		_zerar()
 		return
 	if estagio == Estagio.RETORNO:
-		_t += delta
+		_avancar(delta)
 		if _t >= _duracao(SEQ[Estagio.RETORNO]["entrada"]):
 			_zerar()
 		return
@@ -87,7 +108,7 @@ func atualizar(delta: float, quieta: bool, botao: bool) -> void:
 			_zerar()
 		return
 	ocioso += delta
-	_t += delta
+	_avancar(delta)
 	var alvo := Estagio.NENHUM
 	if ocioso >= T_OLHA + T_BRAVA + T_FOGO:
 		alvo = Estagio.FOGO
@@ -104,9 +125,9 @@ func textura() -> Texture2D:
 		return null
 	var seq: Dictionary = SEQ[estagio]
 	var entrada: Array = seq["entrada"]
-	var t := _t
+	var t := maxf(_t, 0.0)
 	var d_ent := _duracao(entrada)
-	if t < d_ent:
+	if not entrada.is_empty() and t < d_ent:
 		return _tex[estagio][int(_achar(entrada, t)) - 1]
 	var lp: Array = seq["loop"]
 	if lp.is_empty():
@@ -127,7 +148,20 @@ func cor_brilho(tempo: float) -> Color:
 
 func _iniciar(e: int) -> void:
 	estagio = e
-	_t = 0.0
+	_t = -0.001      # o som do tempo 0 conta como cruzado no primeiro quadro
+
+
+## Avanca o relogio da sequencia e toca os sons cujo tempo foi cruzado.
+func _avancar(delta: float) -> void:
+	var t0 := _t
+	_t += delta
+	if estagio == Estagio.FOGO:
+		if int(floorf(_t / FOGO_PIO_CADA)) > int(floorf(t0 / FOGO_PIO_CADA)) or t0 < 0.0:
+			som.emit("pio_desesperado", 0.0, 1.0)
+		return
+	for x in SONS.get(estagio, []):
+		if t0 < float(x[0]) and _t >= float(x[0]):
+			som.emit(x[1], x[2], x[3])
 
 
 func _zerar() -> void:

@@ -223,6 +223,14 @@ func _ready() -> void:
 	sprite.add_child(_ondas)
 	_mat_parada = ShaderMaterial.new()
 	_mat_parada.shader = SHADER_PARADA
+	for nome in ["pio_suave", "pio_alto", "pio_desesperado", "baforada"]:   # sons do tedio (scripts/player/tedio.gd)
+		var pt := AudioStreamPlayer.new()
+		pt.name = "Som_" + nome
+		pt.bus = "Efeitos"
+		pt.stream = load("res://assets/audio/sons/tedio_%s_placeholder.wav" % nome)
+		add_child(pt)
+		_sons[nome] = pt
+	_tedio.som.connect(_on_tedio_som)
 	for nome in ["pulo", "assobio", "dano"]:
 		var p := AudioStreamPlayer.new()
 		p.name = "Som_" + nome
@@ -230,6 +238,13 @@ func _ready() -> void:
 		p.stream = {"pulo": SOM_PULO, "assobio": SOM_ASSOBIO, "dano": SOM_DANO}[nome]
 		add_child(p)
 		_sons[nome] = p
+
+func _on_tedio_som(nome: String, volume_db: float, pitch: float) -> void:
+	var pt: AudioStreamPlayer = _sons.get(nome)
+	if pt:
+		pt.volume_db = volume_db
+		pt.pitch_scale = pitch
+		pt.play()
 
 func _tocar(nome: String) -> void:
 	var p: AudioStreamPlayer = _sons.get(nome)
@@ -245,7 +260,7 @@ func _physics_process(delta: float) -> void:
 		_caiu_no_vao()
 	nado.atualizar_folego(delta)
 	brasa.atualizar(delta)
-	if can_brasa and Input.is_action_just_pressed("brasa"):
+	if can_brasa and not _tedio.travado() and Input.is_action_just_pressed("brasa"):
 		brasa.acender()
 	gancho.atualizar_mira()
 	if gancho.ativo():
@@ -345,6 +360,13 @@ func _corrida(dir: float, delta: float) -> bool:
 	return _corrida_t > CORRIDA_ESPERA
 
 func _move(delta: float) -> void:
+	if _tedio.travado():      # retorno do tedio: ela se acalma antes de voltar ao jogo
+		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+		if is_on_floor():
+			_coyote = COYOTE
+		else:
+			velocity.y += GRAVITY * delta
+		return
 	var dir := _input_dir()
 	if dir != 0.0:
 		facing = signi(dir)
@@ -587,6 +609,7 @@ func levar_dano(qtd: int, de: Vector2, fonte: Node = null) -> bool:
 	light_changed.emit(light, max_light)
 	_invuln = 1.0
 	_dano_anim_t = 0.25
+	_tedio.cancelar()
 	_tocar("dano")
 	Impacto.dano(self)
 	velocity = (global_position - de).normalized() * Vector2(320.0, 260.0)
