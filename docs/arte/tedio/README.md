@@ -5,4 +5,4 @@ Ao apertar algo depois do fogo: olhar de "até que enfim", baforada, calma. Aper
 - `python3 tools/preparar_tedio.py` recorta e grava `assets/art/lume_tedio_<estagio>_NN_placeholder.png` na escala da `lume_idle.png`.
 - Tempos, ordem dos quadros e quantidade por estágio: constantes no topo de `scripts/player/tedio.gd` (`QUADROS`, `SEQ`).
 - Teste: `godot --headless res://test/test_tedio.tscn`. Foto: `test/captura.tscn -- --tedio=15`.
-- Falta: sons dos pios; quadros intermediários (mais fluidez).
+- Falta: quadros intermediários (mais fluidez); redesenhar `fogo_04` (a asa virou mão), hoje fora da sequência.

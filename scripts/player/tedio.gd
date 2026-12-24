@@ -28,7 +28,8 @@ const SEQ := {
 	},
 	Estagio.FOGO: {
 		"entrada": [],
-		"loop": [[1, 0.14], [2, 0.14], [3, 0.14], [4, 0.14], [5, 0.14], [6, 0.14]],
+		# o quadro 4 (a asa saiu como mao fechada apontando) esta fora ate ser redesenhado so com asas e penas
+		"loop": [[1, 0.14], [2, 0.14], [3, 0.14], [3, 0.14], [5, 0.14], [6, 0.14]],
 	},
 	Estagio.RETORNO: {
 		"entrada": [[1, 0.5], [2, 0.6], [3, 0.45], [4, 0.4], [5, 0.55], [6, 0.7]],
