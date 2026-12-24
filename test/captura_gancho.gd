@@ -30,9 +30,9 @@ func _ready() -> void:
 	p.global_position = Vector2(760, 860)
 	p.facing = 1
 	await _esperar(0.3)
-	Input.action_press("gancho")
-	Input.action_press("gancho")
 	var n := 0
+	await _foto(0)     # em pe, para comparar o tamanho
+	Input.action_press("gancho")
 	# lancando e puxando: fotos a cada 0,03 s
 	for i in 14:
 		await _esperar(0.035)

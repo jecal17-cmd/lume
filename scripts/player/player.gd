@@ -164,8 +164,8 @@ const TEX_GANCHO_BALANCO: Array[Texture2D] = [
 	preload("res://assets/art/gancho/lume_balanco_09_placeholder.png"),
 	preload("res://assets/art/gancho/lume_balanco_10_placeholder.png"),
 	preload("res://assets/art/gancho/lume_balanco_11_placeholder.png")]
-const ESCALA_GANCHO_LP := 0.42       # os quadros novos sao maiores que os de 192x160
-const ESCALA_BALANCO := 0.34
+const ESCALA_GANCHO_LP := 0.26       # cabeca e corpo do mesmo tamanho dos quadros de pulo e caminhada (olho 5 px)
+const ESCALA_BALANCO := 0.26
 const BALANCO_PEGA_Y := 30.0         # px do quadro do balanco: as pontas dos pes (centro x do quadro)
 # ondas do Assobio (recortadas da pose de assobio): aparecem em qualquer pose em movimento
 const TEX_ONDAS: Texture2D = preload("res://assets/art/lume_ondas_placeholder.png")
