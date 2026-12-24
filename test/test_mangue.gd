@@ -172,7 +172,20 @@ func _ready() -> void:
 	await _por(Vector2(56775, 2690))
 	ok(await _corrente(["no_m9_1", "no_m9_2", "no_m9_3"]) == 3, "M9: sobe pelos nos")
 	await _soltar_planando()
-	ok(p.global_position.x > 58250 and p.global_position.y < 2060, "M9: chega ao galho alto (%s)" % p.global_position)
+	ok(p.global_position.x > 58160 and p.global_position.x < 58360 and p.global_position.y < 2045, "M9: plana do no de cima ate a orelha-de-pau do tronco (%s)" % p.global_position)
+	# da orelha-de-pau, um pulo planando para a direita ate o galho alto
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	await _esperar(0.3)
+	var t9 := 0.0
+	while t9 < 3.0 and not p.is_on_floor():
+		await _esperar(0.05)
+		t9 += 0.05
+	Input.action_release("jump")
+	await _esperar(0.3)
+	Input.action_release("move_right")
+	await _esperar(0.2)
+	ok(p.global_position.x > 58450 and p.global_position.y < 2085, "M9: chega ao galho alto (%s)" % p.global_position)
 
 	# M11 (docs/16): o galho comprido se anda de ponta a ponta, sem pulo e sem cair (bichos fora do caminho)
 	for b in get_tree().get_nodes_in_group("inimigos"):

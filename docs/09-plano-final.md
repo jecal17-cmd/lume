@@ -197,6 +197,26 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   seguiu as lajes pintadas (2047, 2582, 3123), uns 15 px acima das de antes.
   Acerto: o sexto quadro (canto de baixo à direita) foi pintado com a cota nova, e a emenda vertical do teto entre as
   duas metades (x 3840 da sala, onde o cipó aparecia cortado) foi repintada num quadro centrado nela; o cipó ficou inteiro.
+- 24/12, M9 nova (Árvore queimada): composição e quatro quartos no Gemini. A primeira saída pôs nós de corda que
+  pareciam forca; pedi de novo com aros de cipó verde, vivos (é o que o nó é no resto do mangue). O monte de barro com
+  a boca da caverna fica à esquerda (o chão da boca sobe da M8, em 3123, até 3036 dentro do escuro, e desce a 3077 na
+  lama da frente); a borda direita da boca é camada da frente, então a Lume sai de trás das pedras. Três tocos de
+  degrau, água no meio em 3118, o mangue queimado com brasas e fumaça, e a margem da direita em 3040 (uns 100 px acima
+  do chão de antes; a M10 desce dela em rampa). O galho alto começa no tronco, longe demais do último nó para um
+  planeio: pintei a orelha-de-pau que o documento já previa no tronco (pedido ao Gemini só naquele recorte), e o
+  caminho virou nó de cima, orelha-de-pau, pulo planando até o galho. O teste da M9 segue esse caminho.
+- 24/12, M11 nova (Atalho das escoras): cinco janelas encadeadas a partir da ponta do galho queimado da M9. A passarela
+  de raízes trançadas segue a altura de antes (diferença de até 10 px, o sólido foi para a borda pintada), três mangues
+  baixos e largos em cima dela (o do meio com o galho seco à esquerda onde o morcego dorme) e o tronco oco no fim, com
+  a boca na altura da passarela.
+- 24/12, M10 nova (Margem do socó): cinco janelas encadeadas a partir da margem da M9; o esboço ganhou a rampa de 3040
+  a 3140 no começo. O Gemini pôs um mangue a mais na janela 2 (perto de x 63900), então tirei o de 64300 do esboço e
+  repintei a janela 3 só com lama: ficam um mangue por lugar, poças, pegadas e penas do socó-boi. O pouso foi para o
+  chão chato (61300).
+- 24/12, M12 nova (Ninhal do socó): quatro janelas a partir do fim da M10, com o esboço feito da geometria da luta
+  (raiz alta, raiz do ninho, ninho com os três ovos, os três nós em espiral, os botões das flores e as copas do fundo
+  onde os guarás dormem, a fenda de pedra da grota no canto). Os sólidos, o refúgio, as flores e os guarás foram para
+  o que saiu pintado (diferenças de 5 a 50 px) e a beira da frente do ninho foi recortada da pintura nova.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -243,3 +263,7 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [M6 nova, antes e depois](arte/revisao/2026-12-24/m6_antes_depois.jpg).
 - [M7 nova, antes e depois](arte/revisao/2026-12-24/m7_antes_depois.jpg).
 - [M8 nova, antes e depois](arte/revisao/2026-12-24/m8_antes_depois.jpg).
+- [M9 nova, antes e depois](arte/revisao/2026-12-24/m9_antes_depois.jpg).
+- [M10 nova, antes e depois](arte/revisao/2026-12-24/m10_antes_depois.jpg).
+- [M11 nova, antes e depois](arte/revisao/2026-12-24/m11_antes_depois.jpg).
+- [M12 nova, antes e depois](arte/revisao/2026-12-24/m12_antes_depois.jpg).
