@@ -11,11 +11,13 @@ from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # estagio: (arquivo da folha, colunas, linhas, alinhar pelos pes)
+# modo: True = pes no chao; False = posicao da celula; "pulo" = centro em x e chao medido no 1o quadro da folha
+# um estagio pode ter varias folhas (os quadros seguem a ordem: folha 1, folha 2...)
 FOLHAS = {
-    "olha": ("f1_olha_e_pia.png", 3, 2, True),
-    "brava": ("f2_brava.png", 3, 2, True),
-    "fogo": ("f3_fogo.png", 3, 2, False),     # pulo: a altura do quadro dentro da celula e o movimento
-    "retorno": ("f4_retorno.png", 3, 2, True),
+    "olha": [("f1_olha_e_pia.png", 3, 2, True)],
+    "brava": [("f2_brava.png", 3, 2, True), ("f2b_brava.png", 3, 2, True)],
+    "fogo": [("f3_fogo.png", 3, 2, False), ("f3b_pulos.png", 3, 2, "pulo")],
+    "retorno": [("f4_retorno.png", 3, 2, True), ("f4b_retorno.png", 3, 2, True)],
 }
 ESCALA = 0.2727      # corpo de 359 px (folha) -> 98 px, a altura da lume_idle.png
 PES_IDLE = 39        # pe da lume_idle.png abaixo do centro do quadro (119 - 80)
@@ -23,6 +25,7 @@ MARGEM = 40
 
 
 def recortar(caminho, cols, rows, pes):
+    ajuste_pulo = []
     im = np.asarray(Image.open(caminho).convert("RGB").crop((0, 0, 1344, 754))).astype(np.float32)
     R, G, B = im[..., 0], im[..., 1], im[..., 2]
     mag = np.minimum(R, B) - G
@@ -41,6 +44,10 @@ def recortar(caminho, cols, rows, pes):
     H, W = a.shape
     cw, ch = W // cols, H // rows
     quadros = []
+    if pes == "pulo":          # chao: o 1o quadro (agachada) tem os pes no chao da celula
+        sub0 = out[:ch, :cw]
+        ys0 = np.where(sub0[..., 3] > 128)[0]
+        ajuste_pulo.append((ch - 8) - int(ys0.max()))
     for j in range(rows):
         for i in range(cols):
             sub = out[j * ch:(j + 1) * ch, i * cw:(i + 1) * cw].copy()
@@ -48,7 +55,10 @@ def recortar(caminho, cols, rows, pes):
             ys, xs = np.where(sub[..., 3] > 128)
             can = Image.new("RGBA", (cw + 2 * MARGEM, ch + 2 * MARGEM), (0, 0, 0, 0))
             dy = dx = 0
-            if pes:
+            if pes == "pulo":
+                dx = cw // 2 - (xs.min() + xs.max()) // 2
+                dy = ajuste_pulo[0] if ajuste_pulo else 0
+            elif pes:
                 dy = (ch - 8) - ys.max()
                 dx = cw // 2 - (xs.min() + xs.max()) // 2
             can.alpha_composite(Image.fromarray(sub), (MARGEM + max(dx, -MARGEM), MARGEM + max(dy, -MARGEM)))
@@ -57,7 +67,11 @@ def recortar(caminho, cols, rows, pes):
 
 
 def main():
-    todos = {k: recortar(os.path.join(RAIZ, "docs/arte/tedio", f), c, r, p)[0] for k, (f, c, r, p) in FOLHAS.items()}
+    todos = {}
+    for k, folhas in FOLHAS.items():
+        todos[k] = []
+        for f, c, r, p in folhas:
+            todos[k] += recortar(os.path.join(RAIZ, "docs/arte/tedio", f), c, r, p)[0]
     pe = MARGEM + (378 - 8)                       # linha dos pes na tela da folha
     # canvas final: pes a PES_IDLE do centro
     centro = pe - PES_IDLE / ESCALA

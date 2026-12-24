@@ -35,10 +35,10 @@ func _ready() -> void:
 	_rodar(t, 3.0)
 	ok(t.estagio == Tedio.Estagio.FOGO, "mais 3 s: fogo")
 	var vistos := {}
-	for i in 40:
+	for i in 60:
 		t.atualizar(0.05, true, false)
 		vistos[t.textura()] = true
-	ok(vistos.size() == 5, "fogo percorre os quadros sem o da mao (%d)" % vistos.size())
+	ok(vistos.size() == 10, "fogo percorre os quadros sem o da mao (%d)" % vistos.size())
 	t.atualizar(0.05, true, true)
 	ok(t.estagio == Tedio.Estagio.RETORNO, "mexeu depois do fogo: retorno")
 	_rodar(t, 1.0, true, true)

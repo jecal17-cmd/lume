@@ -13,7 +13,7 @@ const T_OLHA := 10.0    # s parada, sem apertar nada, ate olhar para a tela
 const T_BRAVA := 2.0    # s depois do primeiro pio
 const T_FOGO := 3.0     # s depois de ficar brava
 
-const QUADROS := {"olha": 6, "brava": 6, "fogo": 6, "retorno": 6}   # quantos quadros ha em cada estagio
+const QUADROS := {"olha": 6, "brava": 12, "fogo": 12, "retorno": 12}   # quantos quadros ha em cada estagio
 
 # [quadro, segundos]; "entrada" toca uma vez, "loop" repete ate o proximo estagio
 const SEQ := {
@@ -23,24 +23,26 @@ const SEQ := {
 	},
 	Estagio.BRAVA: {
 		# luminaria vermelha e tres pios, cada um mais forte
-		"entrada": [[1, 0.35], [2, 0.35], [3, 0.35], [4, 0.28], [3, 0.10], [5, 0.28], [3, 0.10], [6, 0.30], [3, 0.10]],
+		# 1-6: folha original; 7-12: intermediarios (franzir, abrir e fechar o bico)
+		"entrada": [[1, 0.3], [7, 0.2], [2, 0.25], [3, 0.25], [8, 0.07], [9, 0.07], [4, 0.2], [11, 0.07], [3, 0.08], [8, 0.07], [9, 0.07], [5, 0.2], [11, 0.07], [3, 0.08], [8, 0.07], [10, 0.08], [6, 0.25], [11, 0.07], [12, 0.1], [3, 0.1]],
 		"loop": [[3, 0.7], [4, 0.3]],
 	},
 	Estagio.FOGO: {
 		"entrada": [],
-		# o quadro 4 (a asa saiu como mao fechada apontando) esta fora ate ser redesenhado so com asas e penas
-		"loop": [[1, 0.14], [2, 0.14], [3, 0.14], [3, 0.14], [5, 0.14], [6, 0.14]],
+		# 1-6: folha original; 7-12: intermediarios do pulo. O quadro 4 (asa virou mao) esta fora ate ser redesenhado
+		"loop": [[1, 0.12], [7, 0.12], [8, 0.12], [9, 0.12], [3, 0.12], [10, 0.14], [5, 0.12], [11, 0.12], [12, 0.12], [6, 0.12]],
 	},
 	Estagio.RETORNO: {
-		"entrada": [[1, 0.5], [2, 0.6], [3, 0.45], [4, 0.4], [5, 0.55], [6, 0.7]],
+		# 1-6: folha original; 7-12: intermediarios (virar, ofegar, olhar de lado, respirar, soprar)
+		"entrada": [[1, 0.3], [8, 0.25], [2, 0.3], [9, 0.25], [3, 0.3], [10, 0.3], [4, 0.25], [11, 0.25], [12, 0.35], [5, 0.25], [7, 0.25], [6, 0.3]],
 		"loop": [],
 	},
 }
 # sons: [segundos desde o inicio do estagio, nome, volume dB, pitch]; os tempos seguem as listas SEQ acima
 const SONS := {
 	Estagio.OLHA: [[0.73, "pio_suave", 0.0, 1.0]],
-	Estagio.BRAVA: [[1.05, "pio_alto", -6.0, 0.95], [1.43, "pio_alto", -3.0, 1.0], [1.81, "pio_alto", 0.0, 1.08]],
-	Estagio.RETORNO: [[1.55, "baforada", 0.0, 1.0]],
+	Estagio.BRAVA: [[1.14, "pio_alto", -6.0, 0.95], [1.63, "pio_alto", -3.0, 1.0], [2.13, "pio_alto", 0.0, 1.08]],
+	Estagio.RETORNO: [[1.8, "baforada", 0.0, 1.0]],
 }
 const FOGO_PIO_CADA := 2.2        # no fogo, o pio desesperado se repete a cada tanto (o som dura ~2 s)
 const NOME := {
