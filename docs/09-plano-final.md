@@ -217,6 +217,12 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   (raiz alta, raiz do ninho, ninho com os três ovos, os três nós em espiral, os botões das flores e as copas do fundo
   onde os guarás dormem, a fenda de pedra da grota no canto). Os sólidos, o refúgio, as flores e os guarás foram para
   o que saiu pintado (diferenças de 5 a 50 px) e a beira da frente do ninho foi recortada da pintura nova.
+- 24/12, M13 nova (Canal fundo, pedido do Jean: "repinta a M13 também, no mesmo estilo das outras"): três janelas
+  encadeadas, embaixo d'água. As raízes que descem pelo canal são as dos quatro mangues que ficam na água da M7 nova
+  (45420, 46330, 47220 e 48120), sem árvore nova; a borda de cima casa com o fundo da M7 num degradê de 50 px. A
+  coluna virou pedras empilhadas presas por raízes (topo em 2700, de 46688 a 46856), a laje da ilha desce a 2290 com a
+  quina direita arredondada, o barranco da direita foi para a borda pintada (15 a 25 px mais à direita) e o monte da
+  toca ganhou alto sólido e a borda da boca na camada da frente: a Lume entra na toca por trás da pedra.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -267,3 +273,4 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [M10 nova, antes e depois](arte/revisao/2026-12-24/m10_antes_depois.jpg).
 - [M11 nova, antes e depois](arte/revisao/2026-12-24/m11_antes_depois.jpg).
 - [M12 nova, antes e depois](arte/revisao/2026-12-24/m12_antes_depois.jpg).
+- [M13 nova, antes e depois](arte/revisao/2026-12-24/m13_antes_depois.jpg).
