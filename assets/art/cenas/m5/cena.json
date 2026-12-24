@@ -37,5 +37,21 @@
   }
  ],
  "frente": [],
- "objetos": {}
+ "objetos": {
+  "no_m5_5": {
+   "arquivo": "obj_no_m5_5_placeholder.png",
+   "x": 4012,
+   "y": 544
+  },
+  "no_m5_6": {
+   "arquivo": "obj_no_m5_6_placeholder.png",
+   "x": 4282,
+   "y": 540
+  },
+  "no_m5_pena": {
+   "arquivo": "obj_no_m5_pena_placeholder.png",
+   "x": 4742,
+   "y": 546
+  }
+ }
 }

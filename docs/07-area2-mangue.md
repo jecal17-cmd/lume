@@ -276,3 +276,6 @@ vazados nos galhos). Registro das decisões em `docs/09-plano-final.md`.
 - **M4 (Ninhal calado):** uma tela de altura (rect [19200, 1080, 5760, 1080]). Chão de 2014 em rampa até o lodo em
   2057, montinho do último mangue em 2017 (chama-maré), galhos vazados em 20510 w180 y1625, 20845 w95 y1778,
   21110 w220 y1719, 22810 w340 y1858 e 23245 w90 y1696. Ninhos vazios nas copas, sem pássaros.
+- **M5 (Primeiros nós):** quatro margens em polígonos (2055, ilha em 2038, 2050 e 2037, descendo a 2060 na emenda
+  com a M6), água em 2092. Os nós ficam no centro dos laços pintados; os escondidos têm o laço como objeto da cena,
+  visível só depois do Assobio. Galho da pena vazado em 29700 w470 y1599; a pena em (29930, 1690).

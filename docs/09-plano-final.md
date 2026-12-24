@@ -170,6 +170,13 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   chama-maré) e cinco galhos vazados nas alturas pintadas (1625, 1719, 1778, 1858 e 1696). A sala passou a ter uma
   tela de altura (como a M3 e a M5): nada nela ficava acima de 1080. Tirei à mão as barbatanas cinzentas que o Gemini
   deixou na terra de baixo do montinho.
+- 24/12, M5 nova (Primeiros nós): 7 janelas no Gemini sobre o esboço com as quatro margens e os laços nos lugares
+  dos nós. Os laços de raiz torcida pendem dos galhos de mangues que ficam na água (um por lugar); os nós foram para
+  o centro de cada laço pintado (`pintado: true`). Os três nós escondidos (no_m5_5, no_m5_6 e o da pena) foram
+  pintados e depois tirados do fundo; cada laço virou objeto da cena (`obj_<id>_placeholder.png`), que só aparece
+  depois do Assobio. O Gemini baixou a linha d'água para 2092 e o terceiro laço para 1862; a água e o nó seguiram a
+  pintura. O laço da pena ficou em 1713, baixo demais para subir ao galho (1599) soltando o gancho: a pena foi para
+  (29930, 1690), no arco de quem solta esse laço, logo abaixo do galho.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -212,3 +219,4 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [Sprites novos dos inimigos](arte/revisao/2026-12-24/inimigos_sprites.jpg) e [no jogo](arte/revisao/2026-12-24/inimigos_no_jogo.jpg).
 - [M3 nova, antes e depois](arte/revisao/2026-12-24/m3_antes_depois.jpg).
 - [M4 nova, antes e depois](arte/revisao/2026-12-24/m4_antes_depois.jpg).
+- [M5 nova, antes e depois](arte/revisao/2026-12-24/m5_antes_depois.jpg).
