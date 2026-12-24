@@ -289,3 +289,7 @@ vazados nos galhos). Registro das decisões em `docs/09-plano-final.md`.
   15 px para a esquerda). A boca da caverna fica na encosta de barro do fim da sala; a camada da frente (as pedras da
   borda esquerda da boca, de 49560 a 49775) cobre a Lume quando ela entra. O morcego dorme no galho pintado do mangue
   da ilhota (44630, 1600, `fio: 0`).
+- **M8 (Toca dos caranguejos):** a mesma toca de três alturas, pintada de novo: laje de cima em 2047 (de 49920 a 53500
+  e de 53780 a 55550), poço com o cipó em x 53650 (2050 a 2450), prateleira do meio em 2582 (52160 a 55680, fina, nada
+  embaixo) com o cipó da beira em x 52170 (2590 a 3050), chão do fundo em 3123, saída para a M9 por baixo. A ponte de
+  raiz é um arco sólido (topo em 2958, pés em 51375 e 51900) e a lacraia anda no trilho pintado dele.

@@ -190,6 +190,11 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   boca: ela passa por trás delas e aparece no escuro. O morcego saiu do fio no céu para o galho pintado. O teste dos
   cipós mostrou que o cipó do tronco da M6 deixava a Lume 15 px abaixo do topo ao chegar no galho do meio: o topo do
   cipó desceu 10 px, para o nível do galho (o cipó pintado continua tronco acima).
+- 24/12, M8 nova (Toca dos caranguejos): a geometria das três alturas ficou (é o que a sala ensina); a pintura é nova.
+  A sala tem 3x2 telas, então a composição saiu em duas metades encadeadas (A à esquerda, B continuando da metade
+  pintada de A) e depois seis quadros de detalhe. Raízes chamuscadas soltando vapor nos tetos (o rastro do roteiro),
+  tocas dos chama-marés nas paredes, a ponte de raiz virou um arco sólido com a lacraia no contorno pintado. A física
+  seguiu as lajes pintadas (2047, 2582, 3123), uns 15 px acima das de antes.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
@@ -235,3 +240,4 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [M5 nova, antes e depois](arte/revisao/2026-12-24/m5_antes_depois.jpg).
 - [M6 nova, antes e depois](arte/revisao/2026-12-24/m6_antes_depois.jpg).
 - [M7 nova, antes e depois](arte/revisao/2026-12-24/m7_antes_depois.jpg).
+- [M8 nova, antes e depois](arte/revisao/2026-12-24/m8_antes_depois.jpg).
