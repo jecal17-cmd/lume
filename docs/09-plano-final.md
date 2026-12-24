@@ -195,6 +195,8 @@ main sem o sim dele. Marcar cada item só depois de testado no jogo.
   pintada de A) e depois seis quadros de detalhe. Raízes chamuscadas soltando vapor nos tetos (o rastro do roteiro),
   tocas dos chama-marés nas paredes, a ponte de raiz virou um arco sólido com a lacraia no contorno pintado. A física
   seguiu as lajes pintadas (2047, 2582, 3123), uns 15 px acima das de antes.
+  Acerto: o sexto quadro (canto de baixo à direita) foi pintado com a cota nova, e a emenda vertical do teto entre as
+  duas metades (x 3840 da sala, onde o cipó aparecia cortado) foi repintada num quadro centrado nela; o cipó ficou inteiro.
 
 ## Folhas de revisão
 Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
