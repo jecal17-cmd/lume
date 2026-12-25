@@ -304,6 +304,7 @@ func _ready() -> void:
 		p.stream = {"pulo": SOM_PULO, "assobio": SOM_ASSOBIO, "dano": SOM_DANO}[nome]
 		add_child(p)
 		_sons[nome] = p
+	Suave.corpo(self)
 
 func _on_tedio_som(nome: String, volume_db: float, pitch: float) -> void:
 	var pt: AudioStreamPlayer = _sons.get(nome)
@@ -572,7 +573,7 @@ func _pisar_do_cipo(pos: Vector2) -> void:
 	velocity = Vector2.ZERO
 	_state = "subindo"
 	var de := global_position
-	var t := create_tween()
+	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_method(func(k: float):
 		global_position = de.lerp(pos, k) + Vector2(0.0, -28.0 * sin(k * PI)), 0.0, 1.0, 0.25)
 	t.tween_callback(func():

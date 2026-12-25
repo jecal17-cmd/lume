@@ -17,6 +17,7 @@ func _ready() -> void:
 	add_child(cs)
 	z_index = 3
 	body_entered.connect(_bateu)
+	Suave.corpo(self)
 
 func _physics_process(delta: float) -> void:
 	_t += delta

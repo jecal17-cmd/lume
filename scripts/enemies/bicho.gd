@@ -17,6 +17,7 @@ var fere_sempre := false             # espinhos: fere mesmo bicado
 var pose := "parado"
 var pose_ref := "parado"             # a arte de todas as poses usa a escala desta
 var largura_arte := 0.0              # >0: a pose_ref fica com esta largura (bichos compridos)
+var suave := true                    # liso em 90/120 Hz (Suave); falso em quem prende partes do corpo a pontos do mundo
 var ancora_base := true              # pes na base do corpo; false: arte centrada (aranha no fio)
 var _esc := 0.0
 var vida_corpo := true               # movimento continuo por codigo por cima das poses (docs/01, "Movimento fluido")
@@ -61,6 +62,8 @@ func _ready() -> void:
 	add_child(sprite)
 	_iniciar()
 	_mostrar(pose)
+	if suave:
+		Suave.corpo(self)
 
 ## Para os filhos: estado inicial.
 func _iniciar() -> void:

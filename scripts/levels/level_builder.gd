@@ -52,6 +52,7 @@ var _cenas := {}
 
 func _ready() -> void:
 	add_to_group("nivel")
+	process_physics_priority = 100     # a camera segue a Lume depois de ela andar no passo
 	var f := FileAccess.open(caminho_layout, FileAccess.READ)
 	layout = JSON.parse_string(f.get_as_text())
 	f.close()
@@ -599,10 +600,29 @@ func _sala_em(pos: Vector2) -> String:
 func _montar_camera() -> void:
 	camera = Camera2D.new()
 	camera.zoom = Vector2(1.35, 1.35)
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 6.0
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	_player.add_child(camera)
 	camera.make_current()
+	_cortar_camera()
+
+## A camera alcanca a Lume aos poucos. A conta e nossa, no passo da fisica: com a interpolacao ligada, a suavizacao
+## da Camera2D roda mais de uma vez por passo (ate o Godot 4.5.2) e a camera ficava dura. CAMERA_K da a mesma
+## puxada de antes (position_smoothing_speed 6 a 60 quadros por segundo), agora igual em qualquer tela.
+const CAMERA_K := 6.32           # 1/s
+var _cam_pos := Vector2.ZERO
+var _cam_desvio := Vector2.ZERO  # olhar para cima ou para baixo, espiar
+
+func _physics_process(delta: float) -> void:
+	if _player == null or not is_instance_valid(camera):
+		return
+	_cam_pos = _cam_pos.lerp(_player.global_position + _cam_desvio, 1.0 - exp(-CAMERA_K * delta))
+	camera.global_position = _cam_pos
+
+func _cortar_camera() -> void:
+	_cam_pos = _player.global_position + _cam_desvio
+	camera.global_position = _cam_pos
+	camera.reset_physics_interpolation()
 
 ## Olhar em volta: parada no chao, segurar para cima ou para baixo desce ou sobe a camera.
 ## Um toque rapido continua sendo porta; andar, pular ou levar dano traz a camera de volta.
@@ -621,7 +641,7 @@ func _olhar(delta: float) -> void:
 		_olhar_t += delta
 	var alvo := signf(v) * OLHAR_DISTANCIA if _olhar_t > OLHAR_ESPERA else 0.0
 	if _espiada == null or not _espiada.is_valid():
-		camera.position.y = move_toward(camera.position.y, alvo, delta * 900.0)
+		_cam_desvio.y = move_toward(_cam_desvio.y, alvo, delta * 900.0)
 
 ## O Cururu respondeu ao Assobio: a camera desliza ate o detalhe que ele aponta, para e volta.
 var _espiada: Tween
@@ -630,10 +650,10 @@ func espiar(ponto: Vector2) -> void:
 	if camera == null or _player == null or (_espiada != null and _espiada.is_valid()):
 		return
 	var ate := (ponto - _player.global_position).limit_length(900.0)
-	_espiada = create_tween()
-	_espiada.tween_property(camera, "position", ate, 0.7).set_trans(Tween.TRANS_SINE)
+	_espiada = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_espiada.tween_property(self, "_cam_desvio", ate, 0.7).set_trans(Tween.TRANS_SINE)
 	_espiada.tween_interval(1.0)
-	_espiada.tween_property(camera, "position", Vector2.ZERO, 0.6).set_trans(Tween.TRANS_SINE)
+	_espiada.tween_property(self, "_cam_desvio", Vector2.ZERO, 0.6).set_trans(Tween.TRANS_SINE)
 
 ## A camera nao mostra fora da sala atual (o retangulo da sala no layout).
 ## Entre salas vizinhas os limites deslizam; em teleporte (porta, renascer) corta direto.
@@ -656,7 +676,7 @@ func _limitar_camera(rect: Rect2) -> void:
 	if not vizinha:
 		camera.limit_left = int(esq)
 		camera.limit_right = int(rect.end.x)
-		camera.reset_smoothing()
+		_cortar_camera()
 		return
 	_deslizar_camera(esq, rect.end.x)
 
@@ -683,7 +703,7 @@ func _deslizar_vertical(_de: Rect2, para: Rect2) -> void:
 	var de_topo := centro - meia
 	var de_base := centro + meia
 	var base_nova := para.end.y + _folga
-	_camera_tween = create_tween()
+	_camera_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_camera_tween.tween_method(func(t: float):
 		camera.limit_top = int(lerpf(de_topo, para.position.y, t))
 		camera.limit_bottom = int(lerpf(de_base, base_nova, t)), 0.0, 1.0, TRANSICAO_CAMERA)
@@ -697,7 +717,7 @@ func _deslizar_camera(esq: float, dir: float) -> void:
 	var centro := camera.get_screen_center_position().x
 	var de_esq := centro - meia
 	var de_dir := centro + meia
-	_camera_tween = create_tween()
+	_camera_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_camera_tween.tween_method(func(t: float):
 		camera.limit_left = int(lerpf(de_esq, esq, t))
 		camera.limit_right = int(lerpf(de_dir, dir, t)), 0.0, 1.0, TRANSICAO_CAMERA)

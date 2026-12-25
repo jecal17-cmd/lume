@@ -26,6 +26,7 @@ func _init() -> void:
 	hp = 2
 
 func _iniciar() -> void:
+	suave = false      # o corpo dela e uma linha desenhada no mundo, da toca a cabeca
 	_casa = global_position
 	collision_mask = 0
 	pose = "cabeca"

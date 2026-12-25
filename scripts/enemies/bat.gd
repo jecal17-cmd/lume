@@ -84,6 +84,7 @@ func _ready() -> void:
 	if fio >= 0.0:
 		_raiz.points = PackedVector2Array([_casa + Vector2(2, -70 - fio), _casa + Vector2(0, -70)])
 	add_child(_raiz)
+	Suave.corpo(self)
 
 func _mudar(novo: String) -> void:
 	estado = novo

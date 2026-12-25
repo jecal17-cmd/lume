@@ -20,6 +20,7 @@ func _ready() -> void:
 	cs.shape = c
 	add_child(cs)
 	body_entered.connect(_tocou)
+	Suave.corpo(self)
 
 func _physics_process(delta: float) -> void:
 	_t += delta

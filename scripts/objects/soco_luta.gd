@@ -328,6 +328,7 @@ func _onda(g: int) -> bool:
 		Impacto.faiscas(get_parent(), _player.global_position, Color(0.8, 0.92, 0.95, 0.9), 16, 260.0)
 		_player.cair_na_agua(refugio))
 	add_child(o)
+	Suave.corpo(o)
 	_vaga = o
 	o.create_tween().tween_property(o, "k", 1.0, ONDA_AVISO).set_trans(Tween.TRANS_SINE)
 	if not await _esperar(ONDA_AVISO, g):

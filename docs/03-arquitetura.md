@@ -41,6 +41,19 @@
 - `Desfecho` (scripts/enemies/desfecho.gd): derrubada, queda de costas e brasas, para todo bicho.
 - Proteção da Lume conta tempo de jogo (`_relogio`), não do relógio do sistema: a pausa de impacto não a encurta.
 
+## Movimento liso em telas de 90 e 120 Hz
+- A física anda a 60 passos por segundo. `physics/common/physics_interpolation` está ligada, mas o autoload `Suave`
+  (scripts/systems/suave.gd) a desliga na árvore inteira e liga só nos corpos: Lume, câmera, bichos simples, notas,
+  brasas, bolhas de ar e a onda do Soco-boi. O desenho dentro do corpo muda no próprio passo, sem mistura.
+- Corpo novo que anda em `_physics_process`: `Suave.corpo(self)` no `_ready`. Filho de `bicho.gd` já vem assim; quem
+  prende partes do corpo a pontos do mundo (lacraia, moreia) põe `suave = false` no `_iniciar`.
+- Teleporte não precisa de nada: salto maior que `Suave.SALTO` (90 px num passo) corta direto.
+- Desenho no mundo que encosta num corpo (a raiz do gancho) soma `Suave.atraso(corpo)`.
+- Chefes ficam de fora por enquanto: parte do movimento deles é por tween comum. Andam como antes.
+- A suavização da câmera é do `level_builder` (`CAMERA_K`), não da Camera2D. Olhar e espiar mexem em `_cam_desvio`.
+- Medido na sala r1, a Lume andando (px na tela de um quadro para o outro): a 120 Hz era de -3 a +3,5, ficou de 0 a 0,5;
+  a 90 Hz era de -4 a +2,5, ficou de 0 a 0,5; a 60 Hz nada muda. Teste: `test/test_suave.tscn`.
+
 ## Convenções
 - Código em GDScript, identação com TAB, nomes em português para o domínio (Assobio, Pouso, eco) e inglês para o técnico (speed, delta).
 - Comunicação por grupos ("player", "inimigos", "dormindo", "ecos", "pulso", "hud") e sinais (light_changed, morreu).
