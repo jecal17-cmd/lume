@@ -61,5 +61,26 @@ func _ready() -> void:
 	var n_alto := sons.count("pio_alto")
 	ok(sons.count("pio_suave") >= 1 and n_alto >= 3 and sons.count("pio_desesperado") >= 1 and sons.count("baforada") == 1, \
 		"sons: suave %d, alto %d, desesperado %d, baforada %d" % [sons.count("pio_suave"), n_alto, sons.count("pio_desesperado"), sons.count("baforada")])
+	# espera longa: o xilique nao tem limite de tempo nem de repeticoes, so para quando o jogador volta
+	var longo := Tedio.new()
+	var n_pios := [0]
+	var alturas := {}
+	longo.som.connect(func(nome: String, _db: float, _p: float) -> void: n_pios[0] += 1 if nome == "pio_desesperado" else 0)
+	_rodar(longo, 15.0)
+	var y_max := 0.0
+	var seguiu := true
+	for i in 36000:            # 10 minutos a 60 quadros por segundo
+		longo.atualizar(1.0 / 60.0, true, false)
+		if longo.estagio != Tedio.Estagio.FOGO:
+			seguiu = false
+		y_max = maxf(y_max, -longo.mov_pos.y)
+		if i % 45 == 22:   # meio do pulo
+			alturas[snappedf(-longo.mov_pos.y, 4.0)] = true
+	ok(seguiu and longo.ativo(), "10 min de xilique: continua no fogo")
+	ok(n_pios[0] > 200, "10 min de xilique: pios continuam (%d)" % n_pios[0])
+	ok(y_max <= Tedio.FOGO_ALT_MAX + 0.1 and y_max > Tedio.FOGO_ALT_MIN, "pulos variam sem passar do maximo (%.1f)" % y_max)
+	ok(alturas.size() > 6, "alturas diferentes (%d)" % alturas.size())
+	longo.atualizar(0.05, true, true)
+	ok(longo.estagio == Tedio.Estagio.RETORNO, "depois de 10 min, qualquer comando volta ao retorno")
 	print("FALHAS: ", fails)
 	get_tree().quit(1 if fails > 0 else 0)

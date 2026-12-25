@@ -6,3 +6,4 @@ Ao apertar algo depois do fogo: olhar de "até que enfim", baforada, calma. Aper
 - Tempos, ordem dos quadros e quantidade por estágio: constantes no topo de `scripts/player/tedio.gd` (`QUADROS`, `SEQ`).
 - Teste: `godot --headless res://test/test_tedio.tscn`. Foto: `test/captura.tscn -- --tedio=15`.
 - `fogo_04` (a asa virou mão) está fora da sequência; os intermediários de fogo e retorno foram gerados com "sem mãos".
+- Movimento (24/12, pedido do Jean "mais fluido"): o fogo é um ciclo fechado de pulo (`FOGO_POSES`, ~15 poses/s) e todos os estágios têm movimento por código a cada quadro (`mov_pos`, `mov_esc`, `mov_rot` em `tedio.gd`, lidos em `player.gd`). O fogo não tem limite de tempo nem de repetições: altura, lado e pio variam por pulo; só termina quando o jogador aperta algum comando. Gravar vídeo: `test/video_tedio.tscn` (comando no topo do script).

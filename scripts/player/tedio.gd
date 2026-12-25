@@ -48,7 +48,8 @@ const SONS := {
 # so a troca de pose e a ~15 quadros por segundo (11 poses por pulo de FOGO_P segundos)
 const FOGO_P := 0.75
 const FOGO_POSES := [7, 7, 8, 3, 9, 5, 10, 11, 12, 6, 1]   # agacha, impulso, sobe, asas abertas, desce, pousa
-const FOGO_ALT := [42.0, 30.0, 36.0]                         # altura de cada pulo (px), em rodizio
+const FOGO_ALT_MIN := 24.0                                   # altura de cada pulo (px), entre os dois
+const FOGO_ALT_MAX := 52.0
 const FOGO_AGACHA := 0.18                                    # fracao do ciclo agachada (antes do impulso)
 const FOGO_POUSA := 0.82                                     # fracao do ciclo em que os pes tocam o chao
 const PES_QUADRO := 39.0                                     # pes abaixo do centro do quadro (px da textura)
@@ -72,6 +73,11 @@ var _acoes: Array[StringName] = []
 var mov_pos := Vector2.ZERO        # deslocamento do desenho (px)
 var mov_esc := Vector2.ONE         # achatar e esticar (pes ficam no chao: o player compensa)
 var mov_rot := 0.0                 # inclinacao (rad)
+var _al_pos := Vector2.ZERO        # alvo do movimento nos estagios calmos
+var _al_esc := Vector2.ONE
+var _al_rot := 0.0
+var _prox_pio := 0.0               # fogo: quando toca o proximo pio
+var _n_pios := 0
 
 
 func _init() -> void:
@@ -166,6 +172,8 @@ func cor_brilho(tempo: float) -> Color:
 
 func _iniciar(e: int) -> void:
 	estagio = e
+	_prox_pio = 0.0
+	_n_pios = 0
 	_t = -0.001      # o som do tempo 0 conta como cruzado no primeiro quadro
 
 
@@ -175,15 +183,16 @@ func _avancar(delta: float) -> void:
 	_t += delta
 	if estagio == Estagio.FOGO:
 		_mover_fogo()
-	else:      # saiu do fogo (retorno): o corpo volta ao chao depressa, sem teletransporte
-		var k := minf(1.0, delta * 18.0)
-		mov_pos = mov_pos.lerp(Vector2.ZERO, k)
-		mov_esc = mov_esc.lerp(Vector2.ONE, k)
-		mov_rot = lerpf(mov_rot, 0.0, k)
-	if estagio == Estagio.FOGO:
-		if int(floorf(_t / FOGO_PIO_CADA)) > int(floorf(t0 / FOGO_PIO_CADA)) or t0 < 0.0:
-			som.emit("pio_desesperado", 0.0, 1.0)
+		if t0 < 0.0 or _t >= _prox_pio:      # sem limite de tempo nem de repeticoes: so para quando o jogador volta
+			som.emit("pio_desesperado", 0.0, 0.93 + 0.15 * _sorte(_n_pios))
+			_n_pios += 1
+			_prox_pio = _t + FOGO_PIO_CADA + 0.5 * _sorte(_n_pios + 50)
 		return
+	_mover_calma(maxf(_t, 0.0))
+	var k := minf(1.0, delta * 18.0)      # suaviza a entrada de cada estagio (vem do fogo, da pose parada...)
+	mov_pos = mov_pos.lerp(_al_pos, k)
+	mov_esc = mov_esc.lerp(_al_esc, k)
+	mov_rot = lerpf(mov_rot, _al_rot, k)
 	for x in SONS.get(estagio, []):
 		if t0 < float(x[0]) and _t >= float(x[0]):
 			som.emit(x[1], x[2], x[3])
@@ -219,8 +228,8 @@ func _mover_fogo() -> void:
 	var tt := maxf(_t, 0.0)
 	var h := int(tt / FOGO_P)
 	var p := fmod(tt, FOGO_P) / FOGO_P
-	var alt: float = FOGO_ALT[h % FOGO_ALT.size()]
-	var dir := 1.0 if h % 2 == 0 else -1.0      # alterna o lado em que ela "briga"
+	var alt: float = lerpf(FOGO_ALT_MIN, FOGO_ALT_MAX, _sorte(h))     # cada pulo com altura propria: espera longa nao fica mecanica
+	var dir := 1.0 if _sorte(h + 1000) < 0.5 else -1.0                 # e o lado em que ela "briga"
 	var sq := 0.0      # achatar (0..~0.2)
 	var st := 0.0      # esticar
 	var y := 0.0
@@ -237,3 +246,57 @@ func _mover_fogo() -> void:
 	mov_esc = Vector2(1.0 + sq * 0.8 - st * 0.5, 1.0 - sq + st)
 	mov_pos = Vector2(dir * 6.0 * sin(q * PI), y)
 	mov_rot = dir * (0.12 * sin(q * TAU) + 0.04 * sin(tt * 23.0))   # balanca no ar e treme de raiva
+
+
+## Numero repetivel entre 0 e 1 para cada n (variacao sem sorteio: os testes ficam iguais).
+static func _sorte(n: int) -> float:
+	return fposmod(sin(float(n) * 12.9898) * 43758.5453, 1.0)
+
+
+## Pico suave de duracao dur que comeca em t0 (0 fora dele).
+static func _pulso(t: float, t0: float, dur: float) -> float:
+	if t < t0 or t > t0 + dur:
+		return 0.0
+	return sin(PI * (t - t0) / dur)
+
+
+## Movimento por codigo dos estagios parados (olhar, brava, retorno): respirar, estufar no pio, tremer, ofegar.
+func _mover_calma(t: float) -> void:
+	var y := 0.0
+	var sx := 1.0
+	var sy := 1.0
+	var rot := 0.0
+	match estagio:
+		Estagio.OLHA:
+			var r := sin(t * 2.4)
+			sy += 0.014 * r
+			sx -= 0.006 * r
+			rot += 0.012 * sin(t * 1.3)
+			var pu := _pulso(t, 0.55, 0.55)        # estufa e levanta a cabeca no pio
+			sy += 0.05 * pu
+			rot -= 0.05 * pu
+			y -= 3.0 * pu
+		Estagio.BRAVA:
+			var r := sin(t * 6.0)
+			sy += 0.022 * r
+			sx -= 0.01 * r
+			rot += 0.018 * sin(t * 41.0)          # treme de raiva
+			for x in SONS[Estagio.BRAVA]:
+				var pu := _pulso(t, float(x[0]) - 0.12, 0.34)
+				sx += 0.07 * pu
+				sy += 0.04 * pu
+				rot -= 0.07 * pu
+				y -= 4.0 * pu
+		Estagio.RETORNO:
+			var ofega := clampf(1.0 - t / 1.4, 0.0, 1.0)       # cansada: peito subindo e descendo
+			var r := sin(t * 10.0)
+			sy += 0.035 * r * ofega
+			sx -= 0.015 * r * ofega
+			var ins := smoothstep(1.0, 1.7, t) * (1.0 - smoothstep(1.7, 1.9, t))   # respira fundo antes da baforada
+			sy += 0.05 * ins
+			var pu := _pulso(t, 1.75, 0.7)         # sopra: inclina para frente e murcha
+			sx -= 0.04 * pu
+			rot += 0.08 * pu
+	_al_pos = Vector2(0.0, y)
+	_al_esc = Vector2(sx, sy)
+	_al_rot = rot
