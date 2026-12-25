@@ -73,6 +73,7 @@ var _morta := false              # entre a morte e o renascimento: avisa a morte
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var glow: Sprite2D = $Glow
+@onready var _glow_pos0: Vector2 = $Glow.position
 @onready var attack_box: Area2D = $AttackBox
 @onready var attack_shape: CollisionShape2D = $AttackBox/CollisionShape2D
 
@@ -217,6 +218,7 @@ var _mat_parada: ShaderMaterial
 var _inclina := 0.0
 var _assobio_anim_t := 0.0
 var _dano_anim_t := 0.0
+var _tedio := Tedio.new()        # parada e sem apertar nada: olha a tela, fica brava, pega fogo (scripts/player/tedio.gd)
 
 # cena encenada (final da luta): a Lume anda ate cena_x sozinha e nao leva dano
 var cena := false
@@ -283,6 +285,14 @@ func _ready() -> void:
 	sprite.add_child(_fade)
 	_mat_parada = ShaderMaterial.new()
 	_mat_parada.shader = SHADER_PARADA
+	for nome in ["pio_suave", "pio_alto", "pio_desesperado", "baforada"]:   # sons do tedio (scripts/player/tedio.gd)
+		var pt := AudioStreamPlayer.new()
+		pt.name = "Som_" + nome
+		pt.bus = "Efeitos"
+		pt.stream = load("res://assets/audio/sons/tedio_%s_placeholder.wav" % nome)
+		add_child(pt)
+		_sons[nome] = pt
+	_tedio.som.connect(_on_tedio_som)
 	for nome in ["pulo", "assobio", "dano"]:
 		var p := AudioStreamPlayer.new()
 		p.name = "Som_" + nome
@@ -290,6 +300,13 @@ func _ready() -> void:
 		p.stream = {"pulo": SOM_PULO, "assobio": SOM_ASSOBIO, "dano": SOM_DANO}[nome]
 		add_child(p)
 		_sons[nome] = p
+
+func _on_tedio_som(nome: String, volume_db: float, pitch: float) -> void:
+	var pt: AudioStreamPlayer = _sons.get(nome)
+	if pt:
+		pt.volume_db = volume_db
+		pt.pitch_scale = pitch
+		pt.play()
 
 func _tocar(nome: String) -> void:
 	var p: AudioStreamPlayer = _sons.get(nome)
@@ -305,7 +322,7 @@ func _physics_process(delta: float) -> void:
 		_caiu_no_vao()
 	nado.atualizar_folego(delta)
 	brasa.atualizar(delta)
-	if can_brasa and Input.is_action_just_pressed("brasa"):
+	if can_brasa and not _tedio.travado() and Input.is_action_just_pressed("brasa"):
 		brasa.acender()
 	gancho.atualizar_mira()
 	if gancho.ativo():
@@ -405,6 +422,13 @@ func _corrida(dir: float, delta: float) -> bool:
 	return _corrida_t > CORRIDA_ESPERA
 
 func _move(delta: float) -> void:
+	if _tedio.travado():      # retorno do tedio: ela se acalma antes de voltar ao jogo
+		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+		if is_on_floor():
+			_coyote = COYOTE
+		else:
+			velocity.y += GRAVITY * delta
+		return
 	var dir := _input_dir()
 	if dir != 0.0:
 		facing = signi(dir)
@@ -647,6 +671,7 @@ func levar_dano(qtd: int, de: Vector2, fonte: Node = null) -> bool:
 	light_changed.emit(light, max_light)
 	_invuln = 1.0
 	_dano_anim_t = 0.25
+	_tedio.cancelar()
 	_tocar("dano")
 	Impacto.dano(self)
 	velocity = (global_position - de).normalized() * Vector2(320.0, 260.0)
@@ -840,6 +865,10 @@ func _update_visual(delta: float) -> void:
 	_fade.visible = false
 	sprite.self_modulate.a = 1.0
 	_tex_gancho = ""
+	var quieta: bool = is_on_floor() and absf(velocity.x) <= 20.0 and not cena and not garca and _state == "move" \
+			and _attack_anim_t <= 0.0 and _assobio_anim_t <= 0.0 and _dano_anim_t <= 0.0 \
+			and (gancho == null or gancho.fase == "") and not (nado != null and nado.ativo())
+	_tedio.atualizar(delta, quieta, _tedio.algum_botao())
 	if cena and cena_textura != null and absf(velocity.x) <= 20.0:
 		sprite.texture = cena_textura
 	elif _dano_anim_t > 0.0:
@@ -905,7 +934,8 @@ func _update_visual(delta: float) -> void:
 		else:
 			_walk_t = 0.0
 			_andando_t = 0.0
-			sprite.texture = TEX_IDLE
+			var tedio_tex := _tedio.textura()
+			sprite.texture = tedio_tex if tedio_tex != null else TEX_IDLE
 	elif is_planando():
 		sprite.texture = TEX_GLIDE
 	elif velocity.y < 0.0:
@@ -926,6 +956,13 @@ func _update_visual(delta: float) -> void:
 	_vis_gancho = _tex_gancho != ""
 	sprite.position = Vector2(0.0, ALTURA_SPRITE + _degrau)
 	_inclinar_no_declive(delta)
+	glow.position = _glow_pos0
+	if _tedio.ativo():     # movimento por codigo do tedio (pulos do fogo, etc.): pes fixos no chao ao achatar
+		sprite.scale = BASE_SCALE * _tedio.mov_esc
+		var mov := _tedio.mov_pos + Vector2(0.0, -Tedio.PES_QUADRO * BASE_SCALE.y * (_tedio.mov_esc.y - 1.0))
+		sprite.position += mov
+		glow.position += mov
+		sprite.rotation += _tedio.mov_rot * (-1.0 if sprite.flip_h else 1.0)
 	if _state == "climb":
 		if absf(velocity.y) > 1.0 or absf(velocity.x) > 1.0:
 			_escalar_t += delta * ESCALAR_PASSOS
@@ -985,11 +1022,16 @@ func _update_visual(delta: float) -> void:
 	var frac := float(light) / float(max_light)
 	glow.scale = glow.scale.move_toward(Vector2.ONE * lerpf(0.25, 1.8, frac), delta * 3.0)
 	glow.modulate.a = lerpf(0.08, 0.6, frac) * pista.brilho()
+	var cor_luz := _tedio.cor_brilho(Time.get_ticks_msec() / 1000.0)   # vermelha brava, laranja no fogo
+	glow.modulate = Color(cor_luz.r, cor_luz.g, cor_luz.b, glow.modulate.a)
 	# parada, ela respira e a chama tremula (o brilho em volta acompanha)
 	var parada := base_tex == TEX_IDLE
 	sprite.material = _mat_parada if parada and not garca else null   # o respirar e medido no desenho da Lume
 	if parada:
 		var t := Time.get_ticks_msec() / 1000.0
 		glow.modulate.a *= 1.0 + 0.10 * sin(t * 7.3) + 0.06 * sin(t * 13.1 + 1.7)
+	if _tedio.estagio == Tedio.Estagio.FOGO:     # a chama da lamparina tremula forte
+		var tf := Time.get_ticks_msec() / 1000.0
+		glow.modulate.a *= 1.0 + 0.22 * sin(tf * 31.0) + 0.12 * sin(tf * 17.0 + 1.3)
 	# pisca quando invulneravel
 	sprite.modulate.a = 0.45 if _invuln > 0.0 and int(_invuln * 12.0) % 2 == 0 else 1.0
