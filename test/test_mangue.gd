@@ -112,7 +112,7 @@ func _ready() -> void:
 			break
 	Input.action_release("move_right")
 	ok(p.global_position.x >= 4000.0 and no_ar <= 0.25, "M1: desce andando ate a M2, sem sair do chao (%.1f s, %s)" % [desce, p.global_position])
-	ok(absf(p.global_position.y - 1940.0) < 12.0, "M1: chega na altura do chao da M2 (%s)" % p.global_position)
+	ok(absf(p.global_position.y - 1968.0) < 12.0, "M1: chega na altura do chao da M2 (%s)" % p.global_position)
 	Input.action_press("move_left")
 	desce = 0.0
 	while p.global_position.x > 400.0 and desce < 20.0:
@@ -136,10 +136,10 @@ func _ready() -> void:
 	p.facing = 1
 	ok(await _corrente(["no_m5_1", "no_m5_2", "no_m5_3"]) == 3, "M5: tres nos em fila")
 	await _soltar_planando()
-	ok(p.global_position.x > 27600 and p.global_position.y < 2060 and p.light == p.max_light, "M5: chega na ilha sem cair na agua (%s)" % p.global_position)
+	ok(p.global_position.x > 27600 and p.global_position.y < 2098 and p.light == p.max_light, "M5: chega na ilha sem cair na agua (%s)" % p.global_position)
 
 	# M5: nos escondidos, o Assobio pendurada revela o proximo
-	await _por(Vector2(28270, 2030))
+	await _por(Vector2(28305, 2030))   # ponta da margem (chao 38 px mais baixo: pula 35 px mais perto do no)
 	p.facing = 1
 	Input.action_press("jump")          # da ponta da margem pintada, pula e lanca o gancho no ar
 	await _esperar(0.25)

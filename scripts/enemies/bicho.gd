@@ -19,6 +19,14 @@ var pose_ref := "parado"             # a arte de todas as poses usa a escala des
 var largura_arte := 0.0              # >0: a pose_ref fica com esta largura (bichos compridos)
 var ancora_base := true              # pes na base do corpo; false: arte centrada (aranha no fio)
 var _esc := 0.0
+var vida_corpo := true               # movimento continuo por codigo por cima das poses (docs/01, "Movimento fluido")
+var _vida_t := 0.0
+var _vida_fase := 0.0                # fase do passo: anda com a distancia, nao com o relogio (o pe nao patina)
+var _vida_amassa := Vector2.ONE      # amassa ao pousar / estica no ar, volta devagar (como a Lume)
+var _vida_inclina := 0.0
+var _vida_tex: Texture2D
+var _vida_morfa := Vector2.ONE        # troca de pose sem salto: parte do tamanho da pose anterior e acomoda
+var _no_chao_antes := true
 
 var _recuo := 0.0
 var _hit_t := 0.0
@@ -73,11 +81,60 @@ func _physics_process(delta: float) -> void:
 			hitbox.monitoring = true
 	_mover(delta)
 	_mostrar(pose)
+	if vida_corpo:
+		_vida(delta)
 	# bicada: clarao branco curto e depois avermelhado; o corpo amassa e volta
 	if _hit_t > 0.16:
 		sprite.modulate = Color(2.2, 2.2, 2.2)
 	else:
 		sprite.modulate = Color(1.0, 0.6, 0.5) if _hit_t > 0.0 else _tinta()
+
+## Movimento continuo por cima das poses (regra de todos os personagens: se mover como a Lume).
+## Parado: respira. Andando: o corpo balanca no ritmo do passo (fase pela distancia andada) e se
+## inclina no barranco, em torno dos pes. Pousando: amassa e volta devagar; no ar: estica com a
+## velocidade vertical. Sem alocar nada (so Vector2 na pilha).
+const PASSO_PX := 22.0                # distancia de um balanco do corpo
+func _vida(delta: float) -> void:
+	var tex := sprite.texture
+	if tex != _vida_tex:
+		if _vida_tex != null and tex != null and not sprite.flip_v:
+			var a := Pes.caixa(_vida_tex).size
+			var b := Pes.caixa(tex).size
+			if a.x > 1.0 and a.y > 1.0 and b.x > 1.0 and b.y > 1.0:
+				var m := Vector2(clampf(a.x / b.x, 0.6, 1.6), clampf(a.y / b.y, 0.6, 1.6))
+				_vida_morfa = m if m.distance_to(Vector2.ONE) > 0.06 else Vector2.ONE
+		_vida_tex = tex
+	_vida_morfa = _vida_morfa.lerp(Vector2.ONE, minf(1.0, delta * 14.0))
+	if _hit_t > 0.0 or sprite.texture == null or sprite.flip_v or pose == "caido":
+		return
+	_vida_t += delta
+	var chao := is_on_floor()
+	if chao and not _no_chao_antes:
+		_vida_amassa = Vector2(1.12, 0.88)
+	_no_chao_antes = chao
+	var vx := absf(velocity.x)
+	var alvo := Vector2.ONE
+	if not chao and ancora_base:
+		var k := clampf(-velocity.y / 900.0, -1.0, 1.0)
+		alvo = Vector2(1.0 - 0.06 * k, 1.0 + 0.1 * k)     # sobe: estica; cai: encolhe antes de pousar
+	_vida_amassa = _vida_amassa.move_toward(alvo, delta * 2.0)
+	var respira := 1.0
+	var inc := 0.0
+	if chao and vx > 8.0:
+		_vida_fase += vx * delta / PASSO_PX
+		respira = 1.0 + 0.035 * absf(sin(_vida_fase * PI))      # cada passo sobe e desce o corpo
+		if get_floor_normal().x != 0.0 and absf(get_floor_normal().x) < 0.75:
+			inc = asin(get_floor_normal().x) * 0.9
+	else:
+		respira = 1.0 + 0.025 * sin(_vida_t * 4.4 + float(get_instance_id() % 7))
+	_vida_inclina = lerpf(_vida_inclina, inc, minf(1.0, delta * 12.0))
+	var f := Vector2(2.0 - respira, respira) * _vida_amassa * _vida_morfa     # o que cresce em y encolhe um pouco em x
+	sprite.scale *= f
+	if ancora_base:
+		# o pe fica parado: a escala e a inclinacao giram em torno da base da arte
+		var pivo := tamanho.y / 2.0 + Pes.AFUNDA
+		sprite.rotation = _vida_inclina
+		sprite.position = Vector2(sin(_vida_inclina) * f.y * pivo, pivo - cos(_vida_inclina) * f.y * pivo)
 
 ## Para os filhos: movimento por quadro.
 func _mover(_delta: float) -> void:
@@ -173,6 +230,8 @@ func _mostrar(p: String) -> void:
 	if tex != null:
 		var esc := _escala()
 		sprite.scale = Vector2(esc, esc)
+		if ancora_base and vida_corpo:
+			sprite.position.y = 0.0      # o offset dos pes e medido sem o balanco de _vida
 		if ancora_base:
 			Pes.alinhar(sprite, tamanho.y / 2.0)   # a base opaca da arte encosta no chao
 		else:

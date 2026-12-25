@@ -1,7 +1,7 @@
 extends Node2D
 ## Demonstracao (nao e teste): tira uma foto da sala. Uso:
 ## godot --rendering-driver opengl3 res://test/captura.tscn -- --x=11000 --y=0 --out=/tmp/a.png [--acordar] [--fisico] [--tecla=move_up]
-## --garca: a Lume evoluida; --toque: HUD de toque com todos os poderes; --polegar=dx:dy poe um dedo no direcional
+## --tedio=S: finge S segundos parada (10 olha, 12 brava, 15 fogo); --frames=N espera N quadros depois; --garca: a Lume evoluida; --toque: HUD de toque com todos os poderes; --polegar=dx:dy poe um dedo no direcional
 func _arg(n: String, d: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + n + "="):
@@ -33,6 +33,8 @@ func _ready() -> void:
 		Input.action_press(_arg("tecla", ""))
 	for i in 40:
 		await get_tree().physics_frame
+	if _arg("tedio", "") != "":                     # foto da tedio: --tedio=S finge S s parada (depois de pousar)
+		player._tedio.ocioso = float(_arg("tedio", "0"))
 	if OS.get_cmdline_user_args().has("--acordar"):
 		for p in get_tree().get_nodes_in_group("dormindo"):
 			p.acordar()

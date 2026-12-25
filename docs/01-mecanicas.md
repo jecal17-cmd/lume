@@ -16,6 +16,23 @@
   alternando no eixo do cipó (`lume_subir_*` e `lume_descer_*`).
 - 2,5D: jogo 2D com 3-4 camadas de parallax, névoa e luz.
 
+## Movimento fluido: regra de todos os personagens (Jean, 25/12/2026)
+Todos os personagens do jogo (Lume, bichos, chefes, NPCs) se movem como a Lume, e o andar da Lume é o modelo. Ele é fluido
+porque une quatro coisas; todo movimento novo ou refeito tem de cumprir as quatro:
+1. **Ciclo fechado de vários quadros:** andar, voar, nadar, escalar, atacar e o resto são ciclos de poses (o andar da Lume
+   tem 12, com as duas passadas), todas na mesma postura, no mesmo tamanho e no mesmo ponto de apoio, e o último quadro
+   volta ao primeiro sem salto. Nunca um quadro só balançando por código.
+2. **Troca rápida e contínua:** o andar da Lume troca de desenho 18 vezes por segundo na velocidade cheia, sem pausa entre
+   quadros. Ciclos de movimento ficam de 12 a 18 quadros por segundo; abaixo de 9 só para coisa lenta de propósito
+   (ex.: lesma). Pausas de 0,1 s ou mais entre poses parecem "stop motion" e foram reprovadas.
+3. **Ritmo preso à velocidade:** a troca acompanha quanto o personagem anda (a Lume vai de 9 a 27 trocas por segundo) e o
+   pé não patina no chão.
+4. **Movimento contínuo por código por cima das poses:** respiração parada, inclinação nas rampas, amassar ao pousar,
+   transição curta (0,08 s) entre parado e andando, de modo que nunca há um quadro congelado.
+Estados que não repetem (susto, dano, morte, tédio) também são sequências contínuas de poses, sem buracos longos entre elas.
+Não vale usar um quadro só para vários estados. Referência no código: `scripts/player/player.gd` (`QUADROS_POR_S`,
+`ARRANQUE`, `_walk_t`).
+
 ## Combate
 - Bico: golpe curto à frente. Inimigos comuns têm 1-3 de vida.
 - Morcego das raízes: dorme pendurado; solta-se quando a Lume chega perto, voa irregular, avisa (0,4 s),

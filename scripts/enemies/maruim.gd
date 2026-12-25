@@ -20,6 +20,7 @@ var _olha := 1.0             # +1 olha para a direita
 var _caca := false           # esta indo atras da Lume
 
 func _init() -> void:
+	vida_corpo = false      # tem movimento proprio por cima das poses
 	nome = "maruim"
 	pose_ref = "voo_1"
 	tamanho = Vector2(90, 70)

@@ -1,5 +1,7 @@
 # 09 - Plano final (painel de controle)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Trabalho pedido pelo Jean em 19/12/2026: levar o Lume do título ao final. Ramo `claude/plano-final-20261219`; nada na
 main sem o sim dele. Marcar cada item só depois de testado no jogo.
 
@@ -274,3 +276,9 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [M11 nova, antes e depois](arte/revisao/2026-12-24/m11_antes_depois.jpg).
 - [M12 nova, antes e depois](arte/revisao/2026-12-24/m12_antes_depois.jpg).
 - [M13 nova, antes e depois](arte/revisao/2026-12-24/m13_antes_depois.jpg).
+
+## Pendências de arte do gancho (25/12/2026)
+- Garça (ave branca dos ecos): lançar/puxão (`garca_lp_*`) foram desenhados no Gemini. Giro e balanço (`garca_giro_*`, `garca_balanco_*`)
+  são PLACEHOLDER por recoloração em código (`tools/garca_placeholder.py`), porque a cota do Gemini acabou. Trocar pelos desenhos
+  ("redraw the sheet as the evolved white garça", mesma pose, pega e eixo) quando houver cota.
+- Tédio: fica desligado na forma garça (`not garca` na condição de `quieta`), então não há quadros de tédio da garça.

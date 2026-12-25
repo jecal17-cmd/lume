@@ -28,6 +28,9 @@ var _walk_t := 0.0
 var _hit_t := 0.0
 var _dying := false
 var _recuo := 0.0
+var _vida_t := 0.0
+var _no_chao := true
+var _amassa := Vector2.ONE
 
 @onready var sprite: Sprite2D = $Sprite2D
 
@@ -64,11 +67,20 @@ func _physics_process(delta: float) -> void:
 	if _hit_t > 0.0:
 		sprite.texture = TEX_HIT
 	elif _stun <= 0.0 and absf(velocity.x) > 5.0:
-		_walk_t += delta * 7.0
+		_walk_t += absf(velocity.x) * delta / 8.0     # o passo acompanha a velocidade: o pe nao patina
 		sprite.texture = TEX_WALK[int(_walk_t) % TEX_WALK.size()]
 	else:
 		_walk_t = 0.0
 		sprite.texture = TEX_WALK[0]
+	# movimento continuo por cima das poses (docs/01): respira parado, balanca no passo, amassa ao pousar
+	var chao := is_on_floor()
+	if chao and not _no_chao:
+		_amassa = Vector2(1.12, 0.88)
+	_no_chao = chao
+	_amassa = _amassa.move_toward(Vector2.ONE, delta * 2.0)
+	_vida_t += delta
+	var k := 1.0 + 0.03 * absf(sin(_walk_t * PI * 0.5)) if absf(velocity.x) > 5.0 else 1.0 + 0.025 * sin(_vida_t * 4.4)
+	sprite.scale = BASE_SCALE * Vector2(2.0 - k, k) * _amassa
 	# a pintura tem margem embaixo: sem isso o besouro andava 29 px dentro do chao
 	Pes.alinhar(sprite, BASE_CORPO)
 	if _hit_t > 0.16:

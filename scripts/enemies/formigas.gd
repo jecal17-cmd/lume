@@ -13,6 +13,7 @@ var _aberta := 0.0
 var _t := 0.0
 
 func _init() -> void:
+	vida_corpo = false      # tem movimento proprio por cima das poses
 	nome = "formiga"
 	cor = Color(0.55, 0.2, 0.1)
 	hp = 999

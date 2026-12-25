@@ -73,6 +73,7 @@ var _morta := false              # entre a morte e o renascimento: avisa a morte
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var glow: Sprite2D = $Glow
+@onready var _glow_pos0: Vector2 = $Glow.position
 @onready var attack_box: Area2D = $AttackBox
 @onready var attack_shape: CollisionShape2D = $AttackBox/CollisionShape2D
 
@@ -141,6 +142,51 @@ const TEX_GANCHO_PUXADA: Texture2D = preload("res://assets/art/lume_gancho_puxad
 const TEX_GANCHO_PENDURADA: Array[Texture2D] = [
 	preload("res://assets/art/lume_gancho_pendurada_1_placeholder.png"),
 	preload("res://assets/art/lume_gancho_pendurada_2_placeholder.png")]
+## gancho (Gemini, 24/12): 3 quadros de lancar e 3 de puxada (assets/art/gancho/lume_lancar_puxada_*), e o balanco
+## pendurada com 11 posicoes da esquerda para a direita (lume_balanco_*); a pose sai do angulo do pendulo.
+## Para ter mais quadros e so acrescentar arquivos nas listas e ajustar GANCHO_LANCAR / GANCHO_BALANCO.
+const TEX_GANCHO_LP: Array[Texture2D] = [
+	preload("res://assets/art/gancho/lume_lp_01_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_02_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_03_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_04_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_05_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_06_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_07_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_08_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_09_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_10_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_11_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_12_placeholder.png")]
+const GANCHO_LANCAR := 3         # os primeiros quadros de TEX_GANCHO_LP sao do lancar; o resto, da puxada
+const TEX_GANCHO_BALANCO: Array[Texture2D] = [
+	preload("res://assets/art/gancho/lume_balanco_01_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_02_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_03_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_04_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_05_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_06_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_07_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_08_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_09_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_10_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_11_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_12_placeholder.png")]
+const PHI_BALANCO: Array[float] = [-0.159, -0.164, -0.167, -0.173, -0.167, -0.156, -0.166, -0.167, -0.162, -0.167, -0.165, -0.167]  # eixo pega-cabeca de cada pose (rad, medido nos desenhos)
+const PHI_GIRO: Array[float] = [-1.100, -0.120, -0.292, -0.231]
+const SWING_A := 0.14             # balanco visual leve e permanente (so no desenho, a fisica nao muda), rad
+const SWING_W := 2.9              # rad/s (periodo ~2,2 s)
+const BALANCO_OMEGA := 5.5        # sqrt(BALANCO_FORCA) do gancho: escala da velocidade para a fase do pendulo
+## giro (Gemini, 25/12): ao chegar no no, o corpo vira de cabeca para baixo em 4 quadros ate a primeira pose do balanco
+const TEX_GANCHO_GIRO: Array[Texture2D] = [
+	preload("res://assets/art/gancho/lume_giro_01_placeholder.png"),
+	preload("res://assets/art/gancho/lume_giro_02_placeholder.png"),
+	preload("res://assets/art/gancho/lume_giro_03_placeholder.png"),
+	preload("res://assets/art/gancho/lume_giro_04_placeholder.png")]
+const GIRO_T := 0.30
+const ESCALA_GANCHO_LP := 0.50       # cabeca e corpo do mesmo tamanho dos quadros de pulo e caminhada (olho 5 px)
+const ESCALA_BALANCO := 0.26
+const BALANCO_PEGA_Y := 30.0         # px do quadro do balanco: as pontas dos pes (centro x do quadro)
 # ondas do Assobio (recortadas da pose de assobio): aparecem em qualquer pose em movimento
 const TEX_ONDAS: Texture2D = preload("res://assets/art/lume_ondas_placeholder.png")
 const ESCALAR_PASSOS := 5.0      # puxadas por segundo subindo ou descendo o cipo
@@ -172,6 +218,11 @@ var _mat_parada: ShaderMaterial
 var _inclina := 0.0
 var _assobio_anim_t := 0.0
 var _dano_anim_t := 0.0
+var _cmd_apertar: StringName = &""     # comando guardado pelo tedio, a apertar no proximo quadro
+var _cmd_acao: StringName = &""
+var _cmd_segurando := false
+var _cmd_soltar := 0.0
+var _tedio := Tedio.new()        # parada e sem apertar nada: olha a tela, fica brava, pega fogo (scripts/player/tedio.gd)
 
 # cena encenada (final da luta): a Lume anda ate cena_x sozinha e nao leva dano
 var cena := false
@@ -180,6 +231,19 @@ var cena_textura: Texture2D = null
 var _attack_anim_t := 0.0
 var _escalar_t := 0.0
 var _balanco_t := 0.0
+var _giro_t := 0.0
+var _sway_t := 0.0
+var _vis_gancho := false
+var _era_pend := false
+var _flip_pend := false   # lado fixo enquanto pendurada
+var _tex_gancho := ""      # fase do gancho cujo desenho esta em uso (escala e rotacao seguem o desenho, nao a fase)
+var eixo_visual := 0.0    # eixo pega-cabeca desenhado (rad, 0 = reto para baixo); medido pelo teste de continuidade
+var _sway := 0.0          # balanco visual de repouso, em rad
+var _sway_v := 0.0
+var _giro_k := 0
+var _balanco_idx := 0.0   # pose (0..12) do ciclo do balanco, pela fase do pendulo
+var _fade: Sprite2D      # segundo quadro por cima, com transparencia: mistura entre poses do gancho
+var _rot_puxao := 0.0
 var _nado_t := 0.0
 var _ondas: Sprite2D
 
@@ -220,8 +284,19 @@ func _ready() -> void:
 	_ondas.texture = TEX_ONDAS
 	_ondas.visible = false
 	sprite.add_child(_ondas)
+	_fade = Sprite2D.new()
+	_fade.visible = false
+	sprite.add_child(_fade)
 	_mat_parada = ShaderMaterial.new()
 	_mat_parada.shader = SHADER_PARADA
+	for nome in ["pio_suave", "pio_alto", "pio_desesperado", "baforada"]:   # sons do tedio (scripts/player/tedio.gd)
+		var pt := AudioStreamPlayer.new()
+		pt.name = "Som_" + nome
+		pt.bus = "Efeitos"
+		pt.stream = load("res://assets/audio/sons/tedio_%s_placeholder.wav" % nome)
+		add_child(pt)
+		_sons[nome] = pt
+	_tedio.som.connect(_on_tedio_som)
 	for nome in ["pulo", "assobio", "dano"]:
 		var p := AudioStreamPlayer.new()
 		p.name = "Som_" + nome
@@ -229,6 +304,13 @@ func _ready() -> void:
 		p.stream = {"pulo": SOM_PULO, "assobio": SOM_ASSOBIO, "dano": SOM_DANO}[nome]
 		add_child(p)
 		_sons[nome] = p
+
+func _on_tedio_som(nome: String, volume_db: float, pitch: float) -> void:
+	var pt: AudioStreamPlayer = _sons.get(nome)
+	if pt:
+		pt.volume_db = volume_db
+		pt.pitch_scale = pitch
+		pt.play()
 
 func _tocar(nome: String) -> void:
 	var p: AudioStreamPlayer = _sons.get(nome)
@@ -244,7 +326,7 @@ func _physics_process(delta: float) -> void:
 		_caiu_no_vao()
 	nado.atualizar_folego(delta)
 	brasa.atualizar(delta)
-	if can_brasa and Input.is_action_just_pressed("brasa"):
+	if can_brasa and not _tedio.travado() and Input.is_action_just_pressed("brasa"):
 		brasa.acender()
 	gancho.atualizar_mira()
 	if gancho.ativo():
@@ -344,6 +426,13 @@ func _corrida(dir: float, delta: float) -> bool:
 	return _corrida_t > CORRIDA_ESPERA
 
 func _move(delta: float) -> void:
+	if _tedio.travado():      # retorno do tedio: ela se acalma antes de voltar ao jogo
+		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+		if is_on_floor():
+			_coyote = COYOTE
+		else:
+			velocity.y += GRAVITY * delta
+		return
 	var dir := _input_dir()
 	if dir != 0.0:
 		facing = signi(dir)
@@ -586,6 +675,7 @@ func levar_dano(qtd: int, de: Vector2, fonte: Node = null) -> bool:
 	light_changed.emit(light, max_light)
 	_invuln = 1.0
 	_dano_anim_t = 0.25
+	_tedio.cancelar()
 	_tocar("dano")
 	Impacto.dano(self)
 	velocity = (global_position - de).normalized() * Vector2(320.0, 260.0)
@@ -748,8 +838,43 @@ func _inclinar_no_declive(delta: float) -> void:
 		sprite.rotation = _inclina
 		sprite.position = sprite.position.rotated(_inclina)
 
+## Mostra o quadro mais proximo da posicao fracionaria u da lista (ini..ini+n-1).
+func _misturar(lista: Array[Texture2D], u: float, ini: int = 0, n: int = -1) -> void:
+	var cnt: int = lista.size() - ini if n < 0 else n
+	var uu: float = clampf(u, 0.0, float(cnt - 1))
+	var i: int = mini(int(uu), maxi(cnt - 2, 0))
+	var f: float = uu - float(i)
+	if f > 0.98 and i + 1 < cnt:
+		i += 1
+		f = 0.0
+	sprite.texture = lista[ini + i + (1 if f >= 0.5 and i + 1 < cnt else 0)]   # troca seca: sem mistura (ficava semitransparente)
+
+## Depois da baforada do tedio, executa o comando que o jogador mandou (ele estava guardado durante a trava).
+func _repetir_comando(delta: float) -> void:
+	if _cmd_soltar > 0.0:           # toque curto: solta de novo depois de um instante
+		_cmd_soltar -= delta
+		if _cmd_soltar <= 0.0:
+			Input.action_release(_cmd_acao)
+	if _cmd_apertar != &"":         # um quadro depois de soltar: vira "apertou agora"
+		Input.action_press(_cmd_apertar)
+		if not _cmd_segurando:
+			_cmd_acao = _cmd_apertar
+			_cmd_soltar = 0.12
+		_cmd_apertar = &""
+	var c := _tedio.pegar_comando()
+	if c != &"":
+		_cmd_segurando = _tedio.liberado_segurando
+		Input.action_release(c)
+		_cmd_apertar = c
+
 func _update_visual(delta: float) -> void:
-	sprite.flip_h = facing < 0
+	# pendurada: o lado fica o mesmo com que ela chegou (o balanco para tras e para frente e da rotacao);
+	# so ao soltar o lado volta a seguir o facing
+	var em_pend: bool = gancho != null and gancho.fase == "pendurada"
+	if em_pend and not _era_pend:
+		_flip_pend = sprite.flip_h if _tex_gancho == "puxando" else facing < 0
+	_era_pend = em_pend
+	sprite.flip_h = _flip_pend if em_pend else facing < 0
 	# amassa um pouco ao pousar; o estica do pulo esta em _pular
 	if is_on_floor() and _no_ar:
 		sprite.scale = BASE_SCALE * Vector2(1.12, 0.88)
@@ -759,6 +884,16 @@ func _update_visual(delta: float) -> void:
 	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
 	_assobio_anim_t = maxf(0.0, _assobio_anim_t - delta)
 	_dano_anim_t = maxf(0.0, _dano_anim_t - delta)
+	_fade.visible = false
+	sprite.self_modulate.a = 1.0
+	_tex_gancho = ""
+	var quieta: bool = is_on_floor() and (absf(velocity.x) <= 20.0 or _tedio.estagio == Tedio.Estagio.FOGO or _tedio.travado()) and not cena and not garca and _state == "move" \
+			and _attack_anim_t <= 0.0 and _assobio_anim_t <= 0.0 and _dano_anim_t <= 0.0 \
+			and (gancho == null or gancho.fase == "") and not (nado != null and nado.ativo())
+	_tedio.atualizar(delta, quieta, _tedio.algum_botao())
+	if _tedio.travado():     # a direcao apertada para voltar nao anda ate a baforada acabar
+		velocity.x = 0.0
+	_repetir_comando(delta)
 	if cena and cena_textura != null and absf(velocity.x) <= 20.0:
 		sprite.texture = cena_textura
 	elif _dano_anim_t > 0.0:
@@ -767,14 +902,39 @@ func _update_visual(delta: float) -> void:
 		var quadros: Array[Texture2D] = TEX_DESCER if velocity.y > 1.0 else TEX_SUBIR
 		sprite.texture = quadros[int(_escalar_t) % quadros.size()]
 	elif gancho != null and gancho.fase == "lancando":
-		sprite.texture = TEX_JUMP
+		_tex_gancho = "lancando"
+		_misturar(TEX_GANCHO_LP, gancho._t / gancho.LANCAR_T * float(GANCHO_LANCAR - 1), 0, GANCHO_LANCAR)
+		_giro_t = 0.0
 	elif gancho != null and gancho.fase == "puxando":
-		_balanco_t += delta      # puxada: duas batidas de asa, com o corpo na direcao do no
-		sprite.texture = TEX_FALL if int(_balanco_t * 9.0) % 2 == 0 else TEX_GLIDE
+		_tex_gancho = "puxando"
+		_giro_t = 0.0
+		_balanco_t += delta      # puxada: do corpo em diagonal ate chegar de cabeca para baixo, com as patas abertas
+		var resto := TEX_GANCHO_LP.size() - GANCHO_LANCAR
+		var falta: float = (gancho.alvo.global_position + gancho.PENDURADA - global_position).length()
+		var tot: float = maxf((gancho.alvo.global_position + gancho.PENDURADA - gancho.ponto_partida).length(), 1.0)
+		_misturar(TEX_GANCHO_LP, (1.0 - falta / tot) * float(resto - 1), GANCHO_LANCAR, resto)
 	elif gancho != null and gancho.fase == "pendurada":
+		_tex_gancho = "pendurada"
 		_balanco_t += delta
-		# agarrada na raiz como no cipo; com embalo, as patas trocam de lugar no vaivem
-		sprite.texture = TEX_SUBIR[0 if absf(gancho.giro) < 1.2 else (1 if gancho.giro > 0.0 else 5)]
+		# a pose vem do angulo do pendulo: de um lado ao outro, sem tempo proprio
+		var lado := -1.0 if _flip_pend else 1.0
+		# balanco visual de repouso: some quando o balanco de verdade pega embalo
+		_sway_t += delta
+		var peso: float = 1.0 - clampf(maxf(absf(gancho.angulo), absf(gancho.giro) / BALANCO_OMEGA) / 0.25, 0.0, 1.0)
+		_sway = SWING_A * peso * sin(_sway_t * SWING_W)
+		_sway_v = SWING_A * peso * SWING_W * cos(_sway_t * SWING_W)
+		if _giro_t < GIRO_T:
+			_giro_t += delta
+			_misturar(TEX_GANCHO_GIRO, _giro_t / GIRO_T * float(TEX_GANCHO_GIRO.size() - 1))
+			_giro_k = clampi(int(_giro_t / GIRO_T * float(TEX_GANCHO_GIRO.size())), 0, TEX_GANCHO_GIRO.size() - 1)
+		else:
+			# o corpo gira por codigo (angulo do pendulo); as 12 poses (asas, cauda, lanterna) acompanham a fase do
+			# pendulo: centro indo para a direita, ponta direita, centro indo para a esquerda, ponta esquerda
+			var al: float = (gancho.angulo + _sway) * lado
+			var vel: float = (gancho.giro + _sway_v) * lado / BALANCO_OMEGA
+			if al * al + vel * vel > 0.0036:
+				_balanco_idx = fposmod((PI * 0.5 - atan2(vel, al)) / TAU * float(TEX_GANCHO_BALANCO.size()), float(TEX_GANCHO_BALANCO.size()))
+			sprite.texture = TEX_GANCHO_BALANCO[int(_balanco_idx) % TEX_GANCHO_BALANCO.size()]
 	elif _assobio_anim_t > 0.0 and is_on_floor() and absf(velocity.x) <= 20.0:
 		sprite.texture = TEX_ASSOBIO   # parada: a pose de assobio inteira
 	elif _state == "dodge":
@@ -799,7 +959,8 @@ func _update_visual(delta: float) -> void:
 		else:
 			_walk_t = 0.0
 			_andando_t = 0.0
-			sprite.texture = TEX_IDLE
+			var tedio_tex := _tedio.textura()
+			sprite.texture = tedio_tex if tedio_tex != null else TEX_IDLE
 	elif is_planando():
 		sprite.texture = TEX_GLIDE
 	elif velocity.y < 0.0:
@@ -813,22 +974,66 @@ func _update_visual(delta: float) -> void:
 	# no cipo: cada puxada sobe o corpo e inclina um pouco, de um lado e do outro
 	sprite.rotation = 0.0
 	_degrau = move_toward(_degrau, 0.0, delta * maxf(180.0, absf(_degrau) * 12.0))
+	# saiu do desenho do gancho (soltar, pular, dano): escala e rotacao voltam no mesmo quadro da troca de textura
+	if _vis_gancho and _tex_gancho == "":
+		sprite.scale = BASE_SCALE
+		sprite.rotation = 0.0
+	_vis_gancho = _tex_gancho != ""
 	sprite.position = Vector2(0.0, ALTURA_SPRITE + _degrau)
 	_inclinar_no_declive(delta)
+	glow.position = _glow_pos0
+	if _tedio.ativo():     # movimento por codigo do tedio (pulos do fogo, etc.): pes fixos no chao ao achatar
+		sprite.scale = BASE_SCALE * _tedio.mov_esc
+		var mov := _tedio.mov_pos + Vector2(0.0, -Tedio.PES_QUADRO * BASE_SCALE.y * (_tedio.mov_esc.y - 1.0))
+		sprite.position += mov
+		glow.position += mov
+		sprite.rotation += _tedio.mov_rot * (-1.0 if sprite.flip_h else 1.0)
 	if _state == "climb":
 		if absf(velocity.y) > 1.0 or absf(velocity.x) > 1.0:
 			_escalar_t += delta * ESCALAR_PASSOS
 		# o eixo de agarrar (pes) esta no centro do quadro: ele cai em cima do cipo, sem balanco de codigo
 		sprite.position.x = 0.0
-	elif gancho != null and gancho.fase == "puxando":
+	elif _tex_gancho == "puxando":
 		# o corpo aponta para onde a raiz puxa
 		var v := velocity
 		if absf(v.x) > 20.0:
 			sprite.flip_h = v.x < 0.0
-		sprite.rotation = clampf(atan2(v.y, absf(v.x) + 1.0), -1.05, 1.05) * (-1.0 if sprite.flip_h else 1.0)
-	elif gancho != null and gancho.fase == "pendurada":
-		# o corpo acompanha a raiz no balanco
-		sprite.rotation = -gancho.angulo * 1.15
+		# a diagonal esta desenhada nos quadros (cerca de 30 graus); o resto vira por codigo, suave, com a direcao do puxao
+		var alvo_rot: float = 0.0
+		if v.length() > 40.0:
+			alvo_rot = clampf(atan2(v.y, absf(v.x)) + 0.5, -0.7, 0.7) * (-1.0 if sprite.flip_h else 1.0)
+		_rot_puxao = lerp_angle(_rot_puxao, alvo_rot, minf(1.0, delta * 14.0))
+		sprite.rotation = _rot_puxao
+		sprite.scale = BASE_SCALE * ESCALA_GANCHO_LP
+	elif _tex_gancho == "lancando":
+		_rot_puxao = 0.0
+		sprite.rotation = 0.0
+		sprite.scale = BASE_SCALE * ESCALA_GANCHO_LP
+	elif _tex_gancho == "pendurada":
+		# a Lume gira como pendulo em volta do no; o quadro ja vem inclinado, e as pontas dos pes
+		# ficam na raiz (GARRA_PENDURADA), logo abaixo do no
+		sprite.scale = BASE_SCALE * ESCALA_BALANCO
+		var tex_h := float(sprite.texture.get_height())
+		var pega: Vector2 = (gancho.GARRA_PENDURADA - gancho.PENDURADA).rotated(-gancho.angulo)
+		# giro continuo: o quadro mais proximo ja vem inclinado; o que falta para o angulo do pendulo gira por codigo,
+		# em volta da pega (as pontas dos pes)
+		# o eixo pega-cabeca de cada desenho vem inclinado (PHI_*): a rotacao compensa, e o eixo do corpo segue o pendulo
+		var inv: float = -1.0 if sprite.flip_h else 1.0
+		var rot: float
+		if _giro_t >= GIRO_T:
+			var phi_b: float = PHI_BALANCO[int(_balanco_idx) % PHI_BALANCO.size()] * inv
+			rot = -(gancho.angulo + _sway) - phi_b
+			eixo_visual = rot + phi_b
+		else:
+			# o eixo do corpo sobe em rampa do primeiro quadro do giro ate o eixo do pendulo; a rotacao absorve a
+			# inclinacao propria de cada desenho (PHI_GIRO)
+			var w: float = clampf(_giro_t / GIRO_T, 0.0, 1.0)
+			var eixo: float = lerpf(PHI_GIRO[0] * inv, -(gancho.angulo + _sway), w)
+			rot = eixo - PHI_GIRO[_giro_k] * inv
+			eixo_visual = eixo
+		sprite.rotation = rot
+		var do_centro := Vector2(0.0, (tex_h * 0.5 - BALANCO_PEGA_Y) * sprite.scale.y)
+		sprite.position = pega + do_centro.rotated(rot)
 	# cantando em movimento (andando, no ar, planando, no cipo): a pose do movimento continua
 	# e as ondas saem do bico
 	var cantando_movendo := _assobio_anim_t > 0.0 and base_tex != TEX_ASSOBIO
@@ -842,11 +1047,16 @@ func _update_visual(delta: float) -> void:
 	var frac := float(light) / float(max_light)
 	glow.scale = glow.scale.move_toward(Vector2.ONE * lerpf(0.25, 1.8, frac), delta * 3.0)
 	glow.modulate.a = lerpf(0.08, 0.6, frac) * pista.brilho()
+	var cor_luz := _tedio.cor_brilho(Time.get_ticks_msec() / 1000.0)   # vermelha brava, laranja no fogo
+	glow.modulate = Color(cor_luz.r, cor_luz.g, cor_luz.b, glow.modulate.a)
 	# parada, ela respira e a chama tremula (o brilho em volta acompanha)
 	var parada := base_tex == TEX_IDLE
 	sprite.material = _mat_parada if parada and not garca else null   # o respirar e medido no desenho da Lume
 	if parada:
 		var t := Time.get_ticks_msec() / 1000.0
 		glow.modulate.a *= 1.0 + 0.10 * sin(t * 7.3) + 0.06 * sin(t * 13.1 + 1.7)
+	if _tedio.estagio == Tedio.Estagio.FOGO:     # a chama da lamparina tremula forte
+		var tf := Time.get_ticks_msec() / 1000.0
+		glow.modulate.a *= 1.0 + 0.22 * sin(tf * 31.0) + 0.12 * sin(tf * 17.0 + 1.3)
 	# pisca quando invulneravel
 	sprite.modulate.a = 0.45 if _invuln > 0.0 and int(_invuln * 12.0) % 2 == 0 else 1.0

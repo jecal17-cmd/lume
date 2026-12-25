@@ -1,5 +1,7 @@
 # 08 — Roteiro de teste: jogar todas as fases
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Pedido do Jean (19/12/2026): um teste para jogar todas as fases de ponta a ponta e achar onde a
 Lume pode ficar presa. São duas partes: o teste de alcance, que roda sozinho, e o roteiro no
 celular, que alguém joga.

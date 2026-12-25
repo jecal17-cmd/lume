@@ -1,5 +1,7 @@
 # 04 - Tarefas (versão atual: v0.9, com o mini-chefe da Fenda)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 ## Feito no v0.1
 - [x] Projeto Godot 4.3 + repo + build web (GitHub Pages)
 - [x] Movimento: correr, pular variável, coyote/buffer, esquivar, escalar (código pronto)
