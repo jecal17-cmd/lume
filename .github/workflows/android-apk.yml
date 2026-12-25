@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: "4.3"
+  GODOT_VERSION: "4.5.2"
 
 jobs:
   apk:
@@ -22,7 +22,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Baixar Godot 4.3 e export templates
+      - name: Baixar Godot 4.5.2 e export templates
         run: |
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
           mkdir -p ~/godot && cd ~/godot
@@ -56,7 +56,7 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
           mkdir -p ~/.config/godot
-          for f in editor_settings-4.tres editor_settings-${GODOT_VERSION}.tres; do
+          for f in editor_settings-4.tres editor_settings-$(echo "$GODOT_VERSION" | cut -d. -f1,2).tres; do
             cat > ~/.config/godot/$f <<CFG
           [gd_resource type="EditorSettings" format=3]
 

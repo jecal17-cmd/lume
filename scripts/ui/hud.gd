@@ -810,7 +810,7 @@ Criaturas do folclore brasileiro
 Curupira, Saci, Iara, Mapinguari, Boitatá
 
 Feito com
-Godot Engine 4.3
+Godot Engine 4.5
 
 
 Para quem ainda canta baixinho.

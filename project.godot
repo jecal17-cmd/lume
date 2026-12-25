@@ -1,5 +1,5 @@
 ; Lume: o Canto Perdido - prototipo v0.9
-; Godot 4.3 (versao fixa do projeto)
+; Godot 4.5.2 (versao fixa do projeto)
 
 config_version=5
 
@@ -10,7 +10,7 @@ config/name="Lume: o Canto Perdido"
 config/description="Prototipo v0.9 - metroidvania 2.5D com alma brasileira. Arte provisoria."
 run/main_scene="res://scenes/ui/vinheta.tscn"
 config/quit_on_go_back=false
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/features=PackedStringArray("4.5", "GL Compatibility")
 boot_splash/bg_color=Color(0.996, 0.961, 0.847, 1)
 boot_splash/show_image=false
 
