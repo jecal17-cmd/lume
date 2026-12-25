@@ -73,6 +73,7 @@ var _morta := false              # entre a morte e o renascimento: avisa a morte
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var glow: Sprite2D = $Glow
+@onready var _glow_pos0: Vector2 = $Glow.position
 @onready var attack_box: Area2D = $AttackBox
 @onready var attack_shape: CollisionShape2D = $AttackBox/CollisionShape2D
 
@@ -844,6 +845,13 @@ func _update_visual(delta: float) -> void:
 	_degrau = move_toward(_degrau, 0.0, delta * maxf(180.0, absf(_degrau) * 12.0))
 	sprite.position = Vector2(0.0, ALTURA_SPRITE + _degrau)
 	_inclinar_no_declive(delta)
+	glow.position = _glow_pos0
+	if _tedio.ativo():     # movimento por codigo do tedio (pulos do fogo, etc.): pes fixos no chao ao achatar
+		sprite.scale = BASE_SCALE * _tedio.mov_esc
+		var mov := _tedio.mov_pos + Vector2(0.0, -Tedio.PES_QUADRO * BASE_SCALE.y * (_tedio.mov_esc.y - 1.0))
+		sprite.position += mov
+		glow.position += mov
+		sprite.rotation += _tedio.mov_rot * (-1.0 if sprite.flip_h else 1.0)
 	if _state == "climb":
 		if absf(velocity.y) > 1.0 or absf(velocity.x) > 1.0:
 			_escalar_t += delta * ESCALAR_PASSOS
@@ -879,5 +887,8 @@ func _update_visual(delta: float) -> void:
 	if parada:
 		var t := Time.get_ticks_msec() / 1000.0
 		glow.modulate.a *= 1.0 + 0.10 * sin(t * 7.3) + 0.06 * sin(t * 13.1 + 1.7)
+	if _tedio.estagio == Tedio.Estagio.FOGO:     # a chama da lamparina tremula forte
+		var tf := Time.get_ticks_msec() / 1000.0
+		glow.modulate.a *= 1.0 + 0.22 * sin(tf * 31.0) + 0.12 * sin(tf * 17.0 + 1.3)
 	# pisca quando invulneravel
 	sprite.modulate.a = 0.45 if _invuln > 0.0 and int(_invuln * 12.0) % 2 == 0 else 1.0

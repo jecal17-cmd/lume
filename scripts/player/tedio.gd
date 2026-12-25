@@ -44,6 +44,14 @@ const SONS := {
 	Estagio.BRAVA: [[1.14, "pio_alto", -6.0, 0.95], [1.63, "pio_alto", -3.0, 1.0], [2.13, "pio_alto", 0.0, 1.08]],
 	Estagio.RETORNO: [[1.8, "baforada", 0.0, 1.0]],
 }
+# fogo: pulos continuos. O corpo se mexe todo quadro por codigo (arco, achatar e esticar, inclinar);
+# so a troca de pose e a ~15 quadros por segundo (11 poses por pulo de FOGO_P segundos)
+const FOGO_P := 0.75
+const FOGO_POSES := [7, 7, 8, 3, 9, 5, 10, 11, 12, 6, 1]   # agacha, impulso, sobe, asas abertas, desce, pousa
+const FOGO_ALT := [42.0, 30.0, 36.0]                         # altura de cada pulo (px), em rodizio
+const FOGO_AGACHA := 0.18                                    # fracao do ciclo agachada (antes do impulso)
+const FOGO_POUSA := 0.82                                     # fracao do ciclo em que os pes tocam o chao
+const PES_QUADRO := 39.0                                     # pes abaixo do centro do quadro (px da textura)
 const FOGO_PIO_CADA := 2.2        # no fogo, o pio desesperado se repete a cada tanto (o som dura ~2 s)
 const NOME := {
 	Estagio.OLHA: "olha", Estagio.BRAVA: "brava", Estagio.FOGO: "fogo", Estagio.RETORNO: "retorno",
@@ -60,6 +68,10 @@ var _t := 0.0                      # tempo dentro da sequencia atual
 var _no_loop := false
 var _tex: Dictionary = {}          # estagio -> Array[Texture2D]
 var _acoes: Array[StringName] = []
+# movimento por codigo, lido pelo player a cada quadro (sem alocar nada)
+var mov_pos := Vector2.ZERO        # deslocamento do desenho (px)
+var mov_esc := Vector2.ONE         # achatar e esticar (pes ficam no chao: o player compensa)
+var mov_rot := 0.0                 # inclinacao (rad)
 
 
 func _init() -> void:
@@ -126,6 +138,9 @@ func atualizar(delta: float, quieta: bool, botao: bool) -> void:
 func textura() -> Texture2D:
 	if estagio == Estagio.NENHUM:
 		return null
+	if estagio == Estagio.FOGO:
+		var pf := fmod(maxf(_t, 0.0), FOGO_P) / FOGO_P
+		return _tex[estagio][int(FOGO_POSES[mini(int(pf * FOGO_POSES.size()), FOGO_POSES.size() - 1)]) - 1]
 	var seq: Dictionary = SEQ[estagio]
 	var entrada: Array = seq["entrada"]
 	var t := maxf(_t, 0.0)
@@ -159,6 +174,13 @@ func _avancar(delta: float) -> void:
 	var t0 := _t
 	_t += delta
 	if estagio == Estagio.FOGO:
+		_mover_fogo()
+	else:      # saiu do fogo (retorno): o corpo volta ao chao depressa, sem teletransporte
+		var k := minf(1.0, delta * 18.0)
+		mov_pos = mov_pos.lerp(Vector2.ZERO, k)
+		mov_esc = mov_esc.lerp(Vector2.ONE, k)
+		mov_rot = lerpf(mov_rot, 0.0, k)
+	if estagio == Estagio.FOGO:
 		if int(floorf(_t / FOGO_PIO_CADA)) > int(floorf(t0 / FOGO_PIO_CADA)) or t0 < 0.0:
 			som.emit("pio_desesperado", 0.0, 1.0)
 		return
@@ -168,6 +190,9 @@ func _avancar(delta: float) -> void:
 
 
 func _zerar() -> void:
+	mov_pos = Vector2.ZERO
+	mov_esc = Vector2.ONE
+	mov_rot = 0.0
 	estagio = Estagio.NENHUM
 	ocioso = 0.0
 	_t = 0.0
@@ -187,3 +212,28 @@ func _achar(lista: Array, t: float) -> int:
 		if t < acc:
 			return int(p[0])
 	return int(lista[lista.size() - 1][0])
+
+
+## Pulo do fogo, calculado do relogio todo quadro: arco, achatar ao agachar e ao pousar, esticar no ar, inclinar.
+func _mover_fogo() -> void:
+	var tt := maxf(_t, 0.0)
+	var h := int(tt / FOGO_P)
+	var p := fmod(tt, FOGO_P) / FOGO_P
+	var alt: float = FOGO_ALT[h % FOGO_ALT.size()]
+	var dir := 1.0 if h % 2 == 0 else -1.0      # alterna o lado em que ela "briga"
+	var sq := 0.0      # achatar (0..~0.2)
+	var st := 0.0      # esticar
+	var y := 0.0
+	var q := 0.0
+	if p < FOGO_AGACHA:
+		sq = lerpf(0.05, 0.17, smoothstep(0.0, 1.0, p / FOGO_AGACHA))
+	elif p < FOGO_POUSA:
+		q = (p - FOGO_AGACHA) / (FOGO_POUSA - FOGO_AGACHA)
+		y = -alt * 4.0 * q * (1.0 - q)
+		st = 0.14 * (1.0 - smoothstep(0.0, 0.3, q)) + 0.10 * smoothstep(0.7, 1.0, q)
+	else:
+		var r := (p - FOGO_POUSA) / (1.0 - FOGO_POUSA)
+		sq = lerpf(0.22, 0.05, 1.0 - (1.0 - r) * (1.0 - r))
+	mov_esc = Vector2(1.0 + sq * 0.8 - st * 0.5, 1.0 - sq + st)
+	mov_pos = Vector2(dir * 6.0 * sin(q * PI), y)
+	mov_rot = dir * (0.12 * sin(q * TAU) + 0.04 * sin(tt * 23.0))   # balanca no ar e treme de raiva
