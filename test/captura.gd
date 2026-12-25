@@ -9,6 +9,8 @@ func _arg(n: String, d: String) -> String:
 	return d
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--caixas"):   # desenha todas as formas de colisao (corpos e Hitbox dos bichos, Lume)
+		get_tree().debug_collisions_hint = true
 	var nivel := Node2D.new()
 	nivel.set_script(preload("res://scripts/levels/level_builder.gd"))
 	var area := _arg("area", "")   # ex.: --area=mangue
@@ -56,6 +58,8 @@ func _ready() -> void:
 			var d := InputEventScreenDrag.new()
 			d.position = t.position + Vector2(float(_arg("polegar", "0:0").get_slice(":", 0)), float(_arg("polegar", "0:0").get_slice(":", 1)))
 			hud.direcional._input(d)
+	if _arg("zoom", "") != "":                      # --zoom=0.5: ve mais da sala de uma vez
+		nivel.camera.zoom = Vector2.ONE * float(_arg("zoom", "1.35"))
 	for i in int(_arg("frames", "60")):
 		await get_tree().physics_frame
 	await RenderingServer.frame_post_draw
