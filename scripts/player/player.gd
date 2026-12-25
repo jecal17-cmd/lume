@@ -213,6 +213,8 @@ var _attack_anim_t := 0.0
 var _escalar_t := 0.0
 var _balanco_t := 0.0
 var _giro_t := 0.0
+var _fade: Sprite2D      # segundo quadro por cima, com transparencia: mistura entre poses do gancho
+var _rot_puxao := 0.0
 var _nado_t := 0.0
 var _ondas: Sprite2D
 
@@ -253,6 +255,9 @@ func _ready() -> void:
 	_ondas.texture = TEX_ONDAS
 	_ondas.visible = false
 	sprite.add_child(_ondas)
+	_fade = Sprite2D.new()
+	_fade.visible = false
+	sprite.add_child(_fade)
 	_mat_parada = ShaderMaterial.new()
 	_mat_parada.shader = SHADER_PARADA
 	for nome in ["pulo", "assobio", "dano"]:
@@ -781,6 +786,23 @@ func _inclinar_no_declive(delta: float) -> void:
 		sprite.rotation = _inclina
 		sprite.position = sprite.position.rotated(_inclina)
 
+## Mostra a posicao fracionaria u da lista (ini..ini+n-1): o quadro de baixo e o seguinte misturados.
+func _misturar(lista: Array[Texture2D], u: float, ini: int = 0, n: int = -1) -> void:
+	var cnt: int = lista.size() - ini if n < 0 else n
+	var uu: float = clampf(u, 0.0, float(cnt - 1))
+	var i: int = mini(int(uu), maxi(cnt - 2, 0))
+	var f: float = uu - float(i)
+	if f > 0.98 and i + 1 < cnt:
+		i += 1
+		f = 0.0
+	sprite.texture = lista[ini + i]
+	if f > 0.02 and i + 1 < cnt:
+		_fade.texture = lista[ini + i + 1]
+		_fade.flip_h = sprite.flip_h
+		_fade.modulate.a = f
+		_fade.visible = true
+		sprite.self_modulate.a = 1.0 if f < 0.5 else 2.0 * (1.0 - f)
+
 func _update_visual(delta: float) -> void:
 	sprite.flip_h = facing < 0
 	# amassa um pouco ao pousar; o estica do pulo esta em _pular
@@ -792,6 +814,8 @@ func _update_visual(delta: float) -> void:
 	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
 	_assobio_anim_t = maxf(0.0, _assobio_anim_t - delta)
 	_dano_anim_t = maxf(0.0, _dano_anim_t - delta)
+	_fade.visible = false
+	sprite.self_modulate.a = 1.0
 	if cena and cena_textura != null and absf(velocity.x) <= 20.0:
 		sprite.texture = cena_textura
 	elif _dano_anim_t > 0.0:
@@ -800,8 +824,7 @@ func _update_visual(delta: float) -> void:
 		var quadros: Array[Texture2D] = TEX_DESCER if velocity.y > 1.0 else TEX_SUBIR
 		sprite.texture = quadros[int(_escalar_t) % quadros.size()]
 	elif gancho != null and gancho.fase == "lancando":
-		var k: int = clampi(int(gancho._t / gancho.LANCAR_T * GANCHO_LANCAR), 0, GANCHO_LANCAR - 1)
-		sprite.texture = TEX_GANCHO_LP[k]
+		_misturar(TEX_GANCHO_LP, gancho._t / gancho.LANCAR_T * float(GANCHO_LANCAR - 1), 0, GANCHO_LANCAR)
 		_giro_t = 0.0
 	elif gancho != null and gancho.fase == "puxando":
 		_giro_t = 0.0
@@ -809,8 +832,7 @@ func _update_visual(delta: float) -> void:
 		var resto := TEX_GANCHO_LP.size() - GANCHO_LANCAR
 		var falta: float = (gancho.alvo.global_position + gancho.PENDURADA - global_position).length()
 		var tot: float = maxf((gancho.alvo.global_position + gancho.PENDURADA - gancho.ponto_partida).length(), 1.0)
-		var j: int = clampi(int((1.0 - falta / tot) * resto), 0, resto - 1)
-		sprite.texture = TEX_GANCHO_LP[GANCHO_LANCAR + j]
+		_misturar(TEX_GANCHO_LP, (1.0 - falta / tot) * float(resto - 1), GANCHO_LANCAR, resto)
 	elif gancho != null and gancho.fase == "pendurada":
 		_balanco_t += delta
 		# a pose vem do angulo do pendulo: de um lado ao outro, sem tempo proprio
@@ -818,9 +840,10 @@ func _update_visual(delta: float) -> void:
 		var u: float = clampf((gancho.angulo * lado / gancho.BALANCO_MAX + 1.0) * 0.5, 0.0, 1.0)
 		if _giro_t < GIRO_T:
 			_giro_t += delta
-			sprite.texture = TEX_GANCHO_GIRO[clampi(int(_giro_t / GIRO_T * TEX_GANCHO_GIRO.size()), 0, TEX_GANCHO_GIRO.size() - 1)]
+			_misturar(TEX_GANCHO_GIRO, _giro_t / GIRO_T * float(TEX_GANCHO_GIRO.size() - 1))
 		else:
-			sprite.texture = TEX_GANCHO_BALANCO[roundi(u * (TEX_GANCHO_BALANCO.size() - 1))]
+			# as poses so completam asas, cauda e lanterna: o giro do corpo vem do angulo, a cada quadro
+			sprite.texture = TEX_GANCHO_BALANCO[roundi(u * float(TEX_GANCHO_BALANCO.size() - 1))]
 	elif _assobio_anim_t > 0.0 and is_on_floor() and absf(velocity.x) <= 20.0:
 		sprite.texture = TEX_ASSOBIO   # parada: a pose de assobio inteira
 	elif _state == "dodge":
@@ -871,18 +894,34 @@ func _update_visual(delta: float) -> void:
 		var v := velocity
 		if absf(v.x) > 20.0:
 			sprite.flip_h = v.x < 0.0
-		sprite.rotation = 0.0       # a diagonal ja esta desenhada nos quadros
+		# a diagonal esta desenhada nos quadros (cerca de 30 graus); o resto vira por codigo, suave, com a direcao do puxao
+		var alvo_rot: float = 0.0
+		if v.length() > 40.0:
+			alvo_rot = clampf(atan2(v.y, absf(v.x)) + 0.5, -0.7, 0.7) * (-1.0 if sprite.flip_h else 1.0)
+		_rot_puxao = lerp_angle(_rot_puxao, alvo_rot, minf(1.0, delta * 14.0))
+		sprite.rotation = _rot_puxao
 		sprite.scale = BASE_SCALE * ESCALA_GANCHO_LP
 	elif gancho != null and gancho.fase == "lancando":
+		_rot_puxao = 0.0
+		sprite.rotation = 0.0
 		sprite.scale = BASE_SCALE * ESCALA_GANCHO_LP
 	elif gancho != null and gancho.fase == "pendurada":
 		# a Lume gira como pendulo em volta do no; o quadro ja vem inclinado, e as pontas dos pes
 		# ficam na raiz (GARRA_PENDURADA), logo abaixo do no
-		sprite.rotation = 0.0
 		sprite.scale = BASE_SCALE * ESCALA_BALANCO
 		var tex_h := float(sprite.texture.get_height())
 		var pega: Vector2 = (gancho.GARRA_PENDURADA - gancho.PENDURADA).rotated(-gancho.angulo)
-		sprite.position = pega - Vector2(0.0, (BALANCO_PEGA_Y - tex_h * 0.5) * sprite.scale.y)
+		# giro continuo: o quadro mais proximo ja vem inclinado; o que falta para o angulo do pendulo gira por codigo,
+		# em volta da pega (as pontas dos pes)
+		var lado: float = 1.0 if facing >= 0 else -1.0
+		var rot: float = 0.0
+		if _giro_t >= GIRO_T:
+			var n_b: int = TEX_GANCHO_BALANCO.size()
+			var a_quadro: float = (float(roundi(clampf((gancho.angulo * lado / gancho.BALANCO_MAX + 1.0) * 0.5, 0.0, 1.0) * float(n_b - 1))) / float(n_b - 1) * 2.0 - 1.0) * gancho.BALANCO_MAX
+			rot = -(gancho.angulo - a_quadro * lado)
+		sprite.rotation = rot
+		var do_centro := Vector2(0.0, (tex_h * 0.5 - BALANCO_PEGA_Y) * sprite.scale.y)
+		sprite.position = pega + do_centro.rotated(rot)
 	# cantando em movimento (andando, no ar, planando, no cipo): a pose do movimento continua
 	# e as ondas saem do bico
 	var cantando_movendo := _assobio_anim_t > 0.0 and base_tex != TEX_ASSOBIO

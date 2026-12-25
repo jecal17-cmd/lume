@@ -33,6 +33,13 @@ func _ready() -> void:
 	var n := 0
 	await _foto(0)     # em pe, para comparar o tamanho
 	Input.action_press("gancho")
+	if _arg("filme", "0") == "1":
+		# para --write-movie: aperta o gancho e solta depois de ~4 s
+		await _esperar(4.2)
+		Input.action_release("gancho")
+		await _esperar(0.3)
+		get_tree().quit()
+		return
 	if _arg("seq", "0") == "1":
 		# sequencia natural: lancar, puxao, giro e balanco, uma foto a cada 0,05 s
 		for i in 44:
