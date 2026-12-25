@@ -228,6 +228,8 @@ var _balanco_t := 0.0
 var _giro_t := 0.0
 var _sway_t := 0.0
 var _vis_gancho := false
+var _era_pend := false
+var _flip_pend := false   # lado fixo enquanto pendurada
 var _tex_gancho := ""      # fase do gancho cujo desenho esta em uso (escala e rotacao seguem o desenho, nao a fase)
 var eixo_visual := 0.0    # eixo pega-cabeca desenhado (rad, 0 = reto para baixo); medido pelo teste de continuidade
 var _sway := 0.0          # balanco visual de repouso, em rad
@@ -819,7 +821,13 @@ func _misturar(lista: Array[Texture2D], u: float, ini: int = 0, n: int = -1) -> 
 	sprite.texture = lista[ini + i + (1 if f >= 0.5 and i + 1 < cnt else 0)]   # troca seca: sem mistura (ficava semitransparente)
 
 func _update_visual(delta: float) -> void:
-	sprite.flip_h = facing < 0
+	# pendurada: o lado fica o mesmo com que ela chegou (o balanco para tras e para frente e da rotacao);
+	# so ao soltar o lado volta a seguir o facing
+	var em_pend: bool = gancho != null and gancho.fase == "pendurada"
+	if em_pend and not _era_pend:
+		_flip_pend = sprite.flip_h if _tex_gancho == "puxando" else facing < 0
+	_era_pend = em_pend
+	sprite.flip_h = _flip_pend if em_pend else facing < 0
 	# amassa um pouco ao pousar; o estica do pulo esta em _pular
 	if is_on_floor() and _no_ar:
 		sprite.scale = BASE_SCALE * Vector2(1.12, 0.88)
@@ -855,7 +863,7 @@ func _update_visual(delta: float) -> void:
 		_tex_gancho = "pendurada"
 		_balanco_t += delta
 		# a pose vem do angulo do pendulo: de um lado ao outro, sem tempo proprio
-		var lado := 1.0 if facing >= 0 else -1.0
+		var lado := -1.0 if _flip_pend else 1.0
 		# balanco visual de repouso: some quando o balanco de verdade pega embalo
 		_sway_t += delta
 		var peso: float = 1.0 - clampf(maxf(absf(gancho.angulo), absf(gancho.giro) / BALANCO_OMEGA) / 0.25, 0.0, 1.0)

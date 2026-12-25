@@ -4,6 +4,7 @@ extends Node
 const DELTA_MAX := 0.05       # rad por quadro: variacao do eixo desenhado que o pendulo NAO explica (~3 graus)
 
 var fails := 0
+var trocas_lado := 0    # vezes que o flip_h mudou com ela pendurada (deve ser 0)
 var giro_max := 0.0    # maior variacao bruta do eixo por passo durante o giro (o corpo vira, mas sem saltos)
 var game
 var p
@@ -33,6 +34,7 @@ func _medir(segundos: float, empurrar: bool) -> float:
 	var maximo := 0.0
 	var ant: float = p.eixo_visual
 	var ant_esp: float = -(p.gancho.angulo + p._sway)
+	var ant_flip: bool = p.sprite.flip_h
 	var n := int(segundos / 0.02)
 	for i in n:
 		await get_tree().process_frame
@@ -46,6 +48,9 @@ func _medir(segundos: float, empurrar: bool) -> float:
 			elif d < 0.0:
 				Input.action_press("move_left")
 		var esp: float = -(p.gancho.angulo + p._sway)
+		if p.gancho.fase == "pendurada" and p.sprite.flip_h != ant_flip:
+			trocas_lado += 1
+		ant_flip = p.sprite.flip_h
 		if p.gancho.fase != "pendurada" or p._giro_t < 0.03:
 			ant = p.eixo_visual
 			ant_esp = esp
@@ -132,6 +137,19 @@ func _ready() -> void:
 	var d_emp: float = await _medir(5.0, true)
 	print("empurrando = %.3f rad, amplitude %.2f" % [d_emp, absf(p.gancho.angulo)])
 	ok(d_emp < DELTA_MAX, "eixo continuo empurrando o balanco (%.3f)" % d_emp)
+	ok(trocas_lado == 0, "o lado (flip_h) nao muda com ela pendurada, nem nas pontas do balanco (%d trocas)" % trocas_lado)
+	# apertar para os dois lados em seguida nao vira o desenho
+	var flip0: bool = p.sprite.flip_h
+	Input.action_press("move_left")
+	await _esperar(0.3)
+	var f_esq: bool = p.sprite.flip_h
+	Input.action_release("move_left")
+	Input.action_press("move_right")
+	await _esperar(0.3)
+	var f_dir: bool = p.sprite.flip_h
+	Input.action_release("move_right")
+	ok(f_esq == flip0 and f_dir == flip0, "esquerda e direita pendurada: o desenho continua do mesmo lado")
 	Input.action_release("gancho")
+	await _esperar(0.3)
 	print("visual gancho falhas=", fails)
 	get_tree().quit(1 if fails > 0 else 0)
