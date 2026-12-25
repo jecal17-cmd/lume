@@ -1,5 +1,7 @@
 # Arte nova (Gemini / Nano Banana 3) – o que entrou e o que falta ligar
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Atualizado em 2026-12-11. Leia antes de mexer em sprites. Fonte das imagens: folhas aprovadas pelo Jean
 (`docs/arte/lume_folha_*.jpg`) e as imagens geradas a partir dos prompts da avaliação v0.9.
 

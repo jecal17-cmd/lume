@@ -1,5 +1,7 @@
 # 07 - Área 2: Mangue Calado
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Escrito em 2026-12-16 a partir da proposta aprovada pelo Jean, item por item, no mesmo dia. Tudo aqui está
 **[decidido]**. Valores de tempo e de vida são para afinar jogando, como na Fenda. Contém spoilers.
 

@@ -38,3 +38,7 @@
    (magenta #FF00FF) ou verde (#00FF00), sem sombra, chão, brilho em volta nem borda clara. Movimentos (andar,
    escalar, etc.) são ciclos de vários quadros, como o de caminhada, nunca um quadro só balançando por código.
    Processo em `docs/06-cenas-pintadas.md`.
+17. Movimento fluido (pedido do Jean, 25/12): todo personagem (Lume, bichos, chefes, NPCs) se move como a Lume, e o andar
+   da Lume é o modelo. Ciclo fechado de vários quadros na mesma postura, 12 a 18 quadros por segundo, ritmo preso à
+   velocidade, movimento contínuo por código por cima (respiração, inclinação, amassar ao pousar) e transição curta entre
+   estados; nunca poucas poses com pausas longas ("stop motion"). Regra completa em `docs/01-mecanicas.md`.

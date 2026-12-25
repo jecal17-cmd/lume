@@ -1,5 +1,7 @@
 # 09 - Plano final (painel de controle)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Trabalho pedido pelo Jean em 19/12/2026: levar o Lume do título ao final. Ramo `claude/plano-final-20261219`; nada na
 main sem o sim dele. Marcar cada item só depois de testado no jogo.
 
