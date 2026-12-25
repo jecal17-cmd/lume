@@ -73,6 +73,14 @@ func _ready() -> void:
 	col.add_child(dica)
 	_menu = col
 	_focar(col)
+	var ver := Label.new()   # qual build esta rodando (o Actions grava o commit em data/build.txt)
+	ver.text = "build " + preload("res://scripts/systems/dados.gd").texto_build()
+	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	ver.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ver.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ver.add_theme_font_size_override("font_size", 22)
+	ver.add_theme_color_override("font_color", Color(0.6, 0.75, 0.68, 0.8))
+	add_child(ver)
 	_confirma = VBoxContainer.new()
 	_confirma.add_theme_constant_override("separation", 26)
 	_confirma.visible = false

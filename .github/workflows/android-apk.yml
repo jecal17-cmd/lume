@@ -72,6 +72,7 @@ jobs:
       - name: Importar recursos e exportar APK
         run: |
           mkdir -p build/android
+          printf '%s' "${GITHUB_SHA::7} ${GITHUB_REF_NAME}" > data/build.txt
           ~/godot/godot --headless --import || true
           ~/godot/godot --headless --export-debug "Android" build/android/lume-debug.apk
           ls -lh build/android/lume-debug.apk
