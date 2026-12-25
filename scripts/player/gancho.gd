@@ -6,7 +6,7 @@ extends Node2D
 ## proximo no.
 ## Valores para afinar jogando, como na Fenda.
 
-const ALCANCE := 520.0            # distancia maxima ate o no
+const ALCANCE := 530.0            # distancia maxima ate o no
 const LANCAR_T := 0.10            # s da raiz voando ate o no
 const VEL_PUXAO := 1100.0         # px/s do puxao
 const PENDURADA := Vector2(0, 58) # a Lume agarra a raiz logo abaixo do no

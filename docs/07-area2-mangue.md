@@ -314,8 +314,11 @@ vazados nos galhos). Registro das decisões em `docs/09-plano-final.md`.
 
 ## Chão baixado (Jean, 25/12/2026)
 A física do chão ficava na borda de cima da faixa pintada; a Lume andava "em cima" do caminho. `tools/baixar_chao.py`
-desceu o chão para o meio da faixa, medido sala a sala: M1 24 a 32 px (encosta), M2 e M3 32 px, M4 a M10, M12 e M13
-38 px, tronco da M11 22 px. Desceram junto lamparinas (pousos), portas, cururu, raiz-mestra e bichos de chão.
+desceu o chão para o meio da faixa, medido sala a sala: M1 24 a 32 px (encosta), M2 e M3 32 px, M4 a M9 e M13
+38 px (a M10 e a M12 ficam como estavam: o Jean disse que ali já estava certo), tronco da M11 22 px. Desceram junto lamparinas (pousos), portas, cururu, raiz-mestra e bichos de chão.
 Galhos vazados, arcos de raiz, rochas e reflexos não mudaram. A origem da Lume fica ~28 px acima dos pés; o `test_mangue`
 foi ajustado (M1 1968, M5 sai da beira da margem, pois o 1º nó agora fica a ~523 px do chão e o alcance do gancho é 520).
 Antes e depois: `docs/arte/revisao/cmp_m*.jpg`.
+Toca dos caranguejos (Jean, 25/12): a peça "frente" da M7 (rocha da boca) e da M9 (primeiro toco) cobria a Lume na
+entrada e na saída; foram desligadas em `cena.json` (os PNG ficam na pasta). Gancho: `ALCANCE` 520 para 530 (o 1º nó da M5
+ficou a 523 px do chão baixado); `tools/alcance.py` dá o mesmo resultado nas 7 áreas. Cipo da M8 em 53650 desceu o topo 38 px.

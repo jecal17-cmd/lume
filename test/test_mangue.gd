@@ -132,14 +132,14 @@ func _ready() -> void:
 	get_tree().paused = false
 
 	# M5: aula do gancho, tres nos em fila sobre a agua, depois a outra margem
-	await _por(Vector2(25840, 2030))   # beira da margem (chao baixado 38 px: do alto do canto o no ainda alcanca)
+	await _por(Vector2(25760, 2030))
 	p.facing = 1
 	ok(await _corrente(["no_m5_1", "no_m5_2", "no_m5_3"]) == 3, "M5: tres nos em fila")
 	await _soltar_planando()
 	ok(p.global_position.x > 27600 and p.global_position.y < 2098 and p.light == p.max_light, "M5: chega na ilha sem cair na agua (%s)" % p.global_position)
 
 	# M5: nos escondidos, o Assobio pendurada revela o proximo
-	await _por(Vector2(28300, 2030))
+	await _por(Vector2(28305, 2030))   # ponta da margem (chao 38 px mais baixo: pula 35 px mais perto do no)
 	p.facing = 1
 	Input.action_press("jump")          # da ponta da margem pintada, pula e lanca o gancho no ar
 	await _esperar(0.25)

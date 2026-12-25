@@ -3,7 +3,7 @@
 
 A fisica estava na borda de cima da faixa pintada; a Lume tem de andar no meio dela.
 Medido sala a sala nas pinturas (faixa de terra clara acima da terra escura):
-  m1 24 a 32 px (encosta) | m2, m3 32 | m4 a m10, m12, m13 38 | m11 (tronco fino) 22.
+  m1 24 a 32 px (encosta) | m2, m3 32 | m4 a m9 e m13 38 (M10 e M12 ja estavam certas e nao mudam) | m11 (tronco fino) 22.
 Roda uma vez sobre o layout antigo (guarda o deslocamento aplicado em "chao_baixado"; recusa repetir).
 Uso: python3 tools/baixar_chao.py [--ver]
 """
@@ -32,15 +32,14 @@ SOLIDOS = {
     (44040, 2098): [(44040, 38), (44860, 38)],
     (48690, 2110): [(48690, 38), (49920, 38)],
     (55680, 3123): [(55680, 38), (57030, 38)],
-    (58630, 3240): [(58630, 38), (59520, 38)],
-    (59520, 3040): [(59520, 38), (60250, 38)],
+    (58630, 3240): [(58630, 38), (58950, 38), (59520, 0)],   # emenda com a M10, que ja estava certa
     (59520, 2070): [(59520, 22), (67200, 22)],   # tronco fino do atalho das escoras: meio do tronco
 }
 # solidos que ficam como estao: arcos de raiz, rochas, plataformas finas (vazado) e reflexos
 # blocos "chao" por sala (x inicial) -> deslocamento
 BLOCOS = {
     (49920, 2047): 38, (53780, 2047): 38, (52160, 2582): 38, (49920, 3123): 38,
-    (59520, 3140): 38, (67200, 3140): 38, (44000, 3140): 38,
+    (44000, 3140): 38,   # M10 e M12 (Jean, 25/12): ja andavam na linha certa, ficam como estavam
 }
 TIPOS_DE_CHAO_NO_AR = ("maruim", "baiacu", "aranha", "medusa", "lacraia")
 
@@ -141,11 +140,11 @@ def main():
             off = BLOCOS[k]
             b["y"] += off
             b["h"] -= off
-    # 4. soco (arena do socó): piso e posicoes de chao
-    sc = L["soco"]
-    off = 38
-    sc["piso"] += off
-    sc["soco"] = [sc["soco"][0], sc["soco"][1] + off]
+    # cipo que sobe ao chao da toca (M8): o topo acompanha o chao, o pe fica onde estava
+    for c in L["cipos"]:
+        if c["x"] == 53650:
+            c["y"] += 19
+            c["altura"] -= 38
     L["chao_baixado"] = True
     json.dump(L, open(CAMINHO, "w"), indent=1, ensure_ascii=False)
     for l in log:
