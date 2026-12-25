@@ -171,6 +171,10 @@ const TEX_GANCHO_BALANCO: Array[Texture2D] = [
 	preload("res://assets/art/gancho/lume_balanco_10_placeholder.png"),
 	preload("res://assets/art/gancho/lume_balanco_11_placeholder.png"),
 	preload("res://assets/art/gancho/lume_balanco_12_placeholder.png")]
+const PHI_BALANCO: Array[float] = [-0.159, -0.164, -0.167, -0.173, -0.167, -0.156, -0.166, -0.167, -0.162, -0.167, -0.165, -0.167]  # eixo pega-cabeca de cada pose (rad, medido nos desenhos)
+const PHI_GIRO: Array[float] = [-1.100, -0.120, -0.292, -0.231]
+const SWING_A := 0.14             # balanco visual leve e permanente (so no desenho, a fisica nao muda), rad
+const SWING_W := 2.9              # rad/s (periodo ~2,2 s)
 const BALANCO_OMEGA := 5.5        # sqrt(BALANCO_FORCA) do gancho: escala da velocidade para a fase do pendulo
 ## giro (Gemini, 25/12): ao chegar no no, o corpo vira de cabeca para baixo em 4 quadros ate a primeira pose do balanco
 const TEX_GANCHO_GIRO: Array[Texture2D] = [
@@ -222,6 +226,13 @@ var _attack_anim_t := 0.0
 var _escalar_t := 0.0
 var _balanco_t := 0.0
 var _giro_t := 0.0
+var _sway_t := 0.0
+var _vis_gancho := false
+var _tex_gancho := ""      # fase do gancho cujo desenho esta em uso (escala e rotacao seguem o desenho, nao a fase)
+var eixo_visual := 0.0    # eixo pega-cabeca desenhado (rad, 0 = reto para baixo); medido pelo teste de continuidade
+var _sway := 0.0          # balanco visual de repouso, em rad
+var _sway_v := 0.0
+var _giro_k := 0
 var _balanco_idx := 0.0   # pose (0..12) do ciclo do balanco, pela fase do pendulo
 var _fade: Sprite2D      # segundo quadro por cima, com transparencia: mistura entre poses do gancho
 var _rot_puxao := 0.0
@@ -820,6 +831,7 @@ func _update_visual(delta: float) -> void:
 	_dano_anim_t = maxf(0.0, _dano_anim_t - delta)
 	_fade.visible = false
 	sprite.self_modulate.a = 1.0
+	_tex_gancho = ""
 	if cena and cena_textura != null and absf(velocity.x) <= 20.0:
 		sprite.texture = cena_textura
 	elif _dano_anim_t > 0.0:
@@ -828,9 +840,11 @@ func _update_visual(delta: float) -> void:
 		var quadros: Array[Texture2D] = TEX_DESCER if velocity.y > 1.0 else TEX_SUBIR
 		sprite.texture = quadros[int(_escalar_t) % quadros.size()]
 	elif gancho != null and gancho.fase == "lancando":
+		_tex_gancho = "lancando"
 		_misturar(TEX_GANCHO_LP, gancho._t / gancho.LANCAR_T * float(GANCHO_LANCAR - 1), 0, GANCHO_LANCAR)
 		_giro_t = 0.0
 	elif gancho != null and gancho.fase == "puxando":
+		_tex_gancho = "puxando"
 		_giro_t = 0.0
 		_balanco_t += delta      # puxada: do corpo em diagonal ate chegar de cabeca para baixo, com as patas abertas
 		var resto := TEX_GANCHO_LP.size() - GANCHO_LANCAR
@@ -838,17 +852,24 @@ func _update_visual(delta: float) -> void:
 		var tot: float = maxf((gancho.alvo.global_position + gancho.PENDURADA - gancho.ponto_partida).length(), 1.0)
 		_misturar(TEX_GANCHO_LP, (1.0 - falta / tot) * float(resto - 1), GANCHO_LANCAR, resto)
 	elif gancho != null and gancho.fase == "pendurada":
+		_tex_gancho = "pendurada"
 		_balanco_t += delta
 		# a pose vem do angulo do pendulo: de um lado ao outro, sem tempo proprio
 		var lado := 1.0 if facing >= 0 else -1.0
+		# balanco visual de repouso: some quando o balanco de verdade pega embalo
+		_sway_t += delta
+		var peso: float = 1.0 - clampf(maxf(absf(gancho.angulo), absf(gancho.giro) / BALANCO_OMEGA) / 0.25, 0.0, 1.0)
+		_sway = SWING_A * peso * sin(_sway_t * SWING_W)
+		_sway_v = SWING_A * peso * SWING_W * cos(_sway_t * SWING_W)
 		if _giro_t < GIRO_T:
 			_giro_t += delta
 			_misturar(TEX_GANCHO_GIRO, _giro_t / GIRO_T * float(TEX_GANCHO_GIRO.size() - 1))
+			_giro_k = clampi(int(_giro_t / GIRO_T * float(TEX_GANCHO_GIRO.size())), 0, TEX_GANCHO_GIRO.size() - 1)
 		else:
 			# o corpo gira por codigo (angulo do pendulo); as 12 poses (asas, cauda, lanterna) acompanham a fase do
 			# pendulo: centro indo para a direita, ponta direita, centro indo para a esquerda, ponta esquerda
-			var al: float = gancho.angulo * lado
-			var vel: float = gancho.giro * lado / BALANCO_OMEGA
+			var al: float = (gancho.angulo + _sway) * lado
+			var vel: float = (gancho.giro + _sway_v) * lado / BALANCO_OMEGA
 			if al * al + vel * vel > 0.0036:
 				_balanco_idx = fposmod((PI * 0.5 - atan2(vel, al)) / TAU * float(TEX_GANCHO_BALANCO.size()), float(TEX_GANCHO_BALANCO.size()))
 			sprite.texture = TEX_GANCHO_BALANCO[int(_balanco_idx) % TEX_GANCHO_BALANCO.size()]
@@ -890,6 +911,11 @@ func _update_visual(delta: float) -> void:
 	# no cipo: cada puxada sobe o corpo e inclina um pouco, de um lado e do outro
 	sprite.rotation = 0.0
 	_degrau = move_toward(_degrau, 0.0, delta * maxf(180.0, absf(_degrau) * 12.0))
+	# saiu do desenho do gancho (soltar, pular, dano): escala e rotacao voltam no mesmo quadro da troca de textura
+	if _vis_gancho and _tex_gancho == "":
+		sprite.scale = BASE_SCALE
+		sprite.rotation = 0.0
+	_vis_gancho = _tex_gancho != ""
 	sprite.position = Vector2(0.0, ALTURA_SPRITE + _degrau)
 	_inclinar_no_declive(delta)
 	if _state == "climb":
@@ -897,7 +923,7 @@ func _update_visual(delta: float) -> void:
 			_escalar_t += delta * ESCALAR_PASSOS
 		# o eixo de agarrar (pes) esta no centro do quadro: ele cai em cima do cipo, sem balanco de codigo
 		sprite.position.x = 0.0
-	elif gancho != null and gancho.fase == "puxando":
+	elif _tex_gancho == "puxando":
 		# o corpo aponta para onde a raiz puxa
 		var v := velocity
 		if absf(v.x) > 20.0:
@@ -909,11 +935,11 @@ func _update_visual(delta: float) -> void:
 		_rot_puxao = lerp_angle(_rot_puxao, alvo_rot, minf(1.0, delta * 14.0))
 		sprite.rotation = _rot_puxao
 		sprite.scale = BASE_SCALE * ESCALA_GANCHO_LP
-	elif gancho != null and gancho.fase == "lancando":
+	elif _tex_gancho == "lancando":
 		_rot_puxao = 0.0
 		sprite.rotation = 0.0
 		sprite.scale = BASE_SCALE * ESCALA_GANCHO_LP
-	elif gancho != null and gancho.fase == "pendurada":
+	elif _tex_gancho == "pendurada":
 		# a Lume gira como pendulo em volta do no; o quadro ja vem inclinado, e as pontas dos pes
 		# ficam na raiz (GARRA_PENDURADA), logo abaixo do no
 		sprite.scale = BASE_SCALE * ESCALA_BALANCO
@@ -921,7 +947,20 @@ func _update_visual(delta: float) -> void:
 		var pega: Vector2 = (gancho.GARRA_PENDURADA - gancho.PENDURADA).rotated(-gancho.angulo)
 		# giro continuo: o quadro mais proximo ja vem inclinado; o que falta para o angulo do pendulo gira por codigo,
 		# em volta da pega (as pontas dos pes)
-		var rot: float = -gancho.angulo if _giro_t >= GIRO_T else 0.0
+		# o eixo pega-cabeca de cada desenho vem inclinado (PHI_*): a rotacao compensa, e o eixo do corpo segue o pendulo
+		var inv: float = -1.0 if sprite.flip_h else 1.0
+		var rot: float
+		if _giro_t >= GIRO_T:
+			var phi_b: float = PHI_BALANCO[int(_balanco_idx) % PHI_BALANCO.size()] * inv
+			rot = -(gancho.angulo + _sway) - phi_b
+			eixo_visual = rot + phi_b
+		else:
+			# o eixo do corpo sobe em rampa do primeiro quadro do giro ate o eixo do pendulo; a rotacao absorve a
+			# inclinacao propria de cada desenho (PHI_GIRO)
+			var w: float = clampf(_giro_t / GIRO_T, 0.0, 1.0)
+			var eixo: float = lerpf(PHI_GIRO[0] * inv, -(gancho.angulo + _sway), w)
+			rot = eixo - PHI_GIRO[_giro_k] * inv
+			eixo_visual = eixo
 		sprite.rotation = rot
 		var do_centro := Vector2(0.0, (tex_h * 0.5 - BALANCO_PEGA_Y) * sprite.scale.y)
 		sprite.position = pega + do_centro.rotated(rot)
