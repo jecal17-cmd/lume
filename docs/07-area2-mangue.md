@@ -311,3 +311,11 @@ vazados nos galhos). Registro das decisões em `docs/09-plano-final.md`.
 - **M13 (Canal fundo):** laje da ilha até 2290 (quina arredondada de 44860 a 45185), alto do monte da toca sólido
   (2906 a 3012, de 44000 a 44268) com a borda da boca na frente, coluna de pedras de 46688 a 46856 (topo 2700), fundo
   em 3140 e barranco da direita de 48728 (2160) a 48490 (3140).
+
+## Chão baixado (Jean, 25/12/2026)
+A física do chão ficava na borda de cima da faixa pintada; a Lume andava "em cima" do caminho. `tools/baixar_chao.py`
+desceu o chão para o meio da faixa, medido sala a sala: M1 24 a 32 px (encosta), M2 e M3 32 px, M4 a M10, M12 e M13
+38 px, tronco da M11 22 px. Desceram junto lamparinas (pousos), portas, cururu, raiz-mestra e bichos de chão.
+Galhos vazados, arcos de raiz, rochas e reflexos não mudaram. A origem da Lume fica ~28 px acima dos pés; o `test_mangue`
+foi ajustado (M1 1968, M5 sai da beira da margem, pois o 1º nó agora fica a ~523 px do chão e o alcance do gancho é 520).
+Antes e depois: `docs/arte/revisao/cmp_m*.jpg`.
