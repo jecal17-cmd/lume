@@ -83,7 +83,7 @@ func _cipo(area: String, c: Dictionary) -> void:
 func _raizes_do_soco() -> void:
 	var luta = game.nivel.get_node("SocoLuta")
 	luta.set_physics_process(false)   # so o cenario, sem a luta
-	for lado in [["move_right", luta.arena_esq + 20.0, "a raiz alta da esquerda"], ["move_right", luta.ninho.x - 850.0, "o ninho"]]:
+	for lado in [["move_right", luta.arena_esq - 20.0, "a raiz alta da esquerda"], ["move_right", luta.ninho.x - 850.0, "o ninho"]]:
 		await _por(Vector2(lado[1], 3110))
 		var alto := 9999.0
 		Input.action_press(lado[0])

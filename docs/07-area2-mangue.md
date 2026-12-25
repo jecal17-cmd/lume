@@ -293,3 +293,19 @@ vazados nos galhos). Registro das decisões em `docs/09-plano-final.md`.
   e de 53780 a 55550), poço com o cipó em x 53650 (2050 a 2450), prateleira do meio em 2582 (52160 a 55680, fina, nada
   embaixo) com o cipó da beira em x 52170 (2590 a 3050), chão do fundo em 3123, saída para a M9 por baixo. A ponte de
   raiz é um arco sólido (topo em 2958, pés em 51375 e 51900) e a lacraia anda no trilho pintado dele.
+- **M9 (Árvore queimada):** chão da boca da caverna de 3123 (M8) a 3036 no escuro e 3077 na lama da frente (até 57000);
+  camada da frente na borda direita da boca (55925 a 56050). Tocos em 3018 (56065, w270), 2905 (56300, w350) e 2788
+  (56645, w335); topo do monte de barro vazado de 2442 a 2575. Água de 56990 a 58650 em 3118; margem da direita em
+  3040 (58640 a 59520). Nós nos aros de cipó: (57000, 2475), (57385, 2229), (57848, 2028). Orelha-de-pau no tronco em
+  (58170, 2040, w185); galho alto em (58480, 2072, w1040) com o cipó em x 59367 (2080 a 2940) e o morcego embaixo
+  (59050, 2248). Taturana no terceiro toco, chama-maré na margem da direita (59150, 3003).
+- **M10 (Margem do socó):** rampa da margem da M9 (3040 em 59520) até o chão chato de 3140 em 60250; lama aberta com
+  quatro mangues (60700, 62350, 63900 e 66100), pouso em 61300.
+- **M11 (Atalho das escoras):** a passarela na borda pintada: 2070 na ponta do galho queimado, 2056 até 60400, sobe a
+  1940 (61040 a 62400) e a 1876 (62760 a 64120), desce a 1950, lombada a 1898 (65220 a 65680) e 2052 do 66160 ao
+  tronco oco (boca de 66923 a 67123). Morcego no galho seco do mangue do meio (63260, 1652).
+- **M12 (Ninhal do socó):** raiz alta com topo em 2627 (71140 a 71385), raiz do ninho de 71955 a 72470 (2703), ninho em
+  2674; nós em (71552, 2482), (71957, 2433), (72347, 2482); refúgio (71240, 2601).
+- **M13 (Canal fundo):** laje da ilha até 2290 (quina arredondada de 44860 a 45185), alto do monte da toca sólido
+  (2906 a 3012, de 44000 a 44268) com a borda da boca na frente, coluna de pedras de 46688 a 46856 (topo 2700), fundo
+  em 3140 e barranco da direita de 48728 (2160) a 48490 (3140).
