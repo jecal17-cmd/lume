@@ -34,6 +34,9 @@
   ele pende; 0 = direto no galho pintado), `ninho_pintado`, `guaras` e `flores` em `soco`.
 - Entrada: ação `gancho` (V, Y do controle, botão de toque depois da Raiz-mestra).
 
+## Editor de geometria
+- `scripts/ui/editor_geometria.gd` + `scripts/systems/geometria.gd`: ver e editar colisões no jogo (Pausa → Geometria). Ver `docs/20-editor-geometria.md`.
+
 ## Sistemas de combate
 - `Impacto` (scripts/systems/impacto.gd): faíscas, pausa curta (Engine.time_scale) e tremor da câmera.
   `Impacto.ligado = false` nos testes.

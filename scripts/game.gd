@@ -6,7 +6,10 @@ const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 const MUSICA_PADRAO := "res://assets/audio/musica_raizes_placeholder.ogg"  # placeholder (regra 4)
 const FADE_AREA := 0.45   # s de preto ao passar de uma area para outra
 
+const Geometria = preload("res://scripts/systems/geometria.gd")
+
 var player: Player
+var editor: Node        # editor de geometria (docs/20): ver e mexer nas colisoes pelo celular
 var nivel: Node2D
 var spawn_pos := Vector2.ZERO
 var _mat_fundo: ShaderMaterial
@@ -19,6 +22,11 @@ func _ready() -> void:
 	_montar_fundo()
 	player = PLAYER_SCENE.instantiate()
 	add_child(player)
+	Geometria.aplicar_formas(player, "lume", Geometria.formas_todas())   # corpo da Lume editado no editor de geometria
+	editor = preload("res://scripts/ui/editor_geometria.gd").new()
+	editor.name = "EditorGeometria"
+	add_child(editor)
+	editor.iniciar(self)
 	_montar_nivel()
 	var ck: String = GameState.data.get("checkpoint_id", "")
 	if ck != "" and GameState.continue_game() and GameState.data.get("checkpoint_area", "") == GameState.area():
@@ -94,6 +102,7 @@ func trocar_area(area: String, pos: Vector2) -> void:
 	if _trocando or GameState.info_area(area).is_empty():
 		return
 	_trocando = true
+	editor.fechar()
 	var camada := _cortina()
 	var r: ColorRect = camada.get_child(0)
 	r.modulate.a = 0.0

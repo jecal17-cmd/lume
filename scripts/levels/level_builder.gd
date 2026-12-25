@@ -5,6 +5,7 @@ extends Node2D
 ## paredes e plataformas; os blocos e "solidos" viram so fisica invisivel por cima dela.
 
 const Vivo = preload("res://scripts/objects/vivo.gd")
+const Geo = preload("res://scripts/systems/geometria.gd")
 const TEXTURAS := {
 	"chao": preload("res://assets/art/tile_chao.png"),
 	"plataforma": preload("res://assets/art/platform_sleep_placeholder.png"),
@@ -38,6 +39,7 @@ var caminho_layout := "res://data/raizes_layout.json"
 var mostrar_fisico := OS.get_cmdline_user_args().has("--fisico")
 
 var layout: Dictionary = {}
+var formas: Dictionary = {}      # tamanho/posicao dos corpos editados (geometria.gd)
 var _player: Node2D
 var _sala_atual := ""
 var camera: Camera2D
@@ -55,6 +57,8 @@ func _ready() -> void:
 	var f := FileAccess.open(caminho_layout, FileAccess.READ)
 	layout = JSON.parse_string(f.get_as_text())
 	f.close()
+	Geo.aplicar_layout(layout, Geo.ler(Geo.arquivo(caminho_layout)))   # edicoes do editor de geometria
+	formas = Geo.formas_todas()
 	_mat_brasas = get_parent().get("_mat_fundo") if get_parent() != null else null
 	_ler_cenas()
 	_construir_cenas()
@@ -64,6 +68,9 @@ func _ready() -> void:
 	_construir_blocos()
 	_construir_solidos()
 	_construir_objetos()
+	for n in get_children():   # apagados no editor de geometria: ficam na arvore (o editor desfaz), sem colisao
+		if n.has_meta("geo") and n.get_meta("geo")[1].get("_apagado", false):
+			Geo.apagar(n, true)
 
 var _chegando := {}              # Sprite2D -> caminho da peca que vem da outra thread
 
@@ -213,6 +220,7 @@ func _construir_blocos() -> void:
 		sb.collision_layer = 1
 		sb.collision_mask = 0
 		sb.position = Vector2(b["x"], b["y"])
+		sb.set_meta("geo", ["bloco", b])
 		var cs := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
 		rect.size = Vector2(b["w"], b["h"])
@@ -432,6 +440,7 @@ func _construir_objetos() -> void:
 		_arte_da_cena(n, nid)
 	for a in layout.get("aguas", []):
 		var ag := Area2D.new()
+		ag.set_meta("geo", ["agua", a])
 		ag.set_script(preload("res://scripts/objects/agua_funda.gd"))
 		ag.position = Vector2(a["x"], a["y"])
 		ag.tamanho = Vector2(a["w"], a["h"])
@@ -586,6 +595,7 @@ func _bicho(b: Dictionary) -> Node2D:
 	if b["tipo"] == "chama_mare":
 		n.set("sala", _sala_em(n.position))     # a toca tem pintura propria em cada sala
 	add_child(n)
+	Geo.aplicar_formas(n, b["tipo"], formas)   # corpo e area de dano editados no editor de geometria
 	return n
 
 ## Id da sala do layout que contem o ponto ("" se nenhuma).
@@ -814,20 +824,26 @@ func _arte_da_cena(n: Node2D, id: String) -> void:
 ## "solidos": [{"pontos": [[x, y], ...], "vazado": false}]. Seguem o contorno da pintura.
 func _construir_solidos() -> void:
 	for so in layout.get("solidos", []):
-		var pts := PackedVector2Array()
-		for p in so["pontos"]:
-			pts.append(Vector2(p[0], p[1]))
-		var sb := StaticBody2D.new()
-		sb.collision_layer = 1
-		sb.collision_mask = 0
-		sb.add_to_group("fisica_da_cena")
-		var cp := CollisionPolygon2D.new()
-		cp.polygon = pts
-		cp.one_way_collision = so.get("vazado", false)
-		sb.add_child(cp)
-		if mostrar_fisico:
-			sb.add_child(_contorno_fisico(pts, so.get("vazado", false)))
-		add_child(sb)
+		criar_solido(so)
+
+## Um solido do layout (ou novo, vindo do editor).
+func criar_solido(so: Dictionary) -> StaticBody2D:
+	var pts := PackedVector2Array()
+	for p in so["pontos"]:
+		pts.append(Vector2(p[0], p[1]))
+	var sb := StaticBody2D.new()
+	sb.collision_layer = 1
+	sb.collision_mask = 0
+	sb.add_to_group("fisica_da_cena")
+	sb.set_meta("geo", ["solido", so])
+	var cp := CollisionPolygon2D.new()
+	cp.polygon = pts
+	cp.one_way_collision = so.get("vazado", false)
+	sb.add_child(cp)
+	if mostrar_fisico:
+		sb.add_child(_contorno_fisico(pts, so.get("vazado", false)))
+	add_child(sb)
+	return sb
 
 static func _contorno_fisico(pts: PackedVector2Array, vazado: bool) -> Line2D:
 	var l := Line2D.new()
