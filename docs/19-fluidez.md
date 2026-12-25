@@ -31,6 +31,12 @@ O balanço por cima suaviza, mas ciclo de 4 quadros a 4-7 por segundo continua c
 Já bons (12 ou mais quadros, ou voo rápido): Lume, rouxinol (36 a 79 quadros a 12/s), Boitatá (14 quadros), morcego
 (8 a 11/s), garça, Curupira correndo (8), lacraia e taturana do Mangue (8), baiacu nadando (8), caranguejo (6 a 8).
 
-## Pendente
-- Besouro e morcego têm física própria (não herdam `bicho.gd`): ficam sem a camada de código; entram numa próxima rodada.
+## Rodada 2 (conferência quadro a quadro)
+- Besouro e morcego ganharam a camada: besouro com passo preso à velocidade, respiração e amassar ao pousar; morcego com
+  o corpo subindo e descendo uma vez por ciclo de asa, inclinando para onde voa, e balanço leve pendurado.
+- `test/test_fluidez.tscn` mede, em 360 quadros de caminhada, onde fica o pé e quanto a altura do corpo muda de um
+  quadro para o outro. Achado: a taturana das Raízes (2 poses, "andando" e "esticada") trocava de altura em 70% de
+  uma vez, e o grilo em 18%. Corrigido por código: toda troca de pose parte do tamanho da pose anterior e se acomoda em
+  cerca de 0,1 s (`_vida_morfa`, `Pes.caixa`). Ficou 18% e 7%. Pé: parado em 2,9 a 3,0 px dentro do chão em todos.
+- Continua pendente o que só desenho resolve (tabela acima).
 - O tédio e o gancho da Lume estão em outros ramos (`player.gd`); aqui só levantei.

@@ -24,6 +24,8 @@ var _vida_t := 0.0
 var _vida_fase := 0.0                # fase do passo: anda com a distancia, nao com o relogio (o pe nao patina)
 var _vida_amassa := Vector2.ONE      # amassa ao pousar / estica no ar, volta devagar (como a Lume)
 var _vida_inclina := 0.0
+var _vida_tex: Texture2D
+var _vida_morfa := Vector2.ONE        # troca de pose sem salto: parte do tamanho da pose anterior e acomoda
 var _no_chao_antes := true
 
 var _recuo := 0.0
@@ -93,6 +95,16 @@ func _physics_process(delta: float) -> void:
 ## velocidade vertical. Sem alocar nada (so Vector2 na pilha).
 const PASSO_PX := 22.0                # distancia de um balanco do corpo
 func _vida(delta: float) -> void:
+	var tex := sprite.texture
+	if tex != _vida_tex:
+		if _vida_tex != null and tex != null and not sprite.flip_v:
+			var a := Pes.caixa(_vida_tex).size
+			var b := Pes.caixa(tex).size
+			if a.x > 1.0 and a.y > 1.0 and b.x > 1.0 and b.y > 1.0:
+				var m := Vector2(clampf(a.x / b.x, 0.6, 1.6), clampf(a.y / b.y, 0.6, 1.6))
+				_vida_morfa = m if m.distance_to(Vector2.ONE) > 0.06 else Vector2.ONE
+		_vida_tex = tex
+	_vida_morfa = _vida_morfa.lerp(Vector2.ONE, minf(1.0, delta * 14.0))
 	if _hit_t > 0.0 or sprite.texture == null or sprite.flip_v or pose == "caido":
 		return
 	_vida_t += delta
@@ -116,7 +128,7 @@ func _vida(delta: float) -> void:
 	else:
 		respira = 1.0 + 0.025 * sin(_vida_t * 4.4 + float(get_instance_id() % 7))
 	_vida_inclina = lerpf(_vida_inclina, inc, minf(1.0, delta * 12.0))
-	var f := Vector2(2.0 - respira, respira) * _vida_amassa     # o que cresce em y encolhe um pouco em x
+	var f := Vector2(2.0 - respira, respira) * _vida_amassa * _vida_morfa     # o que cresce em y encolhe um pouco em x
 	sprite.scale *= f
 	if ancora_base:
 		# o pe fica parado: a escala e a inclinacao giram em torno da base da arte
