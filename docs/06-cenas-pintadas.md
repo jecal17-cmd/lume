@@ -1,5 +1,7 @@
 # 06 - Cenas pintadas (como a arte das salas é feita a partir da fase 2)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Decisão do Jean (2026-12-16): as plataformas e tudo o que é preciso para jogar ficam **na imagem de fundo**;
 o Godot só põe a **física invisível** que corresponde à pintura. Itens de cenário que entram depois (inclusive os
 que se mexem ou somem) também são **desenhados pela IA de imagem com a sala como referência e na posição certa**,
@@ -156,8 +158,3 @@ espelhada não combinam com M1, M2 e as salas da fase 1 (floresta úmida, neblin
 Propostas em imagem (sala inteira, 1 painel de baixa resolução, no Gemini com M2 de estilo e a pintura atual de
 layout) em `/mnt/project-files/fase2/propostas-estilo/`. Aguardam a escolha do Jean; só depois se refazem os painéis
 em resolução cheia (`tools/cena.py molde`, painel a painel) e se confere a física.
-
-## Regra de fluidez (Jean, 25/12/2026)
-Todos os personagens se movimentam como a Lume e o andar dela: ciclo contínuo de 12 a 18 trocas de quadro por
-segundo, corpo movido por código a cada quadro (ângulo, posição, velocidade) e poses só para asas, cauda, patas e
-lanterna. Sem "stop motion" e sem mistura transparente entre poses. Conferir em vídeo do jogo a 30 fps ou mais.

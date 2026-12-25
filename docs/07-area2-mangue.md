@@ -1,5 +1,7 @@
 # 07 - Área 2: Mangue Calado
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Escrito em 2026-12-16 a partir da proposta aprovada pelo Jean, item por item, no mesmo dia. Tudo aqui está
 **[decidido]**. Valores de tempo e de vida são para afinar jogando, como na Fenda. Contém spoilers.
 
@@ -309,8 +311,3 @@ vazados nos galhos). Registro das decisões em `docs/09-plano-final.md`.
 - **M13 (Canal fundo):** laje da ilha até 2290 (quina arredondada de 44860 a 45185), alto do monte da toca sólido
   (2906 a 3012, de 44000 a 44268) com a borda da boca na frente, coluna de pedras de 46688 a 46856 (topo 2700), fundo
   em 3140 e barranco da direita de 48728 (2160) a 48490 (3140).
-
-## Regra de fluidez (Jean, 25/12/2026)
-Todos os personagens se movimentam como a Lume e o andar dela: ciclo contínuo de 12 a 18 trocas de quadro por
-segundo, corpo movido por código a cada quadro (ângulo, posição, velocidade) e poses só para asas, cauda, patas e
-lanterna. Sem "stop motion" e sem mistura transparente entre poses. Conferir em vídeo do jogo a 30 fps ou mais.

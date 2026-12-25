@@ -1,5 +1,7 @@
 # 03 - Arquitetura
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 ## Pastas
 - scenes/: player/, enemies/, levels/raizes/, objects/, ui/
 - scripts/: player/, enemies/, systems/ (game_state, plataforma), objects/, ui/, levels/
@@ -51,8 +53,3 @@
 - Tela lógica 1920x1080, stretch canvas_items, aspect expand (celulares 20:9 veem mais dos lados).
 - UI dentro da área segura, textos >= 24 px na tela lógica.
 - Export: Android (.aab), Windows (.exe), Linux (x86_64, ajuda no Steam Deck), Web (GitHub Pages).
-
-## Regra de fluidez (Jean, 25/12/2026)
-Todos os personagens se movimentam como a Lume e o andar dela: ciclo contínuo de 12 a 18 trocas de quadro por
-segundo, corpo movido por código a cada quadro (ângulo, posição, velocidade) e poses só para asas, cauda, patas e
-lanterna. Sem "stop motion" e sem mistura transparente entre poses. Conferir em vídeo do jogo a 30 fps ou mais.

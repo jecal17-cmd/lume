@@ -1,5 +1,7 @@
 # 17 - Coerência visual entre as salas (21/12/2026)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Pedido do Jean: revisar as imagens das salas, dar coerência e emendas bem definidas; repintar no Gemini se preciso.
 Folhas de antes e depois em `/mnt/project-files/coerencia/` (`folha_*_antes`, `emendas_*_antes` e `emendas_*_depois`).
 
@@ -41,8 +43,3 @@ topos e tábuas a até ~40 px da linha; uma tábua pintada a mais na esquerda, s
 - Atenção: rodar `godot --headless --import` antes de capturar; a captura usa a textura em cache.
 - Pendente: M5→M6 e M1→M2 ainda trocam de composição (mata fechada contra lagoa aberta); só repintura no Gemini resolve.
 - M6 (22/12): pontas esquerda e direita repintadas no Gemini como mata de mangue ao nível do olho (esquerda e direita 40%, centro, galhos e chão intactos). M1: ponta direita escurecida e adensada, croma/luminância casados com a esquerda da M2. Capturas do jogo em /mnt/project-files/coerencia/jogo/passagens_mangue_v3.jpg.
-
-## Regra de fluidez (Jean, 25/12/2026)
-Todos os personagens se movimentam como a Lume e o andar dela: ciclo contínuo de 12 a 18 trocas de quadro por
-segundo, corpo movido por código a cada quadro (ângulo, posição, velocidade) e poses só para asas, cauda, patas e
-lanterna. Sem "stop motion" e sem mistura transparente entre poses. Conferir em vídeo do jogo a 30 fps ou mais.

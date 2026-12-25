@@ -16,6 +16,7 @@ var _t := 0.0
 var _dir := -1.0
 
 func _init() -> void:
+	vida_corpo = false      # tem movimento proprio por cima das poses
 	nome = "louva"
 	pose_ref = "folha"
 	largura_arte = 110.0        # a arte da folha (deitado) na tela; de pe fica com uns 100 px

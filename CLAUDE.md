@@ -38,8 +38,8 @@
    (magenta #FF00FF) ou verde (#00FF00), sem sombra, chão, brilho em volta nem borda clara. Movimentos (andar,
    escalar, etc.) são ciclos de vários quadros, como o de caminhada, nunca um quadro só balançando por código.
    Processo em `docs/06-cenas-pintadas.md`.
-17. Fluidez (pedido do Jean, 25/12): todo movimento de todo personagem (Lume, bichos, chefes, objetos que mexem) se
-   move como o andar da Lume: ciclo contínuo de 12 a 18 trocas de quadro por segundo (o andar tem 12 poses), com o
-   corpo movido por código (ângulo, posição, velocidade) a cada quadro, e as poses só completam asas, cauda, patas e
-   lanterna. Nada de "stop motion" (poucas poses paradas trocando de uma vez) nem de mistura transparente entre poses.
-   Prévia de movimento: vídeo do jogo rodando a 30 quadros por segundo ou mais, conferido antes de mostrar.
+17. Movimento fluido (pedido do Jean, 25/12): todo personagem (Lume, bichos, chefes, NPCs) se move como a Lume, e o andar
+   da Lume é o modelo. Ciclo fechado de vários quadros na mesma postura, 12 a 18 quadros por segundo, ritmo preso à
+   velocidade, movimento contínuo por código por cima (respiração, inclinação, amassar ao pousar) e transição curta entre
+   estados; nunca poucas poses com pausas longas ("stop motion"). Regra completa em `docs/01-mecanicas.md`.
+   Nunca misture quadros com transparência. Prévia de movimento: vídeo do jogo a 30 quadros por segundo ou mais, conferido antes de mostrar.

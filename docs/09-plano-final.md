@@ -1,5 +1,7 @@
 # 09 - Plano final (painel de controle)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Trabalho pedido pelo Jean em 19/12/2026: levar o Lume do título ao final. Ramo `claude/plano-final-20261219`; nada na
 main sem o sim dele. Marcar cada item só depois de testado no jogo.
 
@@ -274,8 +276,3 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [M11 nova, antes e depois](arte/revisao/2026-12-24/m11_antes_depois.jpg).
 - [M12 nova, antes e depois](arte/revisao/2026-12-24/m12_antes_depois.jpg).
 - [M13 nova, antes e depois](arte/revisao/2026-12-24/m13_antes_depois.jpg).
-
-## Regra de fluidez (Jean, 25/12/2026)
-Todos os personagens se movimentam como a Lume e o andar dela: ciclo contínuo de 12 a 18 trocas de quadro por
-segundo, corpo movido por código a cada quadro (ângulo, posição, velocidade) e poses só para asas, cauda, patas e
-lanterna. Sem "stop motion" e sem mistura transparente entre poses. Conferir em vídeo do jogo a 30 fps ou mais.

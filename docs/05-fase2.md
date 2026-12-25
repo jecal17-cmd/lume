@@ -1,5 +1,7 @@
 # 05 - Fase 2 (plano)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Escrito em 2026-12-16 a pedido do Jean. O que está marcado **[decidido]** veio dele ou dos documentos; o que está
 marcado **[proposta]** precisa do sim dele antes de virar código (regra 3 do CLAUDE.md).
 
