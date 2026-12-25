@@ -2,6 +2,7 @@
 
 1. Antes de codar, leia `docs/00-visao.md`, `docs/01-mecanicas.md`, `docs/02-prototipo.md` e `docs/03-arquitetura.md`.
    Para salas, layout ou arte de cenário, leia também `docs/06-cenas-pintadas.md`; para a fase 2, `docs/05-fase2.md`.
+   Histórico, decisões do Jean, erros e ramos: `docs/21-historico-e-decisoes.md`.
 2. Uma tarefa por vez, com um commit pequeno. Mostre o diff antes de seguir.
 3. Não invente mecânicas, poderes, áreas ou inimigos que não estão nos documentos. Se faltar algo ou parecer que algo novo ajudaria, PERGUNTE antes. O jogo é do Jean.
 4. Arte e som: só placeholders até a semana 7 do plano. Nomes de arquivos provisórios levam "placeholder".
