@@ -306,3 +306,6 @@ vazados nos galhos). Registro das decisões em `docs/09-plano-final.md`.
   tronco oco (boca de 66923 a 67123). Morcego no galho seco do mangue do meio (63260, 1652).
 - **M12 (Ninhal do socó):** raiz alta com topo em 2627 (71140 a 71385), raiz do ninho de 71955 a 72470 (2703), ninho em
   2674; nós em (71552, 2482), (71957, 2433), (72347, 2482); refúgio (71240, 2601).
+- **M13 (Canal fundo):** laje da ilha até 2290 (quina arredondada de 44860 a 45185), alto do monte da toca sólido
+  (2906 a 3012, de 44000 a 44268) com a borda da boca na frente, coluna de pedras de 46688 a 46856 (topo 2700), fundo
+  em 3140 e barranco da direita de 48728 (2160) a 48490 (3140).
