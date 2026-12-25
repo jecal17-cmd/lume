@@ -274,3 +274,8 @@ Pasta `docs/arte/revisao/<data>/`, com uma linha aqui para cada sala.
 - [M11 nova, antes e depois](arte/revisao/2026-12-24/m11_antes_depois.jpg).
 - [M12 nova, antes e depois](arte/revisao/2026-12-24/m12_antes_depois.jpg).
 - [M13 nova, antes e depois](arte/revisao/2026-12-24/m13_antes_depois.jpg).
+
+## Regra de fluidez (Jean, 25/12/2026)
+Todos os personagens se movimentam como a Lume e o andar dela: ciclo contínuo de 12 a 18 trocas de quadro por
+segundo, corpo movido por código a cada quadro (ângulo, posição, velocidade) e poses só para asas, cauda, patas e
+lanterna. Sem "stop motion" e sem mistura transparente entre poses. Conferir em vídeo do jogo a 30 fps ou mais.

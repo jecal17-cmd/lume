@@ -786,7 +786,7 @@ func _inclinar_no_declive(delta: float) -> void:
 		sprite.rotation = _inclina
 		sprite.position = sprite.position.rotated(_inclina)
 
-## Mostra a posicao fracionaria u da lista (ini..ini+n-1): o quadro de baixo e o seguinte misturados.
+## Mostra o quadro mais proximo da posicao fracionaria u da lista (ini..ini+n-1).
 func _misturar(lista: Array[Texture2D], u: float, ini: int = 0, n: int = -1) -> void:
 	var cnt: int = lista.size() - ini if n < 0 else n
 	var uu: float = clampf(u, 0.0, float(cnt - 1))
@@ -795,13 +795,7 @@ func _misturar(lista: Array[Texture2D], u: float, ini: int = 0, n: int = -1) -> 
 	if f > 0.98 and i + 1 < cnt:
 		i += 1
 		f = 0.0
-	sprite.texture = lista[ini + i]
-	if f > 0.02 and i + 1 < cnt:
-		_fade.texture = lista[ini + i + 1]
-		_fade.flip_h = sprite.flip_h
-		_fade.modulate.a = f
-		_fade.visible = true
-		sprite.self_modulate.a = 1.0 if f < 0.5 else 2.0 * (1.0 - f)
+	sprite.texture = lista[ini + i + (1 if f >= 0.5 and i + 1 < cnt else 0)]   # troca seca: sem mistura (ficava semitransparente)
 
 func _update_visual(delta: float) -> void:
 	sprite.flip_h = facing < 0

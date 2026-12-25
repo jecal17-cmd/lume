@@ -80,3 +80,8 @@ lamparina. A luta é esse engano. A Lume não vence pela força: ela sobrevive a
   galhos que saem dele, cipó de um lado e nós do outro. Do alto se vê, pequena ao longe, a árvore queimada da M9.
 - **M11 Atalho das escoras: "voltar por cima".** Um galho comprido sobre o vazio; a mata é minúscula no horizonte.
 - **G12 Chaminé:** cipós nas beiras dos três patamares.
+
+## Regra de fluidez (Jean, 25/12/2026)
+Todos os personagens se movimentam como a Lume e o andar dela: ciclo contínuo de 12 a 18 trocas de quadro por
+segundo, corpo movido por código a cada quadro (ângulo, posição, velocidade) e poses só para asas, cauda, patas e
+lanterna. Sem "stop motion" e sem mistura transparente entre poses. Conferir em vídeo do jogo a 30 fps ou mais.

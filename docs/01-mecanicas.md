@@ -90,3 +90,8 @@ primeira vez, uma frase explica quem ele é. Código em `scripts/objects/cururu.
   Lume", posição da Lume e símbolos que ligam e desligam, marcas do jogador (toque no mapa, até 20), legenda e contagem
   da área e do jogo. Abre na pausa ou direto com M (botão de seleção no controle). Lugar e cor: `mapa` em `data/areas.json`.
 - Registro: itens (20), penas (20), ecos (12) e murais (6), com o que falta. Opção de desligar o tremor da câmera.
+
+## Regra de fluidez (Jean, 25/12/2026)
+Todos os personagens se movimentam como a Lume e o andar dela: ciclo contínuo de 12 a 18 trocas de quadro por
+segundo, corpo movido por código a cada quadro (ângulo, posição, velocidade) e poses só para asas, cauda, patas e
+lanterna. Sem "stop motion" e sem mistura transparente entre poses. Conferir em vídeo do jogo a 30 fps ou mais.

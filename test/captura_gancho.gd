@@ -35,7 +35,14 @@ func _ready() -> void:
 	Input.action_press("gancho")
 	if _arg("filme", "0") == "1":
 		# para --write-movie: aperta o gancho e solta depois de ~4 s
-		await _esperar(4.2)
+		var maximo := 0.0
+		for i in 42:
+			await _esperar(0.1)
+			if p.gancho.fase == "pendurada":
+				maximo = maxf(maximo, absf(p.gancho.angulo))
+				if i % 3 == 0:
+					print("t=%.1f angulo=%.3f giro=%.3f" % [i * 0.1, p.gancho.angulo, p.gancho.giro])
+		print("amplitude maxima (rad) ", maximo)
 		Input.action_release("gancho")
 		await _esperar(0.3)
 		get_tree().quit()
