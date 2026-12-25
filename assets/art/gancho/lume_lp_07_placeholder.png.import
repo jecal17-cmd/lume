@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cw0d440urs1p7"
-path="res://.godot/imported/lume_lancar_puxada_02_placeholder.png-e3cc02203840cdccd1b78ecbb0cc09cb.ctex"
+uid="uid://cn1h5ufltddor"
+path="res://.godot/imported/lume_lp_07_placeholder.png-85c2388229e866ae8958ae88aa83ef16.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/gancho/lume_lancar_puxada_02_placeholder.png"
-dest_files=["res://.godot/imported/lume_lancar_puxada_02_placeholder.png-e3cc02203840cdccd1b78ecbb0cc09cb.ctex"]
+source_file="res://assets/art/gancho/lume_lp_07_placeholder.png"
+dest_files=["res://.godot/imported/lume_lp_07_placeholder.png-85c2388229e866ae8958ae88aa83ef16.ctex"]
 
 [params]
 

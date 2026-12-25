@@ -145,18 +145,18 @@ const TEX_GANCHO_PENDURADA: Array[Texture2D] = [
 ## pendurada com 11 posicoes da esquerda para a direita (lume_balanco_*); a pose sai do angulo do pendulo.
 ## Para ter mais quadros e so acrescentar arquivos nas listas e ajustar GANCHO_LANCAR / GANCHO_BALANCO.
 const TEX_GANCHO_LP: Array[Texture2D] = [
-	preload("res://assets/art/gancho/lume_lancar_puxada_01_placeholder.png"),
-	preload("res://assets/art/gancho/lume_lancar_puxada_02_placeholder.png"),
-	preload("res://assets/art/gancho/lume_lancar_puxada_03_placeholder.png"),
-	preload("res://assets/art/gancho/lume_lancar_puxada_04_placeholder.png"),
-	preload("res://assets/art/gancho/lume_lancar_puxada_05_placeholder.png")]
-## giro (Gemini, 24/12): ao chegar no no, o corpo vira de cabeca para baixo em 4 quadros ate a primeira pose do balanco
-const TEX_GANCHO_GIRO: Array[Texture2D] = [
-	preload("res://assets/art/gancho/lume_giro_01_placeholder.png"),
-	preload("res://assets/art/gancho/lume_giro_02_placeholder.png"),
-	preload("res://assets/art/gancho/lume_giro_03_placeholder.png"),
-	preload("res://assets/art/gancho/lume_giro_04_placeholder.png")]
-const GIRO_T := 0.30
+	preload("res://assets/art/gancho/lume_lp_01_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_02_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_03_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_04_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_05_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_06_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_07_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_08_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_09_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_10_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_11_placeholder.png"),
+	preload("res://assets/art/gancho/lume_lp_12_placeholder.png")]
 const GANCHO_LANCAR := 3         # os primeiros quadros de TEX_GANCHO_LP sao do lancar; o resto, da puxada
 const TEX_GANCHO_BALANCO: Array[Texture2D] = [
 	preload("res://assets/art/gancho/lume_balanco_01_placeholder.png"),
@@ -169,8 +169,17 @@ const TEX_GANCHO_BALANCO: Array[Texture2D] = [
 	preload("res://assets/art/gancho/lume_balanco_08_placeholder.png"),
 	preload("res://assets/art/gancho/lume_balanco_09_placeholder.png"),
 	preload("res://assets/art/gancho/lume_balanco_10_placeholder.png"),
-	preload("res://assets/art/gancho/lume_balanco_11_placeholder.png")]
-const ESCALA_GANCHO_LP := 0.26       # cabeca e corpo do mesmo tamanho dos quadros de pulo e caminhada (olho 5 px)
+	preload("res://assets/art/gancho/lume_balanco_11_placeholder.png"),
+	preload("res://assets/art/gancho/lume_balanco_12_placeholder.png")]
+const BALANCO_OMEGA := 5.5        # sqrt(BALANCO_FORCA) do gancho: escala da velocidade para a fase do pendulo
+## giro (Gemini, 25/12): ao chegar no no, o corpo vira de cabeca para baixo em 4 quadros ate a primeira pose do balanco
+const TEX_GANCHO_GIRO: Array[Texture2D] = [
+	preload("res://assets/art/gancho/lume_giro_01_placeholder.png"),
+	preload("res://assets/art/gancho/lume_giro_02_placeholder.png"),
+	preload("res://assets/art/gancho/lume_giro_03_placeholder.png"),
+	preload("res://assets/art/gancho/lume_giro_04_placeholder.png")]
+const GIRO_T := 0.30
+const ESCALA_GANCHO_LP := 0.50       # cabeca e corpo do mesmo tamanho dos quadros de pulo e caminhada (olho 5 px)
 const ESCALA_BALANCO := 0.26
 const BALANCO_PEGA_Y := 30.0         # px do quadro do balanco: as pontas dos pes (centro x do quadro)
 # ondas do Assobio (recortadas da pose de assobio): aparecem em qualquer pose em movimento
@@ -213,6 +222,7 @@ var _attack_anim_t := 0.0
 var _escalar_t := 0.0
 var _balanco_t := 0.0
 var _giro_t := 0.0
+var _balanco_idx := 0.0   # pose (0..12) do ciclo do balanco, pela fase do pendulo
 var _fade: Sprite2D      # segundo quadro por cima, com transparencia: mistura entre poses do gancho
 var _rot_puxao := 0.0
 var _nado_t := 0.0
@@ -831,13 +841,17 @@ func _update_visual(delta: float) -> void:
 		_balanco_t += delta
 		# a pose vem do angulo do pendulo: de um lado ao outro, sem tempo proprio
 		var lado := 1.0 if facing >= 0 else -1.0
-		var u: float = clampf((gancho.angulo * lado / gancho.BALANCO_MAX + 1.0) * 0.5, 0.0, 1.0)
 		if _giro_t < GIRO_T:
 			_giro_t += delta
 			_misturar(TEX_GANCHO_GIRO, _giro_t / GIRO_T * float(TEX_GANCHO_GIRO.size() - 1))
 		else:
-			# as poses so completam asas, cauda e lanterna: o giro do corpo vem do angulo, a cada quadro
-			sprite.texture = TEX_GANCHO_BALANCO[roundi(u * float(TEX_GANCHO_BALANCO.size() - 1))]
+			# o corpo gira por codigo (angulo do pendulo); as 12 poses (asas, cauda, lanterna) acompanham a fase do
+			# pendulo: centro indo para a direita, ponta direita, centro indo para a esquerda, ponta esquerda
+			var al: float = gancho.angulo * lado
+			var vel: float = gancho.giro * lado / BALANCO_OMEGA
+			if al * al + vel * vel > 0.0036:
+				_balanco_idx = fposmod((PI * 0.5 - atan2(vel, al)) / TAU * float(TEX_GANCHO_BALANCO.size()), float(TEX_GANCHO_BALANCO.size()))
+			sprite.texture = TEX_GANCHO_BALANCO[int(_balanco_idx) % TEX_GANCHO_BALANCO.size()]
 	elif _assobio_anim_t > 0.0 and is_on_floor() and absf(velocity.x) <= 20.0:
 		sprite.texture = TEX_ASSOBIO   # parada: a pose de assobio inteira
 	elif _state == "dodge":
@@ -907,12 +921,7 @@ func _update_visual(delta: float) -> void:
 		var pega: Vector2 = (gancho.GARRA_PENDURADA - gancho.PENDURADA).rotated(-gancho.angulo)
 		# giro continuo: o quadro mais proximo ja vem inclinado; o que falta para o angulo do pendulo gira por codigo,
 		# em volta da pega (as pontas dos pes)
-		var lado: float = 1.0 if facing >= 0 else -1.0
-		var rot: float = 0.0
-		if _giro_t >= GIRO_T:
-			var n_b: int = TEX_GANCHO_BALANCO.size()
-			var a_quadro: float = (float(roundi(clampf((gancho.angulo * lado / gancho.BALANCO_MAX + 1.0) * 0.5, 0.0, 1.0) * float(n_b - 1))) / float(n_b - 1) * 2.0 - 1.0) * gancho.BALANCO_MAX
-			rot = -(gancho.angulo - a_quadro * lado)
+		var rot: float = -gancho.angulo if _giro_t >= GIRO_T else 0.0
 		sprite.rotation = rot
 		var do_centro := Vector2(0.0, (tex_h * 0.5 - BALANCO_PEGA_Y) * sprite.scale.y)
 		sprite.position = pega + do_centro.rotated(rot)

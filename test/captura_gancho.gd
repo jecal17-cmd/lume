@@ -36,11 +36,19 @@ func _ready() -> void:
 	if _arg("filme", "0") == "1":
 		# para --write-movie: aperta o gancho e solta depois de ~4 s
 		var maximo := 0.0
-		for i in 42:
-			await _esperar(0.1)
+		for i in 84:
+			await _esperar(0.05)
 			if p.gancho.fase == "pendurada":
+				# o jogador empurra no sentido do balanco (embalo)
+				var d: float = signf(p.gancho.giro) if i > 24 and absf(p.gancho.giro) > 0.15 else 0.0
+				Input.action_release("move_left")
+				Input.action_release("move_right")
+				if d > 0.0:
+					Input.action_press("move_right")
+				elif d < 0.0:
+					Input.action_press("move_left")
 				maximo = maxf(maximo, absf(p.gancho.angulo))
-				if i % 3 == 0:
+				if i % 6 == 0:
 					print("t=%.1f angulo=%.3f giro=%.3f" % [i * 0.1, p.gancho.angulo, p.gancho.giro])
 		print("amplitude maxima (rad) ", maximo)
 		Input.action_release("gancho")
