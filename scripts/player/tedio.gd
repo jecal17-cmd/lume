@@ -9,9 +9,9 @@ signal som(nome: String, volume_db: float, pitch: float)
 
 enum Estagio { NENHUM, OLHA, BRAVA, FOGO, RETORNO }
 
-const T_OLHA := 10.0    # s parada, sem apertar nada, ate olhar para a tela
-const T_BRAVA := 2.0    # s depois do primeiro pio
-const T_FOGO := 3.0     # s depois de ficar brava
+const T_OLHA := 20.0    # s parada, sem apertar nada, ate olhar para a tela (Jean, 24/12: antes era 10, rapido demais)
+const T_BRAVA := 10.0   # s depois do primeiro pio
+const T_FOGO := 10.0    # s depois de ficar brava
 
 const QUADROS := {"olha": 6, "brava": 12, "fogo": 12, "retorno": 12}   # quantos quadros ha em cada estagio
 
@@ -76,6 +76,9 @@ var mov_rot := 0.0                 # inclinacao (rad)
 var _al_pos := Vector2.ZERO        # alvo do movimento nos estagios calmos
 var _al_esc := Vector2.ONE
 var _al_rot := 0.0
+var liberado: StringName = &""     # comando que tirou a Lume do fogo: ela o executa depois da baforada
+var liberado_segurando := false    # o jogador ainda o segura quando ela se solta
+var _comando: StringName = &""
 var _prox_pio := 0.0               # fogo: quando toca o proximo pio
 var _n_pios := 0
 
@@ -98,6 +101,20 @@ func algum_botao() -> bool:
 	return false
 
 
+## Entrega (uma vez) o comando guardado durante a baforada; vazio se nao ha.
+func pegar_comando() -> StringName:
+	var c := liberado
+	liberado = &""
+	return c
+
+
+func _primeira_acao() -> StringName:
+	for a in _acoes:
+		if Input.is_action_pressed(a):
+			return a
+	return &""
+
+
 func ativo() -> bool:
 	return estagio != Estagio.NENHUM
 
@@ -118,12 +135,15 @@ func atualizar(delta: float, quieta: bool, botao: bool) -> void:
 		_zerar()
 		return
 	if estagio == Estagio.RETORNO:
+		if _comando != &"" and _t < RETORNO_TRAVA_S:
+			liberado_segurando = Input.is_action_pressed(_comando)
 		_avancar(delta)
 		if _t >= _duracao(SEQ[Estagio.RETORNO]["entrada"]):
 			_zerar()
 		return
 	if botao:
 		if estagio == Estagio.FOGO:
+			_comando = _primeira_acao()
 			_iniciar(Estagio.RETORNO)
 		else:
 			_zerar()
@@ -188,6 +208,8 @@ func _avancar(delta: float) -> void:
 			_n_pios += 1
 			_prox_pio = _t + FOGO_PIO_CADA + 0.5 * _sorte(_n_pios + 50)
 		return
+	if estagio == Estagio.RETORNO and t0 < RETORNO_TRAVA_S and _t >= RETORNO_TRAVA_S:
+		liberado = _comando          # acabou a baforada: o que o jogador mandou agora vale
 	_mover_calma(maxf(_t, 0.0))
 	var k := minf(1.0, delta * 18.0)      # suaviza a entrada de cada estagio (vem do fogo, da pose parada...)
 	mov_pos = mov_pos.lerp(_al_pos, k)
@@ -199,6 +221,7 @@ func _avancar(delta: float) -> void:
 
 
 func _zerar() -> void:
+	_comando = &""
 	mov_pos = Vector2.ZERO
 	mov_esc = Vector2.ONE
 	mov_rot = 0.0

@@ -218,6 +218,10 @@ var _mat_parada: ShaderMaterial
 var _inclina := 0.0
 var _assobio_anim_t := 0.0
 var _dano_anim_t := 0.0
+var _cmd_apertar: StringName = &""     # comando guardado pelo tedio, a apertar no proximo quadro
+var _cmd_acao: StringName = &""
+var _cmd_segurando := false
+var _cmd_soltar := 0.0
 var _tedio := Tedio.new()        # parada e sem apertar nada: olha a tela, fica brava, pega fogo (scripts/player/tedio.gd)
 
 # cena encenada (final da luta): a Lume anda ate cena_x sozinha e nao leva dano
@@ -845,6 +849,24 @@ func _misturar(lista: Array[Texture2D], u: float, ini: int = 0, n: int = -1) -> 
 		f = 0.0
 	sprite.texture = lista[ini + i + (1 if f >= 0.5 and i + 1 < cnt else 0)]   # troca seca: sem mistura (ficava semitransparente)
 
+## Depois da baforada do tedio, executa o comando que o jogador mandou (ele estava guardado durante a trava).
+func _repetir_comando(delta: float) -> void:
+	if _cmd_soltar > 0.0:           # toque curto: solta de novo depois de um instante
+		_cmd_soltar -= delta
+		if _cmd_soltar <= 0.0:
+			Input.action_release(_cmd_acao)
+	if _cmd_apertar != &"":         # um quadro depois de soltar: vira "apertou agora"
+		Input.action_press(_cmd_apertar)
+		if not _cmd_segurando:
+			_cmd_acao = _cmd_apertar
+			_cmd_soltar = 0.12
+		_cmd_apertar = &""
+	var c := _tedio.pegar_comando()
+	if c != &"":
+		_cmd_segurando = _tedio.liberado_segurando
+		Input.action_release(c)
+		_cmd_apertar = c
+
 func _update_visual(delta: float) -> void:
 	# pendurada: o lado fica o mesmo com que ela chegou (o balanco para tras e para frente e da rotacao);
 	# so ao soltar o lado volta a seguir o facing
@@ -865,10 +887,13 @@ func _update_visual(delta: float) -> void:
 	_fade.visible = false
 	sprite.self_modulate.a = 1.0
 	_tex_gancho = ""
-	var quieta: bool = is_on_floor() and absf(velocity.x) <= 20.0 and not cena and not garca and _state == "move" \
+	var quieta: bool = is_on_floor() and (absf(velocity.x) <= 20.0 or _tedio.estagio == Tedio.Estagio.FOGO or _tedio.travado()) and not cena and not garca and _state == "move" \
 			and _attack_anim_t <= 0.0 and _assobio_anim_t <= 0.0 and _dano_anim_t <= 0.0 \
 			and (gancho == null or gancho.fase == "") and not (nado != null and nado.ativo())
 	_tedio.atualizar(delta, quieta, _tedio.algum_botao())
+	if _tedio.travado():     # a direcao apertada para voltar nao anda ate a baforada acabar
+		velocity.x = 0.0
+	_repetir_comando(delta)
 	if cena and cena_textura != null and absf(velocity.x) <= 20.0:
 		sprite.texture = cena_textura
 	elif _dano_anim_t > 0.0:
