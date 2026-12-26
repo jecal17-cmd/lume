@@ -38,9 +38,86 @@
  ],
  "frente": [],
  "objetos": {},
- "camadas": {
-  "mascara": "mascara_placeholder.png",
-  "ceu": "ceu_placeholder.png",
-  "transparente": 0.305
+ "camadas_v2": {
+  "frente": "camadas/frente_placeholder.png",
+  "ceu": {
+   "arquivo": "camadas/ceu_placeholder.png",
+   "fator": 0.25
+  },
+  "agua": {
+   "arquivo": "camadas/agua_placeholder.png",
+   "fator": 0.9,
+   "y": 340
+  },
+  "arvores": [
+   {
+    "arquivo": "camadas/arvore_0_placeholder.png",
+    "x": 512,
+    "y": 580,
+    "fator": 0.45
+   },
+   {
+    "arquivo": "camadas/arvore_1_placeholder.png",
+    "x": 1124,
+    "y": 604,
+    "fator": 0.62
+   },
+   {
+    "arquivo": "camadas/arvore_2_placeholder.png",
+    "x": 2356,
+    "y": 508,
+    "fator": 0.78
+   },
+   {
+    "arquivo": "camadas/arvore_3_placeholder.png",
+    "x": 2716,
+    "y": 540,
+    "fator": 0.45
+   },
+   {
+    "arquivo": "camadas/arvore_4_placeholder.png",
+    "x": 3228,
+    "y": 492,
+    "fator": 0.62
+   },
+   {
+    "arquivo": "camadas/arvore_5_placeholder.png",
+    "x": 4052,
+    "y": 528,
+    "fator": 0.78
+   },
+   {
+    "arquivo": "camadas/arvore_6_placeholder.png",
+    "x": 5376,
+    "y": 500,
+    "fator": 0.45
+   },
+   {
+    "arquivo": "camadas/arvore_7_placeholder.png",
+    "x": 5684,
+    "y": 492,
+    "fator": 0.62
+   },
+   {
+    "arquivo": "camadas/arvore_8_placeholder.png",
+    "x": 6244,
+    "y": 468,
+    "fator": 0.78
+   },
+   {
+    "arquivo": "camadas/arvore_9_placeholder.png",
+    "x": 6712,
+    "y": 532,
+    "fator": 0.45
+   },
+   {
+    "arquivo": "camadas/arvore_10_placeholder.png",
+    "x": 8016,
+    "y": 528,
+    "fator": 0.62
+   }
+  ],
+  "escala_camadas": 2,
+  "vista": 1920
  }
 }

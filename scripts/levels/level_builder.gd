@@ -786,6 +786,8 @@ func _construir_cenas() -> void:
 ## Camadas da sala (tools/camadas_fundo.py): a pintura vira mascara na frente e o fundo distante anda por tras.
 ## Sem "camadas" no cena.json a sala fica como sempre foi. Devolve o material da pintura (ou null).
 func _montar_camadas(c: Dictionary, no: Node2D) -> ShaderMaterial:
+	if c["dados"].has("camadas_v2"):
+		return _montar_camadas_v2(c, no)
 	var cam: Dictionary = c["dados"].get("camadas", {})
 	if cam.is_empty():
 		return null
@@ -810,6 +812,54 @@ func _montar_camadas(c: Dictionary, no: Node2D) -> ShaderMaterial:
 	c["longe"] = ml
 	return m
 
+## Camadas de verdade (tools/camadas_v2.py): a frente fica como mascara (chao, troncos, copas) e o fundo (ceu, agua,
+## arvores distantes) anda por tras em velocidades diferentes. Cada camada tem fator < 1: anda esse tanto do que a camera anda.
+func _montar_camadas_v2(c: Dictionary, no: Node2D) -> ShaderMaterial:
+	var v2: Dictionary = c["dados"]["camadas_v2"]
+	var esc: float = float(v2.get("escala_camadas", 2)) * c["escala"]
+	var tam: Vector2 = Vector2(c["dados"]["tamanho"][0], c["dados"]["tamanho"][1]) * c["escala"]
+	var vista: float = float(v2.get("vista", 1920))
+	var m := ShaderMaterial.new()
+	m.shader = SHADER_FRENTE
+	m.set_shader_parameter("mascara", load(c["pasta"] + str(v2["frente"])))
+	m.set_shader_parameter("sala_pos", c["rect"].position)
+	m.set_shader_parameter("sala_tam", tam)
+	var camadas: Array = []
+	var ceu: Dictionary = v2["ceu"]
+	camadas.append(_camada_v2(no, c, ceu["arquivo"], float(ceu["fator"]), Vector2.ZERO, esc, -16))
+	var agua: Dictionary = v2["agua"]
+	camadas.append(_camada_v2(no, c, agua["arquivo"], float(agua["fator"]), Vector2(0, float(agua["y"])) * c["escala"], esc, -15))
+	var grupos := {}
+	for a in v2["arvores"]:
+		var f := float(a["fator"])
+		if not grupos.has(f):
+			var n := Node2D.new()
+			n.z_index = -14 + grupos.size()
+			no.add_child(n)
+			grupos[f] = n
+			camadas.append({"no": n, "fator": f})
+		var comp: float = ((tam.x - vista) * f + vista) / tam.x   # a camada e mais curta que a sala: as arvores se juntam
+		var sp := Sprite2D.new()
+		sp.texture = load(c["pasta"] + str(a["arquivo"]))
+		sp.centered = false
+		sp.scale = Vector2.ONE * esc
+		sp.position = Vector2(float(a["x"]) * comp, float(a["y"])) * c["escala"]
+		grupos[f].add_child(sp)
+	c["v2"] = camadas
+	return m
+
+func _camada_v2(no: Node2D, c: Dictionary, arq: String, f: float, pos: Vector2, esc: float, z: int) -> Dictionary:
+	var n := Node2D.new()
+	n.z_index = z
+	no.add_child(n)
+	var sp := Sprite2D.new()
+	sp.texture = load(c["pasta"] + arq)
+	sp.centered = false
+	sp.scale = Vector2.ONE * esc
+	sp.position = pos
+	n.add_child(sp)
+	return {"no": n, "fator": f}
+
 static var _tex_ruido: NoiseTexture2D
 func _ruido_longe() -> NoiseTexture2D:
 	if _tex_ruido == null:
@@ -832,6 +882,12 @@ func _mover_fundos_longe() -> void:
 		var c: Dictionary = _cenas[id]
 		if c.has("longe") and c["rect"].grow(TELA.x).has_point(centro):
 			(c["longe"] as ShaderMaterial).set_shader_parameter("camera", centro - c["rect"].position)
+		if c.has("v2") and c["rect"].grow(TELA.x).has_point(centro):
+			var vista: float = float(c["dados"]["camadas_v2"].get("vista", 1920))
+			var largura: float = float(c["dados"]["tamanho"][0]) * c["escala"]
+			var rel := clampf(centro.x - vista * 0.5 - c["rect"].position.x, 0.0, maxf(largura - vista, 0.0))
+			for l in c["v2"]:
+				(l["no"] as Node2D).position.x = (1.0 - l["fator"]) * rel
 
 ## Carrega a pintura das salas que tocam a regiao (a sala atual e as vizinhas) e solta as outras.
 func carregar_cenas_perto(rect: Rect2) -> void:
