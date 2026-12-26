@@ -11,7 +11,8 @@
     "nevoa": {
       "cor": "9fb8a8",
       "forca": 0.1
-    }
+    },
+    "profundidade": "raizes"
   },
   "mangue": {
     "nome": "Mangue Calado",
@@ -23,6 +24,7 @@
       "cor": "8fa3d8"
     },
     "trilha": "mangue_curado",
+    "profundidade": "mangue",
     "nevoa": {
       "cor": "a8bccb",
       "forca": 0.16
@@ -42,7 +44,8 @@
     "nevoa": {
       "cor": "a9c0cf",
       "forca": 0.15
-    }
+    },
+    "profundidade": "grota"
   },
   "mata": {
     "nome": "Mata das Copas",
@@ -57,7 +60,8 @@
     "nevoa": {
       "cor": "b4c79a",
       "forca": 0.1
-    }
+    },
+    "profundidade": "mata"
   },
   "mares": {
     "nome": "Manguezal das marés",

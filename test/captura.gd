@@ -29,6 +29,9 @@ func _ready() -> void:
 		var ar = preload("res://scripts/systems/ambiente.gd").new()
 		add_child(ar)
 		ar.entrar_area()
+		var pf = preload("res://scripts/systems/profundidade.gd").new()
+		add_child(pf)
+		pf.entrar_area()
 	if OS.get_cmdline_user_args().has("--parar"):
 		player.set_physics_process(false)
 	if _arg("tecla", "") != "":                     # foto em movimento (ex.: --tecla=move_up no cipo)

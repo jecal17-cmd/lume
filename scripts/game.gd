@@ -154,6 +154,12 @@ func _tocar_musica() -> void:
 		ar.name = "Ambiente"
 		add_child(ar)
 	ar.entrar_area()
+	var pf := get_node_or_null("Profundidade")
+	if pf == null:
+		pf = preload("res://scripts/systems/profundidade.gd").new()
+		pf.name = "Profundidade"
+		add_child(pf)
+	pf.entrar_area()
 	if caminho == _musica_atual and m.playing:
 		return
 	_musica_atual = caminho

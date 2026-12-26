@@ -53,5 +53,10 @@
    "x": 4742,
    "y": 546
   }
+ },
+ "camadas": {
+  "mascara": "mascara_placeholder.png",
+  "ceu": "ceu_placeholder.png",
+  "transparente": 0.293
  }
 }

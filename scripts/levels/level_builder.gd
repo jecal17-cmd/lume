@@ -31,6 +31,9 @@ const FOLGA_TOQUE := 150.0       # chao a mais que a camera mostra, para os pole
 const TELA := Vector2(1920, 1080)  # uma tela de sala
 const PASTA_CENAS := "res://assets/art/cenas/"
 const Z_FUNDO := -10
+const Z_LONGE := -12  # fundo distante, atras da pintura em mascara
+const SHADER_FRENTE := preload("res://assets/art/camadas/frente_mascara.gdshader")
+const SHADER_LONGE := preload("res://assets/art/camadas/fundo_longe.gdshader")
 const Z_FRENTE := 5   # folhas e raizes pintadas na frente da Lume
 
 ## Trocar antes de entrar na arvore para montar outra area (fase 2) ou um layout de teste.
@@ -87,6 +90,7 @@ func _process(delta: float) -> void:
 		return
 	_olhar(delta)
 	_receber_pecas()
+	_mover_fundos_longe()
 	for sala in layout.get("salas", []):
 		var r: Array = sala["rect"]
 		var rect := Rect2(r[0], r[1], r[2], r[3])
@@ -766,15 +770,68 @@ func _construir_cenas() -> void:
 		no.position = c["rect"].position
 		add_child(no)
 		c["no"] = no
+		var mat_frente: ShaderMaterial = _montar_camadas(c, no)
 		for camada in ["fundo", "frente"]:
 			for peca in c["dados"].get(camada, []):
 				var sp := Sprite2D.new()
+				if camada == "fundo" and mat_frente != null:
+					sp.material = mat_frente
 				sp.centered = false
 				sp.position = Vector2(peca["x"], peca["y"]) * c["escala"]
 				sp.scale = Vector2.ONE * c["escala"]
 				sp.z_index = Z_FUNDO if camada == "fundo" else Z_FRENTE
 				no.add_child(sp)
 				c["pecas"].append([sp, c["pasta"] + str(peca["arquivo"])])
+
+## Camadas da sala (tools/camadas_fundo.py): a pintura vira mascara na frente e o fundo distante anda por tras.
+## Sem "camadas" no cena.json a sala fica como sempre foi. Devolve o material da pintura (ou null).
+func _montar_camadas(c: Dictionary, no: Node2D) -> ShaderMaterial:
+	var cam: Dictionary = c["dados"].get("camadas", {})
+	if cam.is_empty():
+		return null
+	var tam: Vector2 = Vector2(c["dados"]["tamanho"][0], c["dados"]["tamanho"][1]) * c["escala"]
+	var m := ShaderMaterial.new()
+	m.shader = SHADER_FRENTE
+	m.set_shader_parameter("mascara", load(c["pasta"] + str(cam["mascara"])))
+	m.set_shader_parameter("sala_pos", c["rect"].position)
+	m.set_shader_parameter("sala_tam", tam)
+	var longe := ColorRect.new()
+	longe.name = "FundoLonge"
+	longe.size = tam
+	longe.z_index = Z_LONGE
+	longe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ml := ShaderMaterial.new()
+	ml.shader = SHADER_LONGE
+	ml.set_shader_parameter("ceu", load(c["pasta"] + str(cam["ceu"])))
+	ml.set_shader_parameter("ruido", _ruido_longe())
+	ml.set_shader_parameter("tam", tam)
+	longe.material = ml
+	no.add_child(longe)
+	c["longe"] = ml
+	return m
+
+static var _tex_ruido: NoiseTexture2D
+func _ruido_longe() -> NoiseTexture2D:
+	if _tex_ruido == null:
+		var r := FastNoiseLite.new()
+		r.frequency = 0.012
+		r.fractal_octaves = 3
+		_tex_ruido = NoiseTexture2D.new()
+		_tex_ruido.width = 256
+		_tex_ruido.height = 256
+		_tex_ruido.seamless = true
+		_tex_ruido.noise = r
+	return _tex_ruido
+
+## A camera diz ao fundo distante onde esta, para as nuvens andarem em outra velocidade.
+func _mover_fundos_longe() -> void:
+	if camera == null:
+		return
+	var centro := camera.get_screen_center_position()
+	for id in _cenas:
+		var c: Dictionary = _cenas[id]
+		if c.has("longe") and c["rect"].grow(TELA.x).has_point(centro):
+			(c["longe"] as ShaderMaterial).set_shader_parameter("camera", centro - c["rect"].position)
 
 ## Carrega a pintura das salas que tocam a regiao (a sala atual e as vizinhas) e solta as outras.
 func carregar_cenas_perto(rect: Rect2) -> void:
