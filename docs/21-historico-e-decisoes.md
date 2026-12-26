@@ -91,3 +91,8 @@ Conferir com ele antes de dar por fechado:
 - Gemini (cota): aros do gancho M5 (11) e M7 (14), garça do giro/balanço (hoje recolorida), andar do Mapinguari e lista em `19-fluidez.md`, sapo/grilo pulando, escorpião/chicote/jabuti/caracol andando.
 - Mata C1 a C5 pintadas; áreas 5 a 7 (Marés, Sertão, Coração) ainda sem pintura (39 salas); decisão dele (22/12) pendente: deixar para depois de aprovar as 3 primeiras áreas.
 - Mapinguari: movimento; Pausa > Geometria: ajustes dele voltam colados no chat.
+
+## 26/12 - fundo em camadas (pedido do Jean)
+"Quero que o fundo das salas tenha layers e sensação de movimento. Mantenha a arte atualizada na frente, como máscara. Para
+todas as salas. Coloque isso na documentação como regra." Virou a regra 18 do CLAUDE.md e a seção "Fundo em camadas" de
+docs/06. Leitura nossa: máscara automática da própria pintura + fundo distante procedural, sem imagem nova do Gemini.

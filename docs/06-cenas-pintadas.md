@@ -158,3 +158,18 @@ espelhada não combinam com M1, M2 e as salas da fase 1 (floresta úmida, neblin
 Propostas em imagem (sala inteira, 1 painel de baixa resolução, no Gemini com M2 de estilo e a pintura atual de
 layout) em `/mnt/project-files/fase2/propostas-estilo/`. Aguardam a escolha do Jean; só depois se refazem os painéis
 em resolução cheia (`tools/cena.py molde`, painel a painel) e se confere a física.
+
+## Fundo em camadas com movimento (regra do Jean, 26/12, todas as salas)
+**Regra:** em toda sala, pintada hoje ou nova, a pintura atual fica na frente como máscara e o fundo tem camadas atrás,
+com sensação de movimento. Não se repinta a frente.
+- **Máscara:** `python3 tools/camadas_fundo.py <sala> [...]` lê as peças de `assets/art/cenas/<sala>/`, mede onde há
+  desenho (gradiente local) e grava `mascara_placeholder.png` (1/8 da escala; 1 = pintura, 0 = transparente) e
+  `ceu_placeholder.png` (cor do fundo distante por altura). O `cena.json` ganha `"camadas"`. Sem esse bloco a sala fica
+  como era. Conferir a prévia em /tmp/cam/<sala>_vis.png: árvores, chão e água têm de ficar na frente; só céu e névoa somem.
+- **No jogo (`level_builder.gd`):** `frente_mascara.gdshader` aplica a máscara nas peças `fundo` (o objeto da cena e a
+  física não mudam); `fundo_longe.gdshader` (z -12) mostra o céu da sala com duas camadas de nuvem em paralaxe (0,72 e 0,5
+  da câmera) que também derivam sozinhas.
+- **Ar em movimento (`scripts/systems/profundidade.gd`):** por área, em `data/areas.json` (`"profundidade": "<preset>"`):
+  camadas atrás da Lume (névoa, esporos, vagalumes), raios de luz e camadas na frente (folhas, fator > 1). Só desenha;
+  nunca mexe na pintura. Sem arte nova nem Gemini.
+- **Conferência:** `test_cenas`, `test_contato` e `test_runner` passam; prévia em vídeo do jogo (regra 17) antes de mostrar.

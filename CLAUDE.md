@@ -44,3 +44,8 @@
    velocidade, movimento contínuo por código por cima (respiração, inclinação, amassar ao pousar) e transição curta entre
    estados; nunca poucas poses com pausas longas ("stop motion"). Regra completa em `docs/01-mecanicas.md`.
    Nunca misture quadros com transparência. Prévia de movimento: vídeo do jogo a 30 quadros por segundo ou mais, conferido antes de mostrar.
+18. Fundo em camadas (pedido do Jean, 26/12, vale para TODAS as salas, também as novas): a pintura atual da sala fica na
+   FRENTE, recortada como máscara (onde é céu, neblina ou fundo distante ela fica transparente); atrás dela há camadas de
+   fundo que andam em velocidades diferentes da câmera (paralaxe) e se mexem sozinhas (nuvem, névoa, esporos, folhas, luz),
+   dando sensação de movimento. A pintura da frente não é repintada nem deformada: chão e colisão continuam batendo.
+   Sala nova: rodar `python3 tools/camadas_fundo.py <sala>` e conferir a máscara. Processo em `docs/06-cenas-pintadas.md`.
