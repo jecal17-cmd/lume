@@ -5,6 +5,10 @@ extends Control
 var _menu: VBoxContainer
 var _confirma: VBoxContainer
 var _hud: Node
+var _jogos: Control   # tela "Mais jogos", quando aberta
+var _btn_jogos: Button
+
+const MaisJogos := preload("res://scripts/ui/mais_jogos.gd")
 
 func _ready() -> void:
 	GameState.sair_do_teste()   # voltou do atalho de teste: restaura o save de verdade
@@ -73,6 +77,7 @@ func _ready() -> void:
 	col.add_child(dica)
 	_menu = col
 	_focar(col)
+	_montar_mais_jogos()
 	_confirma = VBoxContainer.new()
 	_confirma.add_theme_constant_override("separation", 26)
 	_confirma.visible = false
@@ -91,13 +96,16 @@ func _ready() -> void:
 ## No titulo, o "voltar" do Android cancela a confirmacao ou sai.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if _confirma != null and _confirma.visible:
+		if _jogos != null:
+			_fechar_jogos()
+		elif _confirma != null and _confirma.visible:
 			_pedir_confirmacao(false)
 		else:
 			get_tree().quit()
 
 func _pedir_confirmacao(pedir: bool) -> void:
 	_menu.visible = not pedir
+	_btn_jogos.visible = not pedir
 	_confirma.visible = pedir
 	_focar(_confirma if pedir else _menu)
 
@@ -128,6 +136,56 @@ func _creditos() -> void:
 	_hud = null
 	_focar(_menu)
 
+## Botao "Mais jogos", embaixo a direita: a coluna do menu ja ocupa a altura toda.
+func _montar_mais_jogos() -> void:
+	var b := Button.new()
+	b.name = "MaisJogos"
+	b.pressed.connect(_mais_jogos)
+	add_child(b)
+	var linha := HBoxContainer.new()
+	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.set_anchors_preset(Control.PRESET_FULL_RECT)
+	linha.alignment = BoxContainer.ALIGNMENT_CENTER
+	linha.add_theme_constant_override("separation", 12)
+	b.add_child(linha)
+	for j in MaisJogos.jogos().slice(0, 5):
+		var icone := TextureRect.new()
+		icone.texture = load(MaisJogos.ICONES % j["id"])
+		icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icone.custom_minimum_size = Vector2(60, 60)
+		icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		linha.add_child(icone)
+	var texto := Label.new()
+	texto.text = "Mais jogos"
+	texto.add_theme_font_size_override("font_size", 32)
+	linha.add_child(texto)
+	b.custom_minimum_size = Vector2(linha.get_combined_minimum_size().x + 48.0, 100.0)
+	b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	b.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	b.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	b.offset_left = -70.0
+	b.offset_top = -22.0
+	b.offset_right = -70.0
+	b.offset_bottom = -22.0
+	_btn_jogos = b
+
+func _mais_jogos() -> void:
+	if _jogos != null or _hud != null:
+		return
+	_jogos = MaisJogos.new()
+	_jogos.fechado.connect(_fechar_jogos)
+	add_child(_jogos)
+	_menu.visible = false
+	_btn_jogos.visible = false
+
+func _fechar_jogos() -> void:
+	_jogos.queue_free()
+	_jogos = null
+	_menu.visible = true
+	_btn_jogos.visible = true
+	_focar(_menu)
+
 func _teste(destino: String) -> void:
 	GameState.entrar_no_teste(destino)
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
@@ -141,6 +199,10 @@ func _comecar(novo: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _hud != null:
+		return
+	if _jogos != null:
+		if event.is_action_pressed("pause"):
+			_fechar_jogos()
 		return
 	if _confirma.visible:
 		if event.is_action_pressed("pause"):

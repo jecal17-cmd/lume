@@ -14,5 +14,9 @@ func desbloquear_conquista(id: String) -> void:
 	# Sem loja por enquanto. Ex.: "achar_12_ecos".
 	print("[Plataforma] conquista (sem loja): ", id)
 
+## Pagina de outro jogo da casa na loja ("Mais jogos", no titulo).
+func abrir_loja(endereco: String) -> void:
+	OS.shell_open(endereco)
+
 func registrar_evento(nome: String, _detalhes := {}) -> void:
 	print("[Plataforma] evento: ", nome)
