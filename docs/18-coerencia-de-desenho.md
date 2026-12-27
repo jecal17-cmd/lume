@@ -1,5 +1,7 @@
 # Coerência de desenho entre salas (22/12/2026)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Critério do Jean (22/12): o problema nunca foi cor. É o desenho: proporção das árvores em relação à Lume, altura da vista, tipo de vegetação/raiz/chão, e toda mudança de cenário precisa de uma transição visível (entrada de caverna, mudança gradual de bioma, subida ou descida).
 
 Método: capturas do jogo (test/captura.tscn, depois `godot --headless --import`) do fim de cada sala (x = borda - 30) e do começo da seguinte, coladas em tira contínua 1:1. A Lume tem cerca de 200 px de altura no jogo (100 px na tira reduzida).

@@ -39,6 +39,20 @@ static func _linha_tem(img: Image, y: int, uso: Rect2i) -> bool:
 			return true
 	return false
 
+static var _caixas := {}     # rid da textura -> Rect2 dos pixels opacos (para casar poses de tamanhos diferentes)
+
+## Caixa dos pixels opacos da textura, em pixels da imagem.
+static func caixa(tex: Texture2D) -> Rect2:
+	if tex == null:
+		return Rect2()
+	var chave := tex.get_rid()
+	if not _caixas.has(chave):
+		var img := tex.get_image()
+		if img != null and img.is_compressed():
+			img.decompress()
+		_caixas[chave] = Rect2(img.get_used_rect()) if img != null else Rect2(Vector2.ZERO, tex.get_size())
+	return _caixas[chave]
+
 ## Offset vertical (em pixels da textura) que poe a base opaca da arte em `base_corpo`
 ## (px abaixo do centro do no, no espaco do pai do sprite). De costas (flip_v), vale o topo opaco.
 static func offset_y(sprite: Sprite2D, base_corpo: float, afunda := AFUNDA) -> float:

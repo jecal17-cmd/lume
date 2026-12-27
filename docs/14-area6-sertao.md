@@ -1,5 +1,7 @@
 # Área 6: Sertão de Brasa
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Entrada: o rio que seca, no fim do Manguezal das marés. Poder novo: **Brasa** (Brasa-mestra, s3). Guardião: o **Mapinguari**.
 Dados em `data/sertao_layout.json`; teste em `test/test_sertao.tscn`; alcance:
 `python tools/alcance.py sertao --com planar,gancho,mergulho --volta` (espinhos e teias fecham o caminho até a Brasa).

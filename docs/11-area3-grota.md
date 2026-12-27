@@ -1,5 +1,7 @@
 # 11 - Área 3: Grota de Pedra (SPOILERS)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Escrito em 20/12/2026 a partir do `roteiro-narrativo.md` e do plano 8b do Jean. Valores para afinar jogando. O layout
 (`data/grota_layout.json`) manda; este texto explica o porquê.
 

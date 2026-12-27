@@ -1,5 +1,7 @@
 # Lume: o Canto Perdido
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 **Metroidvania 2,5D com alma brasileira, versão 2**
 
 Uma pequena ave-espírito desce ao mundo subterrâneo de uma floresta que ficou muda. O jogador não recebe a história: ele a monta, pista por pista.

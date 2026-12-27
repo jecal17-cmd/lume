@@ -15,6 +15,7 @@ var _estado := "aberto"          # bola | aberto | fechado
 var _t := 0.0
 
 func _init() -> void:
+	vida_corpo = false      # tem movimento proprio por cima das poses
 	nome = "tatu"
 	pose_ref = "bola"
 	tamanho = Vector2(44, 34)

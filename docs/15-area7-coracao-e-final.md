@@ -1,5 +1,7 @@
 # Área 7: Coração do Eco Profundo, volta à Fenda e final (SPOILERS)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Entrada: a descida fria, no fim do Sertão (pede `sertao_curado`). Sem poder novo: usa todos.
 Dados em `data/coracao_layout.json`; testes `test/test_coracao.tscn` e `test/test_final.tscn`; alcance:
 `python tools/alcance.py coracao --com planar,gancho,mergulho,brasa --volta`.

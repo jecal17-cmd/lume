@@ -39,6 +39,7 @@ var _pp := Vector2.ZERO
 var _pa := 0.0
 
 func _init() -> void:
+	vida_corpo = false      # tem movimento proprio por cima das poses
 	nome = "lacraia"
 	pose_ref = "andando_1"
 	largura_arte = 150.0

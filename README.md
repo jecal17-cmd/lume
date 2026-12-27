@@ -1,5 +1,7 @@
 # Lume
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Lume: o Canto Perdido. Metroidvania 2.5D em desenvolvimento - Bem-te-vi Apps.
 
 ## Onde o jogo está (19/12/2026)

@@ -1,5 +1,7 @@
 # 06 - Cenas pintadas (como a arte das salas é feita a partir da fase 2)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Decisão do Jean (2026-12-16): as plataformas e tudo o que é preciso para jogar ficam **na imagem de fundo**;
 o Godot só põe a **física invisível** que corresponde à pintura. Itens de cenário que entram depois (inclusive os
 que se mexem ou somem) também são **desenhados pela IA de imagem com a sala como referência e na posição certa**,

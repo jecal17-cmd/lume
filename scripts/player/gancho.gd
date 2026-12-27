@@ -6,10 +6,11 @@ extends Node2D
 ## proximo no.
 ## Valores para afinar jogando, como na Fenda.
 
-const ALCANCE := 520.0            # distancia maxima ate o no
+const ALCANCE := 530.0            # distancia maxima ate o no
 const LANCAR_T := 0.10            # s da raiz voando ate o no
 const VEL_PUXAO := 1100.0         # px/s do puxao
 const PENDURADA := Vector2(0, 58) # a Lume agarra a raiz logo abaixo do no
+const GARRA_PENDURADA := Vector2(0, 30)   # pendurada: onde ficam as pontas dos pes (a raiz do no ate elas)
 const BALANCO_FORCA := 30.0       # rad/s2 por rad: o pendulo volta ao meio (periodo ~1,1 s)
 const BALANCO_PERDA := 0.9        # o embalo se perde devagar
 const BALANCO_PUXA := 11.0        # esquerda e direita dao embalo
@@ -23,10 +24,38 @@ var fase := ""                    # "" | lancando | puxando | pendurada
 var alvo: Area2D = null
 var _t := 0.0
 var _mirado: Area2D = null
-var _linha := Line2D.new()
+var _linha := Line2D.new()       # so de reserva: a raiz agora e desenhada com os quadros de assets/art/gancho
+## Quadros da raiz (Gemini, 24/12): 0 a 2 enrolada e voando, 3 esticando, 4 tensa, 5 folgando.
+## Para ter mais quadros e so acrescentar arquivos em RAIZ e ajustar os trechos abaixo.
+const RAIZ: Array[Texture2D] = [
+	preload("res://assets/art/gancho/raiz_01_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_02_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_03_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_04_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_05_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_06_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_07_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_08_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_09_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_10_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_11_placeholder.png"),
+	preload("res://assets/art/gancho/raiz_12_placeholder.png")]
+const RAIZ_ESC := 0.4            # quanto os quadros (131 px de altura) encolhem no jogo
+const RAIZ_CABECA := 150.0       # px do quadro: a ponta em anzol, que nao estica
+const RAIZ_BASE_Y := 58.0        # px do quadro: a altura da base da raiz
+const QUADROS_LANCANDO := 4          # quadros 0..3: a raiz saindo e desenrolando (LANCAR_T)
+const QUADRO_PUXAO_INI := 4          # quadros 4..9: voando, a onda da corda achatando, o anzol mordendo (a cada QUADRO_PASSO)
+const QUADRO_PASSO := 0.04
+const QUADROS_TENSA := [10, 11]      # corda esticada, vibrando (puxando e pendurada)
+const TENSA_FPS := 15.0
+var _raiz_corda := Sprite2D.new()
+var _raiz_ponta := Sprite2D.new()
+var _atlas_corda: Array[AtlasTexture] = []
+var _atlas_ponta: Array[AtlasTexture] = []
 var angulo := 0.0                 # balanco: > 0 para a direita
 var giro := 0.0
 var _ultimo_puxao := Vector2.ZERO
+var ponto_partida := Vector2.ZERO      # onde a Lume estava ao lancar (para o quadro da puxada)
 var _largado: Area2D = null       # no que acabou de soltar: o gancho seguinte vai ao proximo
 var _largado_t := 0.0
 const GRACA := 0.18                # s: o pulo logo depois de soltar pendurada ainda vale (polegar que desliza do gancho ao pulo)
@@ -48,6 +77,22 @@ func _ready() -> void:
 	_linha.joint_mode = Line2D.LINE_JOINT_ROUND
 	_linha.visible = false
 	add_child(_linha)
+	for q in RAIZ:
+		var w := float(q.get_width())
+		var cab := minf(RAIZ_CABECA, w * 0.6)
+		var a := AtlasTexture.new()
+		a.atlas = q
+		a.region = Rect2(0.0, 0.0, w - cab, q.get_height())
+		_atlas_corda.append(a)
+		var b := AtlasTexture.new()
+		b.atlas = q
+		b.region = Rect2(w - cab, 0.0, cab, q.get_height())
+		_atlas_ponta.append(b)
+	for sp in [_raiz_corda, _raiz_ponta]:
+		sp.centered = false
+		sp.offset = Vector2(0.0, -RAIZ_BASE_Y)
+		sp.visible = false
+		add_child(sp)
 
 func ativo() -> bool:
 	return fase != ""
@@ -96,9 +141,10 @@ func lancar() -> bool:
 	if n == null:
 		return false
 	alvo = n
+	ponto_partida = lume.global_position
 	fase = "lancando"
 	_t = 0.0
-	_linha.visible = true
+	_mostrar_raiz(true)
 	lume.velocity *= 0.3
 	alvo.puxado()
 	Sons.tocar(lume, "gancho", -6.0)
@@ -124,7 +170,7 @@ func soltar(com_impulso: bool) -> void:
 		_largado_t = 0.6
 	fase = ""
 	alvo = null
-	_linha.visible = false
+	_mostrar_raiz(false)
 
 ## Soltou o botao pendurada e o pulo veio logo depois: o impulso vale como se fosse junto.
 func _physics_process(delta: float) -> void:
@@ -153,7 +199,7 @@ func mover(delta: float) -> void:
 	match fase:
 		"lancando":
 			lume.velocity = lume.velocity.move_toward(Vector2.ZERO, 3000.0 * delta)
-			_raiz(corpo + _garra(), corpo.lerp(ponta, clampf(_t / LANCAR_T, 0.0, 1.0)), 16.0)
+			_desenhar_raiz(corpo + _garra(), corpo.lerp(ponta, clampf(_t / LANCAR_T, 0.0, 1.0)), mini(int(_t / LANCAR_T * QUADROS_LANCANDO), QUADROS_LANCANDO - 1))
 			if _t >= LANCAR_T:
 				fase = "puxando"
 				_t = 0.0
@@ -175,7 +221,7 @@ func mover(delta: float) -> void:
 				if _t > PUXAO_MAX:
 					soltar(false)
 					return
-			_raiz(corpo + _garra(), ponta, 10.0 * maxf(0.0, 1.0 - _t * 4.0))
+			_desenhar_raiz(corpo + _garra(), ponta, _quadro_puxando())
 		"pendurada":
 			var dir := Input.get_axis("move_left", "move_right")
 			giro += (-BALANCO_FORCA * sin(angulo) + BALANCO_PUXA * dir * (1.0 if giro * dir >= 0.0 or absf(giro) < 0.4 else 0.25)) * delta
@@ -191,7 +237,7 @@ func mover(delta: float) -> void:
 			else:
 				lume.global_position = lugar
 			lume.velocity = Vector2.ZERO
-			_raiz(lume.global_position + Vector2(0, 34).rotated(-angulo), ponta, 0.0)
+			_desenhar_raiz(ponta + GARRA_PENDURADA.rotated(-angulo), ponta, _quadro_tensa())
 			if dir != 0.0:
 				lume.facing = int(signf(dir))
 			if Input.is_action_just_pressed("move_down") or not Input.is_action_pressed("gancho"):
@@ -208,7 +254,40 @@ func mover(delta: float) -> void:
 func _garra() -> Vector2:
 	return Vector2(0.0, 8.0)
 
-## A raiz da Lume (primeiro ponto) ate o no, com uma ondulacao que some quando ela estica.
+func _mostrar_raiz(sim: bool) -> void:
+	_raiz_corda.visible = sim
+	_raiz_ponta.visible = sim
+
+## A raiz de `de` (as garras da Lume) ate `ate` (o no): a corda estica, a ponta em anzol nao.
+## Quadro da raiz puxando: desenrola e morde (6 quadros, QUADRO_PASSO cada) e depois fica tensa, vibrando.
+func _quadro_puxando() -> int:
+	var k := int(_t / QUADRO_PASSO)
+	if k < 6:
+		return QUADRO_PUXAO_INI + k
+	return _quadro_tensa()
+
+func _quadro_tensa() -> int:
+	return QUADROS_TENSA[int(_t * TENSA_FPS) % QUADROS_TENSA.size()]
+
+func _desenhar_raiz(de: Vector2, ate: Vector2, quadro: int) -> void:
+	var q := clampi(quadro, 0, RAIZ.size() - 1)
+	var v := ate - de
+	var comp := v.length()
+	var ang := v.angle()
+	var cab := _atlas_ponta[q].region.size.x
+	var corda_px := _atlas_corda[q].region.size.x
+	var espelha := -1.0 if absf(ang) > PI * 0.5 else 1.0   # apontando para a esquerda: o anzol nao vira de cabeca para baixo
+	var fim_corda := maxf(comp - cab * RAIZ_ESC, 1.0)
+	_raiz_corda.texture = _atlas_corda[q]
+	_raiz_corda.position = de
+	_raiz_corda.rotation = ang
+	_raiz_corda.scale = Vector2(fim_corda / corda_px, RAIZ_ESC * espelha)
+	_raiz_ponta.texture = _atlas_ponta[q]
+	_raiz_ponta.position = de + Vector2.from_angle(ang) * fim_corda
+	_raiz_ponta.rotation = ang
+	_raiz_ponta.scale = Vector2(RAIZ_ESC, RAIZ_ESC * espelha)
+
+## Reserva (Line2D): a raiz da Lume (primeiro ponto) ate o no, com uma ondulacao que some quando ela estica.
 func _raiz(de: Vector2, ate: Vector2, onda: float) -> void:
 	var pts := PackedVector2Array()
 	var lado := (ate - de).normalized().orthogonal()

@@ -177,6 +177,13 @@ func _desenhar(delta: float) -> void:
 		sprite.offset.y = BASE_CORPO / sprite.scale.y - _t_chao.get_height() / 2.0 + 3.0
 	else:
 		sprite.offset.y = 0.0
+	# movimento continuo por cima das poses (docs/01): o corpo sobe e desce uma vez por ciclo de asa e
+	# se inclina para onde voa; pendurado, balanca de leve
+	var voando := sprite.texture != _t_pendurado and sprite.texture != _t_chao and sprite.texture != _t_atordoado
+	var alvo_pos := sin(_asa / float(_fly.size()) * TAU) * 3.0 if voando and estado == "voo" else 0.0
+	var alvo_rot := clampf(velocity.x / 400.0, -0.2, 0.2) if voando else (sin(_asa * 0.35) * 0.025 if sprite.texture == _t_pendurado else 0.0)
+	sprite.position.y = lerpf(sprite.position.y, alvo_pos, minf(1.0, delta * 14.0))
+	sprite.rotation = lerpf(sprite.rotation, alvo_rot, minf(1.0, delta * 10.0))
 	if _hit_t > 0.0:
 		sprite.texture = _t_hit
 	if _hit_t > 0.16:

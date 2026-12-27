@@ -1,5 +1,7 @@
 # 02 - Protótipo (escopo)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Uma área (Raízes), dois poderes (Assobio, Planar), um mini-chefe (a Fenda, na semana 6).
 40-60 minutos de jogo (salas 1-6 aumentadas em 2026-12-12, a pedido do Jean). Não entra: outros poderes, áreas, chefes, Boitatá, mapa completo, final da história.
 

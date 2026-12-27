@@ -1,5 +1,7 @@
 # Área 5: Manguezal das marés
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Entrada: a descida do fim da Mata das Copas. Poder novo: **Mergulho** (Gota-mestra, n3). Guardiã: a **Iara das marés**.
 Dados em `data/mares_layout.json`; teste em `test/test_mares.tscn`; alcance: `python tools/alcance.py mares --com planar,gancho --volta`.
 

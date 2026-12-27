@@ -1,5 +1,7 @@
 # 17 - Coerência visual entre as salas (21/12/2026)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Pedido do Jean: revisar as imagens das salas, dar coerência e emendas bem definidas; repintar no Gemini se preciso.
 Folhas de antes e depois em `/mnt/project-files/coerencia/` (`folha_*_antes`, `emendas_*_antes` e `emendas_*_depois`).
 

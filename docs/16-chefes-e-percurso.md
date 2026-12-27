@@ -1,5 +1,7 @@
 # 16 - Chefes e percurso: uma história só (SPOILERS)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Pedido do Jean em 20/12/2026: "Não resolva cada problema pontualmente, construa algo que faça sentido no roteiro do jogo e
 na narrativa de cada personagem, além de construir os sprites para movimentação dos chefes". Este documento é a regra. Luta,
 arena, sprite ou sala nova que não couber aqui não entra. Fontes: `roteiro-narrativo.md`, `narrativa-bastidores.md`, `10-coerencia-da-historia.md`.

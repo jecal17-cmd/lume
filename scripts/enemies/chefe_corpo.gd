@@ -23,6 +23,8 @@ var pose := "parado"
 var olhando := -1.0
 var vulneravel := false
 var _t := 0.0
+var _x_ant := INF            # para medir quanto o corpo andou (balanco no ritmo do passo)
+var _fase_passo := 0.0
 var _t_pose := 0.0
 var _pose_antes := ""
 var _ciclo := {}
@@ -124,7 +126,7 @@ func _process(delta: float) -> void:
 	if _sprite.texture != null:
 		var ref := _ref()
 		var esc: float = altura_arte / (ref if ref != null else _sprite.texture).get_height()
-		_sprite.scale = Vector2(esc, esc * (1.0 + (0.012 * sin(_t * 2.2) if n == 0 or pose == pose_ref else 0.0)))
+		_sprite.scale = Vector2(esc, esc) * _balanco(delta)
 		_sprite.flip_h = olhando > 0.0
 		_sprite.modulate = Color(1.25, 1.2, 1.0) if vulneravel else Color.WHITE
 		if flutua:
@@ -132,6 +134,17 @@ func _process(delta: float) -> void:
 		else:
 			Pes.alinhar(_sprite, 0.0)
 	queue_redraw()
+
+## Movimento continuo por cima das poses (regra de todos os personagens, docs/01): respira sempre
+## e, quando o corpo anda, balanca no ritmo do passo (fase pela distancia, para o pe nao patinar).
+func _balanco(delta: float) -> Vector2:
+	var dx := 0.0 if _x_ant == INF else absf(global_position.x - _x_ant)
+	_x_ant = global_position.x
+	var k := 1.0 + 0.018 * sin(_t * 2.2)
+	if dx > 0.4 and delta > 0.0:
+		_fase_passo += dx / (altura_arte * 0.3)
+		k = 1.0 + 0.03 * absf(sin(_fase_passo * PI))
+	return Vector2(2.0 - k, k)
 
 func _draw() -> void:
 	if vulneravel:      # estrelas em volta da cabeca: a hora de bicar

@@ -1,5 +1,7 @@
 # 10 - Coerência da história (SPOILERS)
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 Reler antes de cada cena nova. Fontes: `narrativa-bastidores.md`, `roteiro-narrativo.md` e as decisões do Jean.
 
 ## O que aconteceu, na ordem

@@ -1,5 +1,7 @@
 # 03 - Arquitetura
 
+> **Regra de movimento (Jean, 25/12/2026):** todo personagem se move como a Lume, e o andar da Lume é o modelo: fluido. Ver `docs/01-mecanicas.md`, seção "Movimento fluido".
+
 ## Pastas
 - scenes/: player/, enemies/, levels/raizes/, objects/, ui/
 - scripts/: player/, enemies/, systems/ (game_state, plataforma), objects/, ui/, levels/
