@@ -94,6 +94,7 @@
   },
   {
    "id": "k9",
+   "cena": "k9",
    "nome": "A bolha diferente",
    "rect": [
     28320,
@@ -434,9 +435,9 @@
    "tipo": "chao"
   },
   {
-   "x": 30180,
+   "x": 30135,
    "y": -1080,
-   "w": 60,
+   "w": 105,
    "h": 980,
    "tipo": "parede"
   },
@@ -764,7 +765,7 @@
    "mensagem": "O frio da descida chega até aqui."
   },
   {
-   "x": 29900,
+   "x": 29850,
    "y": -130,
    "area": "raizes",
    "alvo": [
