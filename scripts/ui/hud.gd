@@ -618,8 +618,8 @@ func _montar_pausa() -> void:
 	_so_registro = [tr]
 	_controle_volume(painel, "Música", "Musica", 360.0)
 	_controle_volume(painel, "Efeitos", "Efeitos", 1000.0)
-	var bx := 700.0
-	for par in [["Continuar", _pausa_continuar], ["Registro", _pausa_registro], ["Mapa", _pausa_mapa], ["Salvar e ir ao título", _pausa_sair]]:
+	var bx := 340.0
+	for par in [["Continuar", _pausa_continuar], ["Registro", _pausa_registro], ["Mapa", _pausa_mapa], ["Geometria", _pausa_geometria], ["Salvar e ir ao título", _pausa_sair]]:
 		var b := Button.new()
 		b.text = par[0]
 		b.position = Vector2(bx, 870)
@@ -656,6 +656,12 @@ func _alternar_pausa() -> void:
 	if _pausa.visible:
 		_pausa_registro()
 		_pausa_btn.grab_focus.call_deferred()
+
+## Mostra a geometria (colisoes, corpos, areas de dano) por cima do jogo; la dentro tem o botao Editar.
+func _pausa_geometria() -> void:
+	_pausa.visible = false
+	get_tree().paused = false
+	get_tree().call_group("editor_geometria", "abrir_ver")
 
 func _pausa_continuar() -> void:
 	_pausa.visible = false

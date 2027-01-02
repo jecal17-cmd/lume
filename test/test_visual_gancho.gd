@@ -35,10 +35,9 @@ func _medir(segundos: float, empurrar: bool) -> float:
 	var ant: float = p.eixo_visual
 	var ant_esp: float = -(p.gancho.angulo + p._sway)
 	var ant_flip: bool = p.sprite.flip_h
-	var n := int(segundos / 0.02)
+	var n := int(segundos * 60.0)
 	for i in n:
-		await get_tree().process_frame
-		await _esperar(0.016)
+		await get_tree().physics_frame    # o desenho da Lume e atualizado na fisica: uma amostra por tique (sem pular nem repetir)
 		if empurrar:
 			var d: float = signf(p.gancho.giro) if absf(p.gancho.giro) > 0.15 else 0.0
 			Input.action_release("move_left")
@@ -93,7 +92,7 @@ func _ready() -> void:
 	Input.action_release("gancho")
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	await get_tree().process_frame
+	await get_tree().physics_frame
 	ok(p.gancho.fase == "" and _escala_ok(), "soltar: escala e rotacao voltam no mesmo quadro (%.2f)" % p.sprite.scale.x)
 	# 2) pular
 	await _pendurar()
@@ -101,8 +100,8 @@ func _ready() -> void:
 	Input.action_press("jump")
 	await _esperar(0.08)
 	Input.action_release("jump")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	ok(p.gancho.fase == "" and _escala_ok(), "pular: escala e rotacao voltam no mesmo quadro (%.2f)" % p.sprite.scale.x)
 	Input.action_release("gancho")
 	await _esperar(1.0)
@@ -110,8 +109,8 @@ func _ready() -> void:
 	await _pendurar()
 	p._invuln = 0.0
 	p.levar_dano(1, p.global_position + Vector2(40, 0))
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await get_tree().physics_frame      # o desenho e atualizado na fisica; process_frame podia passar sem nenhum tique
+	await get_tree().physics_frame
 	ok(_escala_ok(), "dano: o quadro de dano nao leva a escala do gancho (%.2f)" % p.sprite.scale.x)
 	Input.action_release("gancho")
 	await _esperar(1.2)

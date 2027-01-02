@@ -1,27 +1,45 @@
-# Pedidos para a IA de imagem: sala m11 (Atalho das escoras)
+# Pedido para a IA de imagem: sala m11 (Atalho das escoras), repintura como galho alto
 
-Gerado por `tools/cena.py molde`. Leia docs/06-cenas-pintadas.md antes.
+Por que repintar (Jean, 25/12): a M11 continua o galho alto da Árvore queimada (M9), mas foi pintada ao nível da
+água: passarela trançada com raízes em arco dentro d'água e reflexo. Logo abaixo dela fica a Margem do socó (M10),
+que é lama, com o horizonte d'água só em y ≈ 2890 do mundo. O certo é um galho no ALTO, sem água.
 
-Anexe sempre o molde do painel e uma imagem de estilo (o fundo atual da sala ou a arte conceitual aprovada). Peça a imagem em 4:3, a maior resolução possível. As cores do molde são só posição e nunca aparecem na pintura.
+Caminho e física não mudam: o topo do galho é a linha amarela do molde (polilinha do sólido do layout).
+Gerado por `tools/cena.py molde m11` + `tools/molde_m11_galho.py`. Leia docs/06-cenas-pintadas.md.
 
-Legenda do molde: marrom escuro = chão, rocha ou massa de raízes sólida (a Lume pisa na borda de cima, a linha amarela); laranja = galho ou ressalto fino onde se pisa; cinza-claro = vão (neblina e queda); marrom quase preto embaixo = terra abaixo do chão; cinza-azulado = ar, fundo da floresta; azul escuro = água funda (a superfície é a borda de cima); retângulos ciano ou magenta = lugar de um objeto que entra depois (deixe ali só o fundo, sem nada sólido).
+Legenda: marrom escuro = galho (a Lume pisa na linha amarela), cinza-azulado = ar, magenta = boca do tronco oco
+(porta que entra depois: pinte só uma abertura escura natural, sem objeto). O fundo do molde inteiro abaixo do galho
+é AR: não há água, nem chão, nem terra em lugar nenhum (nem na faixa de baixo do painel).
 
-## Painel 0_0 (mundo x 59520 a 61440, y 1080 a 2520)
-Anexar: molde_0_0.jpg, imagem de estilo.
-Pinte este trecho de cenário 2D de plataforma, vista lateral, no estilo e paleta da imagem de referência, seguindo o molde à risca nas posições: cada área marrom escura vira chão, rocha ou raízes sólidas com a superfície de pisar exatamente na linha amarela; cada barra laranja vira um galho ou ressalto na mesma posição e espessura; áreas cinza-claras viram vão com neblina; áreas azul-escuras viram água escura e parada com a superfície exatamente na borda de cima. Nos retângulos ciano ou magenta, só fundo, sem nada sólido. Pinte as bordas de pisar bem legíveis, com contraste contra o fundo. Sem personagens, sem bichos, sem texto, sem as cores e linhas do molde.
+Anexar sempre: molde do painel + imagem de estilo (recorte de docs/arte/cenas/m9/pintura_inteira.jpg com o galho
+queimado e o céu, e/ou a M10 para o céu nublado) + o painel anterior (da emenda).
 
-## Painel 1_0 (mundo x 60960 a 62880, y 1080 a 2520)
-Anexar: molde_1_0.jpg, imagem de estilo, pintado_0_0.
-Pinte este trecho de cenário 2D de plataforma, vista lateral, no estilo e paleta da imagem de referência, seguindo o molde à risca nas posições: cada área marrom escura vira chão, rocha ou raízes sólidas com a superfície de pisar exatamente na linha amarela; cada barra laranja vira um galho ou ressalto na mesma posição e espessura; áreas cinza-claras viram vão com neblina; áreas azul-escuras viram água escura e parada com a superfície exatamente na borda de cima. Nos retângulos ciano ou magenta, só fundo, sem nada sólido. Pinte as bordas de pisar bem legíveis, com contraste contra o fundo. Sem personagens, sem bichos, sem texto, sem as cores e linhas do molde. Continuidade: os 25% da esquerda repetem a borda direita de pintado_0_0 (anexe), sem emenda.
+## Texto do pedido (todos os painéis, 4:3)
+Pinte este trecho de cenário 2D de plataforma, vista lateral, no estilo e paleta da imagem de referência. É um GALHO
+ALTO e comprido de mangue sobre o vazio, visto de longe e de cima da copa: siga o molde à risca. A área marrom escura
+é o galho, grosso e retorcido, de casca marrom com musgo e pequenas samambaias em cima; a borda de cima, onde se pisa,
+fica exatamente na linha amarela e deve ter contraste contra o fundo. No começo (esquerda) o galho é a casca
+queimada, escura, vinda da árvore queimada; vai ficando vivo e verde-musgo para a direita. No fim (direita) o galho
+nasce de um tronco enorme e velho que desce até o fim da imagem, com uma abertura escura natural onde está o
+magenta (sem porta, sem objeto). Tudo o que é cinza-azulado é céu nublado e neblina, claro e uniforme, igual ao céu
+da Margem do socó: embaixo do galho só neblina e, bem ao longe e pequena, a copa de algumas árvores no
+nevoeiro. PROIBIDO: água, lago, reflexo, lama, chão, raízes em arco ou escoras apoiando o galho, árvores em cima do
+galho (só musgo, samambaia e um galho seco fino), troncos que subam do vazio. Sem personagens, bichos, texto,
+cores ou linhas do molde.
 
-## Painel 2_0 (mundo x 62400 a 64320, y 1080 a 2520)
-Anexar: molde_2_0.jpg, imagem de estilo, pintado_1_0.
-Pinte este trecho de cenário 2D de plataforma, vista lateral, no estilo e paleta da imagem de referência, seguindo o molde à risca nas posições: cada área marrom escura vira chão, rocha ou raízes sólidas com a superfície de pisar exatamente na linha amarela; cada barra laranja vira um galho ou ressalto na mesma posição e espessura; áreas cinza-claras viram vão com neblina; áreas azul-escuras viram água escura e parada com a superfície exatamente na borda de cima. Nos retângulos ciano ou magenta, só fundo, sem nada sólido. Pinte as bordas de pisar bem legíveis, com contraste contra o fundo. Sem personagens, sem bichos, sem texto, sem as cores e linhas do molde. Continuidade: os 25% da esquerda repetem a borda direita de pintado_1_0 (anexe), sem emenda.
+Um galho seco e fino sai do galho em x ≈ 63260 do mundo (painel 2, perto de 55% da largura), apontando para cima:
+é onde o morcego dorme. Pinte-o, sem folhas.
 
-## Painel 3_0 (mundo x 63840 a 65760, y 1080 a 2520)
-Anexar: molde_3_0.jpg, imagem de estilo, pintado_2_0.
-Pinte este trecho de cenário 2D de plataforma, vista lateral, no estilo e paleta da imagem de referência, seguindo o molde à risca nas posições: cada área marrom escura vira chão, rocha ou raízes sólidas com a superfície de pisar exatamente na linha amarela; cada barra laranja vira um galho ou ressalto na mesma posição e espessura; áreas cinza-claras viram vão com neblina; áreas azul-escuras viram água escura e parada com a superfície exatamente na borda de cima. Nos retângulos ciano ou magenta, só fundo, sem nada sólido. Pinte as bordas de pisar bem legíveis, com contraste contra o fundo. Sem personagens, sem bichos, sem texto, sem as cores e linhas do molde. Continuidade: os 25% da esquerda repetem a borda direita de pintado_2_0 (anexe), sem emenda.
+## Painéis
+- 0_0: x 59520 a 61440. Anexar molde_0_0 + estilo (M9 e céu da M10).
+- 1_0: x 60960 a 62880. + pintado_0_0. Os 25% da esquerda repetem a borda direita de pintado_0_0.
+- 2_0: x 62400 a 64320. + pintado_1_0 (mesma regra). Inclui o galho seco do morcego.
+- 3_0: x 63840 a 65760. + pintado_2_0.
+- 4_0: x 65280 a 67200. + pintado_3_0. Inclui o tronco oco.
 
-## Painel 4_0 (mundo x 65280 a 67200, y 1080 a 2520)
-Anexar: molde_4_0.jpg, imagem de estilo, pintado_3_0.
-Pinte este trecho de cenário 2D de plataforma, vista lateral, no estilo e paleta da imagem de referência, seguindo o molde à risca nas posições: cada área marrom escura vira chão, rocha ou raízes sólidas com a superfície de pisar exatamente na linha amarela; cada barra laranja vira um galho ou ressalto na mesma posição e espessura; áreas cinza-claras viram vão com neblina; áreas azul-escuras viram água escura e parada com a superfície exatamente na borda de cima. Nos retângulos ciano ou magenta, só fundo, sem nada sólido. Pinte as bordas de pisar bem legíveis, com contraste contra o fundo. Sem personagens, sem bichos, sem texto, sem as cores e linhas do molde. Continuidade: os 25% da esquerda repetem a borda direita de pintado_3_0 (anexe), sem emenda.
+Altura pintada de cada painel: y 1080 a 2520 do mundo (a sala acaba em 2160; os 150 px abaixo aparecem só na
+câmera de toque e devem ser céu/neblina, que continua no céu da M10).
+
+## Depois de pintar
+`python3 tools/cena.py montar m11 --layout data/mangue_layout.json`, `godot --headless --import`, rodar a lista da
+regra 10 e capturar com `--toque` e `--debug-collisions`. A Lume deve andar na linha pintada (0 a 6 px dentro).

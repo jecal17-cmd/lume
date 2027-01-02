@@ -37,7 +37,7 @@ func _init() -> void:
 	nome = "chama_mare"
 	pose_ref = "andando_1"
 	largura_arte = 84.0 * TAMANHO
-	tamanho = Vector2(52, 30) * TAMANHO
+	tamanho = Vector2(128, 66)      # corpo = a arte (corpo, garra e patas) na escala do jogo (docs/01: o corpo segue o desenho)
 	cor = Color(0.55, 0.5, 0.42)
 	hp = 2
 

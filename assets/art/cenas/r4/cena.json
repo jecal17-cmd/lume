@@ -38,5 +38,10 @@
    "x": 287,
    "y": 1886
   }
+ },
+ "camadas": {
+  "mascara": "mascara_placeholder.png",
+  "ceu": "ceu_placeholder.png",
+  "transparente": 0.01
  }
 }

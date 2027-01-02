@@ -23,5 +23,10 @@
    "y": 0
   }
  ],
- "objetos": {}
+ "objetos": {},
+ "camadas": {
+  "mascara": "mascara_placeholder.png",
+  "ceu": "ceu_placeholder.png",
+  "transparente": 0.001
+ }
 }

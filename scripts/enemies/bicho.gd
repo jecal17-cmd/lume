@@ -59,8 +59,28 @@ func _ready() -> void:
 	hitbox.body_entered.connect(_tocou)
 	sprite = Sprite2D.new()
 	add_child(sprite)
+	_corpo_segue_arte(corpo, rh)
 	_iniciar()
 	_mostrar(pose)
+
+## Bichos de chao cujo corpo era bem menor que o desenho (a Lume "atravessava" o bicho): o corpo cresce ate
+## 90% da caixa opaca da pose de referencia, na escala do jogo. So cresce, e os pes ficam no mesmo chao.
+const SEGUE_ARTE := ["calango", "grilo", "jabuti", "sapo", "tatu", "escorpiao", "moreia", "ostra", "cobra", "salamandra", "cigarra"]
+func _corpo_segue_arte(corpo: CollisionShape2D, rh: RectangleShape2D) -> void:
+	if nome not in SEGUE_ARTE:
+		return
+	var ref := _textura(pose_ref)
+	if ref == null:
+		return
+	var e := _escala()
+	var cx := Pes.caixa(ref).size * e * 0.9
+	var novo := Vector2(maxf(tamanho.x, cx.x), maxf(tamanho.y, cx.y))
+	if novo == tamanho:
+		return
+	global_position.y -= (novo.y - tamanho.y) / 2.0
+	tamanho = novo
+	(corpo.shape as RectangleShape2D).size = novo
+	rh.size = novo + Vector2(6, 6)
 
 ## Para os filhos: estado inicial.
 func _iniciar() -> void:

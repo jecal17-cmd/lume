@@ -5,6 +5,7 @@ extends Node2D
 ## paredes e plataformas; os blocos e "solidos" viram so fisica invisivel por cima dela.
 
 const Vivo = preload("res://scripts/objects/vivo.gd")
+const Geo = preload("res://scripts/systems/geometria.gd")
 const TEXTURAS := {
 	"chao": preload("res://assets/art/tile_chao.png"),
 	"plataforma": preload("res://assets/art/platform_sleep_placeholder.png"),
@@ -30,6 +31,9 @@ const FOLGA_TOQUE := 150.0       # chao a mais que a camera mostra, para os pole
 const TELA := Vector2(1920, 1080)  # uma tela de sala
 const PASTA_CENAS := "res://assets/art/cenas/"
 const Z_FUNDO := -10
+const Z_LONGE := -12  # fundo distante, atras da pintura em mascara
+const SHADER_FRENTE := preload("res://assets/art/camadas/frente_mascara.gdshader")
+const SHADER_LONGE := preload("res://assets/art/camadas/fundo_longe.gdshader")
 const Z_FRENTE := 5   # folhas e raizes pintadas na frente da Lume
 
 ## Trocar antes de entrar na arvore para montar outra area (fase 2) ou um layout de teste.
@@ -38,6 +42,7 @@ var caminho_layout := "res://data/raizes_layout.json"
 var mostrar_fisico := OS.get_cmdline_user_args().has("--fisico")
 
 var layout: Dictionary = {}
+var formas: Dictionary = {}      # tamanho/posicao dos corpos editados (geometria.gd)
 var _player: Node2D
 var _sala_atual := ""
 var camera: Camera2D
@@ -55,6 +60,8 @@ func _ready() -> void:
 	var f := FileAccess.open(caminho_layout, FileAccess.READ)
 	layout = JSON.parse_string(f.get_as_text())
 	f.close()
+	Geo.aplicar_layout(layout, Geo.ler(Geo.arquivo(caminho_layout)))   # edicoes do editor de geometria
+	formas = Geo.formas_todas()
 	_mat_brasas = get_parent().get("_mat_fundo") if get_parent() != null else null
 	_ler_cenas()
 	_construir_cenas()
@@ -64,6 +71,9 @@ func _ready() -> void:
 	_construir_blocos()
 	_construir_solidos()
 	_construir_objetos()
+	for n in get_children():   # apagados no editor de geometria: ficam na arvore (o editor desfaz), sem colisao
+		if n.has_meta("geo") and n.get_meta("geo")[1].get("_apagado", false):
+			Geo.apagar(n, true)
 
 var _chegando := {}              # Sprite2D -> caminho da peca que vem da outra thread
 
@@ -80,6 +90,7 @@ func _process(delta: float) -> void:
 		return
 	_olhar(delta)
 	_receber_pecas()
+	_mover_fundos_longe()
 	for sala in layout.get("salas", []):
 		var r: Array = sala["rect"]
 		var rect := Rect2(r[0], r[1], r[2], r[3])
@@ -213,6 +224,7 @@ func _construir_blocos() -> void:
 		sb.collision_layer = 1
 		sb.collision_mask = 0
 		sb.position = Vector2(b["x"], b["y"])
+		sb.set_meta("geo", ["bloco", b])
 		var cs := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
 		rect.size = Vector2(b["w"], b["h"])
@@ -432,6 +444,7 @@ func _construir_objetos() -> void:
 		_arte_da_cena(n, nid)
 	for a in layout.get("aguas", []):
 		var ag := Area2D.new()
+		ag.set_meta("geo", ["agua", a])
 		ag.set_script(preload("res://scripts/objects/agua_funda.gd"))
 		ag.position = Vector2(a["x"], a["y"])
 		ag.tamanho = Vector2(a["w"], a["h"])
@@ -586,6 +599,7 @@ func _bicho(b: Dictionary) -> Node2D:
 	if b["tipo"] == "chama_mare":
 		n.set("sala", _sala_em(n.position))     # a toca tem pintura propria em cada sala
 	add_child(n)
+	Geo.aplicar_formas(n, b["tipo"], formas)   # corpo e area de dano editados no editor de geometria
 	return n
 
 ## Id da sala do layout que contem o ponto ("" se nenhuma).
@@ -756,15 +770,124 @@ func _construir_cenas() -> void:
 		no.position = c["rect"].position
 		add_child(no)
 		c["no"] = no
+		var mat_frente: ShaderMaterial = _montar_camadas(c, no)
 		for camada in ["fundo", "frente"]:
 			for peca in c["dados"].get(camada, []):
 				var sp := Sprite2D.new()
+				if camada == "fundo" and mat_frente != null:
+					sp.material = mat_frente
 				sp.centered = false
 				sp.position = Vector2(peca["x"], peca["y"]) * c["escala"]
 				sp.scale = Vector2.ONE * c["escala"]
 				sp.z_index = Z_FUNDO if camada == "fundo" else Z_FRENTE
 				no.add_child(sp)
 				c["pecas"].append([sp, c["pasta"] + str(peca["arquivo"])])
+
+## Camadas da sala (tools/camadas_fundo.py): a pintura vira mascara na frente e o fundo distante anda por tras.
+## Sem "camadas" no cena.json a sala fica como sempre foi. Devolve o material da pintura (ou null).
+func _montar_camadas(c: Dictionary, no: Node2D) -> ShaderMaterial:
+	if c["dados"].has("camadas_v2"):
+		return _montar_camadas_v2(c, no)
+	var cam: Dictionary = c["dados"].get("camadas", {})
+	if cam.is_empty():
+		return null
+	var tam: Vector2 = Vector2(c["dados"]["tamanho"][0], c["dados"]["tamanho"][1]) * c["escala"]
+	var m := ShaderMaterial.new()
+	m.shader = SHADER_FRENTE
+	m.set_shader_parameter("mascara", load(c["pasta"] + str(cam["mascara"])))
+	m.set_shader_parameter("sala_pos", c["rect"].position)
+	m.set_shader_parameter("sala_tam", tam)
+	var longe := ColorRect.new()
+	longe.name = "FundoLonge"
+	longe.size = tam
+	longe.z_index = Z_LONGE
+	longe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ml := ShaderMaterial.new()
+	ml.shader = SHADER_LONGE
+	ml.set_shader_parameter("ceu", load(c["pasta"] + str(cam["ceu"])))
+	ml.set_shader_parameter("ruido", _ruido_longe())
+	ml.set_shader_parameter("tam", tam)
+	longe.material = ml
+	no.add_child(longe)
+	c["longe"] = ml
+	return m
+
+## Camadas de verdade (tools/camadas_v2.py): a frente fica como mascara (chao, troncos, copas) e o fundo (ceu, agua,
+## arvores distantes) anda por tras em velocidades diferentes. Cada camada tem fator < 1: anda esse tanto do que a camera anda.
+func _montar_camadas_v2(c: Dictionary, no: Node2D) -> ShaderMaterial:
+	var v2: Dictionary = c["dados"]["camadas_v2"]
+	var esc: float = float(v2.get("escala_camadas", 2)) * c["escala"]
+	var tam: Vector2 = Vector2(c["dados"]["tamanho"][0], c["dados"]["tamanho"][1]) * c["escala"]
+	var vista: float = float(v2.get("vista", 1920))
+	var m := ShaderMaterial.new()
+	m.shader = SHADER_FRENTE
+	m.set_shader_parameter("mascara", load(c["pasta"] + str(v2["frente"])))
+	m.set_shader_parameter("sala_pos", c["rect"].position)
+	m.set_shader_parameter("sala_tam", tam)
+	var camadas: Array = []
+	var ceu: Dictionary = v2["ceu"]
+	camadas.append(_camada_v2(no, c, ceu["arquivo"], float(ceu["fator"]), Vector2.ZERO, esc, -16))
+	var agua: Dictionary = v2["agua"]
+	camadas.append(_camada_v2(no, c, agua["arquivo"], float(agua["fator"]), Vector2(0, float(agua["y"])) * c["escala"], esc, -15))
+	var grupos := {}
+	for a in v2["arvores"]:
+		var f := float(a["fator"])
+		if not grupos.has(f):
+			var n := Node2D.new()
+			n.z_index = -14 + grupos.size()
+			no.add_child(n)
+			grupos[f] = n
+			camadas.append({"no": n, "fator": f})
+		var comp: float = ((tam.x - vista) * f + vista) / tam.x   # a camada e mais curta que a sala: as arvores se juntam
+		var sp := Sprite2D.new()
+		sp.texture = load(c["pasta"] + str(a["arquivo"]))
+		sp.centered = false
+		sp.scale = Vector2.ONE * esc
+		sp.position = Vector2(float(a["x"]) * comp, float(a["y"])) * c["escala"]
+		grupos[f].add_child(sp)
+	c["v2"] = camadas
+	return m
+
+func _camada_v2(no: Node2D, c: Dictionary, arq: String, f: float, pos: Vector2, esc: float, z: int) -> Dictionary:
+	var n := Node2D.new()
+	n.z_index = z
+	no.add_child(n)
+	var sp := Sprite2D.new()
+	sp.texture = load(c["pasta"] + arq)
+	sp.centered = false
+	sp.scale = Vector2.ONE * esc
+	sp.position = pos
+	n.add_child(sp)
+	return {"no": n, "fator": f}
+
+static var _tex_ruido: NoiseTexture2D
+func _ruido_longe() -> NoiseTexture2D:
+	if _tex_ruido == null:
+		var r := FastNoiseLite.new()
+		r.frequency = 0.012
+		r.fractal_octaves = 3
+		_tex_ruido = NoiseTexture2D.new()
+		_tex_ruido.width = 256
+		_tex_ruido.height = 256
+		_tex_ruido.seamless = true
+		_tex_ruido.noise = r
+	return _tex_ruido
+
+## A camera diz ao fundo distante onde esta, para as nuvens andarem em outra velocidade.
+func _mover_fundos_longe() -> void:
+	if camera == null:
+		return
+	var centro := camera.get_screen_center_position()
+	for id in _cenas:
+		var c: Dictionary = _cenas[id]
+		if c.has("longe") and c["rect"].grow(TELA.x).has_point(centro):
+			(c["longe"] as ShaderMaterial).set_shader_parameter("camera", centro - c["rect"].position)
+		if c.has("v2") and c["rect"].grow(TELA.x).has_point(centro):
+			var vista: float = float(c["dados"]["camadas_v2"].get("vista", 1920))
+			var largura: float = float(c["dados"]["tamanho"][0]) * c["escala"]
+			var rel := clampf(centro.x - vista * 0.5 - c["rect"].position.x, 0.0, maxf(largura - vista, 0.0))
+			for l in c["v2"]:
+				(l["no"] as Node2D).position.x = (1.0 - l["fator"]) * rel
 
 ## Carrega a pintura das salas que tocam a regiao (a sala atual e as vizinhas) e solta as outras.
 func carregar_cenas_perto(rect: Rect2) -> void:
@@ -814,20 +937,26 @@ func _arte_da_cena(n: Node2D, id: String) -> void:
 ## "solidos": [{"pontos": [[x, y], ...], "vazado": false}]. Seguem o contorno da pintura.
 func _construir_solidos() -> void:
 	for so in layout.get("solidos", []):
-		var pts := PackedVector2Array()
-		for p in so["pontos"]:
-			pts.append(Vector2(p[0], p[1]))
-		var sb := StaticBody2D.new()
-		sb.collision_layer = 1
-		sb.collision_mask = 0
-		sb.add_to_group("fisica_da_cena")
-		var cp := CollisionPolygon2D.new()
-		cp.polygon = pts
-		cp.one_way_collision = so.get("vazado", false)
-		sb.add_child(cp)
-		if mostrar_fisico:
-			sb.add_child(_contorno_fisico(pts, so.get("vazado", false)))
-		add_child(sb)
+		criar_solido(so)
+
+## Um solido do layout (ou novo, vindo do editor).
+func criar_solido(so: Dictionary) -> StaticBody2D:
+	var pts := PackedVector2Array()
+	for p in so["pontos"]:
+		pts.append(Vector2(p[0], p[1]))
+	var sb := StaticBody2D.new()
+	sb.collision_layer = 1
+	sb.collision_mask = 0
+	sb.add_to_group("fisica_da_cena")
+	sb.set_meta("geo", ["solido", so])
+	var cp := CollisionPolygon2D.new()
+	cp.polygon = pts
+	cp.one_way_collision = so.get("vazado", false)
+	sb.add_child(cp)
+	if mostrar_fisico:
+		sb.add_child(_contorno_fisico(pts, so.get("vazado", false)))
+	add_child(sb)
+	return sb
 
 static func _contorno_fisico(pts: PackedVector2Array, vazado: bool) -> Line2D:
 	var l := Line2D.new()
