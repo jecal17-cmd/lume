@@ -140,6 +140,11 @@ func _ready() -> void:
 	ok(GameState.data["mangue_curado"], "o mangue fica curado")
 	ok(luta._luz_final > 0.99, "as flores reacendem e os guaras acordam vermelhos")
 	var hud = get_tree().get_first_node_in_group("hud")
+	if ResourceLoader.exists("res://assets/art/cena_final_mangue_placeholder.png"):   # o painel do fim vem antes da pergunta
+		ok(hud._lembranca != null, "o painel do fim do mangue aparece")
+		if hud._lembranca != null:
+			hud._fechar_lembranca()
+		await _esperar(1.5)
 	ok(hud._final.visible and hud._final_pergunta.text == "Quem calou o mangue?", "a pergunta do fim do mangue")
 	hud._final_continuar()
 

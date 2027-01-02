@@ -76,8 +76,8 @@ func _lembrar_do_dado() -> void:
 	var i := "res://assets/art/ecos/%s_placeholder.jpg" % d.get("cena", eco_id)
 	if ResourceLoader.exists(v):
 		get_tree().call_group("hud", "mostrar_lembranca", [], null, load(v))
-	elif ResourceLoader.exists(i):
-		get_tree().call_group("hud", "mostrar_lembranca", [], load(i))
+	elif ResourceLoader.exists(i):   # quadro pintado enquanto o video nao chega: as linhas vao junto
+		get_tree().call_group("hud", "mostrar_lembranca", d["lembranca"], load(i))
 	else:
 		get_tree().call_group("hud", "mostrar_lembranca", d["lembranca"])
 
