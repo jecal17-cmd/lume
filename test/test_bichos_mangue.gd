@@ -69,17 +69,27 @@ func _ready() -> void:
 	ok(player.is_on_floor() and player.global_position.y < CHAO - 26.0 - 15.0 and player.light == 5, "a toca e um degrau baixo (y=%d)" % player.global_position.y)
 	await _quadros(130)
 	ok(not c.na_toca(), "sai da toca depois de 2 s")
-	# toca com a terra da sala (pedido do Jean, 24/12): ele cava onde esta, nao corre a um buraco fixo
+	# buraco pintado da sala (pedido do Jean, 26/12): o caranguejo (mesmo desenho) afunda nele e some
 	c.sala = "m2"
+	c._tem_arte = -1
 	player.global_position = Vector2(300, CHAO - 42)
-	var x_antes: float = c.global_position.x
 	c.atordoar(2.0)
-	await _quadros(3)
-	ok(c.na_toca() and absf(c.global_position.x - x_antes) < 2.0, "Assobio: cava onde esta")
-	ok(c._textura("toca").resource_path.ends_with("chama_mare_toca_m2_placeholder.png"), "a toca usa a terra da sala")
-	ok(c._textura("entrar_1").resource_path.ends_with("chama_mare_entrar_1_m2_placeholder.png"), "cavando com a terra da sala")
-	await _quadros(150)
-	ok(not c.na_toca(), "sai da toca da sala depois de 2 s")
+	await _quadros(8)
+	ok(c.na_toca() and c._cr != null and c._cr.visible, "buraco da sala: o caranguejo esta afundando")
+	await _quadros(50)
+	ok(not c._cr.visible, "buraco da sala: o caranguejo sumiu dentro dele")
+	await _quadros(110)
+	ok(not c.na_toca() and not c._cr.visible, "buraco da sala: ele saiu e o buraco acabou")
+	ok(c._buraco != null and is_equal_approx(c._buraco.global_position.x, c._x0), "o buraco da sala fica no lugar de origem")
+	c.global_position.x += 90.0
+	await _quadros(2)
+	c.atordoar(2.0)
+	await _quadros(6)
+	ok(not c.na_toca(), "Assobio longe do buraco: ele corre primeiro")
+	await _quadros(40)
+	ok(c.na_toca() and is_equal_approx(c.global_position.x, c._x0), "chegou ao buraco e entrou nele")
+	await _quadros(140)
+	ok(not c.na_toca(), "saiu do buraco")
 	# sala sem arte cai na toca padrao
 	c.sala = "sala_sem_arte"
 	ok(c._textura("toca") != null, "toca sem arte da sala usa a padrao")
