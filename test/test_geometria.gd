@@ -66,6 +66,14 @@ func _rodar() -> void:
 	ed._cam.zoom = Vector2(0.4, 0.4)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	var tr_antes := Transform2D()
+	for _i in 60:   # com interpolacao fisica (4.5) a camera so assenta no passo de fisica: espera ela parar no zoom 0,4
+		tr = ed._overlay.get_viewport().get_canvas_transform()
+		if absf(tr.get_scale().x - 0.4) < 0.001 and tr.is_equal_approx(tr_antes):
+			break
+		tr_antes = tr
+		await get_tree().physics_frame
+		await get_tree().process_frame
 	tr = ed._overlay.get_viewport().get_canvas_transform()
 	var canto: Vector2 = it["no"].position + Vector2(it["ref"]["w"], it["ref"]["h"])   # alca de baixo a direita
 	var tela: Vector2 = tr * canto
