@@ -59,6 +59,7 @@ godot --headless res://test/test_mares.tscn
 godot --headless res://test/test_sertao.tscn
 godot --headless res://test/test_coracao.tscn
 godot --headless res://test/test_final.tscn
+godot --headless res://test/test_suave.tscn
 ```
 
 ## 3. Roteiro no celular (jogar do começo ao fim)

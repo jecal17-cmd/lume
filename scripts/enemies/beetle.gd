@@ -38,6 +38,7 @@ func _ready() -> void:
 	add_to_group("inimigos")
 	_start_x = global_position.x
 	sprite.scale = BASE_SCALE
+	Suave.corpo(self)
 
 func _physics_process(delta: float) -> void:
 	# morrendo ele nao colide com mais nada: com gravidade, afundava no chao

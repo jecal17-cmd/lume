@@ -48,6 +48,7 @@ func _init() -> void:
 	hp = 2
 
 func _iniciar() -> void:
+	suave = false      # as fatias do corpo ficam presas a pontos do trilho, no mundo
 	_preparar_trilho()
 	_s = RAIO + clampf(global_position.x - bloco.position.x, 0.0, maxf(bloco.size.x - 2.0 * RAIO, 0.0))
 	if aberto:

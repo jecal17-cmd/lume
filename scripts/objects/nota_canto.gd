@@ -35,6 +35,7 @@ func _ready() -> void:
 	_sprite.flip_h = direcao > 0.0
 	add_child(_sprite)
 	body_entered.connect(_tocou)
+	Suave.corpo(self)
 
 func _physics_process(delta: float) -> void:
 	_t += delta

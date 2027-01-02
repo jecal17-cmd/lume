@@ -54,7 +54,7 @@ static func tremer(vp: Viewport, forca: float, segundos: float) -> void:
 	var cam := vp.get_camera_2d()
 	if cam == null:
 		return
-	var t := cam.create_tween()
+	var t := cam.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	var passos := 6
 	for i in passos:
 		var f := forca * (1.0 - float(i) / passos)

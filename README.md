@@ -16,7 +16,7 @@ Lume: o Canto Perdido. Metroidvania 2.5D em desenvolvimento - Bem-te-vi Apps.
 
 ## Rodar no Godot
 
-1. Instale o Godot 4.3 (versão fixa do projeto): https://godotengine.org/download/archive/4.3-stable/
+1. Instale o Godot 4.5.2 (versão fixa do projeto): https://godotengine.org/download/archive/4.5.2-stable/
 2. Abra `project.godot` no editor.
 3. F5 para jogar. Para Android, configure o Android SDK e os export templates (ver docs/03).
 4. APK de teste: o GitHub Actions gera a cada push (aba Actions > execução > Artifacts).
@@ -59,4 +59,4 @@ O jogo é do Jean (Bem-te-vi Apps). As regras completas estão no `CLAUDE.md`; a
 - A Lume é um pássaro de 2 asas e 2 patas, sem membros a mais, com os sprites originais.
 - Mangue coerente: uma árvore por lugar, mangues baixos e com galhos, nada empilhado, chão pintado onde se pisa.
 - Gancho: a Lume só fica pendurada enquanto o botão está seguro.
-- Godot 4.3 fixo; entrada sempre pelas ações do InputMap.
+- Godot 4.5.2 fixo; entrada sempre pelas ações do InputMap.

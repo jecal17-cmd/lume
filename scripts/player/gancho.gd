@@ -270,6 +270,21 @@ func _quadro_tensa() -> int:
 	return QUADROS_TENSA[int(_t * TENSA_FPS) % QUADROS_TENSA.size()]
 
 func _desenhar_raiz(de: Vector2, ate: Vector2, quadro: int) -> void:
+	_raiz_de = de
+	_raiz_ate = ate
+	_raiz_q = quadro
+	_por_raiz(de, ate, quadro)
+
+var _raiz_de := Vector2.ZERO
+var _raiz_ate := Vector2.ZERO
+var _raiz_q := 0
+
+## Entre dois passos da fisica a Lume aparece um pouco atras (Suave): a raiz sai das garras desenhadas.
+func _process(_delta: float) -> void:
+	if _raiz_corda.visible:
+		_por_raiz(_raiz_de + Suave.atraso(lume), _raiz_ate, _raiz_q)
+
+func _por_raiz(de: Vector2, ate: Vector2, quadro: int) -> void:
 	var q := clampi(quadro, 0, RAIZ.size() - 1)
 	var v := ate - de
 	var comp := v.length()
