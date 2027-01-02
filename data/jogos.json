@@ -1,0 +1,8 @@
+[
+  {"id": "quitanda_zen", "nome": "Quitanda Zen", "situacao": "Na Google Play", "loja": "https://play.google.com/store/apps/details?id=com.feiraviva.quitanda", "texto": "Junte frutas, queijos e temperos numa viagem calma pelas feiras do Brasil."},
+  {"id": "vertente", "nome": "Vertente", "situacao": "Em desenvolvimento", "texto": "Lógica com água: erga o relevo e deixe a água contar se você acertou."},
+  {"id": "cobertura", "nome": "Cobertura", "situacao": "Em desenvolvimento", "texto": "Lógica com antenas: ache cada uma pelo sinal que chega aos prédios."},
+  {"id": "correnteza", "nome": "Correnteza", "situacao": "Em desenvolvimento", "texto": "Lógica com setas: descubra a corrente e leve o barquinho até a saída."},
+  {"id": "bentevi", "nome": "Bentevi", "situacao": "Em breve", "texto": "Mistério com o bem-te-vi: pistas, segredos e enigmas para desvendar."},
+  {"id": "ler_brincando", "nome": "Ler Brincando", "situacao": "Em teste", "texto": "Para crianças que estão aprendendo a ler: letras, sílabas e palavras."}
+]

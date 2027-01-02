@@ -79,6 +79,7 @@ os botões de toque de cima e baixo já aparecem dentro de um cipó.
 - [x] Ícone do app (placeholder) e aviso de que o vídeo pode ser pulado
 - [ ] Conferir tudo isso no celular
 - [x] Vinheta Bentevi Apps na abertura (inteira 1x por dia, 1,5 s nas outras; toque pula)
+- [x] "Mais jogos" no título: os outros jogos da Bentevi Apps, com Vertente, Cobertura e Correnteza (lista em `data/jogos.json`, tela em `scripts/ui/mais_jogos.gd`, `test_mais_jogos`; [antes e depois](arte/revisao/2026-12-26/mais_jogos.jpg))
 - [x] Itens com movimento: ecos, penas, Pouso e notas (shader, flutuação e faíscas)
 - [x] Ícone adaptativo com a arte dentro da área segura do Android
 
